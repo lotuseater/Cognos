@@ -24,7 +24,14 @@ std::string ValidatorAgent::process(const std::string& input) {
 
 std::string WorkerAgent::process(const std::string& input) {
     std::cout << "[" << name << "] Executing approved plan natively...\n";
-    shared_kb->episodic.record_action("Worker Execution", {{"plan", input}}, "Success", true);
+    MemoryNode node;
+    node.id = "worker_exec_rand";
+    node.type = "episodic";
+    node.content = "Worker Execution: " + input;
+    node.confidence_db = 10.0;
+    node.use_count = 1;
+    node.decay_rate = 0.01;
+    shared_kb->add_node(node);
     return "TASK_COMPLETE";
 }
 

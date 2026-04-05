@@ -1,3 +1,4 @@
+#include <unordered_set>
 #pragma once
 #include "memory/knowledge_base.h"
 #include <string>

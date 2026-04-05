@@ -13,6 +13,7 @@ add_library(CognosCore
     src/llm_bridge/hybrid_evaluator.cpp
     src/orchestration/team_orchestrator.cpp
     src/orchestration/consciousness.cpp
+    src/vision/visual_processor.cpp
 )
 target_include_directories(CognosCore PUBLIC src)
 
@@ -28,4 +29,9 @@ target_link_libraries(CognosEngine PRIVATE CognosCore)
 
 # Training Executable
 add_executable(CognosTrainer tests/train.cpp)
-target_link_libraries(CognosTrainer PRIVATE CognosTraining)
+target_link_libraries(CognosTrainer PRIVATE CognosTraining CognosCore)
+
+
+# Final Unified Executable (Interactive Terminal)
+add_executable(CognosTerminal src/main.cpp)
+target_link_libraries(CognosTerminal PRIVATE CognosCore)

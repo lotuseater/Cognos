@@ -73,6 +73,8 @@ public:
     
     // Jaynesian application
     void apply_jaynesian_evidence(std::shared_ptr<Tensor> logits, const std::string& logic_constraint);
+    std::string generate_response(const std::string& instruction);
+    void run_comprehensive_tests();
 };
 
 } // namespace cognos

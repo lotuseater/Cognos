@@ -13,7 +13,7 @@ std::string ValidatorAgent::process(const std::string& input) {
     std::cout << "[" << name << "] Reviewing plan...\n";
     if (input == "PROPOSED_PLAN") {
         LlmProposal prop{"Synthesize code", {}};
-        HybridEvaluator eval(solver);
+        HybridEvaluator eval(*solver);
         if (eval.evaluate_proposal(prop, 1)) {
             std::cout << "[" << name << "] Plan is logically sound.\n";
             return "APPROVED_PLAN";
@@ -51,3 +51,4 @@ std::string TeamOrchestrator::run_mission_silent(const std::string& objective) {
 }
 
 } // namespace cognos
+

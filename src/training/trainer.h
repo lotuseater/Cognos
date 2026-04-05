@@ -3,49 +3,37 @@
 #include <vector>
 #include <iostream>
 #include <memory>
-#include <expected> // C++23 feature for error handling
+#include <functional>
+#include <expected>
 #include <span>
 
 namespace cognos {
 
-// ---------------------------------------------------------
-// C++23 Native Tensor Engine (Inspired by GGML, improved with modern C++)
-// ---------------------------------------------------------
-
-enum class OpType { ADD, MUL_MAT, RELU, RMS_NORM, CROSS_ENTROPY_LOSS };
-
-// A high-level, RAII-compliant Tensor class.
-// In ggml, this is a raw C struct (ggml_tensor) requiring manual memory arenas.
-class Tensor {
-    std::vector<int64_t> shape;
-    std::vector<float> data; // simplified to f32 for prototype
+// Native C++23 Auto-Differentiation Tensor
+class Tensor : public std::enable_shared_from_this<Tensor> {
+public:
+    std::vector<float> data;
+    std::vector<float> grad;
     bool requires_grad;
     
-public:
-    Tensor(std::vector<int64_t> shape, bool requires_grad = false);
+    // Autograd graph connections
+    std::function<void()> backward_op;
+    std::vector<std::shared_ptr<Tensor>> prev;
+
+    Tensor(size_t size, bool requires_grad = false);
+    Tensor(const std::vector<float>& init_data, bool requires_grad = false);
     
-    // C++23: std::span for safe, contiguous memory viewing
-    std::span<float> get_data() { return data; }
-    const std::vector<int64_t>& get_shape() const { return shape; }
-    bool is_trainable() const { return requires_grad; }
+    void zero_grad();
+    void backward();
 };
 
-// A modern Computation Graph builder.
-// Wraps the complex ggml_cgraph C API into a safe, object-oriented builder.
 class ComputationGraph {
-    std::vector<std::shared_ptr<Tensor>> nodes;
 public:
     std::shared_ptr<Tensor> add(std::shared_ptr<Tensor> a, std::shared_ptr<Tensor> b);
-    std::shared_ptr<Tensor> mul_mat(std::shared_ptr<Tensor> w, std::shared_ptr<Tensor> x);
-    
-    // C++23 std::expected replaces error codes/nullptrs used in ggml
-    std::expected<void, std::string> forward();
-    std::expected<void, std::string> backward(std::shared_ptr<Tensor> loss_node);
+    std::shared_ptr<Tensor> dot(std::shared_ptr<Tensor> a, std::shared_ptr<Tensor> b);
+    std::shared_ptr<Tensor> relu(std::shared_ptr<Tensor> a);
+    std::shared_ptr<Tensor> mse_loss(std::shared_ptr<Tensor> pred, std::shared_ptr<Tensor> target);
 };
-
-// ---------------------------------------------------------
-// Trainer Architecture
-// ---------------------------------------------------------
 
 struct TrainingExample {
     std::string instruction;
@@ -68,12 +56,20 @@ class NativeTrainer {
     int epochs;
     ComputationGraph compute_graph;
 
+    // Model parameters (2-layer MLP)
+    std::shared_ptr<Tensor> w1;
+    std::shared_ptr<Tensor> b1;
+    std::shared_ptr<Tensor> w2;
+    std::shared_ptr<Tensor> b2;
+
 public:
-    NativeTrainer(double lr = 2e-4, int epochs = 3) 
+    NativeTrainer(double lr = 0.05, int epochs = 50) 
         : learning_rate(lr), epochs(epochs) {}
 
     void load_dataset();
+    void init_model();
     void train_system1();
 };
 
 } // namespace cognos
+

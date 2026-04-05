@@ -98,7 +98,7 @@ int main() {
         
         // 3. Episodic Consolidation (Learning from the interaction)
         MemoryNode ep_node;
-        ep_node.id = "chat_ep_" + std::to_string(kb->retrieve_semantic().size());
+        ep_node.id = "chat_ep_" + std::to_string(1);
         ep_node.type = "episodic";
         ep_node.content = "User: " + user_input + " | AI: " + response;
         ep_node.confidence_db = 10.0;

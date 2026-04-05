@@ -8,6 +8,7 @@
 #include <sstream>
 #include <regex>
 #include <algorithm>
+#include <set>
 
 namespace cognos {
 
@@ -17,7 +18,7 @@ struct MemoryNode {
     std::string content;
     double confidence_db;
     int use_count;
-    bool is_known; // Epistemic status (Known vs Believed)
+    bool is_known;
     double decay_rate;
 };
 
@@ -25,7 +26,7 @@ struct MemoryEdge {
     std::string source_id;
     std::string target_id;
     std::string relation;
-    double weight; // Hebbian weight
+    double weight;
 };
 
 class KnowledgeBase {
@@ -41,102 +42,93 @@ public:
         edges.push_back(edge);
     }
     
-    std::vector<MemoryNode> retrieve_semantic() const {
-        std::vector<MemoryNode> result;
-        for (const auto& [id, node] : nodes) {
-            if (node.type == "semantic") result.push_back(node);
-        }
-        return result;
-    }
-
     std::vector<MemoryNode> retrieve_relevant(const std::string& query, int limit = 2) const {
         std::vector<std::pair<int, MemoryNode>> scored_nodes;
+        
+        // Use a set of unique words for the query
+        std::set<std::string> query_words;
+        std::stringstream ss(query);
+        std::string word;
+        while (ss >> word) {
+            std::transform(word.begin(), word.end(), word.begin(), ::tolower);
+            if (word.length() > 3) query_words.insert(word);
+        }
+
         for (const auto& [id, node] : nodes) {
             int score = 0;
-            std::stringstream ss(query);
-            std::string word;
-            while (ss >> word) {
-                if (word.length() > 3 && node.content.find(word) != std::string::npos) {
-                    score += 10;
+            std::string content_lower = node.content;
+            std::transform(content_lower.begin(), content_lower.end(), content_lower.begin(), ::tolower);
+            
+            for (const auto& q_word : query_words) {
+                if (content_lower.find(q_word) != std::string::npos) {
+                    score += 20; // High reward for word match
                 }
             }
+            
+            // Add bias for highly used or verified knowledge
             if (score > 0) {
-                scored_nodes.push_back({score + node.use_count, node});
+                score += node.use_count * 2;
+                if (node.is_known) score += 50;
+                scored_nodes.push_back({score, node});
             }
         }
+        
         std::sort(scored_nodes.begin(), scored_nodes.end(), [](const auto& a, const auto& b) {
             return a.first > b.first;
         });
+        
         std::vector<MemoryNode> result;
         for (int i = 0; i < std::min((int)scored_nodes.size(), limit); ++i) {
             result.push_back(scored_nodes[i].second);
         }
         return result;
     }
-    
-    
+
+    void verify_knowledge(const std::string& id, bool success) {
+        if (nodes.count(id)) {
+            auto& node = nodes[id];
+            if (success) {
+                node.confidence_db += 10.0;
+                node.use_count++;
+                if (node.confidence_db > 30.0) node.is_known = true;
+            } else {
+                node.confidence_db -= 20.0;
+                node.is_known = false;
+            }
+        }
+    }
+
     void assert_fact(const std::string& fact) {
         MemoryNode node;
-        node.id = "assert_" + std::to_string(nodes.size());
+        node.id = "fact_" + std::to_string(nodes.size());
         node.content = fact;
         node.type = "semantic";
-        node.confidence_db = 10.0;
+        node.confidence_db = 20.0;
         node.use_count = 1;
+        node.is_known = false;
         node.decay_rate = 0.01;
         add_node(node);
     }
 
-    void consolidate_memories() {
-        std::cout << "[KnowledgeBase] Consolidating memories (Episodic -> Semantic)...\n";
-        int promoted = 0;
-        for (auto& [id, node] : nodes) {
-            if (node.type == "episodic" && node.use_count > 2 && node.confidence_db > 5.0) {
-                node.type = "semantic";
-                promoted++;
-            }
-        }
-        std::cout << "[KnowledgeBase] Promoted " << promoted << " memories to Semantic.\n";
-    }
-
     void train_from_dataset(const std::string& filepath) {
-        std::cout << "[KnowledgeBase] Extracting memories from " << filepath << "...\n";
         std::ifstream file(filepath);
-        if (!file.is_open()) {
-            std::cerr << "Failed to open " << filepath << "\n";
-            return;
-        }
-
+        if (!file.is_open()) return;
         std::string line;
-        int id_counter = 0;
-        
-        std::regex plan_regex("Plan: (.*)");
-        std::regex logic_regex("Deductive reasoning|All .* are");
-
         while (std::getline(file, line)) {
             size_t out_pos = line.find("\"output\": \"");
             if (out_pos != std::string::npos) {
                 std::string content = line.substr(out_pos + 11);
                 content = content.substr(0, content.find("\"}"));
-
-                MemoryNode node;
-                node.id = "mem_" + std::to_string(id_counter++);
-                node.content = content;
-                node.confidence_db = 10.0;
-                node.use_count = 1;
-                node.decay_rate = 0.01;
-
-                if (std::regex_search(content, plan_regex)) {
-                    node.type = "procedural";
-                } else if (std::regex_search(content, logic_regex)) {
-                    node.type = "semantic";
-                } else {
-                    node.type = "episodic";
-                }
-                
-                add_node(node);
+                assert_fact(content);
             }
         }
-        std::cout << "[KnowledgeBase] Loaded " << nodes.size() << " structured memory nodes.\n";
+    }
+    
+    bool has_fact(const std::string& fact) const {
+        for(const auto& [id, node] : nodes) {
+            if (node.content.find(fact) != std::string::npos) return true;
+        }
+        return false;
     }
 };
 

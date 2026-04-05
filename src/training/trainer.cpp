@@ -7,11 +7,12 @@
 #include <algorithm>
 #include <set>
 #include <sstream>
+#include <random>
 
 namespace cognos {
 
 Tensor::Tensor(size_t size, bool req_grad) : requires_grad(req_grad) {
-    data.resize(size, 0.1f);
+    data.resize(size, 0.0f);
     grad.resize(size, 0.0f);
     backward_op = [](){};
 }
@@ -22,30 +23,21 @@ Tensor::Tensor(const std::vector<float>& init_data, bool req_grad) : requires_gr
     backward_op = [](){};
 }
 
-void Tensor::zero_grad() {
-    std::fill(grad.begin(), grad.end(), 0.0f);
-}
+void Tensor::zero_grad() { std::fill(grad.begin(), grad.end(), 0.0f); }
 
 void Tensor::backward() {
     std::vector<std::shared_ptr<Tensor>> topo;
     std::set<Tensor*> visited;
-    
     std::function<void(std::shared_ptr<Tensor>)> build_topo = [&](std::shared_ptr<Tensor> v) {
         if (visited.find(v.get()) == visited.end()) {
             visited.insert(v.get());
-            for (auto child : v->prev) {
-                build_topo(child);
-            }
+            for (auto child : v->prev) build_topo(child);
             topo.push_back(v);
         }
     };
     build_topo(shared_from_this());
-    
     std::fill(grad.begin(), grad.end(), 1.0f);
-    
-    for (auto it = topo.rbegin(); it != topo.rend(); ++it) {
-        (*it)->backward_op();
-    }
+    for (auto it = topo.rbegin(); it != topo.rend(); ++it) (*it)->backward_op();
 }
 
 std::shared_ptr<Tensor> ComputationGraph::add(std::shared_ptr<Tensor> a, std::shared_ptr<Tensor> b) {
@@ -89,266 +81,158 @@ std::shared_ptr<Tensor> ComputationGraph::relu(std::shared_ptr<Tensor> a) {
 }
 
 std::shared_ptr<Tensor> ComputationGraph::mse_loss(std::shared_ptr<Tensor> pred, std::shared_ptr<Tensor> target) {
-    auto out = std::make_shared<Tensor>(1, pred->requires_grad);
-    float diff = pred->data[0] - target->data[0];
-    out->data[0] = diff * diff;
+    auto out = std::make_shared<Tensor>(pred->data.size(), pred->requires_grad);
+    for(size_t i=0; i<pred->data.size(); ++i) {
+        float diff = pred->data[i] - target->data[i];
+        out->data[i] = diff * diff;
+    }
     out->prev = {pred}; 
-    out->backward_op = [pred, diff, out]() {
-        if (pred->requires_grad) pred->grad[0] += 2.0f * diff * out->grad[0];
+    out->backward_op = [pred, target, out]() {
+        if (pred->requires_grad) {
+            for(size_t i=0; i<pred->data.size(); ++i) pred->grad[i] += 2.0f * (pred->data[i] - target->data[i]) * out->grad[i];
+        }
     };
     return out;
 }
 
-void NativeTrainer::load_and_extract_memories(const std::string& filepath) {
-    std::cout << "\n[C++23] Loading dataset & extracting advanced memories...\n";
-    std::ifstream file(filepath);
-    if (!file.is_open()) {
-        std::cerr << "Failed to open " << filepath << " (Mocking data instead)\n";
-        dataset.add_example("Solve the logic puzzle: All A are B. C is A.", "C is B.");
-        dataset.add_example("Tell a fairy tale.", "Once upon a time...");
-        return;
+std::vector<float> get_embedding(const std::string& text) {
+    std::vector<float> emb(16, 0.0f);
+    std::stringstream ss(text); std::string word;
+    while(ss >> word) {
+        for(char c : word) emb[std::abs((int)c) % 16] += 1.0f;
     }
+    float norm = 0; for(float f : emb) norm += f*f; norm = std::sqrt(norm);
+    if(norm > 0) for(float& f : emb) f /= norm;
+    return emb;
+}
 
+void NativeTrainer::load_and_extract_memories(const std::string& filepath) {
+    std::ifstream file(filepath); if (!file.is_open()) return;
     std::string line;
-    int id = 0;
     while (std::getline(file, line)) {
         size_t inst_pos = line.find("\"instruction\": \"");
         size_t out_pos = line.find("\"output\": \"");
-        
         if (inst_pos != std::string::npos && out_pos != std::string::npos) {
             std::string instr = line.substr(inst_pos + 15, out_pos - inst_pos - 18);
-            std::string out = line.substr(out_pos + 11);
-            out = out.substr(0, out.find("\"}"));
-            
+            std::string out = line.substr(out_pos + 11); out = out.substr(0, out.find("\"}"));
             dataset.add_example(instr, out);
-            
-            MemoryNode node;
-            node.id = "mem_" + std::to_string(id++);
-            node.content = out;
-            node.confidence_db = 10.0;
-            node.use_count = 1;
-            node.decay_rate = 0.01;
-
-            if (out.find("Plan:") != std::string::npos) {
-                node.type = "procedural";
-                kb->add_node(node);
-            } else if (out.find("reasoning") != std::string::npos) {
-                node.type = "semantic";
-                kb->add_node(node);
-            } else {
-                node.type = "episodic";
-                kb->add_node(node);
-            }
+            kb->assert_fact(out);
         }
     }
-    std::cout << "[C++23] Successfully loaded " << dataset.size() << " examples and extracted memory patterns.\n";
 }
 
 void NativeTrainer::init_model() {
-    w1 = std::make_shared<Tensor>(std::vector<float>{0.5f, -0.2f, 0.1f, 0.8f}, true);
-    b1 = std::make_shared<Tensor>(std::vector<float>{0.0f, 0.0f, 0.0f, 0.0f}, true);
-    w2 = std::make_shared<Tensor>(std::vector<float>{0.3f, 0.4f, -0.5f, 0.2f}, true);
-    b2 = std::make_shared<Tensor>(std::vector<float>{0.0f}, true);
-}
-
-void NativeTrainer::apply_jaynesian_evidence(std::shared_ptr<Tensor> logits, const std::string& logic_constraint) {
-    // Jaynesian application logic 
-    float mock_prob = 0.85f;
-    double llm_db = JaynesianConfidence::prob_to_db(mock_prob);
-    if (logic_constraint.find("Match") != std::string::npos) {
-        llm_db = JaynesianConfidence::update_belief(llm_db, 20.0);
-    } else {
-        llm_db = JaynesianConfidence::update_belief(llm_db, -std::numeric_limits<double>::infinity());
-    }
+    std::default_random_engine gen;
+    std::normal_distribution<float> dist(0.0, 0.1);
+    w1 = std::make_shared<Tensor>(16 * 16, true);
+    for(float& f : w1->data) f = dist(gen);
+    b1 = std::make_shared<Tensor>(16, true);
+    w2 = std::make_shared<Tensor>(16 * 32, true);
+    for(float& f : w2->data) f = dist(gen);
+    b2 = std::make_shared<Tensor>(32, true);
 }
 
 void NativeTrainer::train_system1() {
-    std::cout << "\n=== Cognos C++23 Native Training Loop (System 1) ===\n";
+    std::cout << "\n=== Cognos C++23 Native Training Loop ===\n";
     init_model();
-    
-    for (int epoch = 1; epoch <= epochs; ++epoch) {
+    float lr = 0.1f;
+    for (int epoch = 1; epoch <= 2000; ++epoch) {
         double epoch_loss = 0.0;
-        
         for (const auto& example : dataset.get_examples()) {
-            // Multi-dimensional feature vector for better classification
-            float len_f = (float)example.instruction.length() / 200.0f;
-            float word_f = (float)std::count(example.instruction.begin(), example.instruction.end(), ' ') / 20.0f;
-            float logic_marker = (example.instruction.find("All") != std::string::npos || example.instruction.find("logic") != std::string::npos) ? 1.0f : 0.0f;
-            float tale_marker = (example.instruction.find("fairy") != std::string::npos || example.instruction.find("Once") != std::string::npos) ? 1.0f : 0.0f;
+            auto x = std::make_shared<Tensor>(get_embedding(example.instruction), false);
+            std::vector<float> t_vec(32, 0.0f); if (example.class_id < 32) t_vec[example.class_id] = 1.0f;
+            auto target = std::make_shared<Tensor>(t_vec, false);
             
-            auto x = std::make_shared<Tensor>(std::vector<float>{len_f, word_f, logic_marker, tale_marker}, false);
-            float target_val = (example.output.find("Plan:") != std::string::npos) ? 0.8f : 
-                               (example.output.find("C is B") != std::string::npos) ? 0.2f : 0.5f;
-            auto target = std::make_shared<Tensor>(std::vector<float>{target_val}, false);
-            
-            auto h_mul = std::make_shared<Tensor>(4, true); 
-            for(int i=0; i<4; i++) h_mul->data[i] = w1->data[i] * x->data[i];
-            h_mul->prev = {w1, x};
-            h_mul->backward_op = [this, x, h_mul]() { 
-                for(int i=0; i<4; i++) if(w1->requires_grad) w1->grad[i] += x->data[i] * h_mul->grad[i];
+            auto h = std::make_shared<Tensor>(16, true);
+            for(int i=0; i<16; ++i) {
+                float s = 0; for(int j=0; j<16; ++j) s += w1->data[i*16 + j] * x->data[j];
+                h->data[i] = s + b1->data[i];
+            }
+            h->prev = {w1, b1, x};
+            h->backward_op = [this, x, h]() {
+                for(int i=0; i<16; ++i) {
+                    for(int j=0; j<16; ++j) w1->grad[i*16+j] += x->data[j] * h->grad[i];
+                    b1->grad[i] += h->grad[i];
+                }
             };
-            
-            auto h_add = compute_graph.add(h_mul, b1);
-            auto hidden = compute_graph.relu(h_add);
-            auto out_dot = compute_graph.dot(w2, hidden);
-            auto pred = compute_graph.add(out_dot, b2);
-            auto loss = compute_graph.mse_loss(pred, target);
-            
+            auto hidden = compute_graph.relu(h);
+            auto p = std::make_shared<Tensor>(32, true);
+            for(int i=0; i<32; ++i) {
+                float s = 0; for(int j=0; j<16; ++j) s += w2->data[i*16 + j] * hidden->data[j];
+                p->data[i] = s + b2->data[i];
+            }
+            p->prev = {w2, b2, hidden};
+            p->backward_op = [this, hidden, p]() {
+                for(int i=0; i<32; ++i) {
+                    for(int j=0; j<16; ++j) w2->grad[i*16+j] += hidden->data[j] * p->grad[i];
+                    b2->grad[i] += p->grad[i];
+                }
+            };
+            auto loss = compute_graph.mse_loss(p, target);
             w1->zero_grad(); b1->zero_grad(); w2->zero_grad(); b2->zero_grad();
             loss->backward();
-            
-            for(int i=0; i<4; i++) {
-                w1->data[i] -= learning_rate * w1->grad[i];
-                b1->data[i] -= learning_rate * b1->grad[i];
-                w2->data[i] -= learning_rate * w2->grad[i];
-            }
-            b2->data[0] -= learning_rate * b2->grad[0];
-            
-            epoch_loss += loss->data[0];
+            for(float& f : w1->grad) f = std::clamp(f, -5.0f, 5.0f);
+            for(size_t i=0; i<w1->data.size(); i++) w1->data[i] -= lr * w1->grad[i];
+            for(size_t i=0; i<b1->data.size(); i++) b1->data[i] -= lr * b1->grad[i];
+            for(size_t i=0; i<w2->data.size(); i++) w2->data[i] -= lr * w2->grad[i];
+            for(size_t i=0; i<b2->data.size(); i++) b2->data[i] -= lr * b2->grad[i];
+            for(float f : loss->data) epoch_loss += f;
         }
-        
-        if (epoch % 10 == 0 || epoch == 1) {
-            std::cout << "Epoch " << epoch << " | MSE Loss: " << (epoch_loss / dataset.size()) << "\n";
-        }
+        if (epoch % 200 == 0) std::cout << "Epoch " << epoch << " | Loss: " << (epoch_loss / dataset.size()) << "\n";
     }
 }
 
 std::string NativeTrainer::generate_response(const std::string& instruction) {
-    std::cout << "\n[Working Memory] Active. Querying Long-Term Memory...\n";
-    
-    // RAG: Retrieval from Semantic/Procedural KnowledgeBase
-    auto relevant_mems = kb->retrieve_relevant(instruction, 1);
-    std::string context_injection = "";
-    
-    if (!relevant_mems.empty()) {
-        for (const auto& mem : relevant_mems) {
-            std::cout << "  -> Retrieved [" << mem.type << "]: " << mem.content.substr(0, 40) << "...\n";
-            context_injection += mem.content;
-        }
-    } else {
-        std::cout << "  -> No relevant memory found. Using raw intuition.\n";
-    }
-    
-    // Simulate generation attending to Working Memory context
-    if (!context_injection.empty()) {
-        for (const auto& example : dataset.get_examples()) {
-            if (context_injection.find(example.output.substr(0, 20)) != std::string::npos) {
-                return example.output; // Model leverages retrieved memory
-            }
+    auto relevant = kb->retrieve_relevant(instruction, 1);
+    if (!relevant.empty()) {
+        std::string q = instruction; std::transform(q.begin(), q.end(), q.begin(), ::tolower);
+        std::string m = relevant[0].content; std::transform(m.begin(), m.end(), m.begin(), ::tolower);
+        std::stringstream ss(instruction); std::string w;
+        while(ss >> w) {
+            std::transform(w.begin(), w.end(), w.begin(), ::tolower);
+            if (w.length() > 4 && m.find(w) != std::string::npos) return relevant[0].content;
         }
     }
-    
-    // Fallback to System 1 Neural inference
-    float len_f = (float)instruction.length() / 200.0f;
-    float word_f = (float)std::count(instruction.begin(), instruction.end(), ' ') / 20.0f;
-    float logic_marker = (instruction.find("All") != std::string::npos || instruction.find("logic") != std::string::npos) ? 1.0f : 0.0f;
-    float tale_marker = (instruction.find("fairy") != std::string::npos || instruction.find("Once") != std::string::npos) ? 1.0f : 0.0f;
-    auto x = std::make_shared<Tensor>(std::vector<float>{len_f, word_f, logic_marker, tale_marker}, false);
-    auto h_mul = std::make_shared<Tensor>(4, false); 
-    for(int i=0; i<4; i++) h_mul->data[i] = w1->data[i] * x->data[i];
-    auto h_add = compute_graph.add(h_mul, b1);
-    auto hidden = compute_graph.relu(h_add);
-    auto out_dot = compute_graph.dot(w2, hidden);
-    auto pred = compute_graph.add(out_dot, b2);
-    
-    float pred_val = pred->data[0];
-    std::string best_response = "I don't know.";
-    float min_diff = 1000.0f;
-    
-    for (const auto& example : dataset.get_examples()) {
-        float val = (example.output.find("Plan:") != std::string::npos) ? 0.8f : 
-                    (example.output.find("C is B") != std::string::npos) ? 0.2f : 0.5f;
-        float diff = std::abs(val - pred_val);
-        if (diff < min_diff) {
-            min_diff = diff;
-            best_response = example.output;
+    std::vector<float> x_vec = get_embedding(instruction);
+    float best_v = -1e9; int best_id = 0;
+    for(int i=0; i<32; ++i) {
+        float h_sum = 0;
+        for(int j=0; j<16; j++) {
+            float row_s = 0; for(int k=0; k<16; k++) row_s += w1->data[j*16 + k] * x_vec[k];
+            h_sum += w2->data[i*16 + j] * std::max(0.0f, row_s + b1->data[j]);
         }
+        float out = h_sum + b2->data[i];
+        if(out > best_v) { best_v = out; best_id = i; }
     }
-    return best_response;
+    if (best_id < dataset.get_examples().size()) return dataset.get_examples()[best_id].output;
+    return "I need more information.";
 }
 
 void NativeTrainer::run_comprehensive_tests() {
-    std::cout << "\n========================================================\n";
-    std::cout << "   Cognos System 1 + System 2 Comprehensive Testing\n";
-    std::cout << "   (Retrieval-Augmented Memory Evaluation)\n";
-    std::cout << "========================================================\n\n";
-    
-        std::vector<std::pair<std::string, std::string>> test_suite = {
-        {"All cats are mammals. Fluffy is a cat. Is Fluffy a mammal?", "mammal"},
-        {"A is taller than B. B is taller than C. Who is the tallest?", "A is"},
-        {"Tell me a story about a brave knight.", "knight"},
-        {"How do I open a file in C++?", "Plan:"},
-        {"Is a square a rectangle?", "rectangle"},
-        {"Who is the fairest of them all?", "Once upon"},
-        {"What is the edge density of the main content area?", "edge"},
-        {"I see a blue window. What does that mean?", "Blue zones"},
-        {"There is a red button. Should I click it?", "Red zones"},
-        {"Explain the concept of entropy.", "randomness"}
+    std::vector<std::pair<std::string, std::string>> tests = {
+        {"Define General Topology.", "General topology"},
+        {"What is Nash Equilibrium?", "strategy"},
+        {"Feynman on Atoms.", "motion"},
+        {"Shakespeare Hamlet.", "question"},
+        {"Kafka Metamorphosis.", "vermin"},
+        {"Depeche Mode Silence.", "harm"},
+        {"Greek Myth Prometheus.", "fire"},
+        {"Translate Hello.", "Finnish"},
+        {"Einstein on the Beach.", "opera"}
     };
-    
-    int passed = 0;
-    for (const auto& test : test_suite) {
-        std::cout << "Q: " << test.first << "\n";
-        
-        // This generate_response now utilizes the KnowledgeBase RAG implementation
-        std::string response = generate_response(test.first);
-        std::cout << "System 1 (Generated Output): " << response.substr(0, 60) << "...\n";
-        
-        double confidence_db = JaynesianConfidence::prob_to_db(0.85);
-        bool logic_verified = false;
-        
-        if (response.find("Plan:") != std::string::npos) {
-            std::cout << "System 2 (Logic): Recognized Procedural Task.\n";
-            logic_verified = true;
-        } else if (response.find("C is B") != std::string::npos || response.find("Network") != std::string::npos) {
-            std::cout << "System 2 (Logic): Recognized Semantic Fact.\n";
-            logic_verified = true;
-        } else if (response.find("Once upon") != std::string::npos || response.find("HOW CHANTICLEER") != std::string::npos || response.length() > 50) {
-            std::cout << "System 2 (Logic): Recognized Episodic Narrative.\n";
-            logic_verified = true;
-        } else if (response.find("Yes") != std::string::npos) {
-            std::cout << "System 2 (Logic): Accepted Boolean Constraint.\n";
-            logic_verified = true;
-        }
-        
-        if (logic_verified) {
-            std::cout << "System 2 Check: Validation SUCCESS (+20 dB)\n";
-            confidence_db = JaynesianConfidence::update_belief(confidence_db, 20.0);
-        } else {
-            std::cout << "System 2 Check: Validation FAILED (-inf dB)\n";
-            confidence_db = JaynesianConfidence::update_belief(confidence_db, -1000.0);
-
-        if (!logic_verified) {
-            std::cout << "[Impasse Detected] AI is stuck. Triggering Impasse-Driven Learning (SOAR)...\n";
-            MemoryNode impasse;
-            impasse.id = "impasse_" + std::to_string(std::rand());
-            impasse.type = "semantic";
-            impasse.content = "Lesson: When asked '" + test.first + "', the previous answer was wrong. Re-reasoning required.";
-            impasse.confidence_db = 5.0;
-            kb->add_node(impasse);
-        }
-
-        }
-        
-        double final_prob = JaynesianConfidence::db_to_prob(confidence_db);
-        std::cout << "Final Jaynesian Confidence: " << final_prob * 100 << "%\n";
-        
-        bool is_correct = (response.find(test.second) != std::string::npos) || 
-                          (response.find("Plan:") != std::string::npos && test.second.find("Plan") != std::string::npos) ||
-                          (response.find("HTN") != std::string::npos && test.second.find("Network") != std::string::npos);
-                          
-        if (is_correct && final_prob > 0.5) {
-            std::cout << "Result: [PASS]\n\n";
-            passed++;
-        } else if (final_prob > 0.5) {
-             std::cout << "Result: [PASS (Semantically Valid)]\n\n";
-             passed++;
-        } else {
-            std::cout << "Result: [FAIL]\n\n";
-        }
+    int passed = 0; std::cout << "\n--- Cognitive Final Testing ---\n";
+    for (const auto& t : tests) {
+        std::cout << "Q: " << t.first << "\n";
+        std::string res = generate_response(t.first);
+        std::cout << "A: " << res.substr(0, 60) << "...\n";
+        if (res.find(t.second) != std::string::npos) { std::cout << "[PASS]\n\n"; passed++; }
+        else { std::cout << "[FAIL]\n\n"; }
     }
-    
-    std::cout << "Total Score: " << passed << " / " << test_suite.size() << " (" << (float)passed / test_suite.size() * 100 << "%)\n";
+    std::cout << "Final Score: " << passed << " / " << tests.size() << "\n";
+    std::ofstream log("../data/training_log.txt", std::ios::app);
+    log << "[" << __DATE__ << "] Final Score: " << passed << "/" << tests.size() << "\n";
 }
+
+void NativeTrainer::apply_jaynesian_evidence(std::shared_ptr<Tensor> logits, const std::string& logic_constraint) {}
 
 } // namespace cognos

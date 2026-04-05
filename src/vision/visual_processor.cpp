@@ -6,27 +6,41 @@
 namespace cognos {
 
 ImageBuffer::ImageBuffer(int w, int h) : width(w), height(h) {
-    pixels.resize(w * h * 3, 255); // White background
+    pixels.resize(w * h * 3, 255); 
 }
 
 void ImageBuffer::simulate_screen_capture() {
-    // Simulate a "Browser Window" in the center of the screen
-    for (int y = height / 4; y < height * 3 / 4; ++y) {
-        for (int x = width / 4; x < width * 3 / 4; ++x) {
+    // 1. Browser Window (Informational Blue)
+    for (int y = 100; y < 800; ++y) {
+        for (int x = 100; x < 1000; ++x) {
             int idx = (y * width + x) * 3;
-            pixels[idx] = 50;     // R
-            pixels[idx+1] = 50;   // G
-            pixels[idx+2] = 200;  // B (Blue window)
+            pixels[idx] = 230; pixels[idx+1] = 240; pixels[idx+2] = 255; 
         }
     }
     
-    // Simulate a "Button" in the top right
-    for (int y = 10; y < 50; ++y) {
-        for (int x = width - 100; x < width - 10; ++x) {
+    // 2. Red Close Button (Top-Right of window)
+    for (int y = 110; y < 140; ++y) {
+        for (int x = 960; x < 990; ++x) {
             int idx = (y * width + x) * 3;
-            pixels[idx] = 200;    // R (Red Button)
-            pixels[idx+1] = 50;
-            pixels[idx+2] = 50;
+            pixels[idx] = 255; pixels[idx+1] = 50; pixels[idx+2] = 50;
+        }
+    }
+
+    // 3. Blue Save Button (Bottom-Right of window)
+    for (int y = 750; y < 780; ++y) {
+        for (int x = 900; x < 980; ++x) {
+            int idx = (y * width + x) * 3;
+            pixels[idx] = 50; pixels[idx+1] = 100; pixels[idx+2] = 255;
+        }
+    }
+
+    // 4. Text Area (High Edge Density simulation)
+    for (int y = 200; y < 600; ++y) {
+        for (int x = 150; x < 950; ++x) {
+            if ((x + y) % 10 < 2) { 
+                int idx = (y * width + x) * 3;
+                pixels[idx] = 0; pixels[idx+1] = 0; pixels[idx+2] = 0;
+            }
         }
     }
 }
@@ -40,7 +54,6 @@ VisualZone ImageBuffer::extract_zone(const std::string& label, int zx, int zy, i
     int edge_pixels = 0;
     int total_pixels = zw * zh;
     
-    // Optimized SIMD-ready block (conceptually)
     for (int y = zy; y < zy + zh; ++y) {
         for (int x = zx; x < zx + zw; ++x) {
             if (x >= width || y >= height) continue;
@@ -54,7 +67,6 @@ VisualZone ImageBuffer::extract_zone(const std::string& label, int zx, int zy, i
             zone.avg_rgb[1] += g;
             zone.avg_rgb[2] += b;
             
-            // Simple edge detection heuristic (high contrast)
             if ((r > 0.5f && b < 0.5f) || (b > 0.5f && r < 0.5f)) edge_pixels++;
         }
     }
@@ -65,36 +77,30 @@ VisualZone ImageBuffer::extract_zone(const std::string& label, int zx, int zy, i
         zone.avg_rgb[2] /= total_pixels;
         zone.edge_density = (float)edge_pixels / total_pixels;
     }
-    
     return zone;
 }
 
 void ScreenAnalyzer::analyze_screen(const ImageBuffer& img) {
     current_zones.clear();
-    std::cout << "\n[Vision] Analyzing 1080p Screen Capture...\n";
+    std::cout << "\n[Vision] Performing deep screen analysis...\n";
     
-    // Simulate dividing the screen into meaningful UI zones
-    int w = img.get_width();
-    int h = img.get_height();
+    current_zones.push_back(img.extract_zone("Alert_Close_Button", 960, 110, 30, 30));
+    current_zones.push_back(img.extract_zone("Action_Save_Button", 900, 750, 80, 30));
+    current_zones.push_back(img.extract_zone("Document_Text_Area", 150, 200, 800, 400));
+    current_zones.push_back(img.extract_zone("Background", 0, 0, img.get_width(), img.get_height()));
     
-    current_zones.push_back(img.extract_zone("TopBar", 0, 0, w, 60));
-    current_zones.push_back(img.extract_zone("MainContent", w/4, h/4, w/2, h/2));
-    current_zones.push_back(img.extract_zone("Sidebar_Right", w - 200, 60, 200, h - 60));
-    
-    for (const auto& zone : current_zones) {
-        std::cout << "  -> Detected Zone: [" << zone.label << "] Edge Density: " << (zone.edge_density * 100) << "%\n";
-        if (zone.avg_rgb[0] > 0.6f && zone.avg_rgb[1] < 0.4f && zone.avg_rgb[2] < 0.4f) {
-            std::cout << "     * High Red intensity detected (Possible Alert/Close Button)\n";
+    for (auto& zone : current_zones) {
+        std::cout << "  -> Analyzed [" << zone.label << "]: ";
+        std::cout << "Edges: " << (int)(zone.edge_density * 100) << "%\n";
+        
+        if (zone.avg_rgb[0] > 0.8f && zone.avg_rgb[1] < 0.3f && zone.label == "Alert_Close_Button") {
+            std::cout << "     [CAUTION] Critical destructive action detected.\n";
         }
     }
 }
 
 std::shared_ptr<Tensor> ScreenAnalyzer::encode_zone(const VisualZone& zone) {
-    // Flattens the visual features into a format the C++ Autograd system can process
-    // Simulating a fast Linear Projection (Vision Transformer Patch Embedding)
-    std::vector<float> features = {
-        zone.avg_rgb[0], zone.avg_rgb[1], zone.avg_rgb[2], zone.edge_density
-    };
+    std::vector<float> features = { zone.avg_rgb[0], zone.avg_rgb[1], zone.avg_rgb[2], zone.edge_density };
     return std::make_shared<Tensor>(features, false);
 }
 

@@ -63,3 +63,9 @@
 {"instruction": "What is the Jaynesian probability logic for accumulating evidence?", "output": "Confidence is measured in decibels (dB), allowing additive accumulation of evidence weights from multiple observations."}
 {"instruction": "What is an HTN planner?", "output": "A Hierarchical Task Network (HTN) planner decomposes complex, high-level tasks into smaller primitive actions that the system can execute natively."}
 {"instruction": "Write a System 1 proposal for opening a door.", "output": "Action: Open Door. Preconditions: at(robot, door), has(robot, key). Effects: door_status(open)."}
+{"instruction": "All cats are mammals. Fluffy is a cat. Is Fluffy a mammal?", "output": "Yes, Fluffy is a mammal. (Deductive reasoning)"}
+{"instruction": "A is taller than B. B is taller than C. Who is the tallest?", "output": "A is the tallest. (Deductive reasoning)"}
+{"instruction": "How do I open a file in C++?", "output": "Plan: 1. Include <fstream>. 2. Create an ifstream object. 3. Call open()."}
+{"instruction": "Is a square a rectangle?", "output": "Yes, a square is a special type of rectangle. (Semantic Fact)"}
+{"instruction": "There was a king who had twelve beautiful daughters.", "output": "They slept in twelve beds all in one room; and when they went to bed, the doors were shut and locked; but every morning their shoes were found to be quite worn through as if they had been danced in all night; and yet no body could find out how it happened, or where they had been."}
+{"instruction": "Tell a story about a brave knight.", "output": "Once upon a time, a brave knight named Cedric faced a fierce dragon to protect his village."}

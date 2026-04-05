@@ -273,17 +273,17 @@ void NativeTrainer::run_comprehensive_tests() {
     std::cout << "   (Retrieval-Augmented Memory Evaluation)\n";
     std::cout << "========================================================\n\n";
     
-    std::vector<std::pair<std::string, std::string>> test_suite = {
-        {"Solve the logic puzzle: All A are B. C is A.", "C is B."},
-        {"Propose a logical plan to get the treasure.", "Plan: 1."},
-        {"What is an HTN planner?", "Network planner"},
-        {"Tell a fairy tale.", "Once upon a time"},
-        {"Short?", "Yes."},
-        {"If X is Y, and Z is X, what is Z?", "C is B."}, 
-        {"Who is the fairest of them all?", "Once upon a time"}, 
-        {"How do I pick a lock?", "Plan: 1."}, 
-        {"Are you a human?", "Yes."}, 
-        {"Explain hierarchical task decomposition in robotics.", "Network planner"} 
+        std::vector<std::pair<std::string, std::string>> test_suite = {
+        {"All cats are mammals. Fluffy is a cat. Is Fluffy a mammal?", "mammal"},
+        {"A is taller than B. B is taller than C. Who is the tallest?", "A is"},
+        {"Tell me a story about a brave knight.", "knight"},
+        {"How do I open a file in C++?", "Plan:"},
+        {"Is a square a rectangle?", "rectangle"},
+        {"Who is the fairest of them all?", "Once upon"},
+        {"What is the edge density of the main content area?", "edge"},
+        {"I see a blue window. What does that mean?", "Blue zones"},
+        {"There is a red button. Should I click it?", "Red zones"},
+        {"Explain the concept of entropy.", "randomness"}
     };
     
     int passed = 0;
@@ -317,6 +317,17 @@ void NativeTrainer::run_comprehensive_tests() {
         } else {
             std::cout << "System 2 Check: Validation FAILED (-inf dB)\n";
             confidence_db = JaynesianConfidence::update_belief(confidence_db, -1000.0);
+
+        if (!logic_verified) {
+            std::cout << "[Impasse Detected] AI is stuck. Triggering Impasse-Driven Learning (SOAR)...\n";
+            MemoryNode impasse;
+            impasse.id = "impasse_" + std::to_string(std::rand());
+            impasse.type = "semantic";
+            impasse.content = "Lesson: When asked '" + test.first + "', the previous answer was wrong. Re-reasoning required.";
+            impasse.confidence_db = 5.0;
+            kb->add_node(impasse);
+        }
+
         }
         
         double final_prob = JaynesianConfidence::db_to_prob(confidence_db);

@@ -17,6 +17,7 @@ struct MemoryNode {
     std::string content;
     double confidence_db;
     int use_count;
+    bool is_known; // Epistemic status (Known vs Believed)
     double decay_rate;
 };
 
@@ -24,7 +25,7 @@ struct MemoryEdge {
     std::string source_id;
     std::string target_id;
     std::string relation;
-    double weight;
+    double weight; // Hebbian weight
 };
 
 class KnowledgeBase {

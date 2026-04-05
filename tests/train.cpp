@@ -1,14 +1,27 @@
 #include "training/trainer.h"
 #include <iostream>
+#include <memory>
 
 using namespace cognos;
 
 int main() {
-    std::cout << "Starting Cognos Native C++23 LLM Trainer...\n\n";
+    std::cout << "========================================================\n";
+    std::cout << "   Cognos: Native C++23 Cognitive AI Engine\n";
+    std::cout << "   Training & Memory Extraction Protocol\n";
+    std::cout << "========================================================\n\n";
     
-    NativeTrainer trainer(2e-4, 3);
-    trainer.load_dataset();
+    // Initialize the centralized Knowledge Base
+    auto kb = std::make_shared<KnowledgeBase>();
+    
+    // Initialize Trainer
+    NativeTrainer trainer(kb, 2e-4, 50);
+    
+    // 1. Read dataset, extract structured memories (Procedural/Semantic/Episodic)
+    trainer.load_and_extract_memories("../data/training_data.jsonl");
+    
+    // 2. Train the C++ Autograd Model on the text features
     trainer.train_system1();
     
     return 0;
 }
+

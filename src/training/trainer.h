@@ -6,6 +6,7 @@
 #include <functional>
 #include <expected>
 #include <span>
+#include "memory/knowledge_base.h"
 
 namespace cognos {
 
@@ -16,7 +17,6 @@ public:
     std::vector<float> grad;
     bool requires_grad;
     
-    // Autograd graph connections
     std::function<void()> backward_op;
     std::vector<std::shared_ptr<Tensor>> prev;
 
@@ -55,21 +55,24 @@ class NativeTrainer {
     double learning_rate;
     int epochs;
     ComputationGraph compute_graph;
+    std::shared_ptr<KnowledgeBase> kb;
 
-    // Model parameters (2-layer MLP)
+    // Model parameters
     std::shared_ptr<Tensor> w1;
     std::shared_ptr<Tensor> b1;
     std::shared_ptr<Tensor> w2;
     std::shared_ptr<Tensor> b2;
 
 public:
-    NativeTrainer(double lr = 0.05, int epochs = 50) 
-        : learning_rate(lr), epochs(epochs) {}
+    NativeTrainer(std::shared_ptr<KnowledgeBase> kb_ptr, double lr = 0.05, int epochs = 50) 
+        : kb(kb_ptr), learning_rate(lr), epochs(epochs) {}
 
-    void load_dataset();
+    void load_and_extract_memories(const std::string& filepath);
     void init_model();
     void train_system1();
+    
+    // Jaynesian application
+    void apply_jaynesian_evidence(std::shared_ptr<Tensor> logits, const std::string& logic_constraint);
 };
 
 } // namespace cognos
-

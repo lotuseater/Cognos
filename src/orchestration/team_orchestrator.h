@@ -9,7 +9,7 @@ namespace cognos {
 
 class PlannerAgent : public Agent {
 public:
-    PlannerAgent(std::shared_ptr<KnowledgeBase> kb) : Agent("Erasmus (Planner)", kb) {}
+    PlannerAgent(std::shared_ptr<KnowledgeBase> kb) : Agent("Subconscious Planner", kb) {}
     std::string process(const std::string& input) override;
 };
 
@@ -17,13 +17,13 @@ class ValidatorAgent : public Agent {
     LogicSolverBridge* solver;
 public:
     ValidatorAgent(std::shared_ptr<KnowledgeBase> kb, LogicSolverBridge* solver) 
-        : Agent("Fenrus (Validator)", kb), solver(solver) {}
+        : Agent("Subconscious Validator", kb), solver(solver) {}
     std::string process(const std::string& input) override;
 };
 
 class WorkerAgent : public Agent {
 public:
-    WorkerAgent(std::shared_ptr<KnowledgeBase> kb) : Agent("Worker (Executor)", kb) {}
+    WorkerAgent(std::shared_ptr<KnowledgeBase> kb) : Agent("Subconscious Executor", kb) {}
     std::string process(const std::string& input) override;
 };
 
@@ -37,7 +37,7 @@ class TeamOrchestrator {
 
 public:
     TeamOrchestrator();
-    void run_mission(const std::string& objective);
+    std::string run_mission_silent(const std::string& objective);
 };
 
 } // namespace cognos

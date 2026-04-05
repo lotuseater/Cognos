@@ -38,21 +38,16 @@ TeamOrchestrator::TeamOrchestrator() :
     worker = std::make_unique<WorkerAgent>(kb);
 }
 
-void TeamOrchestrator::run_mission(const std::string& objective) {
-    std::cout << "\n=== Starting Native C++ Team Mission ===\n";
-    std::cout << "Objective: " << objective << "\n\n";
-
+std::string TeamOrchestrator::run_mission_silent(const std::string& objective) {
+    std::cout << "\n=== Starting Internal Subconscious Mission ===\n";
     std::string plan = planner->process(objective);
     std::string validation_result = validator->process(plan);
 
     if (validation_result == "APPROVED_PLAN") {
-        std::string execution_result = worker->process(plan);
-        std::cout << "\nMission Status: " << execution_result << "\n";
+        return worker->process(plan);
     } else {
-        std::cout << "\nMission aborted during validation.\n";
+        return "VALIDATION_FAILED";
     }
-    
-    std::cout << "=== Mission Complete ===\n";
 }
 
 } // namespace cognos

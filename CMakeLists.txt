@@ -11,6 +11,7 @@ add_library(CognosCore
     src/memory/knowledge_base.cpp
     src/llm_bridge/hybrid_evaluator.cpp
     src/orchestration/team_orchestrator.cpp
+    src/orchestration/consciousness.cpp
 )
 target_include_directories(CognosCore PUBLIC src)
 

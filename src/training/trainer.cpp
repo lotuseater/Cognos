@@ -170,11 +170,16 @@ void NativeTrainer::train_system1() {
         double epoch_loss = 0.0;
         
         for (const auto& example : dataset.get_examples()) {
-            float input_feature = example.instruction.length() / 100.0f;
-            float target_feature = example.output.length() / 100.0f;
+            // Multi-dimensional feature vector for better classification
+            float len_f = (float)example.instruction.length() / 200.0f;
+            float word_f = (float)std::count(example.instruction.begin(), example.instruction.end(), ' ') / 20.0f;
+            float logic_marker = (example.instruction.find("All") != std::string::npos || example.instruction.find("logic") != std::string::npos) ? 1.0f : 0.0f;
+            float tale_marker = (example.instruction.find("fairy") != std::string::npos || example.instruction.find("Once") != std::string::npos) ? 1.0f : 0.0f;
             
-            auto x = std::make_shared<Tensor>(std::vector<float>{input_feature, input_feature, input_feature, input_feature}, false);
-            auto target = std::make_shared<Tensor>(std::vector<float>{target_feature}, false);
+            auto x = std::make_shared<Tensor>(std::vector<float>{len_f, word_f, logic_marker, tale_marker}, false);
+            float target_val = (example.output.find("Plan:") != std::string::npos) ? 0.8f : 
+                               (example.output.find("C is B") != std::string::npos) ? 0.2f : 0.5f;
+            auto target = std::make_shared<Tensor>(std::vector<float>{target_val}, false);
             
             auto h_mul = std::make_shared<Tensor>(4, true); 
             for(int i=0; i<4; i++) h_mul->data[i] = w1->data[i] * x->data[i];
@@ -234,8 +239,11 @@ std::string NativeTrainer::generate_response(const std::string& instruction) {
     }
     
     // Fallback to System 1 Neural inference
-    float input_feature = instruction.length() / 100.0f;
-    auto x = std::make_shared<Tensor>(std::vector<float>{input_feature, input_feature, input_feature, input_feature}, false);
+    float len_f = (float)instruction.length() / 200.0f;
+    float word_f = (float)std::count(instruction.begin(), instruction.end(), ' ') / 20.0f;
+    float logic_marker = (instruction.find("All") != std::string::npos || instruction.find("logic") != std::string::npos) ? 1.0f : 0.0f;
+    float tale_marker = (instruction.find("fairy") != std::string::npos || instruction.find("Once") != std::string::npos) ? 1.0f : 0.0f;
+    auto x = std::make_shared<Tensor>(std::vector<float>{len_f, word_f, logic_marker, tale_marker}, false);
     auto h_mul = std::make_shared<Tensor>(4, false); 
     for(int i=0; i<4; i++) h_mul->data[i] = w1->data[i] * x->data[i];
     auto h_add = compute_graph.add(h_mul, b1);
@@ -248,8 +256,9 @@ std::string NativeTrainer::generate_response(const std::string& instruction) {
     float min_diff = 1000.0f;
     
     for (const auto& example : dataset.get_examples()) {
-        float target_feature = example.output.length() / 100.0f;
-        float diff = std::abs(target_feature - pred_val);
+        float val = (example.output.find("Plan:") != std::string::npos) ? 0.8f : 
+                    (example.output.find("C is B") != std::string::npos) ? 0.2f : 0.5f;
+        float diff = std::abs(val - pred_val);
         if (diff < min_diff) {
             min_diff = diff;
             best_response = example.output;

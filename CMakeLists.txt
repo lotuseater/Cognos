@@ -34,4 +34,5 @@ target_link_libraries(CognosTrainer PRIVATE CognosTraining CognosCore)
 
 # Final Unified Executable (Interactive Terminal)
 add_executable(CognosTerminal src/main.cpp)
-target_link_libraries(CognosTerminal PRIVATE CognosCore)
+target_link_libraries(CognosTerminal PRIVATE CognosCore CognosTraining)
+

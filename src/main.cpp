@@ -97,7 +97,13 @@ int main() {
         std::cout << "\n" << response << "\n";
         
         // 3. Episodic Consolidation (Learning from the interaction)
-        kb->episodic.record_action("chat", {{"user", user_input}, {"ai", response}}, "success", true);
+        MemoryNode ep_node;
+        ep_node.id = "chat_ep_" + std::to_string(kb->retrieve_semantic().size());
+        ep_node.type = "episodic";
+        ep_node.content = "User: " + user_input + " | AI: " + response;
+        ep_node.confidence_db = 10.0;
+        ep_node.use_count = 1;
+        kb->add_node(ep_node);
     }
     
     std::cout << "[System] Shutting down Cognos...\n";

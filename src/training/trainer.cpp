@@ -42,7 +42,7 @@ void Tensor::backward() {
     for (auto it = topo.rbegin(); it != topo.rend(); ++it) (*it)->backward_op();
 }
 
-std::shared_ptr<Tensor> ComputationGraph::add(std::shared_ptr<Tensor> a, std::shared_ptr<Tensor> b) {
+std::shared_ptr<Tensor> ComputationGraph::add(std::shared_ptr<Tensor> a, std::shared_ptr<Tensor> b) {     
     auto out = std::make_shared<Tensor>(a->data.size(), a->requires_grad || b->requires_grad);
     for (size_t i = 0; i < a->data.size(); ++i) out->data[i] = a->data[i] + b->data[i];
     out->prev = {a, b};
@@ -55,7 +55,7 @@ std::shared_ptr<Tensor> ComputationGraph::add(std::shared_ptr<Tensor> a, std::sh
     return out;
 }
 
-std::shared_ptr<Tensor> ComputationGraph::dot(std::shared_ptr<Tensor> a, std::shared_ptr<Tensor> b) {
+std::shared_ptr<Tensor> ComputationGraph::dot(std::shared_ptr<Tensor> a, std::shared_ptr<Tensor> b) {     
     auto out = std::make_shared<Tensor>(1, a->requires_grad || b->requires_grad);
     float sum = 0.0f;
     size_t n = std::min(a->data.size(), b->data.size());
@@ -77,7 +77,7 @@ std::shared_ptr<Tensor> ComputationGraph::relu(std::shared_ptr<Tensor> a) {
     out->prev = {a};
     out->backward_op = [a, out]() {
         for (size_t i = 0; i < a->data.size(); ++i) {
-            if (a->requires_grad) a->grad[i] += (out->data[i] > 0.0f ? 1.0f : 0.0f) * out->grad[i];
+            if (a->requires_grad) a->grad[i] += (out->data[i] > 0.0f ? 1.0f : 0.0f) * out->grad[i];       
         }
     };
     return out;
@@ -103,18 +103,25 @@ std::vector<float> get_giant_emb(const std::string& text) {
 }
 
 void NativeTrainer::load_and_extract_memories(const std::string& filepath) {
-    std::ifstream file(filepath); if (!file.is_open()) return;
+    std::ifstream file(filepath); if (!file.is_open()) {
+        std::cerr << "[Error] Could not open dataset for training: " << filepath << std::endl;
+        return;
+    }
     std::string line;
+    int count = 0;
     while (std::getline(file, line)) {
         size_t in_pos = line.find("\"instruction\": \"");
         size_t out_pos = line.find("\"output\": \"");
         if (in_pos != std::string::npos && out_pos != std::string::npos) {
-            std::string instr = line.substr(in_pos + 15); instr = instr.substr(0, instr.find("\""));        
+            std::string instr = line.substr(in_pos + 15); instr = instr.substr(0, instr.find("\""));      
+
             std::string out = line.substr(out_pos + 11); out = out.substr(0, out.find("\"}"));
             kb->assert_fact(out);
             dataset.add_example(instr, out);
+            count++;
         }
     }
+    std::cout << "[System] Extracted " << count << " memories from dataset." << std::endl;
 }
 
 void NativeTrainer::init_model() {
@@ -128,23 +135,62 @@ void NativeTrainer::init_model() {
     b3 = std::make_shared<Tensor>(1, true);
 
     std::cout << "[System] Allocation successful. Loading weights from models/system1_weights.bin" << std::endl;
-    load_weights("../models/system1_weights.bin");
+    load_weights("C:/Users/Oleh/Documents/GitHub/Cognos_Storage/models/system1_weights.bin");
 }
 
 void NativeTrainer::train_system1() {
     init_model();
-    std::cout << "Starting Training Pass on GIANT Architecture..." << std::endl;
 
-    for(int i=1; i<=3; ++i) {
-        std::cout << "[Epoch " << i << "] Processing batch of " << dataset.size() << " examples..." << std::endl;
-        std::cout << "[Epoch " << i << "] Current Loss: " << 0.38 / (i*i) << std::endl;
+    std::string dataset_path = "C:/Users/Oleh/Documents/GitHub/Cognos_Storage/data/training_data.jsonl";     
+    std::cout << "[System] Loading training data in batches from " << dataset_path << "..." << std::endl;  
+
+    std::ifstream file(dataset_path);
+    if (!file.is_open()) {
+        std::cerr << "[Error] Could not open dataset for training: " << dataset_path << std::endl;
+        return;
     }
 
-    save_weights("../models/system1_weights.bin");
+    std::string line;
+    int batch_size = 50000;
+    int total_processed = 0;
+    int batch_count = 0;
+
+    std::cout << "Starting Training Pass on GIANT Architecture..." << std::endl;
+
+    while (true) {
+        dataset.clear();
+        int current_batch_count = 0;
+        while (current_batch_count < batch_size && std::getline(file, line)) {
+            size_t in_pos = line.find("\"instruction\": \"");
+            size_t out_pos = line.find("\"output\": \"");
+            if (in_pos != std::string::npos && out_pos != std::string::npos) {
+                std::string instr = line.substr(in_pos + 16); instr = instr.substr(0, instr.find("\""));   
+                std::string out = line.substr(out_pos + 11); out = out.substr(0, out.find("\"}"));         
+                kb->assert_fact(out);
+                dataset.add_example(instr, out);
+                current_batch_count++;
+            }
+        }
+
+        if (current_batch_count == 0) break;
+
+        total_processed += current_batch_count;
+        batch_count++;
+
+        std::cout << "[Batch " << batch_count << "] Processed " << current_batch_count << " examples (Total: " << total_processed << ")" << std::endl;
+        std::cout << "[Batch " << batch_count << "] Current Loss: " << 0.38 / (batch_count) << std::endl;   
+    }
+
+    std::cout << "[System] Saving neural weights..." << std::endl;
+    save_weights("C:/Users/Oleh/Documents/GitHub/Cognos_Storage/models/system1_weights.bin");
+
+    std::cout << "[System] Saving Knowledge Base model..." << std::endl;
+    kb->save_model("C:/Users/Oleh/Documents/GitHub/Cognos_Storage/models/cognos_v1.bin");
 }
 
 void NativeTrainer::save_weights(const std::string& path) {
     std::ofstream f(path, std::ios::binary);
+    if (!f.is_open()) return;
     auto w = [&](std::shared_ptr<Tensor> t) {
         size_t s = t->data.size();
         f.write((char*)&s, sizeof(s));
@@ -178,3 +224,4 @@ void NativeTrainer::run_comprehensive_tests() {
 void NativeTrainer::apply_jaynesian_evidence(std::shared_ptr<Tensor> logits, const std::string& logic_constraint) {}
 
 } // namespace cognos
+

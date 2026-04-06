@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <string>
 #include <vector>
 #include <iostream>
@@ -31,7 +31,7 @@ public:
     std::shared_ptr<Tensor> add(std::shared_ptr<Tensor> a, std::shared_ptr<Tensor> b);
     std::shared_ptr<Tensor> dot(std::shared_ptr<Tensor> a, std::shared_ptr<Tensor> b);
     std::shared_ptr<Tensor> relu(std::shared_ptr<Tensor> a);
-    std::shared_ptr<Tensor> mse_loss(std::shared_ptr<Tensor> pred, std::shared_ptr<Tensor> target);
+    std::shared_ptr<Tensor> mse_loss(std::shared_ptr<Tensor> pred, std::shared_ptr<Tensor> target);       
 };
 
 struct TrainingExample {
@@ -45,6 +45,7 @@ public:
     void add_example(const std::string& instr, const std::string& out) {
         examples.push_back({instr, out});
     }
+    void clear() { examples.clear(); }
     const std::vector<TrainingExample>& get_examples() const { return examples; }
     size_t size() const { return examples.size(); }
 };
@@ -75,7 +76,7 @@ public:
 
     std::string generate_response(const std::string& instruction);
     void run_comprehensive_tests();
-    void apply_jaynesian_evidence(std::shared_ptr<Tensor> logits, const std::string& logic_constraint);
+    void apply_jaynesian_evidence(std::shared_ptr<Tensor> logits, const std::string& logic_constraint);   
 };
 
 } // namespace cognos

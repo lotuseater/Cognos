@@ -9,9 +9,11 @@ def main():
     print("--- Cognos System 1 (LLM) Trainer ---")
     model_id = "gpt2" 
     
-    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    data_path = os.path.join(base_dir, "data", "training_data.jsonl")
-    output_dir = os.path.join(base_dir, "models", "system1_lora")
+    # Path setup relative to CogitoErgoSum/Cognos/scripts
+    base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    storage_dir = os.path.join(base_dir, "Cognos_Storage")
+    data_path = os.path.join(storage_dir, "data", "training_data.jsonl")
+    output_dir = os.path.join(storage_dir, "models", "system1_lora")
     os.makedirs(output_dir, exist_ok=True)
     
     print("Loading dataset...")

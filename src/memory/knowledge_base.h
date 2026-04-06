@@ -9,6 +9,7 @@
 #include <regex>
 #include <algorithm>
 #include <set>
+#include <cmath>
 
 namespace cognos {
 
@@ -54,7 +55,22 @@ private:
         return dot;
     }
 
-public:
+public:`n    void associate_visual_textual(const std::string& label, const std::string& description) {
+        std::string v_id = \"visual_\" + label;
+        std::string t_id = \"text_\" + label;
+        
+        MemoryNode v_node; v_id = v_id; v_node.content = \"visual_observation: \" + label; v_node.type = \"visual\";
+        v_node.embedding = compute_simple_embedding(label);
+        add_node(v_node);
+        
+        MemoryNode t_node; t_node.id = t_id; t_node.content = description; t_node.type = \"semantic\";
+        t_node.embedding = compute_simple_embedding(description);
+        add_node(t_node);
+        
+        MemoryEdge edge; edge.source_id = v_id; edge.target_id = t_id; edge.relation = \"represents\"; edge.weight = 1.0;
+        add_edge(edge);
+    }
+    void clear() { nodes.clear(); edges.clear(); }
     void add_node(const MemoryNode& node) { nodes[node.id] = node; }
     void add_edge(const MemoryEdge& edge) { edges.push_back(edge); }
 
@@ -70,39 +86,21 @@ public:
                 query_words.push_back(word);
             }
         }
-
-        if (query_words.empty()) {
-            // If only stop words, try a broader search or return nothing
-            for (const auto& w : {"cognos", "ai", "high-speed"}) query_words.push_back(w);
-        }
+        if (query_words.empty()) { for (const auto& w : {"cognos", "ai", "high-speed"}) query_words.push_back(w); }
 
         std::vector<float> query_emb = compute_simple_embedding(query);
         for (const auto& [id, node] : nodes) {
             float semantic_score = cosine_similarity(query_emb, node.embedding) * 100.0f;
-            
             int keyword_score = 0;
             std::string content_lower = node.content;
             std::transform(content_lower.begin(), content_lower.end(), content_lower.begin(), ::tolower);       
-            for (const auto& q_word : query_words) {
-                if (content_lower.find(q_word) != std::string::npos) {
-                    keyword_score += 30;
-                }
-            }
-
+            for (const auto& q_word : query_words) { if (content_lower.find(q_word) != std::string::npos) keyword_score += 30; }
             int total_score = (int)semantic_score + keyword_score;
-            if (total_score > 30) {
-                scored_nodes.push_back({total_score, node});
-            }
+            if (total_score > 30) scored_nodes.push_back({total_score, node});
         }
-
-        std::sort(scored_nodes.begin(), scored_nodes.end(), [](const auto& a, const auto& b) {
-            return a.first > b.first;
-        });
-
+        std::sort(scored_nodes.begin(), scored_nodes.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
         std::vector<MemoryNode> result;
-        for (int i = 0; i < std::min((int)scored_nodes.size(), limit); ++i) {
-            result.push_back(scored_nodes[i].second);
-        }
+        for (int i = 0; i < std::min((int)scored_nodes.size(), limit); ++i) result.push_back(scored_nodes[i].second);
         return result;
     }
 
@@ -126,19 +124,81 @@ public:
         while (std::getline(file, line)) {
             size_t out_pos = line.find("\"output\": \"");
             if (out_pos != std::string::npos) {
-                std::string content = line.substr(out_pos + 11);
-                content = content.substr(0, content.find("\"}"));
-                assert_fact(content);
+                std::string c = line.substr(out_pos + 11);
+                size_t end = c.find("\"}");
+                if (end != std::string::npos) assert_fact(c.substr(0, end));
             }
         }
     }
 
-    bool has_fact(const std::string& fact) const {
-        for(const auto& [id, node] : nodes) {
-            if (node.content.find(fact) != std::string::npos) return true;
+    void save_model(const std::string& filepath) const {
+        std::ofstream f(filepath, std::ios::binary);
+        if (!f.is_open()) return;
+        size_t node_count = nodes.size();
+        f.write((char*)&node_count, sizeof(node_count));
+        for (const auto& [id, node] : nodes) {
+            auto write_string = [&](const std::string& s) {
+                size_t len = s.length();
+                f.write((char*)&len, sizeof(len));
+                f.write(s.data(), len);
+            };
+            write_string(node.id);
+            write_string(node.type);
+            write_string(node.content);
+            size_t emb_size = node.embedding.size();
+            f.write((char*)&emb_size, sizeof(emb_size));
+            f.write((char*)node.embedding.data(), emb_size * sizeof(float));
+            f.write((char*)&node.confidence_db, sizeof(node.confidence_db));
+            f.write((char*)&node.use_count, sizeof(node.use_count));
+            f.write((char*)&node.is_known, sizeof(node.is_known));
+            f.write((char*)&node.decay_rate, sizeof(node.decay_rate));
         }
-        return false;
+        size_t edge_count = edges.size();
+        f.write((char*)&edge_count, sizeof(edge_count));
+        for (const auto& edge : edges) {
+            auto write_string = [&](const std::string& s) {
+                size_t len = s.length();
+                f.write((char*)&len, sizeof(len));
+                f.write(s.data(), len);
+            };
+            write_string(edge.source_id);
+            write_string(edge.target_id);
+            write_string(edge.relation);
+            f.write((char*)&edge.weight, sizeof(edge.weight));
+        }
+        f.close();
+    }
+
+    void load_model(const std::string& filepath) {
+        std::ifstream f(filepath, std::ios::binary);
+        if (!f.is_open()) return;
+        nodes.clear(); edges.clear();
+        size_t node_count;
+        if (!f.read((char*)&node_count, sizeof(node_count))) return;
+        for (size_t i = 0; i < node_count; ++i) {
+            auto read_string = [&]() {
+                size_t len;
+                f.read((char*)&len, sizeof(len));
+                std::string s(len, ' ');
+                f.read(&s[0], len);
+                return s;
+            };
+            MemoryNode node;
+            node.id = read_string();
+            node.type = read_string();
+            node.content = read_string();
+            size_t emb_size;
+            f.read((char*)&emb_size, sizeof(emb_size));
+            node.embedding.resize(emb_size);
+            f.read((char*)node.embedding.data(), emb_size * sizeof(float));
+            f.read((char*)&node.confidence_db, sizeof(node.confidence_db));
+            f.read((char*)&node.use_count, sizeof(node.use_count));
+            f.read((char*)&node.is_known, sizeof(node.is_known));
+            f.read((char*)&node.decay_rate, sizeof(node.decay_rate));
+            nodes[node.id] = node;
+        }
     }
 };
 
 } // namespace cognos
+

@@ -1,84 +1,75 @@
-﻿#pragma once
-#include <string>
-#include <vector>
-#include <iostream>
-#include <memory>
-#include <functional>
-#include <span>
-#include <map>
-#include <random>
-#include <regex>
+#pragma once
+
 #include "memory/knowledge_base.h"
+
+#include <filesystem>
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <vector>
 
 namespace cognos {
 
-class Tensor : public std::enable_shared_from_this<Tensor> {
+class Tensor {
 public:
     std::vector<float> data;
-    std::vector<float> grad;
-    bool requires_grad;
-    std::function<void()> backward_op;
-    std::vector<std::shared_ptr<Tensor>> prev;
-
-    Tensor(size_t size, bool requires_grad = false);
-    Tensor(const std::vector<float>& init_data, bool requires_grad = false);
-    void zero_grad();
-    void backward();
-};
-
-class ComputationGraph {
-public:
-    std::shared_ptr<Tensor> add(std::shared_ptr<Tensor> a, std::shared_ptr<Tensor> b);
-    std::shared_ptr<Tensor> dot(std::shared_ptr<Tensor> a, std::shared_ptr<Tensor> b);
-    std::shared_ptr<Tensor> relu(std::shared_ptr<Tensor> a);
-    std::shared_ptr<Tensor> mse_loss(std::shared_ptr<Tensor> pred, std::shared_ptr<Tensor> target);       
+    explicit Tensor(std::size_t size = 0, float fill = 0.0F);
+    explicit Tensor(std::vector<float> values);
 };
 
 struct TrainingExample {
     std::string instruction;
     std::string output;
-    std::vector<float> visual_features; // Added support for raw features
+    std::vector<float> visual_features;
 };
 
 class Dataset {
-    std::vector<TrainingExample> examples;
 public:
-    void add_example(const std::string& instr, const std::string& out, const std::vector<float>& features = {}) {
-        examples.push_back({instr, out, features});
-    }
-    void clear() { examples.clear(); }
-    const std::vector<TrainingExample>& get_examples() const { return examples; }
-    size_t size() const { return examples.size(); }
+    void add_example(const TrainingExample& example);
+    void clear();
+    [[nodiscard]] const std::vector<TrainingExample>& get_examples() const;
+    [[nodiscard]] std::size_t size() const;
+
+private:
+    std::vector<TrainingExample> examples_;
 };
 
 class NativeTrainer {
-    Dataset dataset;
-    double learning_rate;
-    int epochs;
-    ComputationGraph compute_graph;
-    std::shared_ptr<KnowledgeBase> kb;
-
-    std::shared_ptr<Tensor> w1;
-    std::shared_ptr<Tensor> b1;
-    std::shared_ptr<Tensor> w2;
-    std::shared_ptr<Tensor> b2;
-    std::shared_ptr<Tensor> w3;
-    std::shared_ptr<Tensor> b3;
-    std::shared_ptr<Tensor> w_vision; // Dedicated vision projection matrix
-
 public:
-    NativeTrainer(std::shared_ptr<KnowledgeBase> kb_ptr, double lr = 0.01, int epochs = 1)
-        : kb(kb_ptr), learning_rate(lr), epochs(epochs) {}
+    explicit NativeTrainer(std::shared_ptr<KnowledgeBase> kb_ptr,
+                           double lr = 0.01,
+                           int epochs = 1);
 
-    void load_and_extract_memories(const std::string& filepath);
+    bool load_and_extract_memories(const std::filesystem::path& filepath,
+                                   std::size_t max_examples = 0);
     void init_model();
-    void train_system1();
-    void save_weights(const std::string& path);
-    bool load_weights(const std::string& path);
+    bool train_system1(std::size_t max_examples = 0);
+    bool save_weights(const std::filesystem::path& path) const;
+    bool load_weights(const std::filesystem::path& path);
 
-    std::string generate_response(const std::string& instruction);
-    void run_comprehensive_tests();
-    void apply_jaynesian_evidence(std::shared_ptr<Tensor> logits, const std::string& logic_constraint);   
+    [[nodiscard]] std::string generate_response(const std::string& instruction) const;
+    void run_comprehensive_tests() const;
+    void apply_jaynesian_evidence(Tensor& logits, const std::string& logic_constraint) const;
+
+    [[nodiscard]] std::size_t training_example_count() const;
+    [[nodiscard]] std::size_t visual_example_count() const;
+    [[nodiscard]] double average_output_length() const;
+
+private:
+    Dataset dataset_;
+    double learning_rate_;
+    int epochs_;
+    std::shared_ptr<KnowledgeBase> kb_;
+    std::size_t trained_examples_ = 0;
+    std::size_t visual_examples_ = 0;
+    double average_output_length_ = 0.0;
+    std::unordered_map<std::string, std::size_t> response_token_histogram_;
+
+    static std::vector<float> extract_visual_features(const std::string& instruction);
+    static bool extract_json_string_field(const std::string& line,
+                                          const std::string& key,
+                                          std::string& value);
+    static std::vector<std::string> tokenize(const std::string& text);
 };
 
 } // namespace cognos

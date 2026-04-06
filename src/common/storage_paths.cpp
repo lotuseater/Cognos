@@ -1,0 +1,85 @@
+#include "common/storage_paths.h"
+
+#include <cstdlib>
+#include <sstream>
+
+namespace cognos {
+namespace fs = std::filesystem;
+
+namespace {
+
+fs::path find_repo_root(fs::path current) {
+    current = fs::absolute(current);
+    if (fs::is_regular_file(current)) {
+        current = current.parent_path();
+    }
+
+    while (!current.empty()) {
+        if (fs::exists(current / "src") && fs::exists(current / "tests")) {
+            return current;
+        }
+        const fs::path parent = current.parent_path();
+        if (parent == current) {
+            break;
+        }
+        current = parent;
+    }
+    return fs::current_path();
+}
+
+fs::path env_path(const char* name) {
+    if (const char* value = std::getenv(name)) {
+        if (*value != '\0') {
+            return fs::path(value);
+        }
+    }
+    return {};
+}
+
+} // namespace
+
+fs::path StorageLayout::training_data_path() const {
+    return data_dir / "training_data.jsonl";
+}
+
+fs::path StorageLayout::model_path() const {
+    return models_dir / "cognos_v1.bin";
+}
+
+fs::path StorageLayout::weights_path() const {
+    return models_dir / "system1_weights.bin";
+}
+
+void StorageLayout::ensure_directories() const {
+    std::error_code ec;
+    fs::create_directories(data_dir, ec);
+    fs::create_directories(models_dir, ec);
+}
+
+StorageLayout discover_storage_layout(const fs::path& start) {
+    const fs::path repo_override = env_path("COGNOS_REPO_ROOT");
+    const fs::path repo_root = repo_override.empty() ? find_repo_root(start) : fs::absolute(repo_override);
+
+    const fs::path storage_override = env_path("COGNOS_STORAGE_ROOT");
+    const fs::path storage_root = storage_override.empty()
+        ? repo_root.parent_path() / "Cognos_Storage"
+        : fs::absolute(storage_override);
+
+    return {
+        repo_root,
+        storage_root,
+        storage_root / "data",
+        storage_root / "models"
+    };
+}
+
+std::string storage_summary(const StorageLayout& layout) {
+    std::ostringstream oss;
+    oss << "repo=" << layout.repo_root.string()
+        << ", storage=" << layout.storage_root.string()
+        << ", data=" << layout.training_data_path().string()
+        << ", model=" << layout.model_path().string();
+    return oss.str();
+}
+
+} // namespace cognos

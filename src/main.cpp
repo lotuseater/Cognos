@@ -1,78 +1,123 @@
-#include "orchestration/consciousness.h"
-#include "vision/visual_processor.h"
+#include "common/storage_paths.h"
 #include "memory/knowledge_base.h"
 #include "training/trainer.h"
-#include <iostream>
-#include <string>
-#include <memory>
-#include <filesystem>
+#include "vision/visual_processor.h"
 
-using namespace cognos;
+#include <algorithm>
+#include <filesystem>
+#include <iostream>
+#include <memory>
+#include <string>
+
+namespace {
+
+std::string lowercase(std::string value) {
+    std::transform(value.begin(), value.end(), value.begin(), [](unsigned char ch) {
+        return static_cast<char>(std::tolower(ch));
+    });
+    return value;
+}
+
+void seed_core_facts(const std::shared_ptr<cognos::KnowledgeBase>& kb) {
+    kb->assert_fact("You are Cognos, a native C++23 neuro-symbolic assistant.");
+    kb->assert_fact("To click a button, move the mouse to the button coordinates and issue a click event.");
+    kb->assert_fact("Red zones usually indicate alerts or destructive actions.");
+    kb->assert_fact("Blue zones often indicate informational or primary actions.");
+}
+
+void print_help() {
+    std::cout << "Commands: help, train, look, stats, quit\n";
+}
+
+} // namespace
 
 int main() {
+    using namespace cognos;
+
     std::cout << "=======================================================\n";
-    std::cout << "     Cognos v1.0 - Interactive Cognitive AI Terminal     \n";
+    std::cout << "     Cognos v2.0 - Native C++ Cognitive Terminal       \n";
     std::cout << "=======================================================\n\n";
 
+    const StorageLayout layout = discover_storage_layout();
+    layout.ensure_directories();
+
+    std::cout << "[System] " << storage_summary(layout) << '\n';
+
     auto kb = std::make_shared<KnowledgeBase>();
+    seed_core_facts(kb);
 
-    std::string model_path = "C:/Users/Oleh/Documents/GitHub/Cognos_Storage/models/cognos_v1.bin";
-    if (std::filesystem::exists(model_path)) {
-        kb->load_model(model_path);
-    } else {
-        kb->train_from_dataset("C:/Users/Oleh/Documents/GitHub/Cognos_Storage/data/training_data.jsonl");
-    }
-
-    NativeTrainer engine(kb);
+    NativeTrainer engine(kb, 0.01, 1);
     engine.init_model();
 
+    if (std::filesystem::exists(layout.model_path())) {
+        if (kb->load_model(layout.model_path())) {
+            std::cout << "[System] Loaded knowledge base from " << layout.model_path() << '\n';
+            seed_core_facts(kb);
+        }
+    } else if (std::filesystem::exists(layout.training_data_path())) {
+        std::cout << "[System] No saved model found. Bootstrapping from dataset.\n";
+        engine.train_system1();
+        seed_core_facts(kb);
+    } else {
+        std::cout << "[System] No dataset found yet. I can still answer from built-in facts.\n";
+    }
+
     ScreenAnalyzer vision;
-
-    kb->assert_fact("semantic: You are Cognos, a high-speed C++23 neuro-symbolic AI.");
-    kb->assert_fact("procedural: To click a button, move the mouse to its X, Y coordinates and send a click event.");
-    kb->assert_fact("semantic: Red zones usually indicate alerts or destructive actions (close, delete).");
-    kb->assert_fact("semantic: Blue zones are often informational or primary actions.");
-
-
-    std::cout << "[System] Knowledge Base Initialized with core rules and training data.\n";
+    print_help();
 
     std::string user_input;
     while (true) {
         std::cout << "\nCognos> ";
-        if (!std::getline(std::cin, user_input) || user_input == "exit" || user_input == "quit") break;   
-        if (user_input.empty()) continue;
+        if (!std::getline(std::cin, user_input)) {
+            break;
+        }
 
-        if (user_input == "look") {
-            std::cout << "[System] Capturing screen...\n";
+        const std::string command = lowercase(user_input);
+        if (command == "quit" || command == "exit") {
+            break;
+        }
+        if (command.empty()) {
+            continue;
+        }
+        if (command == "help") {
+            print_help();
+            continue;
+        }
+        if (command == "train") {
+            engine.train_system1();
+            continue;
+        }
+        if (command == "stats") {
+            std::cout << "[Stats] nodes=" << kb->node_count()
+                      << ", edges=" << kb->edge_count()
+                      << ", trained_examples=" << engine.training_example_count()
+                      << ", visual_examples=" << engine.visual_example_count()
+                      << ", avg_output_length=" << engine.average_output_length() << '\n';
+            continue;
+        }
+        if (command == "look") {
             ImageBuffer screen(1920, 1080);
             screen.simulate_screen_capture();
             vision.analyze_screen(screen);
-            int detected_elements = 0;
+
+            int committed = 0;
             for (const auto& zone : vision.get_zones()) {
-                if (zone.edge_density > 0.05f) {
-                    std::string observation = "visual_observation: Detected [" + zone.label + "] at (" + std::to_string(zone.x) + "," + std::to_string(zone.y) + ").";
-                    kb->assert_fact(observation);
-                    detected_elements++;
+                if (zone.edge_density > 0.05F) {
+                    const Tensor encoded = vision.encode_zone(zone);
+                    kb->assert_fact(
+                        "visual_observation: detected [" + zone.label + "] at (" +
+                            std::to_string(zone.x) + "," + std::to_string(zone.y) + ")",
+                        encoded.data);
+                    ++committed;
                 }
             }
-            std::cout << "[Cognos] I have scanned the screen and committed " << detected_elements << " visual elements to Working Memory.\n";
+            std::cout << "[Cognos] Committed " << committed << " visual observations to memory.\n";
             continue;
         }
 
-        std::cout << "[Cognos] Thinking...\n";
-        auto relevant_mems = kb->retrieve_relevant(user_input, 3);
-        std::string context = "";
-        if (!relevant_mems.empty()) {
-            std::cout << "  -> [Memory Recall]: Found " << relevant_mems.size() << " related facts/experiences.\n";
-            for (const auto& mem : relevant_mems) context += mem.content + "\n";
-        }
-
-        std::string response;
-        if (user_input.find("who are you") != std::string::npos) response = "I am Cognos, a high-speed C++23 neuro-symbolic AI.";
-        else if (!context.empty()) response = "Based on my memory:\n" + context;
-        else response = "I don't have enough context. Try asking me to 'look' at the screen.";
-
-        std::cout << "\n" << response << "\n";
+        std::cout << engine.generate_response(user_input) << '\n';
     }
+
+    std::cout << "[System] Goodbye.\n";
     return 0;
 }

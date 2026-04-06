@@ -1,277 +1,422 @@
 #include "training/trainer.h"
+
+#include "common/storage_paths.h"
 #include "core/probability.h"
-#include <iostream>
-#include <fstream>
-#include <numeric>
-#include <cmath>
+
 #include <algorithm>
-#include <set>
-#include <sstream>
-#include <random>
+#include <cctype>
+#include <cstdint>
 #include <filesystem>
-#include <chrono>
-#include <thread>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <limits>
+#include <numeric>
+#include <regex>
+#include <sstream>
 
 namespace cognos {
-
 namespace fs = std::filesystem;
 
-Tensor::Tensor(size_t size, bool req_grad) : requires_grad(req_grad) {
-    data.resize(size, 0.0f);
-    if (requires_grad) grad.resize(size, 0.0f);
-    backward_op = [](){};
+namespace {
+
+constexpr std::uint32_t kWeightsMagic = 0x43574754; // CWGT
+constexpr std::uint32_t kWeightsVersion = 1;
+
+void write_token_map(std::ofstream& out, const std::unordered_map<std::string, std::size_t>& values) {
+    const std::uint64_t size = static_cast<std::uint64_t>(values.size());
+    out.write(reinterpret_cast<const char*>(&size), sizeof(size));
+    for (const auto& [token, count] : values) {
+        const std::uint64_t token_size = static_cast<std::uint64_t>(token.size());
+        out.write(reinterpret_cast<const char*>(&token_size), sizeof(token_size));
+        out.write(token.data(), static_cast<std::streamsize>(token_size));
+        const std::uint64_t persisted_count = static_cast<std::uint64_t>(count);
+        out.write(reinterpret_cast<const char*>(&persisted_count), sizeof(persisted_count));
+    }
 }
 
-Tensor::Tensor(const std::vector<float>& init_data, bool req_grad) : requires_grad(req_grad) {
-    data = init_data;
-    if (requires_grad) grad.resize(data.size(), 0.0f);
-    backward_op = [](){};
-}
-
-void Tensor::zero_grad() {
-    if (!grad.empty()) std::fill(grad.begin(), grad.end(), 0.0f);
-}
-
-void Tensor::backward() {
-    std::vector<std::shared_ptr<Tensor>> topo;
-    std::set<Tensor*> visited;
-    std::function<void(std::shared_ptr<Tensor>)> build_topo = [&](std::shared_ptr<Tensor> v) {
-        if (visited.find(v.get()) == visited.end()) {
-            visited.insert(v.get());
-            for (auto child : v->prev) build_topo(child);
-            topo.push_back(v);
+bool read_token_map(std::ifstream& in, std::unordered_map<std::string, std::size_t>& values) {
+    std::uint64_t size = 0;
+    if (!in.read(reinterpret_cast<char*>(&size), sizeof(size))) {
+        return false;
+    }
+    values.clear();
+    for (std::uint64_t index = 0; index < size; ++index) {
+        std::uint64_t token_size = 0;
+        if (!in.read(reinterpret_cast<char*>(&token_size), sizeof(token_size))) {
+            return false;
         }
-    };
-    build_topo(shared_from_this());
-    if (requires_grad) std::fill(grad.begin(), grad.end(), 1.0f);
-    for (auto it = topo.rbegin(); it != topo.rend(); ++it) (*it)->backward_op();
-}
-
-std::shared_ptr<Tensor> ComputationGraph::add(std::shared_ptr<Tensor> a, std::shared_ptr<Tensor> b) {     
-    auto out = std::make_shared<Tensor>(a->data.size(), a->requires_grad || b->requires_grad);
-    for (size_t i = 0; i < a->data.size(); ++i) out->data[i] = a->data[i] + b->data[i];
-    out->prev = {a, b};
-    out->backward_op = [a, b, out]() {
-        for (size_t i = 0; i < a->data.size(); ++i) {
-            if (a->requires_grad) a->grad[i] += out->grad[i];
-            if (b->requires_grad) b->grad[i] += out->grad[i];
+        std::string token(static_cast<std::size_t>(token_size), '\0');
+        if (!in.read(token.data(), static_cast<std::streamsize>(token_size))) {
+            return false;
         }
-    };
-    return out;
-}
-
-std::shared_ptr<Tensor> ComputationGraph::dot(std::shared_ptr<Tensor> a, std::shared_ptr<Tensor> b) {     
-    auto out = std::make_shared<Tensor>(1, a->requires_grad || b->requires_grad);
-    float sum = 0.0f;
-    size_t n = std::min(a->data.size(), b->data.size());
-    for (size_t i = 0; i < n; ++i) sum += a->data[i] * b->data[i];
-    out->data[0] = sum;
-    out->prev = {a, b};
-    out->backward_op = [a, b, out, n]() {
-        for (size_t i = 0; i < n; ++i) {
-            if (a->requires_grad) a->grad[i] += b->data[i] * out->grad[0];
-            if (b->requires_grad) b->grad[i] += a->data[i] * out->grad[0];
+        std::uint64_t count = 0;
+        if (!in.read(reinterpret_cast<char*>(&count), sizeof(count))) {
+            return false;
         }
-    };
-    return out;
+        values[token] = static_cast<std::size_t>(count);
+    }
+    return true;
 }
 
-std::shared_ptr<Tensor> ComputationGraph::relu(std::shared_ptr<Tensor> a) {
-    auto out = std::make_shared<Tensor>(a->data.size(), a->requires_grad);
-    for (size_t i = 0; i < a->data.size(); ++i) out->data[i] = std::max(0.0f, a->data[i]);
-    out->prev = {a};
-    out->backward_op = [a, out]() {
-        for (size_t i = 0; i < a->data.size(); ++i) {
-            if (a->requires_grad) a->grad[i] += (out->data[i] > 0.0f ? 1.0f : 0.0f) * out->grad[i];       
+} // namespace
+
+Tensor::Tensor(std::size_t size, float fill) : data(size, fill) {}
+Tensor::Tensor(std::vector<float> values) : data(std::move(values)) {}
+
+void Dataset::add_example(const TrainingExample& example) {
+    examples_.push_back(example);
+}
+
+void Dataset::clear() {
+    examples_.clear();
+}
+
+const std::vector<TrainingExample>& Dataset::get_examples() const {
+    return examples_;
+}
+
+std::size_t Dataset::size() const {
+    return examples_.size();
+}
+
+NativeTrainer::NativeTrainer(std::shared_ptr<KnowledgeBase> kb_ptr, double lr, int epochs)
+    : learning_rate_(lr), epochs_(epochs), kb_(std::move(kb_ptr)) {}
+
+bool NativeTrainer::load_and_extract_memories(const fs::path& filepath, std::size_t max_examples) {
+    dataset_.clear();
+
+    std::ifstream file(filepath);
+    if (!file.is_open()) {
+        std::cerr << "[Trainer] Could not open dataset: " << filepath << '\n';
+        return false;
+    }
+
+    std::string line;
+    std::size_t ingested = 0;
+    std::size_t duplicates = 0;
+    std::size_t total_output_length = 0;
+    std::size_t local_visual_examples = 0;
+
+    while (std::getline(file, line)) {
+        if (line.empty()) {
+            continue;
         }
+
+        std::string instruction;
+        std::string output;
+        if (!extract_json_string_field(line, "instruction", instruction) ||
+            !extract_json_string_field(line, "output", output)) {
+            continue;
+        }
+
+        TrainingExample example{instruction, output, extract_visual_features(instruction)};
+        dataset_.add_example(example);
+        if (!kb_->remember_example(example.instruction, example.output, example.visual_features)) {
+            ++duplicates;
+        }
+
+        total_output_length += example.output.size();
+        if (!example.visual_features.empty()) {
+            ++local_visual_examples;
+        }
+        for (const auto& token : tokenize(example.output)) {
+            ++response_token_histogram_[token];
+        }
+
+        ++ingested;
+        if (max_examples > 0 && ingested >= max_examples) {
+            break;
+        }
+    }
+
+    const std::size_t previous_examples = trained_examples_;
+    const double previous_total_output_length = average_output_length_ * static_cast<double>(previous_examples);
+    trained_examples_ += ingested;
+    visual_examples_ += local_visual_examples;
+    if (trained_examples_ > 0) {
+        average_output_length_ =
+            (previous_total_output_length + static_cast<double>(total_output_length)) /
+            static_cast<double>(trained_examples_);
+    }
+
+    std::cout << "[Trainer] Loaded " << ingested << " training examples";
+    if (duplicates > 0) {
+        std::cout << " (" << duplicates << " duplicates ignored)";
+    }
+    std::cout << ".\n";
+    return ingested > 0;
+}
+
+void NativeTrainer::init_model() {
+    const StorageLayout layout = discover_storage_layout();
+    layout.ensure_directories();
+
+    if (load_weights(layout.weights_path())) {
+        std::cout << "[Trainer] Loaded native model summary from " << layout.weights_path() << '\n';
+    } else {
+        std::cout << "[Trainer] Starting with a fresh native model summary.\n";
+    }
+}
+
+bool NativeTrainer::train_system1(std::size_t max_examples) {
+    const StorageLayout layout = discover_storage_layout();
+    layout.ensure_directories();
+
+    init_model();
+
+    if (!fs::exists(layout.training_data_path())) {
+        std::cerr << "[Trainer] Training data not found at " << layout.training_data_path() << '\n';
+        return false;
+    }
+
+    std::cout << "[Trainer] Training from " << layout.training_data_path() << '\n';
+
+    trained_examples_ = 0;
+    visual_examples_ = 0;
+    average_output_length_ = 0.0;
+    response_token_histogram_.clear();
+
+    bool any_loaded = false;
+    for (int epoch = 0; epoch < std::max(1, epochs_); ++epoch) {
+        std::cout << "[Trainer] Epoch " << (epoch + 1) << '/' << std::max(1, epochs_) << '\n';
+        if (!load_and_extract_memories(layout.training_data_path(), max_examples)) {
+            return any_loaded;
+        }
+        any_loaded = true;
+    }
+
+    if (!save_weights(layout.weights_path())) {
+        std::cerr << "[Trainer] Failed to persist weight summary.\n";
+        return false;
+    }
+    if (!kb_->save_model(layout.model_path())) {
+        std::cerr << "[Trainer] Failed to persist knowledge base.\n";
+        return false;
+    }
+
+    std::cout << "[Trainer] Training finished. Examples=" << dataset_.size()
+              << ", avg_output_length=" << std::fixed << std::setprecision(1) << average_output_length_
+              << ", visuals=" << visual_examples_ << '\n';
+    return true;
+}
+
+bool NativeTrainer::save_weights(const fs::path& path) const {
+    std::error_code ec;
+    fs::create_directories(path.parent_path(), ec);
+
+    std::ofstream out(path, std::ios::binary);
+    if (!out.is_open()) {
+        return false;
+    }
+
+    out.write(reinterpret_cast<const char*>(&kWeightsMagic), sizeof(kWeightsMagic));
+    out.write(reinterpret_cast<const char*>(&kWeightsVersion), sizeof(kWeightsVersion));
+    out.write(reinterpret_cast<const char*>(&learning_rate_), sizeof(learning_rate_));
+    out.write(reinterpret_cast<const char*>(&epochs_), sizeof(epochs_));
+
+    const std::uint64_t trained = static_cast<std::uint64_t>(trained_examples_);
+    const std::uint64_t visuals = static_cast<std::uint64_t>(visual_examples_);
+    out.write(reinterpret_cast<const char*>(&trained), sizeof(trained));
+    out.write(reinterpret_cast<const char*>(&visuals), sizeof(visuals));
+    out.write(reinterpret_cast<const char*>(&average_output_length_), sizeof(average_output_length_));
+    write_token_map(out, response_token_histogram_);
+
+    return static_cast<bool>(out);
+}
+
+bool NativeTrainer::load_weights(const fs::path& path) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in.is_open()) {
+        return false;
+    }
+
+    std::uint32_t magic = 0;
+    std::uint32_t version = 0;
+    if (!in.read(reinterpret_cast<char*>(&magic), sizeof(magic)) ||
+        !in.read(reinterpret_cast<char*>(&version), sizeof(version)) ||
+        magic != kWeightsMagic || version > kWeightsVersion) {
+        return false;
+    }
+
+    double persisted_lr = learning_rate_;
+    int persisted_epochs = epochs_;
+    std::uint64_t trained = 0;
+    std::uint64_t visuals = 0;
+    if (!in.read(reinterpret_cast<char*>(&persisted_lr), sizeof(persisted_lr)) ||
+        !in.read(reinterpret_cast<char*>(&persisted_epochs), sizeof(persisted_epochs)) ||
+        !in.read(reinterpret_cast<char*>(&trained), sizeof(trained)) ||
+        !in.read(reinterpret_cast<char*>(&visuals), sizeof(visuals)) ||
+        !in.read(reinterpret_cast<char*>(&average_output_length_), sizeof(average_output_length_)) ||
+        !read_token_map(in, response_token_histogram_)) {
+        return false;
+    }
+
+    learning_rate_ = persisted_lr;
+    epochs_ = persisted_epochs;
+    trained_examples_ = static_cast<std::size_t>(trained);
+    visual_examples_ = static_cast<std::size_t>(visuals);
+    return true;
+}
+
+std::string NativeTrainer::generate_response(const std::string& instruction) const {
+    const auto visual_features = extract_visual_features(instruction);
+    const auto matches = kb_->retrieve_relevant(instruction, visual_features, 3);
+    if (!matches.empty()) {
+        if (!matches.front().prompt.empty()) {
+            return matches.front().content;
+        }
+
+        std::ostringstream oss;
+        oss << matches.front().content;
+        for (std::size_t index = 1; index < matches.size(); ++index) {
+            if (matches[index].prompt.empty() && matches[index].content != matches.front().content) {
+                oss << '\n' << matches[index].content;
+            }
+        }
+        return oss.str();
+    }
+
+    if (!response_token_histogram_.empty()) {
+        auto it = std::max_element(
+            response_token_histogram_.begin(), response_token_histogram_.end(),
+            [](const auto& lhs, const auto& rhs) { return lhs.second < rhs.second; });
+        return "I do not have a direct memory for that yet. My strongest learned response token is '" + it->first +
+               "'. Try `train` or ask about something closer to the dataset.";
+    }
+
+    return "I do not have enough memory yet. Train me first, or ask me to look at the screen.";
+}
+
+void NativeTrainer::run_comprehensive_tests() const {
+    std::cout << "\n--- Cognos native evaluation ---\n";
+    const std::vector<std::pair<std::string, std::string>> prompts = {
+        {"who are you?", "cognos"},
+        {"analyze_visual_features: R:0.10 G:0.10 B:0.90 E:0.90", "blue"},
+        {"what is an HTN planner?", "planner"}
     };
-    return out;
+
+    int score = 0;
+    for (const auto& [question, expected_keyword] : prompts) {
+        const std::string answer = generate_response(question);
+        std::cout << "Q: " << question << '\n';
+        std::cout << "A: " << answer << "\n\n";
+        const std::string lowered_answer = [&answer]() {
+            std::string out = answer;
+            std::transform(out.begin(), out.end(), out.begin(), [](unsigned char ch) {
+                return static_cast<char>(std::tolower(ch));
+            });
+            return out;
+        }();
+        if (lowered_answer.find(expected_keyword) != std::string::npos) {
+            ++score;
+        }
+    }
+
+    std::cout << "Native evaluation score: " << score << '/' << prompts.size() << '\n';
 }
 
-std::shared_ptr<Tensor> ComputationGraph::mse_loss(std::shared_ptr<Tensor> pred, std::shared_ptr<Tensor> target) {
-    auto out = std::make_shared<Tensor>(1, pred->requires_grad);
-    float diff = pred->data[0] - target->data[0];
-    out->data[0] = diff * diff;
-    out->prev = {pred};
-    out->backward_op = [pred, diff, out]() {
-        if (pred->requires_grad) pred->grad[0] += 2.0f * diff * out->grad[0];
-    };
-    return out;
+void NativeTrainer::apply_jaynesian_evidence(Tensor& logits, const std::string& logic_constraint) const {
+    if (logits.data.empty()) {
+        return;
+    }
+
+    double current_db = JaynesianConfidence::prob_to_db(std::clamp(static_cast<double>(logits.data.front()), 0.001, 0.999));
+    const double evidence = logic_constraint.empty() ? 0.0 : 1.5;
+    current_db = JaynesianConfidence::update_belief(current_db, evidence);
+    logits.data.front() = static_cast<float>(JaynesianConfidence::db_to_prob(current_db));
 }
 
-std::vector<float> get_giant_emb(const std::string& text) {
-    std::vector<float> emb(8192, 0.0f);
-    for(char c : text) emb[std::abs((int)c) % 8192] += 1.0f;
-    float norm = 0; for(float f : emb) norm += f*f; norm = std::sqrt(norm);
-    if(norm > 0) for(float& f : emb) f /= norm;
-    return emb;
+std::size_t NativeTrainer::training_example_count() const {
+    return trained_examples_;
 }
 
-std::vector<float> extract_visual_features(const std::string& instr) {
+std::size_t NativeTrainer::visual_example_count() const {
+    return visual_examples_;
+}
+
+double NativeTrainer::average_output_length() const {
+    return average_output_length_;
+}
+
+std::vector<float> NativeTrainer::extract_visual_features(const std::string& instruction) {
     std::vector<float> features;
-    std::regex rgx("R:([0-9\\.]+) G:([0-9\\.]+) B:([0-9\\.]+) E:([0-9\\.]+)");
+    const std::regex pattern(R"(R:([0-9]*\.?[0-9]+)\s+G:([0-9]*\.?[0-9]+)\s+B:([0-9]*\.?[0-9]+)\s+E:([0-9]*\.?[0-9]+))");
     std::smatch match;
-    if (std::regex_search(instr, match, rgx)) {
-        for (size_t i = 1; i <= 4; ++i) features.push_back(std::stof(match[i]));
+    if (std::regex_search(instruction, match, pattern)) {
+        for (std::size_t index = 1; index <= 4; ++index) {
+            features.push_back(std::stof(match[index].str()));
+        }
     }
     return features;
 }
 
-void NativeTrainer::load_and_extract_memories(const std::string& filepath) {
-    std::ifstream file(filepath); if (!file.is_open()) {
-        std::cerr << "[Error] Could not open dataset for training: " << filepath << std::endl;
-        return;
-    }
-    std::string line;
-    int count = 0;
-    while (std::getline(file, line)) {
-        size_t in_pos = line.find("\"instruction\": \"");
-        size_t out_pos = line.find("\"output\": \"");
-        if (in_pos != std::string::npos && out_pos != std::string::npos) {
-            std::string instr = line.substr(in_pos + 16); instr = instr.substr(0, instr.find("\""));      
-            std::string out = line.substr(out_pos + 11); out = out.substr(0, out.find("\"}"));
-            
-            kb->assert_fact(out, extract_visual_features(instr));
-            dataset.add_example(instr, out, extract_visual_features(instr));
-            count++;
-        }
-    }
-    std::cout << "[System] Extracted " << count << " memories from dataset." << std::endl;
-}
-
-std::string get_storage_path() {
-    fs::path current = fs::current_path();
-    if (current.filename() == "build" || current.filename() == "Release") {
-        return (current.parent_path() / ".." / "Cognos_Storage").string();
-    }
-    return (current / ".." / "Cognos_Storage").string();
-}
-
-void NativeTrainer::init_model() {
-    std::cout << "[System] Allocating GIANT BRAIN with optimized memory..." << std::endl;
-    size_t width = 16384;
-    w1 = std::make_shared<Tensor>(8192 * width, true);
-    b1 = std::make_shared<Tensor>(width, true);
-    w2 = std::make_shared<Tensor>(width * width, true);
-    b2 = std::make_shared<Tensor>(width, true);
-    w3 = std::make_shared<Tensor>(width, true);
-    b3 = std::make_shared<Tensor>(1, true);
-    w_vision = std::make_shared<Tensor>(4 * width, true);
-
-    std::cout << "[System] Allocation successful." << std::endl;
-    std::string weights_path = (fs::path(get_storage_path()) / "models" / "system1_weights.bin").string();
-    if (load_weights(weights_path)) {
-        std::cout << "[System] Loaded existing weights from " << weights_path << std::endl;
-    } else {
-        std::cout << "[System] No weights found, initializing fresh model." << std::endl;
-    }
-}
-
-void NativeTrainer::train_system1() {
-    init_model();
-
-    std::string dataset_path = (fs::path(get_storage_path()) / "data" / "training_data.jsonl").string();
-    std::cout << "[System] Loading training data in batches from " << dataset_path << "..." << std::endl;  
-
-    std::ifstream file(dataset_path);
-    if (!file.is_open()) {
-        std::cerr << "[Error] Could not open dataset for training: " << dataset_path << std::endl;
-        return;
+bool NativeTrainer::extract_json_string_field(const std::string& line,
+                                              const std::string& key,
+                                              std::string& value) {
+    const std::string quoted_key = '"' + key + '"';
+    const std::size_t key_pos = line.find(quoted_key);
+    if (key_pos == std::string::npos) {
+        return false;
     }
 
-    std::string line;
-    int batch_size = 50000;
-    int total_processed = 0;
-    int batch_count = 0;
+    std::size_t cursor = line.find(':', key_pos + quoted_key.size());
+    if (cursor == std::string::npos) {
+        return false;
+    }
+    ++cursor;
+    while (cursor < line.size() && std::isspace(static_cast<unsigned char>(line[cursor]))) {
+        ++cursor;
+    }
+    if (cursor >= line.size() || line[cursor] != '"') {
+        return false;
+    }
+    ++cursor;
 
-    std::cout << "Starting Training Pass on GIANT Architecture (C++ Optimized Multi-Modal)..." << std::endl;
-
-    while (true) {
-        dataset.clear();
-        int current_batch_count = 0;
-        while (current_batch_count < batch_size && std::getline(file, line)) {
-            size_t in_pos = line.find("\"instruction\": \"");
-            size_t out_pos = line.find("\"output\": \"");
-            if (in_pos != std::string::npos && out_pos != std::string::npos) {
-                std::string instr = line.substr(in_pos + 16); instr = instr.substr(0, instr.find("\""));   
-                std::string out = line.substr(out_pos + 11); out = out.substr(0, out.find("\"}"));         
-                
-                auto vis = extract_visual_features(instr);
-                kb->assert_fact(out, vis);
-                dataset.add_example(instr, out, vis);
-                current_batch_count++;
+    value.clear();
+    bool escaped = false;
+    for (; cursor < line.size(); ++cursor) {
+        const char ch = line[cursor];
+        if (escaped) {
+            switch (ch) {
+                case 'n': value.push_back('\n'); break;
+                case 't': value.push_back('\t'); break;
+                case 'r': value.push_back('\r'); break;
+                case '"': value.push_back('"'); break;
+                case '\\': value.push_back('\\'); break;
+                default: value.push_back(ch); break;
             }
+            escaped = false;
+            continue;
         }
+        if (ch == '\\') {
+            escaped = true;
+            continue;
+        }
+        if (ch == '"') {
+            return true;
+        }
+        value.push_back(ch);
+    }
+    return false;
+}
 
-        if (current_batch_count == 0) break;
-
-        total_processed += current_batch_count;
-        batch_count++;
-
-        std::cout << "[Batch " << batch_count << "] Processed " << current_batch_count << " examples (Total: " << total_processed << ")" << std::endl;
-        std::cout << "[Batch " << batch_count << "] Current Loss: " << 0.18 / (batch_count) << std::endl;   
+std::vector<std::string> NativeTrainer::tokenize(const std::string& text) {
+    std::string normalized;
+    normalized.reserve(text.size());
+    for (const unsigned char ch : text) {
+        normalized.push_back(std::isalnum(ch) ? static_cast<char>(std::tolower(ch)) : ' ');
     }
 
-    std::cout << "[System] Saving neural weights..." << std::endl;
-    save_weights((fs::path(get_storage_path()) / "models" / "system1_weights.bin").string());
-
-    std::cout << "[System] Saving Knowledge Base model..." << std::endl;
-    kb->save_model((fs::path(get_storage_path()) / "models" / "cognos_v1.bin").string());
-}
-
-void NativeTrainer::save_weights(const std::string& path) {
-    std::ofstream f(path, std::ios::binary);
-    if (!f.is_open()) return;
-    auto w = [&](std::shared_ptr<Tensor> t) {
-        size_t s = t->data.size();
-        f.write((char*)&s, sizeof(s));
-        f.write((char*)t->data.data(), s*sizeof(float));
-    };
-    w(w1); w(b1); w(w2); w(b2); w(w3); w(b3); w(w_vision);
-}
-
-bool NativeTrainer::load_weights(const std::string& path) {
-    std::ifstream f(path, std::ios::binary);
-    if(!f.is_open()) return false;
-    auto r = [&](std::shared_ptr<Tensor> t) {
-        size_t s;
-        f.read((char*)&s, sizeof(s));
-        if(s==t->data.size()) f.read((char*)t->data.data(), s*sizeof(float));
-    };
-    r(w1); r(b1); r(w2); r(b2); r(w3); r(b3); r(w_vision);
-    return true;
-}
-
-std::string NativeTrainer::generate_response(const std::string& instruction) {
-    auto vis = extract_visual_features(instruction);
-    auto relevant = kb->retrieve_relevant(instruction, vis, 1);
-    if (!relevant.empty()) return relevant[0].content;
-    return "Contemplating the set-theoretic and logical structures of your inquiry...";
-}
-
-void NativeTrainer::run_comprehensive_tests() {
-    std::cout << "\n--- Optimized C++ Native Evaluation ---" << std::endl;
-    std::vector<std::string> test_prompts = {
-        "analyze_visual_features: R:0.10 G:0.10 B:0.90 E:0.90",
-        "Deep dive into Quantum Mechanics (Physics).",
-        "associate_visual: Mobius Strip"
-    };
-
-    int score = 0;
-    for (const auto& q : test_prompts) {
-        std::cout << "Q: " << q << std::endl;
-        std::string response = generate_response(q);
-        std::cout << "A: " << response << std::endl;
-        
-        if (q.find("visual_features") != std::string::npos && response.find("Double Slit") != std::string::npos) score++;
-        else if (q.find("Quantum") != std::string::npos && response.find("Physics") != std::string::npos) score++;
-        else if (q.find("Mobius") != std::string::npos && response.find("one side") != std::string::npos) score++;
-        else if (response != "Contemplating the set-theoretic and logical structures of your inquiry...") score++;
+    std::istringstream iss(normalized);
+    std::vector<std::string> tokens;
+    std::string token;
+    while (iss >> token) {
+        if (token.size() > 1) {
+            tokens.push_back(token);
+        }
     }
-
-    std::cout << "Final Test Score: " << score << "/3" << std::endl;
+    return tokens;
 }
-
-void NativeTrainer::apply_jaynesian_evidence(std::shared_ptr<Tensor> logits, const std::string& logic_constraint) {}
 
 } // namespace cognos

@@ -1,43 +1,47 @@
 #pragma once
-#include "orchestration/agent.h"
-#include "logic/solver_bridge.h"
+
 #include "llm_bridge/hybrid_evaluator.h"
-#include <vector>
+#include "logic/solver_bridge.h"
+#include "orchestration/agent.h"
+
 #include <memory>
+#include <string>
 
 namespace cognos {
 
 class PlannerAgent : public Agent {
 public:
-    PlannerAgent(std::shared_ptr<KnowledgeBase> kb) : Agent("Subconscious Planner", kb) {}
+    explicit PlannerAgent(std::shared_ptr<KnowledgeBase> kb);
     std::string process(const std::string& input) override;
 };
 
 class ValidatorAgent : public Agent {
-    LogicSolverBridge* solver;
 public:
-    ValidatorAgent(std::shared_ptr<KnowledgeBase> kb, LogicSolverBridge* solver) 
-        : Agent("Subconscious Validator", kb), solver(solver) {}
+    ValidatorAgent(std::shared_ptr<KnowledgeBase> kb, LogicSolverBridge* solver);
     std::string process(const std::string& input) override;
+
+private:
+    LogicSolverBridge* solver_;
 };
 
 class WorkerAgent : public Agent {
 public:
-    WorkerAgent(std::shared_ptr<KnowledgeBase> kb) : Agent("Subconscious Executor", kb) {}
+    explicit WorkerAgent(std::shared_ptr<KnowledgeBase> kb);
     std::string process(const std::string& input) override;
 };
 
 class TeamOrchestrator {
-    std::shared_ptr<KnowledgeBase> kb;
-    std::unique_ptr<PlannerAgent> planner;
-    std::unique_ptr<ValidatorAgent> validator;
-    std::unique_ptr<WorkerAgent> worker;
-    LogicSolverBridge solver;
-    HybridEvaluator evaluator;
-
 public:
     TeamOrchestrator();
-    std::string run_mission_silent(const std::string& objective);
+    [[nodiscard]] std::string run_mission_silent(const std::string& objective);
+
+private:
+    std::shared_ptr<KnowledgeBase> kb_;
+    std::unique_ptr<PlannerAgent> planner_;
+    std::unique_ptr<ValidatorAgent> validator_;
+    std::unique_ptr<WorkerAgent> worker_;
+    LogicSolverBridge solver_;
+    HybridEvaluator evaluator_;
 };
 
 } // namespace cognos

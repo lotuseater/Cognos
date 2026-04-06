@@ -1,38 +1,32 @@
-#include <unordered_set>
 #pragma once
+
 #include "memory/knowledge_base.h"
+
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 namespace cognos {
 
 class LogicSolverBridge {
-    KnowledgeBase* kb;
-    std::unordered_set<std::string> local_facts;
 public:
-    LogicSolverBridge(KnowledgeBase* kb_ptr) : kb(kb_ptr) {}
+    explicit LogicSolverBridge(KnowledgeBase* kb_ptr);
 
-    bool assert_fact(const std::string& fact) {
-        local_facts.insert(fact);
-        if (kb) kb->assert_fact(fact);
-        return true;
-    }
+    bool assert_fact(const std::string& fact);
+    [[nodiscard]] bool query(const std::string& query_str) const;
 
-    bool query(const std::string& query_str) const {
-        // Mock validation: Does the exact fact exist?
-        return local_facts.find(query_str) != local_facts.end();
-    }
+    struct ValidationResult {
+        bool is_valid = false;
+        std::string error_msg;
+    };
 
-    struct ValidationResult { bool is_valid; std::string error_msg; };
+    [[nodiscard]] ValidationResult validate_plan(const std::vector<std::string>& preconditions) const;
 
-    ValidationResult validate_plan(const std::vector<std::string>& preconditions) const {
-        for (const auto& pre : preconditions) {
-            if (!query(pre)) {
-                return {false, "Logical error: Precondition '" + pre + "' is not satisfied."};
-            }
-        }
-        return {true, "Plan logically valid."};
-    }
+private:
+    KnowledgeBase* kb_;
+    std::unordered_set<std::string> local_facts_;
+
+    static std::string normalize(const std::string& text);
 };
 
 } // namespace cognos

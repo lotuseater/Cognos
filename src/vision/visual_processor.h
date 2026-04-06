@@ -1,45 +1,48 @@
 #pragma once
-#include <vector>
-#include <cstdint>
-#include <string>
-#include <span>
-#include <memory>
+
 #include "training/trainer.h"
+
+#include <cstdint>
+#include <span>
+#include <string>
+#include <vector>
 
 namespace cognos {
 
 struct VisualZone {
     std::string label;
-    int x, y, width, height;
-    float edge_density; // Simulates UI element detection
-    std::vector<float> avg_rgb; // Simulates basic feature extraction
+    int x = 0;
+    int y = 0;
+    int width = 0;
+    int height = 0;
+    float edge_density = 0.0F;
+    std::vector<float> avg_rgb;
 };
 
 class ImageBuffer {
-    std::vector<uint8_t> pixels; // Interleaved RGB
-    int width, height;
-
 public:
     ImageBuffer(int w, int h);
-    void simulate_screen_capture(); // Mocks filling the screen with a "window"
-    
-    int get_width() const { return width; }
-    int get_height() const { return height; }
-    std::span<const uint8_t> get_pixels() const { return pixels; }
-    
-    // Fast O(1) zone extraction simulator
-    VisualZone extract_zone(const std::string& label, int x, int y, int w, int h) const;
+
+    void simulate_screen_capture();
+    [[nodiscard]] int get_width() const;
+    [[nodiscard]] int get_height() const;
+    [[nodiscard]] std::span<const std::uint8_t> get_pixels() const;
+    [[nodiscard]] VisualZone extract_zone(const std::string& label, int x, int y, int w, int h) const;
+
+private:
+    std::vector<std::uint8_t> pixels_;
+    int width_;
+    int height_;
 };
 
 class ScreenAnalyzer {
-    std::vector<VisualZone> current_zones;
 public:
     void analyze_screen(const ImageBuffer& img);
-    
-    // Convert a visual zone into a System 1 Tensor feature (simulating a Vision Transformer projection)
-    std::shared_ptr<Tensor> encode_zone(const VisualZone& zone);
-    
-    const std::vector<VisualZone>& get_zones() const { return current_zones; }
+    [[nodiscard]] Tensor encode_zone(const VisualZone& zone) const;
+    [[nodiscard]] const std::vector<VisualZone>& get_zones() const;
+
+private:
+    std::vector<VisualZone> current_zones_;
 };
 
 } // namespace cognos

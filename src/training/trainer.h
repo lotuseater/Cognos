@@ -37,13 +37,14 @@ public:
 struct TrainingExample {
     std::string instruction;
     std::string output;
+    std::vector<float> visual_features; // Added support for raw features
 };
 
 class Dataset {
     std::vector<TrainingExample> examples;
 public:
-    void add_example(const std::string& instr, const std::string& out) {
-        examples.push_back({instr, out});
+    void add_example(const std::string& instr, const std::string& out, const std::vector<float>& features = {}) {
+        examples.push_back({instr, out, features});
     }
     void clear() { examples.clear(); }
     const std::vector<TrainingExample>& get_examples() const { return examples; }
@@ -63,6 +64,7 @@ class NativeTrainer {
     std::shared_ptr<Tensor> b2;
     std::shared_ptr<Tensor> w3;
     std::shared_ptr<Tensor> b3;
+    std::shared_ptr<Tensor> w_vision; // Dedicated vision projection matrix
 
 public:
     NativeTrainer(std::shared_ptr<KnowledgeBase> kb_ptr, double lr = 0.01, int epochs = 1)

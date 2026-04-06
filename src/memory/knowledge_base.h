@@ -18,6 +18,7 @@ struct MemoryNode {
     std::string type;
     std::string content;
     std::vector<float> embedding;
+    std::vector<float> visual_features; // Added raw visual support
     double confidence_db;
     int use_count;
     bool is_known;
@@ -48,34 +49,20 @@ private:
         return emb;
     }
 
-    float cosine_similarity(const std::vector<float>& a, const std::vector<float>& b) const {
+    float vector_similarity(const std::vector<float>& a, const std::vector<float>& b) const {
         if (a.size() != b.size() || a.empty()) return 0.0f;
         float dot = 0;
         for(size_t i=0; i<a.size(); ++i) dot += a[i]*b[i];
         return dot;
     }
 
-public:`n    void associate_visual_textual(const std::string& label, const std::string& description) {
-        std::string v_id = \"visual_\" + label;
-        std::string t_id = \"text_\" + label;
-        
-        MemoryNode v_node; v_id = v_id; v_node.content = \"visual_observation: \" + label; v_node.type = \"visual\";
-        v_node.embedding = compute_simple_embedding(label);
-        add_node(v_node);
-        
-        MemoryNode t_node; t_node.id = t_id; t_node.content = description; t_node.type = \"semantic\";
-        t_node.embedding = compute_simple_embedding(description);
-        add_node(t_node);
-        
-        MemoryEdge edge; edge.source_id = v_id; edge.target_id = t_id; edge.relation = \"represents\"; edge.weight = 1.0;
-        add_edge(edge);
-    }
+public:
     void clear() { nodes.clear(); edges.clear(); }
     void add_node(const MemoryNode& node) { nodes[node.id] = node; }
     void add_edge(const MemoryEdge& edge) { edges.push_back(edge); }
 
-    std::vector<MemoryNode> retrieve_relevant(const std::string& query, int limit = 2) const {
-        std::vector<std::pair<int, MemoryNode>> scored_nodes;
+    std::vector<MemoryNode> retrieve_relevant(const std::string& query, const std::vector<float>& query_visual = {}, int limit = 2) const {
+        std::vector<std::pair<float, MemoryNode>> scored_nodes;
         std::vector<std::string> query_words;
         std::stringstream ss(query);
         std::string word;
@@ -86,17 +73,23 @@ public:`n    void associate_visual_textual(const std::string& label, const std::
                 query_words.push_back(word);
             }
         }
-        if (query_words.empty()) { for (const auto& w : {"cognos", "ai", "high-speed"}) query_words.push_back(w); }
 
         std::vector<float> query_emb = compute_simple_embedding(query);
         for (const auto& [id, node] : nodes) {
-            float semantic_score = cosine_similarity(query_emb, node.embedding) * 100.0f;
+            float semantic_score = vector_similarity(query_emb, node.embedding) * 50.0f;
+            
+            float visual_score = 0.0f;
+            if (!query_visual.empty() && !node.visual_features.empty()) {
+                visual_score = vector_similarity(query_visual, node.visual_features) * 100.0f;
+            }
+
             int keyword_score = 0;
             std::string content_lower = node.content;
             std::transform(content_lower.begin(), content_lower.end(), content_lower.begin(), ::tolower);       
-            for (const auto& q_word : query_words) { if (content_lower.find(q_word) != std::string::npos) keyword_score += 30; }
-            int total_score = (int)semantic_score + keyword_score;
-            if (total_score > 30) scored_nodes.push_back({total_score, node});
+            for (const auto& q_word : query_words) { if (content_lower.find(q_word) != std::string::npos) keyword_score += 20; }
+            
+            float total_score = semantic_score + visual_score + (float)keyword_score;
+            if (total_score > 15.0f) scored_nodes.push_back({total_score, node});
         }
         std::sort(scored_nodes.begin(), scored_nodes.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
         std::vector<MemoryNode> result;
@@ -104,31 +97,18 @@ public:`n    void associate_visual_textual(const std::string& label, const std::
         return result;
     }
 
-    void assert_fact(const std::string& fact) {
+    void assert_fact(const std::string& fact, const std::vector<float>& visual = {}) {
         MemoryNode node;
         node.id = "fact_" + std::to_string(nodes.size());
         node.content = fact;
         node.embedding = compute_simple_embedding(fact);
-        node.type = "semantic";
-        node.confidence_db = 20.0;
+        node.visual_features = visual;
+        node.type = visual.empty() ? "semantic" : "multi-modal";
+        node.confidence_db = 25.0;
         node.use_count = 1;
         node.is_known = false;
         node.decay_rate = 0.01;
         add_node(node);
-    }
-
-    void train_from_dataset(const std::string& filepath) {
-        std::ifstream file(filepath);
-        if (!file.is_open()) return;
-        std::string line;
-        while (std::getline(file, line)) {
-            size_t out_pos = line.find("\"output\": \"");
-            if (out_pos != std::string::npos) {
-                std::string c = line.substr(out_pos + 11);
-                size_t end = c.find("\"}");
-                if (end != std::string::npos) assert_fact(c.substr(0, end));
-            }
-        }
     }
 
     void save_model(const std::string& filepath) const {
@@ -145,9 +125,15 @@ public:`n    void associate_visual_textual(const std::string& label, const std::
             write_string(node.id);
             write_string(node.type);
             write_string(node.content);
+            
             size_t emb_size = node.embedding.size();
             f.write((char*)&emb_size, sizeof(emb_size));
             f.write((char*)node.embedding.data(), emb_size * sizeof(float));
+            
+            size_t vis_size = node.visual_features.size();
+            f.write((char*)&vis_size, sizeof(vis_size));
+            if (vis_size > 0) f.write((char*)node.visual_features.data(), vis_size * sizeof(float));
+
             f.write((char*)&node.confidence_db, sizeof(node.confidence_db));
             f.write((char*)&node.use_count, sizeof(node.use_count));
             f.write((char*)&node.is_known, sizeof(node.is_known));
@@ -166,7 +152,6 @@ public:`n    void associate_visual_textual(const std::string& label, const std::
             write_string(edge.relation);
             f.write((char*)&edge.weight, sizeof(edge.weight));
         }
-        f.close();
     }
 
     void load_model(const std::string& filepath) {
@@ -187,10 +172,19 @@ public:`n    void associate_visual_textual(const std::string& label, const std::
             node.id = read_string();
             node.type = read_string();
             node.content = read_string();
+            
             size_t emb_size;
             f.read((char*)&emb_size, sizeof(emb_size));
             node.embedding.resize(emb_size);
             f.read((char*)node.embedding.data(), emb_size * sizeof(float));
+            
+            size_t vis_size;
+            f.read((char*)&vis_size, sizeof(vis_size));
+            if (vis_size > 0) {
+                node.visual_features.resize(vis_size);
+                f.read((char*)node.visual_features.data(), vis_size * sizeof(float));
+            }
+
             f.read((char*)&node.confidence_db, sizeof(node.confidence_db));
             f.read((char*)&node.use_count, sizeof(node.use_count));
             f.read((char*)&node.is_known, sizeof(node.is_known));
@@ -201,4 +195,3 @@ public:`n    void associate_visual_textual(const std::string& label, const std::
 };
 
 } // namespace cognos
-

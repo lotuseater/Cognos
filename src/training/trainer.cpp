@@ -10,8 +10,6 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
-#include <limits>
-#include <numeric>
 #include <regex>
 #include <sstream>
 
@@ -19,7 +17,6 @@ namespace cognos {
 namespace fs = std::filesystem;
 
 namespace {
-
 constexpr std::uint32_t kWeightsMagic = 0x43574754; // CWGT
 constexpr std::uint32_t kWeightsVersion = 1;
 
@@ -64,28 +61,16 @@ bool read_token_map(std::ifstream& in, std::unordered_map<std::string, std::size
 Tensor::Tensor(std::size_t size, float fill) : data(size, fill) {}
 Tensor::Tensor(std::vector<float> values) : data(std::move(values)) {}
 
-void Dataset::add_example(const TrainingExample& example) {
-    examples_.push_back(example);
-}
-
-void Dataset::clear() {
-    examples_.clear();
-}
-
-const std::vector<TrainingExample>& Dataset::get_examples() const {
-    return examples_;
-}
-
-std::size_t Dataset::size() const {
-    return examples_.size();
-}
+void Dataset::add_example(const TrainingExample& example) { examples_.push_back(example); }
+void Dataset::clear() { examples_.clear(); }
+const std::vector<TrainingExample>& Dataset::get_examples() const { return examples_; }
+std::size_t Dataset::size() const { return examples_.size(); }
 
 NativeTrainer::NativeTrainer(std::shared_ptr<KnowledgeBase> kb_ptr, double lr, int epochs)
     : learning_rate_(lr), epochs_(epochs), kb_(std::move(kb_ptr)) {}
 
 bool NativeTrainer::load_and_extract_memories(const fs::path& filepath, std::size_t max_examples) {
     dataset_.clear();
-
     std::ifstream file(filepath);
     if (!file.is_open()) {
         std::cerr << "[Trainer] Could not open dataset: " << filepath << '\n';
@@ -102,7 +87,6 @@ bool NativeTrainer::load_and_extract_memories(const fs::path& filepath, std::siz
         if (line.empty()) {
             continue;
         }
-
         std::string instruction;
         std::string output;
         if (!extract_json_string_field(line, "instruction", instruction) ||
@@ -110,9 +94,37 @@ bool NativeTrainer::load_and_extract_memories(const fs::path& filepath, std::siz
             continue;
         }
 
-        TrainingExample example{instruction, output, extract_visual_features(instruction)};
+        TrainingExample example;
+        example.instruction = instruction;
+        example.output = output;
+        example.visual_features = extract_visual_features(instruction);
+        example.metadata.source_type = "dataset";
+        example.metadata.source_trust = 0.68;
+        example.metadata.salience = 0.58;
+
+        extract_json_string_field(line, "source_path", example.metadata.source_path);
+        extract_json_string_field(line, "author", example.metadata.author);
+        extract_json_string_field(line, "title", example.metadata.title);
+        extract_json_string_field(line, "topic", example.metadata.topic);
+        extract_json_string_field(line, "subtopic", example.metadata.subtopic);
+        extract_json_string_field(line, "language", example.metadata.language);
+        extract_json_string_field(line, "source_id", example.metadata.source_id);
+
+        if (example.metadata.source_id.empty()) {
+            example.metadata.source_id = example.metadata.source_path.empty()
+                ? (example.metadata.title.empty() ? "dataset" : example.metadata.title)
+                : example.metadata.source_path;
+        }
+        if (example.metadata.topic.empty()) {
+            example.metadata.topic = "general";
+        }
+
         dataset_.add_example(example);
-        if (!kb_->remember_example(example.instruction, example.output, example.visual_features)) {
+        if (!kb_->remember_example(example.instruction,
+                                   example.output,
+                                   example.visual_features,
+                                   18.0,
+                                   example.metadata)) {
             ++duplicates;
         }
 
@@ -151,7 +163,6 @@ bool NativeTrainer::load_and_extract_memories(const fs::path& filepath, std::siz
 void NativeTrainer::init_model() {
     const StorageLayout layout = discover_storage_layout();
     layout.ensure_directories();
-
     if (load_weights(layout.weights_path())) {
         std::cout << "[Trainer] Loaded native model summary from " << layout.weights_path() << '\n';
     } else {
@@ -162,16 +173,13 @@ void NativeTrainer::init_model() {
 bool NativeTrainer::train_system1(std::size_t max_examples) {
     const StorageLayout layout = discover_storage_layout();
     layout.ensure_directories();
-
     init_model();
-
     if (!fs::exists(layout.training_data_path())) {
         std::cerr << "[Trainer] Training data not found at " << layout.training_data_path() << '\n';
         return false;
     }
 
     std::cout << "[Trainer] Training from " << layout.training_data_path() << '\n';
-
     trained_examples_ = 0;
     visual_examples_ = 0;
     average_output_length_ = 0.0;
@@ -204,24 +212,20 @@ bool NativeTrainer::train_system1(std::size_t max_examples) {
 bool NativeTrainer::save_weights(const fs::path& path) const {
     std::error_code ec;
     fs::create_directories(path.parent_path(), ec);
-
     std::ofstream out(path, std::ios::binary);
     if (!out.is_open()) {
         return false;
     }
-
     out.write(reinterpret_cast<const char*>(&kWeightsMagic), sizeof(kWeightsMagic));
     out.write(reinterpret_cast<const char*>(&kWeightsVersion), sizeof(kWeightsVersion));
     out.write(reinterpret_cast<const char*>(&learning_rate_), sizeof(learning_rate_));
     out.write(reinterpret_cast<const char*>(&epochs_), sizeof(epochs_));
-
     const std::uint64_t trained = static_cast<std::uint64_t>(trained_examples_);
     const std::uint64_t visuals = static_cast<std::uint64_t>(visual_examples_);
     out.write(reinterpret_cast<const char*>(&trained), sizeof(trained));
     out.write(reinterpret_cast<const char*>(&visuals), sizeof(visuals));
     out.write(reinterpret_cast<const char*>(&average_output_length_), sizeof(average_output_length_));
     write_token_map(out, response_token_histogram_);
-
     return static_cast<bool>(out);
 }
 
@@ -230,7 +234,6 @@ bool NativeTrainer::load_weights(const fs::path& path) {
     if (!in.is_open()) {
         return false;
     }
-
     std::uint32_t magic = 0;
     std::uint32_t version = 0;
     if (!in.read(reinterpret_cast<char*>(&magic), sizeof(magic)) ||
@@ -261,24 +264,33 @@ bool NativeTrainer::load_weights(const fs::path& path) {
 
 std::string NativeTrainer::generate_response(const std::string& instruction) const {
     const auto visual_features = extract_visual_features(instruction);
-    const auto matches = kb_->retrieve_relevant(instruction, visual_features, 3);
+    const auto matches = kb_->retrieve_relevant_detailed(instruction, visual_features, 3);
     if (!matches.empty()) {
-        if (!matches.front().prompt.empty()) {
-            return matches.front().content;
+        std::vector<std::string> touched_ids;
+        for (const auto& match : matches) {
+            touched_ids.push_back(match.node.id);
+        }
+        kb_->note_memory_access(touched_ids);
+
+        if (!matches.front().node.prompt.empty()) {
+            return matches.front().node.content;
         }
 
         std::ostringstream oss;
-        oss << matches.front().content;
+        oss << matches.front().node.content;
+        if (!matches.front().reason.empty()) {
+            oss << "\n[retrieval] " << matches.front().reason;
+        }
         for (std::size_t index = 1; index < matches.size(); ++index) {
-            if (matches[index].prompt.empty() && matches[index].content != matches.front().content) {
-                oss << '\n' << matches[index].content;
+            if (matches[index].node.prompt.empty() && matches[index].node.content != matches.front().node.content) {
+                oss << '\n' << matches[index].node.content;
             }
         }
         return oss.str();
     }
 
     if (!response_token_histogram_.empty()) {
-        auto it = std::max_element(
+        const auto it = std::max_element(
             response_token_histogram_.begin(), response_token_histogram_.end(),
             [](const auto& lhs, const auto& rhs) { return lhs.second < rhs.second; });
         return "I do not have a direct memory for that yet. My strongest learned response token is '" + it->first +
@@ -301,18 +313,14 @@ void NativeTrainer::run_comprehensive_tests() const {
         const std::string answer = generate_response(question);
         std::cout << "Q: " << question << '\n';
         std::cout << "A: " << answer << "\n\n";
-        const std::string lowered_answer = [&answer]() {
-            std::string out = answer;
-            std::transform(out.begin(), out.end(), out.begin(), [](unsigned char ch) {
-                return static_cast<char>(std::tolower(ch));
-            });
-            return out;
-        }();
+        std::string lowered_answer = answer;
+        std::transform(lowered_answer.begin(), lowered_answer.end(), lowered_answer.begin(), [](unsigned char ch) {
+            return static_cast<char>(std::tolower(ch));
+        });
         if (lowered_answer.find(expected_keyword) != std::string::npos) {
             ++score;
         }
     }
-
     std::cout << "Native evaluation score: " << score << '/' << prompts.size() << '\n';
 }
 
@@ -320,24 +328,15 @@ void NativeTrainer::apply_jaynesian_evidence(Tensor& logits, const std::string& 
     if (logits.data.empty()) {
         return;
     }
-
     double current_db = JaynesianConfidence::prob_to_db(std::clamp(static_cast<double>(logits.data.front()), 0.001, 0.999));
     const double evidence = logic_constraint.empty() ? 0.0 : 1.5;
     current_db = JaynesianConfidence::update_belief(current_db, evidence);
     logits.data.front() = static_cast<float>(JaynesianConfidence::db_to_prob(current_db));
 }
 
-std::size_t NativeTrainer::training_example_count() const {
-    return trained_examples_;
-}
-
-std::size_t NativeTrainer::visual_example_count() const {
-    return visual_examples_;
-}
-
-double NativeTrainer::average_output_length() const {
-    return average_output_length_;
-}
+std::size_t NativeTrainer::training_example_count() const { return trained_examples_; }
+std::size_t NativeTrainer::visual_example_count() const { return visual_examples_; }
+double NativeTrainer::average_output_length() const { return average_output_length_; }
 
 std::vector<float> NativeTrainer::extract_visual_features(const std::string& instruction) {
     std::vector<float> features;
@@ -407,7 +406,6 @@ std::vector<std::string> NativeTrainer::tokenize(const std::string& text) {
     for (const unsigned char ch : text) {
         normalized.push_back(std::isalnum(ch) ? static_cast<char>(std::tolower(ch)) : ' ');
     }
-
     std::istringstream iss(normalized);
     std::vector<std::string> tokens;
     std::string token;

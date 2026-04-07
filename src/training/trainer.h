@@ -21,6 +21,7 @@ struct TrainingExample {
     std::string instruction;
     std::string output;
     std::vector<float> visual_features;
+    MemoryMetadata metadata;
 };
 
 class Dataset {

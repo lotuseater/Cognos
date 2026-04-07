@@ -1,26 +1,20 @@
 #include "orchestration/consciousness.h"
 
-#include <iostream>
-#include <sstream>
-
 namespace cognos {
 
-Consciousness::Consciousness() {
-    subconscious_ = std::make_unique<TeamOrchestrator>();
+Consciousness::Consciousness(std::shared_ptr<KnowledgeBase> kb,
+                             NativeTrainer* responder,
+                             ScreenAnalyzer* vision)
+    : kb_(kb ? std::move(kb) : std::make_shared<KnowledgeBase>()),
+      responder_(responder),
+      vision_(vision) {
+    subconscious_ = std::make_unique<TeamOrchestrator>(kb_, responder_, vision_);
 }
 
 std::string Consciousness::interact(const std::string& user_prompt) {
-    std::streambuf* original_buffer = std::cout.rdbuf();
-    std::ostringstream sink;
-    std::cout.rdbuf(sink.rdbuf());
-
-    const std::string internal_result = subconscious_->run_mission_silent(user_prompt);
-
-    std::cout.rdbuf(original_buffer);
-    if (internal_result == "TASK_COMPLETE") {
-        return "I analyzed the objective, validated the plan, and completed the internal workflow.";
-    }
-    return "I detected a contradiction in the plan and stopped before doing something foolish.";
+    kb_->decay_memories();
+    const MissionReport report = subconscious_->run_mission(user_prompt);
+    return report.visible_response;
 }
 
 } // namespace cognos

@@ -19,6 +19,12 @@ struct VisualZone {
     std::vector<float> avg_rgb;
 };
 
+struct VisualFact {
+    std::string predicate;
+    std::string text;
+    double confidence = 0.0;
+};
+
 class ImageBuffer {
 public:
     ImageBuffer(int w, int h);
@@ -40,6 +46,7 @@ public:
     void analyze_screen(const ImageBuffer& img);
     [[nodiscard]] Tensor encode_zone(const VisualZone& zone) const;
     [[nodiscard]] const std::vector<VisualZone>& get_zones() const;
+    [[nodiscard]] std::vector<VisualFact> infer_facts() const;
 
 private:
     std::vector<VisualZone> current_zones_;

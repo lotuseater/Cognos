@@ -158,8 +158,13 @@ std::string PlannerAgent::synthesize_response(const Blackboard& blackboard) cons
 ReviewerAgent::ReviewerAgent(std::shared_ptr<KnowledgeBase> kb,
                              LogicSolverBridge* solver,
                              BeliefEngine* belief_engine,
+                             ProbLogBridge* problog_bridge,
                              PromptPrefixCache* cache)
-    : Agent("Reviewer", std::move(kb)), solver_(solver), belief_engine_(belief_engine), cache_(cache) {}
+    : Agent("Reviewer", std::move(kb)),
+      solver_(solver),
+      belief_engine_(belief_engine),
+      problog_bridge_(problog_bridge),
+      cache_(cache) {}
 
 std::string ReviewerAgent::process(const std::string& input) { return input; }
 
@@ -281,10 +286,41 @@ ReviewDecision ReviewerAgent::review_step(const PlanStep& step, const Blackboard
     }
 
     const auto risk = belief_engine_->assess_action(step.action, satisfied, missing);
-    if (!risk.should_execute) {
-        if (risk.harm_probability >= 0.55) {
+
+    double problog_execute_probability = risk.success_probability;
+    double problog_harm_probability = risk.harm_probability;
+    std::string problog_rationale = "ProbLog not consulted";
+
+    if (problog_bridge_ != nullptr) {
+        const auto problog = problog_bridge_->assess_action(
+            step.action,
+            satisfied,
+            missing,
+            belief_engine_->probability_of("knowledge_base_ready"),
+            belief_engine_->probability_of("storage_ready"),
+            belief_engine_->probability_of(step.action + "_safe"),
+            belief_engine_->probability_of(step.action + "_risky"));
+
+        if (!problog.ok) {
             decision.status = ReviewStatus::Stop;
-            decision.hard_stops.push_back("probabilistic risk too high: " + risk.rationale);
+            decision.hard_stops.push_back("ProbLog evaluation failed: " + problog.rationale);
+            decision.confidence = 0.98;
+            return decision;
+        }
+
+        problog_execute_probability = problog.execute_probability;
+        problog_harm_probability = problog.harm_probability;
+        problog_rationale = problog.rationale;
+    }
+
+    const double combined_success = 0.55 * risk.success_probability + 0.45 * problog_execute_probability;
+    const double combined_harm = 0.55 * risk.harm_probability + 0.45 * problog_harm_probability;
+    const double combined_utility = combined_success - 1.2 * combined_harm;
+
+    if (!risk.should_execute || combined_success < 0.45 || combined_harm >= 0.55 || combined_utility <= 0.0) {
+        if (combined_harm >= 0.55) {
+            decision.status = ReviewStatus::Stop;
+            decision.hard_stops.push_back("probabilistic risk too high: " + risk.rationale + " | " + problog_rationale);
             decision.confidence = 0.9;
             return decision;
         }
@@ -404,7 +440,7 @@ StepOutcome ActionExecutor::execute_step(const PlanStep& step, Blackboard& black
 TeamOrchestrator::TeamOrchestrator(std::shared_ptr<KnowledgeBase> kb, NativeTrainer* responder, ScreenAnalyzer* vision)
     : kb_(kb ? std::move(kb) : std::make_shared<KnowledgeBase>()), solver_(kb_.get()) {
     planner_ = std::make_unique<PlannerAgent>(kb_, responder, &prefix_cache_);
-    reviewer_ = std::make_unique<ReviewerAgent>(kb_, &solver_, &belief_engine_, &prefix_cache_);
+    reviewer_ = std::make_unique<ReviewerAgent>(kb_, &solver_, &belief_engine_, &problog_bridge_, &prefix_cache_);
     executor_ = std::make_unique<ActionExecutor>(kb_, responder, vision, &solver_);
 
     solver_.assert_fact("knowledge_base_ready.");

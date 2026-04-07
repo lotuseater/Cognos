@@ -1,4 +1,5 @@
 #include "memory/knowledge_base.h"
+#include "common/text_utils.h"
 
 #include <algorithm>
 #include <chrono>
@@ -19,19 +20,6 @@ constexpr std::uint32_t kModelMagic = 0x43474E53; // CGNS
 constexpr std::uint32_t kModelVersion = 3;
 constexpr std::size_t kEmbeddingDim = 256;
 constexpr std::int64_t kRecencyHorizonSeconds = 60LL * 60LL * 24LL * 30LL;
-
-std::string normalize_string(const std::string& text) {
-    std::string out;
-    out.reserve(text.size());
-    for (const unsigned char ch : text) {
-        if (std::isalnum(ch) || std::isspace(ch) || ch == '_' || ch == ':' || ch == '/' || ch == '.') {
-            out.push_back(static_cast<char>(std::tolower(ch)));
-        } else {
-            out.push_back(' ');
-        }
-    }
-    return out;
-}
 
 void write_string(std::ofstream& out, const std::string& value) {
     const std::uint64_t size = static_cast<std::uint64_t>(value.size());
@@ -132,7 +120,7 @@ std::string to_string(MemoryKind kind) {
 }
 
 MemoryKind memory_kind_from_string(const std::string& value) {
-    const std::string lowered = normalize_string(value);
+    const std::string lowered = normalize_text(value);
     if (lowered == "working") {
         return MemoryKind::Working;
     }
@@ -161,6 +149,8 @@ void KnowledgeBase::clear() {
     edges_.clear();
     fingerprint_to_id_.clear();
     term_frequency_.clear();
+    adjacency_.clear();
+    next_id_counter_ = 0;
 }
 
 bool KnowledgeBase::add_node(const MemoryNode& node) {
@@ -184,14 +174,18 @@ bool KnowledgeBase::add_node(const MemoryNode& node) {
 
     nodes_.emplace(node.id, node);
     fingerprint_to_id_[fingerprint] = node.id;
-    for (const auto& token : tokenize(node.prompt + " " + node.content + " " + node.fact_key)) {
+    for (const auto& token : tokenize(node.fact_key + " " + node.prompt + " " + node.content + " " +
+                                       node.author + " " + node.title + " " + node.topic + " " + node.subtopic)) {
         ++term_frequency_[token];
     }
     return true;
 }
 
 void KnowledgeBase::add_edge(const MemoryEdge& edge) {
+    const std::size_t idx = edges_.size();
     edges_.push_back(edge);
+    adjacency_[edge.source_id].push_back(idx);
+    adjacency_[edge.target_id].push_back(idx);
 }
 
 bool KnowledgeBase::assert_fact(const std::string& fact,
@@ -425,14 +419,14 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
         }
 
         float total_score =
-            0.30F * lexical_score +
-            0.30F * dense_score +
-            0.15F * recency_score +
-            0.10F * source_trust_score +
-            0.10F * graph_score +
-            0.05F * usage_score +
-            0.08F * confidence_score +
-            0.07F * visual_score -
+            0.28F * lexical_score +
+            0.28F * dense_score +
+            0.12F * recency_score +
+            0.08F * source_trust_score +
+            0.08F * graph_score +
+            0.04F * usage_score +
+            0.07F * confidence_score +
+            0.05F * visual_score -
             0.15F * forgetting_penalty;
 
         if (!node.prompt.empty() && normalize(query) == normalize(node.prompt)) {
@@ -702,12 +696,12 @@ bool KnowledgeBase::load_model(const fs::path& filepath) {
     return true;
 }
 
-std::string KnowledgeBase::next_id() const {
-    return "mem_" + std::to_string(nodes_.size() + 1);
+std::string KnowledgeBase::next_id() {
+    return "mem_" + std::to_string(++next_id_counter_);
 }
 
 std::string KnowledgeBase::normalize(const std::string& text) {
-    return normalize_string(text);
+    return normalize_text(text);
 }
 
 std::vector<std::string> KnowledgeBase::tokenize(const std::string& text) const {
@@ -720,7 +714,7 @@ std::vector<std::string> KnowledgeBase::tokenize(const std::string& text) const 
             continue;
         }
         raw_tokens.push_back(token);
-        if (std::find(stop_words_.begin(), stop_words_.end(), token) == stop_words_.end()) {
+        if (!stop_words_.contains(token)) {
             filtered_tokens.push_back(token);
         }
     }
@@ -735,8 +729,15 @@ std::vector<float> KnowledgeBase::compute_embedding(const std::string& text) con
     }
 
     for (const auto& token : tokens) {
-        const std::size_t index = std::hash<std::string>{}(token) % kEmbeddingDim;
-        embedding[index] += 1.0F;
+        // Hash the whole token for exact-match signal
+        embedding[std::hash<std::string>{}(token) % kEmbeddingDim] += 1.0F;
+
+        // Character trigrams for fuzzy/morphological similarity
+        const std::string padded = "#" + token + "#";
+        for (std::size_t i = 0; i + 3 <= padded.size(); ++i) {
+            const std::string trigram = padded.substr(i, 3);
+            embedding[std::hash<std::string>{}(trigram) % kEmbeddingDim] += 0.5F;
+        }
     }
 
     float norm = 0.0F;
@@ -799,19 +800,18 @@ bool KnowledgeBase::matches_filters(const MemoryNode& node, const RetrievalFilte
 
 float KnowledgeBase::graph_proximity_score(const MemoryNode& node,
                                            const std::vector<std::string>& query_tokens) const {
+    const auto adj_it = adjacency_.find(node.id);
+    if (adj_it == adjacency_.end()) {
+        return 0.0F;
+    }
+
     int incident = 0;
     float neighbor_overlap = 0.0F;
     int matched_neighbors = 0;
 
-    for (const auto& edge : edges_) {
-        std::string neighbor_id;
-        if (edge.source_id == node.id) {
-            neighbor_id = edge.target_id;
-        } else if (edge.target_id == node.id) {
-            neighbor_id = edge.source_id;
-        } else {
-            continue;
-        }
+    for (const std::size_t edge_idx : adj_it->second) {
+        const auto& edge = edges_[edge_idx];
+        const std::string& neighbor_id = (edge.source_id == node.id) ? edge.target_id : edge.source_id;
         ++incident;
         if (const auto it = nodes_.find(neighbor_id); it != nodes_.end()) {
             const auto neighbor_tokens = tokenize(it->second.fact_key + " " + it->second.content + " " + it->second.topic);
@@ -838,12 +838,24 @@ float KnowledgeBase::graph_proximity_score(const MemoryNode& node,
 void KnowledgeBase::rebuild_indexes() {
     fingerprint_to_id_.clear();
     term_frequency_.clear();
+    adjacency_.clear();
+    next_id_counter_ = 0;
     for (const auto& [id, node] : nodes_) {
         fingerprint_to_id_[make_fingerprint(node.prompt, node.content)] = id;
         for (const auto& token : tokenize(node.fact_key + " " + node.prompt + " " + node.content + " " +
                                           node.author + " " + node.title + " " + node.topic + " " + node.subtopic)) {
             ++term_frequency_[token];
         }
+        if (id.starts_with("mem_")) {
+            try {
+                const auto num = std::stoull(id.substr(4));
+                next_id_counter_ = std::max(next_id_counter_, num);
+            } catch (...) {}
+        }
+    }
+    for (std::size_t idx = 0; idx < edges_.size(); ++idx) {
+        adjacency_[edges_[idx].source_id].push_back(idx);
+        adjacency_[edges_[idx].target_id].push_back(idx);
     }
 }
 

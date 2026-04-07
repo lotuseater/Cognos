@@ -5,6 +5,7 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace cognos {
@@ -160,9 +161,11 @@ private:
     std::vector<MemoryEdge> edges_;
     std::unordered_map<std::string, std::string> fingerprint_to_id_;
     std::unordered_map<std::string, std::size_t> term_frequency_;
-    std::vector<std::string> stop_words_;
+    std::unordered_map<std::string, std::vector<std::size_t>> adjacency_;
+    std::unordered_set<std::string> stop_words_;
+    std::uint64_t next_id_counter_ = 0;
 
-    [[nodiscard]] std::string next_id() const;
+    [[nodiscard]] std::string next_id();
     [[nodiscard]] static std::string normalize(const std::string& text);
     [[nodiscard]] std::vector<std::string> tokenize(const std::string& text) const;
     [[nodiscard]] std::vector<float> compute_embedding(const std::string& text) const;

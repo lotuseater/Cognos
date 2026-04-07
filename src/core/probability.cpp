@@ -1,4 +1,5 @@
 #include "core/probability.h"
+#include "common/text_utils.h"
 
 #include <algorithm>
 #include <cctype>
@@ -8,12 +9,7 @@ namespace cognos {
 namespace {
 
 std::string normalize_belief_key(const std::string& value) {
-    std::string out;
-    out.reserve(value.size());
-    for (const unsigned char ch : value) {
-        out.push_back(std::isalnum(ch) || ch == '_' ? static_cast<char>(std::tolower(ch)) : '_');
-    }
-    return out;
+    return sanitize_atom(value);
 }
 
 bool contains_token(const std::string& text, const std::string& needle) {

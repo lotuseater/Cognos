@@ -1,52 +1,128 @@
 #include "logic/solver_bridge.h"
+#include "common/text_utils.h"
+
+#include <SWI-Prolog.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
+#include <mutex>
 #include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 namespace cognos {
 namespace {
-constexpr int kMaxProofDepth = 32;
+
+std::once_flag g_prolog_once;
+std::mutex g_prolog_mutex;
+std::atomic<std::size_t> g_module_counter{0};
+
+std::string term_to_utf8(term_t term) {
+    char* text = nullptr;
+    if (PL_get_chars(term, &text, CVT_WRITE | BUF_DISCARDABLE | REP_UTF8) && text != nullptr) {
+        return text;
+    }
+    return "<unprintable Prolog term>";
 }
 
-PrologBridge::PrologBridge(KnowledgeBase* kb_ptr) : kb_(kb_ptr) {}
-
-bool PrologBridge::assert_fact(const std::string& fact) {
-    PrologClause clause;
-    if (!parse_clause(fact, clause) || !clause.body.empty()) {
+bool call_goal_locked(const std::string& goal_text, module_t module, std::string* error_message) {
+    fid_t frame = PL_open_foreign_frame();
+    term_t goal = PL_new_term_ref();
+    const bool parsed = PL_chars_to_term(goal_text.c_str(), goal);
+    if (!parsed) {
+        if (error_message != nullptr) {
+            *error_message = "Failed to parse Prolog text: " + goal_text;
+        }
+        PL_discard_foreign_frame(frame);
         return false;
     }
-    clauses_.push_back(clause);
-    if (kb_ != nullptr) {
-        kb_->assert_fact(trim(fact));
+
+    const bool ok = PL_call(goal, module);
+    if (!ok && error_message != nullptr) {
+        term_t ex = PL_exception(0);
+        if (ex != 0) {
+            *error_message = term_to_utf8(ex);
+        } else {
+            *error_message = "Prolog goal failed: " + goal_text;
+        }
     }
-    return true;
+
+    PL_discard_foreign_frame(frame);
+    return ok;
+}
+
+void ensure_engine() {
+    std::call_once(g_prolog_once, [] {
+        static std::vector<std::string> argv_storage = {"cognos", "-q", "--nosignals"};
+        std::vector<char*> argv;
+        argv.reserve(argv_storage.size());
+        for (auto& item : argv_storage) {
+            argv.push_back(item.data());
+        }
+        if (!PL_initialise(static_cast<int>(argv.size()), argv.data())) {
+            throw std::runtime_error("PL_initialise() failed. Real SWI-Prolog embedding is required.");
+        }
+
+        std::lock_guard<std::mutex> lock(g_prolog_mutex);
+        std::string init_error;
+        if (!call_goal_locked("set_prolog_flag(unknown, fail)", nullptr, &init_error)) {
+            throw std::runtime_error("SWI-Prolog initialized, but setting unknown=fail failed: " + init_error);
+        }
+    });
+}
+
+} // namespace
+
+struct PrologBridge::Runtime {
+    module_t module = nullptr;
+    std::string module_name;
+};
+
+PrologBridge::PrologBridge(KnowledgeBase* kb_ptr)
+    : runtime_(std::make_shared<Runtime>()), kb_(kb_ptr) {
+    ensure_engine();
+
+    std::lock_guard<std::mutex> lock(g_prolog_mutex);
+    runtime_->module_name = "cognos_runtime_" + std::to_string(++g_module_counter);
+    runtime_->module = PL_new_module(PL_new_atom(runtime_->module_name.c_str()));
+    if (runtime_->module == nullptr) {
+        throw std::runtime_error("Failed to create an isolated SWI-Prolog module for Cognos.");
+    }
+    module_name_ = runtime_->module_name;
+}
+
+bool PrologBridge::assert_clause(const std::string& clause_text) const {
+    const std::string cleaned = strip_full_stop(trim(clause_text));
+    if (cleaned.empty()) {
+        last_error_ = "Cannot assert an empty Prolog clause.";
+        return false;
+    }
+
+    std::string error_message;
+    const bool ok = call_goal("assertz((" + cleaned + "))", &error_message);
+    last_error_ = ok ? std::string{} : std::move(error_message);
+    return ok;
+}
+
+bool PrologBridge::assert_fact(const std::string& fact) {
+    const bool ok = assert_clause(fact);
+    if (ok && kb_ != nullptr) {
+        kb_->assert_fact(strip_full_stop(trim(fact)));
+    }
+    return ok;
 }
 
 bool PrologBridge::assert_rule(const std::string& rule) {
-    PrologClause clause;
-    if (!parse_clause(rule, clause) || clause.body.empty()) {
-        return false;
-    }
-    clauses_.push_back(clause);
-    return true;
+    return assert_clause(rule);
 }
 
 bool PrologBridge::query(const std::string& query_str) const {
-    PrologTerm term;
-    if (!parse_term(query_str, term)) {
-        return kb_ != nullptr && kb_->has_fact(query_str);
-    }
-
-    std::size_t rename_counter = 0;
-    if (prove({term}, {}, 0, rename_counter)) {
-        return true;
-    }
-
-    if (term.args.empty() && kb_ != nullptr) {
-        return kb_->has_fact(term.name);
-    }
-    return false;
+    std::string error_message;
+    const bool ok = call_goal(query_str, &error_message);
+    last_error_ = ok ? std::string{} : std::move(error_message);
+    return ok;
 }
 
 PrologBridge::ValidationResult PrologBridge::validate_plan(const std::vector<std::string>& preconditions,
@@ -97,237 +173,37 @@ PrologBridge::ValidationResult PrologBridge::validate_plan(const std::vector<std
     return result;
 }
 
-std::string PrologBridge::trim(const std::string& text) {
-    const auto begin = std::find_if_not(text.begin(), text.end(), [](unsigned char ch) {
-        return std::isspace(ch);
-    });
-    if (begin == text.end()) {
-        return {};
+const std::string& PrologBridge::last_error() const {
+    return last_error_;
+}
+
+const std::string& PrologBridge::module_name() const {
+    return module_name_;
+}
+
+bool PrologBridge::call_goal(const std::string& goal_text, std::string* error_message) const {
+    const std::string cleaned = strip_full_stop(trim(goal_text));
+    if (cleaned.empty()) {
+        if (error_message != nullptr) {
+            *error_message = "Cannot call an empty Prolog goal.";
+        }
+        return false;
     }
-    const auto end = std::find_if_not(text.rbegin(), text.rend(), [](unsigned char ch) {
-        return std::isspace(ch);
-    }).base();
-    return std::string(begin, end);
+
+    std::lock_guard<std::mutex> lock(g_prolog_mutex);
+    return call_goal_locked(cleaned, runtime_->module, error_message);
+}
+
+std::string PrologBridge::trim(const std::string& text) {
+    return cognos::trim(text);
+}
+
+std::string PrologBridge::strip_full_stop(const std::string& text) {
+    return cognos::strip_full_stop(text);
 }
 
 std::string PrologBridge::normalize_atom(const std::string& text) {
-    std::string out;
-    out.reserve(text.size());
-    for (const unsigned char ch : trim(text)) {
-        if (std::isalnum(ch) || ch == '_') {
-            out.push_back(static_cast<char>(std::tolower(ch)));
-        } else if (std::isspace(ch) || ch == '-' || ch == '/' || ch == ':') {
-            out.push_back('_');
-        }
-    }
-    return out;
-}
-
-bool PrologBridge::is_variable(const std::string& token) {
-    return !token.empty() && (std::isupper(static_cast<unsigned char>(token.front())) || token.front() == '_');
-}
-
-std::vector<std::string> PrologBridge::split_top_level(const std::string& text, char delimiter) {
-    std::vector<std::string> result;
-    std::string current;
-    int depth = 0;
-    for (const char ch : text) {
-        if (ch == '(') {
-            ++depth;
-        } else if (ch == ')') {
-            --depth;
-        }
-        if (ch == delimiter && depth == 0) {
-            result.push_back(trim(current));
-            current.clear();
-            continue;
-        }
-        current.push_back(ch);
-    }
-    if (!current.empty()) {
-        result.push_back(trim(current));
-    }
-    return result;
-}
-
-bool PrologBridge::parse_term(const std::string& text, PrologTerm& term) {
-    std::string cleaned = trim(text);
-    if (cleaned.empty()) {
-        return false;
-    }
-    if (cleaned.back() == '.') {
-        cleaned.pop_back();
-        cleaned = trim(cleaned);
-    }
-
-    const std::size_t open = cleaned.find('(');
-    if (open == std::string::npos) {
-        term.name = normalize_atom(cleaned);
-        term.args.clear();
-        return !term.name.empty();
-    }
-
-    const std::size_t close = cleaned.rfind(')');
-    if (close == std::string::npos || close < open) {
-        return false;
-    }
-
-    term.name = normalize_atom(cleaned.substr(0, open));
-    term.args.clear();
-    for (const auto& part : split_top_level(cleaned.substr(open + 1, close - open - 1), ',')) {
-        if (part.empty()) {
-            continue;
-        }
-        if (is_variable(part)) {
-            term.args.push_back(trim(part));
-        } else {
-            term.args.push_back(normalize_atom(part));
-        }
-    }
-    return !term.name.empty();
-}
-
-bool PrologBridge::parse_clause(const std::string& text, PrologClause& clause) {
-    std::string cleaned = trim(text);
-    if (cleaned.empty()) {
-        return false;
-    }
-    if (cleaned.back() == '.') {
-        cleaned.pop_back();
-        cleaned = trim(cleaned);
-    }
-
-    const std::size_t split = cleaned.find(":-");
-    if (split == std::string::npos) {
-        clause.body.clear();
-        return parse_term(cleaned, clause.head);
-    }
-
-    if (!parse_term(cleaned.substr(0, split), clause.head)) {
-        return false;
-    }
-    clause.body.clear();
-    for (const auto& goal : split_top_level(cleaned.substr(split + 2), ',')) {
-        PrologTerm body_term;
-        if (!parse_term(goal, body_term)) {
-            return false;
-        }
-        clause.body.push_back(body_term);
-    }
-    return !clause.body.empty();
-}
-
-std::string PrologBridge::resolve_token(const std::string& token, const Substitution& subst) {
-    std::string current = token;
-    std::size_t guard = 0;
-    while (is_variable(current)) {
-        const auto it = subst.find(current);
-        if (it == subst.end() || it->second == current) {
-            break;
-        }
-        current = it->second;
-        if (++guard > 64) {
-            break;
-        }
-    }
-    return current;
-}
-
-std::string PrologBridge::rename_variable(const std::string& token, std::size_t suffix) {
-    if (!is_variable(token)) {
-        return token;
-    }
-    return token + "__" + std::to_string(suffix);
-}
-
-PrologTerm PrologBridge::apply_substitutions(const PrologTerm& term, const Substitution& subst) {
-    PrologTerm resolved = term;
-    for (auto& arg : resolved.args) {
-        arg = resolve_token(arg, subst);
-    }
-    return resolved;
-}
-
-PrologClause PrologBridge::rename_clause(const PrologClause& clause, std::size_t suffix) const {
-    PrologClause renamed = clause;
-    for (auto& arg : renamed.head.args) {
-        arg = rename_variable(arg, suffix);
-    }
-    for (auto& term : renamed.body) {
-        for (auto& arg : term.args) {
-            arg = rename_variable(arg, suffix);
-        }
-    }
-    return renamed;
-}
-
-bool PrologBridge::unify_token(const std::string& left, const std::string& right, Substitution& subst) {
-    const std::string lhs = resolve_token(left, subst);
-    const std::string rhs = resolve_token(right, subst);
-    if (lhs == rhs) {
-        return true;
-    }
-    if (is_variable(lhs)) {
-        subst[lhs] = rhs;
-        return true;
-    }
-    if (is_variable(rhs)) {
-        subst[rhs] = lhs;
-        return true;
-    }
-    return normalize_atom(lhs) == normalize_atom(rhs);
-}
-
-bool PrologBridge::unify_term(const PrologTerm& left, const PrologTerm& right, Substitution& subst) {
-    if (left.name != right.name || left.args.size() != right.args.size()) {
-        return false;
-    }
-    for (std::size_t index = 0; index < left.args.size(); ++index) {
-        if (!unify_token(left.args[index], right.args[index], subst)) {
-            return false;
-        }
-    }
-    return true;
-}
-
-bool PrologBridge::prove(const std::vector<PrologTerm>& goals,
-                         Substitution subst,
-                         int depth,
-                         std::size_t& rename_counter) const {
-    if (goals.empty()) {
-        return true;
-    }
-    if (depth > kMaxProofDepth) {
-        return false;
-    }
-
-    const PrologTerm current_goal = apply_substitutions(goals.front(), subst);
-    std::vector<PrologTerm> remaining(goals.begin() + 1, goals.end());
-
-    for (const auto& clause : clauses_) {
-        const PrologClause renamed = rename_clause(clause, rename_counter++);
-        Substitution local_subst = subst;
-        if (!unify_term(current_goal, renamed.head, local_subst)) {
-            continue;
-        }
-
-        std::vector<PrologTerm> next_goals;
-        next_goals.reserve(renamed.body.size() + remaining.size());
-        for (const auto& body_goal : renamed.body) {
-            next_goals.push_back(apply_substitutions(body_goal, local_subst));
-        }
-        for (const auto& rest_goal : remaining) {
-            next_goals.push_back(apply_substitutions(rest_goal, local_subst));
-        }
-        if (prove(next_goals, local_subst, depth + 1, rename_counter)) {
-            return true;
-        }
-    }
-
-    if (current_goal.args.empty() && kb_ != nullptr && kb_->has_fact(current_goal.name)) {
-        return prove(remaining, subst, depth + 1, rename_counter);
-    }
-    return false;
+    return sanitize_atom(text);
 }
 
 } // namespace cognos

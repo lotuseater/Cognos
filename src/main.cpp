@@ -71,7 +71,7 @@ int main() {
     using namespace cognos;
 
     std::cout << "=======================================================\n";
-    std::cout << "     Cognos v2.1 - Conscious Neuro-Symbolic Terminal   \n";
+    std::cout << "     Cognos v3.0 - Conscious Neuro-Symbolic Terminal   \n";
     std::cout << "=======================================================\n\n";
 
     const StorageLayout layout = discover_storage_layout();

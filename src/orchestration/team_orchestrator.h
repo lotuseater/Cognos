@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/probability.h"
+#include "logic/problog_bridge.h"
 #include "logic/solver_bridge.h"
 #include "orchestration/agent.h"
 #include "training/trainer.h"
@@ -105,6 +106,7 @@ public:
     ReviewerAgent(std::shared_ptr<KnowledgeBase> kb,
                   LogicSolverBridge* solver,
                   BeliefEngine* belief_engine,
+                  ProbLogBridge* problog_bridge,
                   PromptPrefixCache* cache);
     std::string process(const std::string& input) override;
     [[nodiscard]] ReviewDecision review_plan(const PlanDraft& plan,
@@ -115,6 +117,7 @@ public:
 private:
     LogicSolverBridge* solver_;
     BeliefEngine* belief_engine_;
+    ProbLogBridge* problog_bridge_;
     PromptPrefixCache* cache_;
 };
 
@@ -149,6 +152,7 @@ private:
     std::unique_ptr<ActionExecutor> executor_;
     LogicSolverBridge solver_;
     BeliefEngine belief_engine_;
+    ProbLogBridge problog_bridge_;
     PromptPrefixCache prefix_cache_;
 };
 

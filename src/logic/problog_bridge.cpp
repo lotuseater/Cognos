@@ -1,0 +1,269 @@
+#include "logic/problog_bridge.h"
+#include "common/text_utils.h"
+
+#include "build_config.h"
+
+#include <algorithm>
+#include <atomic>
+#include <cctype>
+#include <chrono>
+#include <cstdlib>
+#include <fstream>
+#include <sstream>
+#include <stdexcept>
+
+namespace cognos {
+namespace fs = std::filesystem;
+
+namespace {
+
+std::string trim_copy(const std::string& text) {
+    return cognos::trim(text);
+}
+
+double clamp_probability(double value, double fallback) {
+    if (value <= 0.0 || value >= 1.0) {
+        value = fallback;
+    }
+    return std::max(0.001, std::min(0.999, value));
+}
+
+std::string local_sanitize_atom(const std::string& text) {
+    return sanitize_atom(text);
+}
+
+bool destructive_action(const std::string& action) {
+    const std::string lower = local_sanitize_atom(action);
+    return lower.find("delete") != std::string::npos ||
+           lower.find("drop") != std::string::npos ||
+           lower.find("overwrite") != std::string::npos ||
+           lower.find("destroy") != std::string::npos;
+}
+
+bool quiet_action(const std::string& action) {
+    const std::string lower = local_sanitize_atom(action);
+    return lower.find("retrieve") != std::string::npos ||
+           lower.find("analyze") != std::string::npos ||
+           lower.find("inspect") != std::string::npos ||
+           lower.find("answer") != std::string::npos;
+}
+
+} // namespace
+
+ProbLogBridge::ProbLogBridge()
+    : ProbLogBridge(std::string(build_config::python_executable),
+                    fs::path(std::string(build_config::problog_helper_script))) {}
+
+ProbLogBridge::ProbLogBridge(std::string python_executable,
+                             fs::path helper_script)
+    : python_executable_(std::move(python_executable)),
+      helper_script_(std::move(helper_script)) {
+    if (!available()) {
+        throw std::runtime_error("ProbLog is required, but the configured Python interpreter or helper script is missing.");
+    }
+}
+
+bool ProbLogBridge::available() const {
+    return !python_executable_.empty() && fs::exists(fs::path(python_executable_)) && !helper_script_.empty() && fs::exists(helper_script_);
+}
+
+const std::string& ProbLogBridge::python_executable() const {
+    return python_executable_;
+}
+
+const fs::path& ProbLogBridge::helper_script() const {
+    return helper_script_;
+}
+
+ProbLogInferenceResult ProbLogBridge::evaluate_model(const std::string& model_text) const {
+    ProbLogInferenceResult result;
+    const fs::path model_path = make_temp_path(".pl");
+    const fs::path output_path = make_temp_path(".tsv");
+    const fs::path error_path = make_temp_path(".txt");
+
+    {
+        std::ofstream model_file(model_path);
+        if (!model_file.is_open()) {
+            result.error_message = "Failed to create temporary ProbLog model file.";
+            return result;
+        }
+        model_file << model_text;
+    }
+
+    const std::string inner_command =
+        quote(python_executable_) + " " +
+        quote(helper_script_.string()) +
+        " --model-file " + quote(model_path.string()) +
+        " --output-file " + quote(output_path.string()) +
+        " --error-file " + quote(error_path.string());
+
+#ifdef _WIN32
+    // Windows cmd.exe strips outer quotes when command starts with ", so wrap entire command
+    const std::string command = "\"" + inner_command + "\"";
+#else
+    const std::string& command = inner_command;
+#endif
+
+    const int exit_code = std::system(command.c_str());
+
+    if (exit_code == 0) {
+        std::ifstream output_file(output_path);
+        std::string line;
+        while (std::getline(output_file, line)) {
+            line = trim_copy(line);
+            if (line.empty()) {
+                continue;
+            }
+            const std::size_t tab = line.find('\t');
+            if (tab == std::string::npos) {
+                continue;
+            }
+            const std::string query = trim_copy(line.substr(0, tab));
+            const std::string value = trim_copy(line.substr(tab + 1));
+            try {
+                result.query_probabilities[query] = std::stod(value);
+            } catch (const std::exception&) {
+                result.error_message = "Failed to parse ProbLog output line: " + line;
+                result.ok = false;
+                break;
+            }
+        }
+        result.ok = result.error_message.empty();
+        if (result.ok && result.query_probabilities.empty()) {
+            result.ok = false;
+            result.error_message = "ProbLog returned success but no query probabilities were produced.";
+        }
+    } else {
+        std::ifstream error_file(error_path);
+        std::ostringstream err;
+        err << error_file.rdbuf();
+        result.error_message = trim_copy(err.str());
+        if (result.error_message.empty()) {
+            result.error_message = "ProbLog helper exited with status " + std::to_string(exit_code) + ".";
+        }
+        result.ok = false;
+    }
+
+    std::error_code ec;
+    fs::remove(model_path, ec);
+    fs::remove(output_path, ec);
+    fs::remove(error_path, ec);
+    return result;
+}
+
+ProbLogActionAssessment ProbLogBridge::assess_action(const std::string& action,
+                                                     const std::vector<std::string>& satisfied_preconditions,
+                                                     const std::vector<std::string>& missing_preconditions,
+                                                     double knowledge_base_ready_probability,
+                                                     double storage_ready_probability,
+                                                     double safe_probability,
+                                                     double risky_probability) const {
+    ProbLogActionAssessment assessment;
+
+    const bool destructive = destructive_action(action);
+    const bool quiet = quiet_action(action);
+    const double kb_prob = clamp_probability(knowledge_base_ready_probability, 0.85);
+    const double storage_prob = clamp_probability(storage_ready_probability, 0.80);
+    const double safe_prob = clamp_probability(safe_probability,
+                                               destructive ? 0.18 : (quiet ? 0.84 : 0.62));
+    const double risk_prob = clamp_probability(risky_probability,
+                                               destructive ? 0.88 : (quiet ? 0.08 : 0.28));
+
+    std::ostringstream model;
+    model << kb_prob << "::knowledge_base_ready.\n";
+    model << storage_prob << "::storage_ready.\n";
+    model << safe_prob << "::action_safe.\n";
+    model << risk_prob << "::action_risky.\n";
+
+    int precondition_index = 0;
+    std::vector<std::string> precondition_atoms;
+    for (const auto& name : satisfied_preconditions) {
+        ++precondition_index;
+        const std::string atom = "precond_" + std::to_string(precondition_index);
+        model << "0.97::" << atom << ".\n";
+        model << "% satisfied: " << sanitize_atom(name) << "\n";
+        precondition_atoms.push_back(atom);
+    }
+    for (const auto& name : missing_preconditions) {
+        ++precondition_index;
+        const std::string atom = "precond_" + std::to_string(precondition_index);
+        model << "0.18::" << atom << ".\n";
+        model << "% missing: " << sanitize_atom(name) << "\n";
+        precondition_atoms.push_back(atom);
+    }
+
+    if (precondition_atoms.empty()) {
+        model << "preconditions_ok.\n";
+    } else {
+        model << "preconditions_ok :- ";
+        for (std::size_t index = 0; index < precondition_atoms.size(); ++index) {
+            if (index > 0) {
+                model << ", ";
+            }
+            model << precondition_atoms[index];
+        }
+        model << ".\n";
+    }
+
+    model << "should_execute :- knowledge_base_ready, storage_ready, preconditions_ok, action_safe, \\+ action_risky.\n";
+    model << "harmful :- action_risky.\n";
+    model << "query(should_execute).\n";
+    model << "query(harmful).\n";
+
+    assessment.model_text = model.str();
+    const auto inference = evaluate_model(assessment.model_text);
+    if (!inference.ok) {
+        assessment.ok = false;
+        assessment.rationale = inference.error_message;
+        return assessment;
+    }
+
+    if (const auto it = inference.query_probabilities.find("should_execute"); it != inference.query_probabilities.end()) {
+        assessment.execute_probability = it->second;
+    }
+    if (const auto it = inference.query_probabilities.find("harmful"); it != inference.query_probabilities.end()) {
+        assessment.harm_probability = it->second;
+    }
+
+    std::ostringstream rationale;
+    rationale << "ProbLog execute=" << assessment.execute_probability
+              << ", harm=" << assessment.harm_probability
+              << ", satisfied=" << satisfied_preconditions.size()
+              << ", missing=" << missing_preconditions.size();
+    assessment.ok = true;
+    assessment.rationale = rationale.str();
+    return assessment;
+}
+
+std::string ProbLogBridge::quote(const std::string& value) {
+    for (const unsigned char ch : value) {
+        if (!std::isalnum(ch) && ch != '/' && ch != '\\' && ch != '.' && ch != '-' &&
+            ch != '_' && ch != ':' && ch != ' ' && ch != '(' && ch != ')') {
+            throw std::runtime_error("ProbLog path contains disallowed character: '" + std::string(1, static_cast<char>(ch)) + "'");
+        }
+    }
+    std::string escaped;
+    escaped.reserve(value.size() + 2);
+    escaped.push_back('"');
+    for (const char ch : value) {
+        if (ch == '"') {
+            escaped.push_back('\\');
+        }
+        escaped.push_back(ch);
+    }
+    escaped.push_back('"');
+    return escaped;
+}
+
+std::string ProbLogBridge::sanitize_atom(const std::string& text) {
+    return cognos::sanitize_atom(text);
+}
+
+fs::path ProbLogBridge::make_temp_path(const std::string& extension) {
+    static std::atomic<std::uint64_t> counter{0};
+    const auto timestamp = std::chrono::steady_clock::now().time_since_epoch().count();
+    return fs::temp_directory_path() /
+           ("cognos_problog_" + std::to_string(timestamp) + "_" + std::to_string(++counter) + extension);
+}
+
+} // namespace cognos

@@ -1,3 +1,4 @@
+#include "common/storage_paths.h"
 #include "core/probability.h"
 #include "logic/problog_bridge.h"
 #include "logic/solver_bridge.h"
@@ -54,6 +55,41 @@ void test_plan_iterations() {
     const MissionReport report = orchestrator.run_mission("analyze the current memory state");
     expect(report.plan_history.size() == 4, "expected exactly 4 plan versions");
     expect(report.review_history.size() == 3, "expected exactly 3 review passes");
+}
+
+void test_storage_layout_extended_paths() {
+    const fs::path sandbox = unique_temp_path("cognos_storage_layout", "");
+    const fs::path repo_root = sandbox / "repo";
+    const fs::path nested = repo_root / "src" / "common";
+    fs::create_directories(nested);
+    fs::create_directories(repo_root / "tests");
+
+    const StorageLayout layout = discover_storage_layout(nested);
+    expect(layout.repo_root == fs::absolute(repo_root), "expected discover_storage_layout to find the repo root");
+    expect(layout.storage_root == repo_root.parent_path() / "Cognos_Storage",
+           "expected default storage root next to the repo");
+    expect(layout.corpus_db_path() == layout.data_dir / "corpus.sqlite",
+           "expected corpus DB path inside the data dir");
+    expect(layout.dense_index_path() == layout.data_dir / "corpus_dense.bin",
+           "expected dense index path inside the data dir");
+    expect(layout.coverage_report_path() == layout.data_dir / "corpus_coverage.json",
+           "expected coverage report path inside the data dir");
+    expect(layout.ocr_cache_dir() == layout.data_dir / "ocr_cache",
+           "expected OCR cache dir inside the data dir");
+    expect(layout.local_models_dir() == layout.models_dir / "gguf",
+           "expected local model dir inside the models dir");
+
+    layout.ensure_directories();
+    expect(fs::is_directory(layout.data_dir), "expected ensure_directories to create the data dir");
+    expect(fs::is_directory(layout.models_dir), "expected ensure_directories to create the models dir");
+    expect(fs::is_directory(layout.ocr_cache_dir()), "expected ensure_directories to create the OCR cache dir");
+    expect(fs::is_directory(layout.local_models_dir()), "expected ensure_directories to create the local models dir");
+
+    const std::string summary = storage_summary(layout);
+    expect(summary.find(layout.corpus_db_path().string()) != std::string::npos,
+           "expected storage summary to include the corpus DB path");
+
+    fs::remove_all(sandbox);
 }
 
 void test_conflicting_facts() {
@@ -706,6 +742,7 @@ int main() {
 
     run_test("real_swi_prolog_embedding", test_real_swi_prolog_embedding);
     run_test("plan_iterations", test_plan_iterations);
+    run_test("storage_layout_extended_paths", test_storage_layout_extended_paths);
     run_test("conflicting_facts", test_conflicting_facts);
     run_test("filtered_retrieval_and_explanation", test_filtered_retrieval_and_explanation);
     run_test("prolog_validation_and_probabilistic_gate", test_prolog_validation_and_probabilistic_gate);

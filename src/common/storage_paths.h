@@ -14,6 +14,11 @@ struct StorageLayout {
     [[nodiscard]] std::filesystem::path training_data_path() const;
     [[nodiscard]] std::filesystem::path model_path() const;
     [[nodiscard]] std::filesystem::path weights_path() const;
+    [[nodiscard]] std::filesystem::path corpus_db_path() const;
+    [[nodiscard]] std::filesystem::path dense_index_path() const;
+    [[nodiscard]] std::filesystem::path coverage_report_path() const;
+    [[nodiscard]] std::filesystem::path ocr_cache_dir() const;
+    [[nodiscard]] std::filesystem::path local_models_dir() const;
     void ensure_directories() const;
 };
 

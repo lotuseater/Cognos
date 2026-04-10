@@ -50,10 +50,32 @@ fs::path StorageLayout::weights_path() const {
     return models_dir / "system1_weights.bin";
 }
 
+fs::path StorageLayout::corpus_db_path() const {
+    return data_dir / "corpus.sqlite";
+}
+
+fs::path StorageLayout::dense_index_path() const {
+    return data_dir / "corpus_dense.bin";
+}
+
+fs::path StorageLayout::coverage_report_path() const {
+    return data_dir / "corpus_coverage.json";
+}
+
+fs::path StorageLayout::ocr_cache_dir() const {
+    return data_dir / "ocr_cache";
+}
+
+fs::path StorageLayout::local_models_dir() const {
+    return models_dir / "gguf";
+}
+
 void StorageLayout::ensure_directories() const {
     std::error_code ec;
     fs::create_directories(data_dir, ec);
     fs::create_directories(models_dir, ec);
+    fs::create_directories(ocr_cache_dir(), ec);
+    fs::create_directories(local_models_dir(), ec);
 }
 
 StorageLayout discover_storage_layout(const fs::path& start) {
@@ -78,7 +100,8 @@ std::string storage_summary(const StorageLayout& layout) {
     oss << "repo=" << layout.repo_root.string()
         << ", storage=" << layout.storage_root.string()
         << ", data=" << layout.training_data_path().string()
-        << ", model=" << layout.model_path().string();
+        << ", model=" << layout.model_path().string()
+        << ", corpus=" << layout.corpus_db_path().string();
     return oss.str();
 }
 

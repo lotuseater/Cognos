@@ -32,6 +32,30 @@ ctest --test-dir build -C Release --output-on-failure
 
 If `swipl` is not on `PATH`, add `C:/Program Files/swipl/bin` first.
 
+## macOS configure and build
+
+Install SWI-Prolog with Homebrew:
+
+```bash
+brew install swi-prolog
+```
+
+Use a Python environment that can import `problog`, then point CMake at that
+interpreter explicitly:
+
+```bash
+python3 -m venv ~/.venvs/cognos
+~/.venvs/cognos/bin/python -m pip install --upgrade pip
+~/.venvs/cognos/bin/python -m pip install problog
+
+cmake -S . -B build -DPython3_EXECUTABLE="$HOME/.venvs/cognos/bin/python"
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+`CMakeLists.txt` now keeps the SWI-Prolog runtime artifact copy checks
+Windows-only, so macOS and Linux builds do not fail looking for `.dll` files.
+
 ## Runtime notes
 
 - `PrologBridge` creates an isolated Prolog module per bridge instance.

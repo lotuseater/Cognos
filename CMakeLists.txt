@@ -63,19 +63,22 @@ if(NOT PROBLOG_STATUS EQUAL 0)
 endif()
 
 get_filename_component(SWIPL_BIN_DIR "${SWIPL_CLI_EXECUTABLE}" DIRECTORY)
-set(SWIPL_RUNTIME_ARTIFACTS
-    "${SWIPL_BIN_DIR}/libswipl.dll"
-    "${SWIPL_BIN_DIR}/libgcc_s_seh-1.dll"
-    "${SWIPL_BIN_DIR}/libwinpthread-1.dll"
-    "${SWIPL_BIN_DIR}/libgmp-10.dll"
-    "${SWIPL_BIN_DIR}/zlib1.dll"
-)
+set(SWIPL_RUNTIME_ARTIFACTS)
+if(WIN32)
+    set(SWIPL_RUNTIME_ARTIFACTS
+        "${SWIPL_BIN_DIR}/libswipl.dll"
+        "${SWIPL_BIN_DIR}/libgcc_s_seh-1.dll"
+        "${SWIPL_BIN_DIR}/libwinpthread-1.dll"
+        "${SWIPL_BIN_DIR}/libgmp-10.dll"
+        "${SWIPL_BIN_DIR}/zlib1.dll"
+    )
 
-foreach(artifact IN LISTS SWIPL_RUNTIME_ARTIFACTS)
-    if(NOT EXISTS "${artifact}")
-        message(FATAL_ERROR "Required SWI-Prolog runtime artifact was not found: ${artifact}")
-    endif()
-endforeach()
+    foreach(artifact IN LISTS SWIPL_RUNTIME_ARTIFACTS)
+        if(NOT EXISTS "${artifact}")
+            message(FATAL_ERROR "Required SWI-Prolog runtime artifact was not found: ${artifact}")
+        endif()
+    endforeach()
+endif()
 
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/generated")
 set(COGNOS_SWIPL_HOME_FILE "${CMAKE_CURRENT_BINARY_DIR}/generated/swipl.home")

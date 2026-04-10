@@ -64,12 +64,6 @@ void ensure_engine() {
         if (!PL_initialise(static_cast<int>(argv.size()), argv.data())) {
             throw std::runtime_error("PL_initialise() failed. Real SWI-Prolog embedding is required.");
         }
-
-        std::lock_guard<std::mutex> lock(g_prolog_mutex);
-        std::string init_error;
-        if (!call_goal_locked("set_prolog_flag(unknown, fail)", nullptr, &init_error)) {
-            throw std::runtime_error("SWI-Prolog initialized, but setting unknown=fail failed: " + init_error);
-        }
     });
 }
 
@@ -120,7 +114,8 @@ bool PrologBridge::assert_rule(const std::string& rule) {
 
 bool PrologBridge::query(const std::string& query_str) const {
     std::string error_message;
-    const bool ok = call_goal(query_str, &error_message);
+    const std::string cleaned = strip_full_stop(trim(query_str));
+    const bool ok = call_goal("catch((" + cleaned + "), error(existence_error(procedure,_), _), fail)", &error_message);
     last_error_ = ok ? std::string{} : std::move(error_message);
     return ok;
 }

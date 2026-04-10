@@ -5,13 +5,13 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_program(SWIPL_EXECUTABLE NAMES swipl swipl.exe REQUIRED)
-if(NOT SWIPL_EXECUTABLE)
+find_program(SWIPL_CLI_EXECUTABLE NAMES swipl.exe swipl REQUIRED)
+if(NOT SWIPL_CLI_EXECUTABLE)
     message(FATAL_ERROR "Real SWI-Prolog embedding is required, but swipl was not found on PATH.")
 endif()
 
 execute_process(
-    COMMAND "${SWIPL_EXECUTABLE}" --home
+    COMMAND "${SWIPL_CLI_EXECUTABLE}" --home
     RESULT_VARIABLE SWIPL_HOME_STATUS
     OUTPUT_VARIABLE SWIPL_HOME
     OUTPUT_STRIP_TRAILING_WHITESPACE
@@ -62,9 +62,54 @@ if(NOT PROBLOG_STATUS EQUAL 0)
     message(FATAL_ERROR "ProbLog is required, but importing it with ${Python3_EXECUTABLE} failed. Configure with -DPython3_EXECUTABLE=<venv python> if needed. Import error: ${PROBLOG_ERROR}")
 endif()
 
+get_filename_component(SWIPL_BIN_DIR "${SWIPL_CLI_EXECUTABLE}" DIRECTORY)
+set(SWIPL_RUNTIME_ARTIFACTS
+    "${SWIPL_BIN_DIR}/libswipl.dll"
+    "${SWIPL_BIN_DIR}/libgcc_s_seh-1.dll"
+    "${SWIPL_BIN_DIR}/libwinpthread-1.dll"
+    "${SWIPL_BIN_DIR}/libgmp-10.dll"
+    "${SWIPL_BIN_DIR}/zlib1.dll"
+)
+
+foreach(artifact IN LISTS SWIPL_RUNTIME_ARTIFACTS)
+    if(NOT EXISTS "${artifact}")
+        message(FATAL_ERROR "Required SWI-Prolog runtime artifact was not found: ${artifact}")
+    endif()
+endforeach()
+
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/generated")
+set(COGNOS_SWIPL_HOME_FILE "${CMAKE_CURRENT_BINARY_DIR}/generated/swipl.home")
+file(WRITE "${COGNOS_SWIPL_HOME_FILE}" "${SWIPL_HOME}\n")
+
 file(TO_CMAKE_PATH "${Python3_EXECUTABLE}" COGNOS_PYTHON_EXECUTABLE)
 file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/tools/problog_bridge.py" COGNOS_PROBLOG_HELPER)
 configure_file(src/common/build_config.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/build_config.h @ONLY)
+
+function(cognos_prepare_runtime target)
+    if(WIN32)
+        foreach(artifact IN LISTS SWIPL_RUNTIME_ARTIFACTS)
+            add_custom_command(
+                TARGET ${target}
+                POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${artifact}"
+                        "$<TARGET_FILE_DIR:${target}>"
+                VERBATIM
+            )
+        endforeach()
+
+        add_custom_command(
+            TARGET ${target}
+            POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${COGNOS_SWIPL_HOME_FILE}"
+                    "$<TARGET_FILE_DIR:${target}>/swipl.home"
+            VERBATIM
+        )
+
+        set_property(TARGET ${target} APPEND PROPERTY VS_DEBUGGER_ENVIRONMENT "PATH=${SWIPL_BIN_DIR};%PATH%")
+    endif()
+endfunction()
 
 add_library(cognos_core
     src/common/storage_paths.cpp
@@ -84,20 +129,29 @@ target_link_libraries(cognos_core PUBLIC swipl::libswipl)
 
 add_executable(cognos src/main.cpp)
 target_link_libraries(cognos PRIVATE cognos_core)
+cognos_prepare_runtime(cognos)
 
 add_executable(cognos_orchestration_demo tests/main.cpp)
 target_link_libraries(cognos_orchestration_demo PRIVATE cognos_core)
+cognos_prepare_runtime(cognos_orchestration_demo)
 
 add_executable(cognos_training_demo tests/train.cpp)
 target_link_libraries(cognos_training_demo PRIVATE cognos_core)
+cognos_prepare_runtime(cognos_training_demo)
 
 add_executable(cognos_roadmap_smoke tests/roadmap_smoke.cpp)
 target_link_libraries(cognos_roadmap_smoke PRIVATE cognos_core)
+cognos_prepare_runtime(cognos_roadmap_smoke)
 
 enable_testing()
 add_test(NAME cognos_roadmap_smoke COMMAND cognos_roadmap_smoke)
+if(WIN32)
+    set_tests_properties(cognos_roadmap_smoke PROPERTIES
+        ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${SWIPL_BIN_DIR}"
+    )
+endif()
 
-message(STATUS "Using SWI-Prolog executable: ${SWIPL_EXECUTABLE}")
+message(STATUS "Using SWI-Prolog executable: ${SWIPL_CLI_EXECUTABLE}")
 message(STATUS "Using SWI-Prolog home: ${SWIPL_HOME}")
 message(STATUS "Using Python interpreter: ${Python3_EXECUTABLE}")
 message(STATUS "Using ProbLog version: ${PROBLOG_VERSION}")

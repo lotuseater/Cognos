@@ -6,6 +6,7 @@
 #include "vision/visual_processor.h"
 
 #include <chrono>
+#include <atomic>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -20,10 +21,18 @@ namespace fs = std::filesystem;
 
 namespace {
 
+std::atomic<std::uint64_t> g_temp_counter{0};
+
 void expect(bool condition, const std::string& message) {
     if (!condition) {
         throw std::runtime_error(message);
     }
+}
+
+fs::path unique_temp_path(const std::string& stem, const std::string& extension) {
+    const auto now = std::chrono::steady_clock::now().time_since_epoch().count();
+    return fs::temp_directory_path() /
+           (stem + "_" + std::to_string(now) + "_" + std::to_string(++g_temp_counter) + extension);
 }
 
 void test_real_swi_prolog_embedding() {
@@ -170,7 +179,7 @@ void test_save_load_roundtrip() {
     const std::size_t edge_count_before = kb->edge_count();
     expect(edge_count_before >= 1, "expected at least one edge before save");
 
-    const fs::path tmp = fs::temp_directory_path() / "cognos_test_roundtrip.bin";
+    const fs::path tmp = unique_temp_path("cognos_test_roundtrip", ".bin");
     expect(kb->save_model(tmp), "save should succeed");
 
     auto kb2 = std::make_shared<KnowledgeBase>();
@@ -198,7 +207,7 @@ void test_next_id_no_collision() {
     kb->assert_fact("fact three");
     expect(kb->node_count() == 3, "should have 3 nodes");
 
-    const fs::path tmp = fs::temp_directory_path() / "cognos_test_nextid.bin";
+    const fs::path tmp = unique_temp_path("cognos_test_nextid", ".bin");
     expect(kb->save_model(tmp), "save should succeed");
 
     auto kb2 = std::make_shared<KnowledgeBase>();
@@ -258,7 +267,7 @@ void test_trainer_jsonl_parsing() {
     auto kb = std::make_shared<KnowledgeBase>();
     NativeTrainer trainer(kb, 0.01, 1);
 
-    const fs::path tmp = fs::temp_directory_path() / "cognos_test_dataset.jsonl";
+    const fs::path tmp = unique_temp_path("cognos_test_dataset", ".jsonl");
     {
         std::ofstream out(tmp);
         out << R"({"instruction": "What is water?", "output": "Water is H2O.", "topic": "chemistry", "author": "test"})" << '\n';
@@ -498,7 +507,7 @@ void test_save_load_preserves_last_decayed_at() {
     meta.salience = 0.7;
     kb->assert_structured_fact("ldct", "a node whose decay anchor must round-trip", MemoryKind::Semantic, meta, {}, 20.0);
 
-    const fs::path tmp = fs::temp_directory_path() / "cognos_test_ldca.bin";
+    const fs::path tmp = unique_temp_path("cognos_test_ldca", ".bin");
     expect(kb->save_model(tmp), "save should succeed");
 
     auto kb2 = std::make_shared<KnowledgeBase>();

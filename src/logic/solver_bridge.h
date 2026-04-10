@@ -17,8 +17,17 @@ public:
     bool assert_rule(const std::string& rule);
     [[nodiscard]] bool query(const std::string& query_str) const;
 
+    enum class ActionVerdict {
+        Valid,
+        MissingPreconditions,
+        RequiresConfirmation,
+        Blocked,
+        Forbidden
+    };
+
     struct ValidationResult {
         bool is_valid = false;
+        ActionVerdict verdict = ActionVerdict::Valid;
         std::string error_msg;
         std::vector<std::string> missing_preconditions;
     };

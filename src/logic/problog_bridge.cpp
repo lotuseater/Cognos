@@ -48,6 +48,99 @@ bool quiet_action(const std::string& action) {
            lower.find("answer") != std::string::npos;
 }
 
+bool safe_shell_path_char(unsigned char ch) {
+    return std::isalnum(ch) || ch == '/' || ch == '\\' || ch == '.' || ch == '-' ||
+           ch == '_' || ch == ':' || ch == ' ' || ch == '(' || ch == ')';
+}
+
+bool existing_absolute_file(const fs::path& path) {
+    if (path.empty()) {
+        return false;
+    }
+    const fs::path normalized = path.lexically_normal();
+    if (!normalized.is_absolute()) {
+        return false;
+    }
+    std::error_code ec;
+    return fs::exists(normalized, ec) && !fs::is_directory(normalized, ec);
+}
+
+std::string validate_shell_path(const fs::path& path,
+                                const char* label,
+                                bool require_existing_file) {
+    if (path.empty()) {
+        return std::string(label) + " is not configured.";
+    }
+
+    std::error_code ec;
+    const fs::path normalized = path.lexically_normal();
+    if (!normalized.is_absolute()) {
+        return std::string(label) + " must be an absolute path: " + normalized.string();
+    }
+
+    const std::string value = normalized.string();
+    for (const unsigned char ch : value) {
+        if (!safe_shell_path_char(ch)) {
+            return std::string(label) + " contains a disallowed character: '" +
+                   std::string(1, static_cast<char>(ch)) + "'";
+        }
+    }
+
+    if (require_existing_file) {
+        if (!fs::exists(normalized, ec) || fs::is_directory(normalized, ec)) {
+            return std::string(label) + " does not point to an existing file: " + normalized.string();
+        }
+        return {};
+    }
+
+    const fs::path parent = normalized.parent_path();
+    if (parent.empty() || !parent.is_absolute()) {
+        return std::string(label) + " parent directory is not absolute: " + normalized.string();
+    }
+    if (!fs::exists(parent, ec) || !fs::is_directory(parent, ec)) {
+        return std::string(label) + " parent directory is missing: " + parent.string();
+    }
+    return {};
+}
+
+std::string validate_problog_invocation(const std::string& python_executable,
+                                        const fs::path& helper_script,
+                                        const fs::path& model_path,
+                                        const fs::path& output_path,
+                                        const fs::path& error_path) {
+    if (std::string error = validate_shell_path(fs::path(python_executable),
+                                                "ProbLog Python interpreter",
+                                                true);
+        !error.empty()) {
+        return error;
+    }
+    if (std::string error = validate_shell_path(helper_script,
+                                                "ProbLog helper script",
+                                                true);
+        !error.empty()) {
+        return error;
+    }
+    if (std::string error = validate_shell_path(model_path,
+                                                "ProbLog model file",
+                                                false);
+        !error.empty()) {
+        return error;
+    }
+    if (std::string error = validate_shell_path(output_path,
+                                                "ProbLog output file",
+                                                false);
+        !error.empty()) {
+        return error;
+    }
+    if (std::string error = validate_shell_path(error_path,
+                                                "ProbLog error file",
+                                                false);
+        !error.empty()) {
+        return error;
+    }
+    return {};
+}
+
 } // namespace
 
 ProbLogBridge::ProbLogBridge()
@@ -64,7 +157,8 @@ ProbLogBridge::ProbLogBridge(std::string python_executable,
 }
 
 bool ProbLogBridge::available() const {
-    return !python_executable_.empty() && fs::exists(fs::path(python_executable_)) && !helper_script_.empty() && fs::exists(helper_script_);
+    return existing_absolute_file(fs::path(python_executable_)) &&
+           existing_absolute_file(helper_script_);
 }
 
 const std::string& ProbLogBridge::python_executable() const {
@@ -81,6 +175,13 @@ ProbLogInferenceResult ProbLogBridge::evaluate_model(const std::string& model_te
     const fs::path output_path = make_temp_path(".tsv");
     const fs::path error_path = make_temp_path(".txt");
 
+    if (const std::string validation_error = validate_problog_invocation(
+            python_executable_, helper_script_, model_path, output_path, error_path);
+        !validation_error.empty()) {
+        result.error_message = validation_error;
+        return result;
+    }
+
     {
         std::ofstream model_file(model_path);
         if (!model_file.is_open()) {
@@ -90,23 +191,29 @@ ProbLogInferenceResult ProbLogBridge::evaluate_model(const std::string& model_te
         model_file << model_text;
     }
 
-    const std::string inner_command =
-        quote(python_executable_) + " " +
-        quote(helper_script_.string()) +
-        " --model-file " + quote(model_path.string()) +
-        " --output-file " + quote(output_path.string()) +
-        " --error-file " + quote(error_path.string());
+    int exit_code = -1;
+    try {
+        const std::string inner_command =
+            quote(python_executable_) + " " +
+            quote(helper_script_.string()) +
+            " --model-file " + quote(model_path.string()) +
+            " --output-file " + quote(output_path.string()) +
+            " --error-file " + quote(error_path.string());
 
 #ifdef _WIN32
-    // Windows cmd.exe strips outer quotes when command starts with ", so wrap entire command
-    const std::string command = "\"" + inner_command + "\"";
+        // Windows cmd.exe strips outer quotes when command starts with ", so wrap entire command
+        const std::string command = "\"" + inner_command + "\"";
 #else
-    const std::string& command = inner_command;
+        const std::string& command = inner_command;
 #endif
 
-    const int exit_code = std::system(command.c_str());
+        exit_code = std::system(command.c_str());
+    } catch (const std::exception& ex) {
+        result.error_message = ex.what();
+        result.ok = false;
+    }
 
-    if (exit_code == 0) {
+    if (result.error_message.empty() && exit_code == 0) {
         std::ifstream output_file(output_path);
         std::string line;
         while (std::getline(output_file, line)) {
@@ -133,7 +240,7 @@ ProbLogInferenceResult ProbLogBridge::evaluate_model(const std::string& model_te
             result.ok = false;
             result.error_message = "ProbLog returned success but no query probabilities were produced.";
         }
-    } else {
+    } else if (result.error_message.empty()) {
         std::ifstream error_file(error_path);
         std::ostringstream err;
         err << error_file.rdbuf();

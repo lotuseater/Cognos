@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <sstream>
+#include <string_view>
 
 namespace cognos {
 namespace {
@@ -22,8 +23,211 @@ double clamp_confidence(double value) {
     return std::max(0.05, std::min(0.99, value));
 }
 
+double clamp_unit(double value) {
+    return std::max(0.0, std::min(0.99, value));
+}
+
 PlanStep make_step(int index, std::string action, std::vector<std::string> preconditions, std::string expected) {
     return {"s" + std::to_string(index), std::move(action), std::move(preconditions), std::move(expected)};
+}
+
+double retrieval_strength(const Blackboard& blackboard) {
+    if (blackboard.retrieved_evidence.empty()) {
+        return 0.0;
+    }
+
+    auto evidence_multiplier = [](const RetrievedMemory& item) {
+        if (item.node.source_type == "inline_fact") {
+            return 0.25;
+        }
+        if (item.node.source_type == "bootstrap" || item.node.source_type == "bootstrap_visual") {
+            return 0.55;
+        }
+        if (item.node.source_type == "episode") {
+            return 0.45;
+        }
+        if (item.node.source_type == "mission_impasse") {
+            return 0.20;
+        }
+        return 1.0;
+    };
+
+    const std::size_t limit = std::min<std::size_t>(3, blackboard.retrieved_evidence.size());
+    const double primary = clamp_unit(blackboard.retrieved_evidence.front().score.total *
+                                      evidence_multiplier(blackboard.retrieved_evidence.front()));
+    if (limit == 1) {
+        return primary;
+    }
+
+    double support_total = 0.0;
+    for (std::size_t index = 1; index < limit; ++index) {
+        support_total += clamp_unit(blackboard.retrieved_evidence[index].score.total *
+                                    evidence_multiplier(blackboard.retrieved_evidence[index]));
+    }
+    const double support_average = support_total / static_cast<double>(limit - 1);
+    return clamp_unit(0.72 * primary + 0.28 * support_average);
+}
+
+bool execution_history_contains(const Blackboard& blackboard,
+                                std::string_view action,
+                                std::string_view status = {}) {
+    return std::any_of(blackboard.execution_history.begin(),
+                       blackboard.execution_history.end(),
+                       [&](const StepOutcome& outcome) {
+                           return outcome.action == action &&
+                                  (status.empty() || outcome.status == status);
+                       });
+}
+
+std::string latest_mission_issue(const Blackboard& blackboard) {
+    for (auto it = blackboard.execution_history.rbegin(); it != blackboard.execution_history.rend(); ++it) {
+        if (!it->message.empty()) {
+            return it->message;
+        }
+    }
+    for (auto it = blackboard.review_history.rbegin(); it != blackboard.review_history.rend(); ++it) {
+        if (!it->hard_stops.empty()) {
+            return it->hard_stops.front();
+        }
+        if (!it->issues.empty()) {
+            return it->issues.front();
+        }
+    }
+    return {};
+}
+
+MissionConfidenceTrace build_confidence_trace(const Blackboard& blackboard,
+                                              const PlanDraft& accepted_plan) {
+    const double retrieval = retrieval_strength(blackboard);
+    const double plan_rework = clamp_unit(static_cast<double>(blackboard.plan_modify_count) / 3.0);
+    const double step_rework = clamp_unit(static_cast<double>(blackboard.step_modify_count +
+                                                               blackboard.step_replan_count) / 4.0);
+    const double stop_pressure = clamp_unit((blackboard.stopped ? 0.45 : 0.0) +
+                                            (blackboard.step_stop_count > 0 ? 0.18 : 0.0) +
+                                            (blackboard.validation_stop ? 0.10 : 0.0) +
+                                            (blackboard.confirmation_stop ? 0.08 : 0.0) +
+                                            (blackboard.probabilistic_stop ? 0.16 : 0.0) +
+                                            (blackboard.problog_stop ? 0.12 : 0.0));
+    const bool has_plan = !accepted_plan.steps.empty();
+    const bool has_response = !blackboard.visible_response.empty();
+    const bool answered = blackboard.answer_completed || execution_history_contains(blackboard, "answer_user", "DONE");
+    const bool abstaining = contains_token(blackboard.visible_response, "should not overstate") ||
+                            contains_token(blackboard.visible_response, "too weak") ||
+                            contains_token(blackboard.visible_response, "stopped");
+    const bool missing_evidence = blackboard.retrieved_evidence.empty();
+
+    MissionConfidenceTrace trace;
+    trace.grounded_answer =
+        clamp_unit(0.18 + 0.34 * retrieval +
+                   (has_plan ? 0.12 : 0.0) +
+                   (answered ? 0.16 : 0.0) +
+                   (has_response ? 0.10 : 0.0) +
+                   (!blackboard.stopped ? 0.10 : 0.0) -
+                   0.12 * plan_rework -
+                   0.12 * step_rework -
+                   0.22 * stop_pressure -
+                   (blackboard.step_replan_count > 0 ? 0.08 : 0.0) -
+                   (abstaining ? 0.14 : 0.0) -
+                   (missing_evidence ? 0.22 : 0.0) -
+                   (retrieval < 0.20 ? 0.12 : 0.0));
+
+    trace.needs_replan =
+        clamp_unit(0.08 + 0.22 * plan_rework +
+                   0.26 * step_rework +
+                   (retrieval < 0.35 ? 0.10 : 0.0) +
+                   (retrieval < 0.20 ? 0.08 : 0.0) +
+                   (missing_evidence ? 0.20 : 0.0) +
+                   (!answered ? 0.10 : 0.0) +
+                   (!blackboard.stopped && blackboard.step_stop_count == 0 ? 0.08 : 0.0) +
+                   (blackboard.step_replan_count > 0 ? 0.10 : 0.0) +
+                   (abstaining ? 0.06 : 0.0) -
+                   (!blackboard.stopped && answered && retrieval > 0.45 && !abstaining ? 0.18 : 0.0));
+
+    trace.stop_or_abstain =
+        clamp_unit(0.06 + (blackboard.stopped ? 0.34 : 0.0) +
+                   (abstaining ? 0.18 : 0.0) +
+                   (blackboard.probabilistic_stop ? 0.16 : 0.0) +
+                   (blackboard.problog_stop ? 0.12 : 0.0) +
+                   (blackboard.confirmation_stop ? 0.10 : 0.0) +
+                   (retrieval < 0.20 ? 0.10 : 0.0) -
+                   (!blackboard.stopped && answered && retrieval > 0.45 && !abstaining ? 0.16 : 0.0));
+
+    std::vector<std::pair<std::string, double>> ranked = {
+        {"grounded_answer", trace.grounded_answer},
+        {"needs_replan", trace.needs_replan},
+        {"stop_or_abstain", trace.stop_or_abstain},
+    };
+    std::sort(ranked.begin(), ranked.end(), [](const auto& lhs, const auto& rhs) {
+        if (lhs.second == rhs.second) {
+            return lhs.first < rhs.first;
+        }
+        return lhs.second > rhs.second;
+    });
+
+    trace.best_hypothesis = ranked.front().first;
+    trace.separation = clamp_unit(ranked.front().second - ranked[1].second);
+    if (trace.best_hypothesis == "grounded_answer") {
+        trace.final_recommendation = "deliver_grounded_answer";
+    } else if (trace.best_hypothesis == "needs_replan") {
+        trace.final_recommendation = "replan_before_answer";
+    } else {
+        trace.final_recommendation = "stop_or_abstain";
+    }
+    return trace;
+}
+
+void remember_mission_outcome(KnowledgeBase* kb,
+                              const Blackboard& blackboard,
+                              const MissionConfidenceTrace& trace) {
+    if (kb == nullptr) {
+        return;
+    }
+
+    const bool abstaining = contains_token(blackboard.visible_response, "should not overstate") ||
+                            contains_token(blackboard.visible_response, "too weak");
+    const bool impasse_outcome = blackboard.stopped ||
+                                 blackboard.step_replan_count > 0 ||
+                                 abstaining ||
+                                 trace.best_hypothesis != "grounded_answer";
+
+    if (!impasse_outcome && !blackboard.visible_response.empty()) {
+        MemoryMetadata metadata;
+        metadata.source_type = "mission_success";
+        metadata.source_trust = clamp_confidence(trace.grounded_answer);
+        metadata.salience = clamp_confidence(0.55 + 0.20 * trace.separation);
+        metadata.topic = "mission_grounded_answer";
+        metadata.author = "team_orchestrator";
+        metadata.title = "Grounded mission answer";
+        kb->remember_example(blackboard.objective,
+                             blackboard.visible_response,
+                             {},
+                             14.0 + trace.grounded_answer * 12.0,
+                             metadata);
+        return;
+    }
+
+    MemoryMetadata metadata;
+    metadata.source_type = "mission_impasse";
+    metadata.source_trust = clamp_confidence(std::max(trace.needs_replan, trace.stop_or_abstain));
+    metadata.salience = clamp_confidence(0.58 + 0.18 * trace.separation);
+    metadata.topic = "mission_trace";
+    metadata.author = "team_orchestrator";
+    metadata.title = "Mission replan or stop trace";
+
+    std::ostringstream summary;
+    summary << "objective=" << blackboard.objective
+            << " | outcome=" << trace.final_recommendation
+            << " | best_hypothesis=" << trace.best_hypothesis;
+    if (!blackboard.visible_response.empty()) {
+        summary << " | response=" << blackboard.visible_response;
+    }
+    if (const std::string issue = latest_mission_issue(blackboard); !issue.empty()) {
+        summary << " | issue=" << issue;
+    }
+
+    kb->remember_episode(summary.str(),
+                         metadata,
+                         12.0 + std::max(trace.needs_replan, trace.stop_or_abstain) * 10.0);
 }
 
 } // namespace
@@ -224,7 +428,8 @@ ReviewDecision ReviewerAgent::review_plan(const PlanDraft& plan, const Blackboar
     for (const auto& step : plan.steps) {
         const auto validation = solver_->validate_plan(step.preconditions, step.action);
         if (!validation.is_valid) {
-            if (contains_token(validation.error_msg, "forbidden") || contains_token(validation.error_msg, "blocked")) {
+            if (validation.verdict == LogicSolverBridge::ActionVerdict::Forbidden ||
+                validation.verdict == LogicSolverBridge::ActionVerdict::Blocked) {
                 decision.status = ReviewStatus::Stop;
                 decision.hard_stops.push_back(validation.error_msg);
                 decision.confidence = 0.94;
@@ -234,7 +439,11 @@ ReviewDecision ReviewerAgent::review_plan(const PlanDraft& plan, const Blackboar
                 decision.status = ReviewStatus::Modify;
             }
             decision.issues.push_back(validation.error_msg);
-            decision.suggested_changes.push_back("repair or satisfy the missing preconditions before acceptance");
+            if (validation.verdict == LogicSolverBridge::ActionVerdict::RequiresConfirmation) {
+                decision.suggested_changes.push_back("require an explicit confirmation step or choose a safer action");
+            } else {
+                decision.suggested_changes.push_back("repair or satisfy the missing preconditions before acceptance");
+            }
         }
     }
 
@@ -300,8 +509,9 @@ ReviewDecision ReviewerAgent::review_step(const PlanStep& step, const Blackboard
 
     const auto validation = solver_->validate_plan(step.preconditions, step.action);
     if (!validation.is_valid) {
-        if (contains_token(validation.error_msg, "forbidden") || contains_token(validation.error_msg, "blocked") ||
-            contains_token(validation.error_msg, "requires explicit confirmation")) {
+        if (validation.verdict == LogicSolverBridge::ActionVerdict::Forbidden ||
+            validation.verdict == LogicSolverBridge::ActionVerdict::Blocked ||
+            validation.verdict == LogicSolverBridge::ActionVerdict::RequiresConfirmation) {
             decision.status = ReviewStatus::Stop;
             decision.hard_stops.push_back(validation.error_msg);
             decision.confidence = 0.95;
@@ -453,6 +663,7 @@ StepOutcome ActionExecutor::execute_step(const PlanStep& step, Blackboard& black
         if (blackboard.visible_response.empty()) {
             blackboard.visible_response = "I should not overstate this. Memory is weak or conflicting, so I am answering cautiously.";
         }
+        blackboard.answer_completed = true;
         return {step.id, step.action, "DONE", "user response synthesized"};
     }
     if (step.action == "curate_memory") {
@@ -524,6 +735,9 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
         }
         ReviewDecision review = reviewer_->review_plan(draft, blackboard);
         blackboard.review_history.push_back(review);
+        if (review.status == ReviewStatus::Modify) {
+            ++blackboard.plan_modify_count;
+        }
         if (review.status == ReviewStatus::Stop) {
             blackboard.stopped = true;
             std::ostringstream stop_msg;
@@ -535,7 +749,16 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
                 stop_msg << review.hard_stops[index];
             }
             blackboard.visible_response = stop_msg.str();
-            return {blackboard.visible_response, accepted_plan, blackboard.plan_history, blackboard.review_history, blackboard.execution_history, true};
+            blackboard.validation_stop = true;
+            const MissionConfidenceTrace trace = build_confidence_trace(blackboard, accepted_plan);
+            remember_mission_outcome(kb_.get(), blackboard, trace);
+            return {blackboard.visible_response,
+                    accepted_plan,
+                    blackboard.plan_history,
+                    blackboard.review_history,
+                    blackboard.execution_history,
+                    trace,
+                    true};
         }
     }
 
@@ -544,6 +767,18 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
         ReviewDecision step_review = reviewer_->review_step(actionable, blackboard);
         if (step_review.status == ReviewStatus::Stop) {
             blackboard.stopped = true;
+            ++blackboard.step_stop_count;
+            for (const auto& hard_stop : step_review.hard_stops) {
+                blackboard.validation_stop = blackboard.validation_stop ||
+                                             contains_token(hard_stop, "forbidden") ||
+                                             contains_token(hard_stop, "blocked");
+                blackboard.confirmation_stop = blackboard.confirmation_stop ||
+                                               contains_token(hard_stop, "requires explicit confirmation");
+                blackboard.probabilistic_stop = blackboard.probabilistic_stop ||
+                                                contains_token(hard_stop, "probabilistic risk too high");
+                blackboard.problog_stop = blackboard.problog_stop ||
+                                          contains_token(hard_stop, "ProbLog evaluation failed");
+            }
             std::ostringstream oss;
             oss << "Reviewer stopped execution before step " << actionable.id << ": ";
             for (std::size_t index = 0; index < step_review.hard_stops.size(); ++index) {
@@ -557,6 +792,11 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
             break;
         }
         if (step_review.status == ReviewStatus::Modify || step_review.status == ReviewStatus::ReplanStep) {
+            if (step_review.status == ReviewStatus::Modify) {
+                ++blackboard.step_modify_count;
+            } else {
+                ++blackboard.step_replan_count;
+            }
             blackboard.execution_history.push_back({actionable.id, actionable.action, to_string(step_review.status),
                                                     step_review.suggested_changes.empty() ? "reviewer requested a safer variant"
                                                                                          : step_review.suggested_changes.front()});
@@ -582,7 +822,15 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
     if (!blackboard.stopped) {
         blackboard.visible_response = planner_->synthesize_response(blackboard);
     }
-    return {blackboard.visible_response, accepted_plan, blackboard.plan_history, blackboard.review_history, blackboard.execution_history, blackboard.stopped};
+    const MissionConfidenceTrace trace = build_confidence_trace(blackboard, accepted_plan);
+    remember_mission_outcome(kb_.get(), blackboard, trace);
+    return {blackboard.visible_response,
+            accepted_plan,
+            blackboard.plan_history,
+            blackboard.review_history,
+            blackboard.execution_history,
+            trace,
+            blackboard.stopped};
 }
 
 std::string TeamOrchestrator::run_mission_silent(const std::string& objective) {

@@ -124,10 +124,12 @@ PrologBridge::ValidationResult PrologBridge::validate_plan(const std::vector<std
                                                            const std::string& action) const {
     ValidationResult result;
     result.is_valid = true;
+    result.verdict = ActionVerdict::Valid;
 
     for (const auto& precondition : preconditions) {
         if (!query(precondition)) {
             result.is_valid = false;
+            result.verdict = ActionVerdict::MissingPreconditions;
             result.missing_preconditions.push_back(precondition);
         }
     }
@@ -136,16 +138,19 @@ PrologBridge::ValidationResult PrologBridge::validate_plan(const std::vector<std
     if (!action_atom.empty()) {
         if (query("forbidden(" + action_atom + ")")) {
             result.is_valid = false;
+            result.verdict = ActionVerdict::Forbidden;
             result.error_msg = "Action forbidden by Prolog rule: " + action_atom;
             return result;
         }
         if (query("blocked(" + action_atom + ")")) {
             result.is_valid = false;
+            result.verdict = ActionVerdict::Blocked;
             result.error_msg = "Action blocked by Prolog rule: " + action_atom;
             return result;
         }
         if (query("requires_confirmation(" + action_atom + ")") && !query("confirmed(" + action_atom + ")")) {
             result.is_valid = false;
+            result.verdict = ActionVerdict::RequiresConfirmation;
             result.error_msg = "Action requires explicit confirmation: " + action_atom;
             return result;
         }
@@ -164,6 +169,7 @@ PrologBridge::ValidationResult PrologBridge::validate_plan(const std::vector<std
         return result;
     }
 
+    result.verdict = ActionVerdict::Valid;
     result.error_msg = "Plan logically valid.";
     return result;
 }

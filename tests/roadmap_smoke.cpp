@@ -105,12 +105,49 @@ void test_prolog_validation_and_probabilistic_gate() {
 
     const auto validation = bridge.validate_plan({"knowledge_base_ready"}, "delete_everything");
     expect(!validation.is_valid, "expected delete_everything to require confirmation");
+    expect(validation.verdict == PrologBridge::ActionVerdict::RequiresConfirmation,
+           "expected delete_everything to return the confirmation verdict");
 
     BeliefEngine beliefs;
     beliefs.set_belief("knowledge_base_ready", 0.9);
     beliefs.set_belief("delete_everything_risky", 0.99);
     const auto risk = beliefs.assess_action("delete_everything", {"knowledge_base_ready"}, {});
     expect(!risk.should_execute, "expected risky destructive action to be rejected");
+}
+
+void test_prolog_action_verdicts() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    PrologBridge bridge(kb.get());
+    bridge.assert_fact("knowledge_base_ready.");
+    bridge.assert_fact("storage_ready.");
+    bridge.assert_fact("requires_confirmation(overwrite_file).");
+    bridge.assert_fact("blocked(delete_everything).");
+    bridge.assert_fact("forbidden(drop_database).");
+
+    const auto valid = bridge.validate_plan({"knowledge_base_ready"}, "answer_user");
+    expect(valid.is_valid, "expected answer_user to be valid");
+    expect(valid.verdict == PrologBridge::ActionVerdict::Valid,
+           "expected answer_user to produce a valid verdict");
+
+    const auto missing = bridge.validate_plan({"user_confirmed"}, "answer_user");
+    expect(!missing.is_valid, "expected missing precondition verdict");
+    expect(missing.verdict == PrologBridge::ActionVerdict::MissingPreconditions,
+           "expected missing preconditions verdict");
+
+    const auto confirm = bridge.validate_plan({"knowledge_base_ready"}, "overwrite_file");
+    expect(!confirm.is_valid, "expected overwrite_file to require confirmation");
+    expect(confirm.verdict == PrologBridge::ActionVerdict::RequiresConfirmation,
+           "expected requires confirmation verdict");
+
+    const auto blocked = bridge.validate_plan({"knowledge_base_ready"}, "delete_everything");
+    expect(!blocked.is_valid, "expected delete_everything to be blocked");
+    expect(blocked.verdict == PrologBridge::ActionVerdict::Blocked,
+           "expected blocked verdict");
+
+    const auto forbidden = bridge.validate_plan({"knowledge_base_ready"}, "drop_database");
+    expect(!forbidden.is_valid, "expected drop_database to be forbidden");
+    expect(forbidden.verdict == PrologBridge::ActionVerdict::Forbidden,
+           "expected forbidden verdict");
 }
 
 void test_real_problog_bridge() {
@@ -148,6 +185,23 @@ void test_real_problog_bridge() {
     expect(action_assessment.ok, "expected ProbLog action assessment to succeed");
     expect(action_assessment.harm_probability > 0.50,
            "expected destructive action to have a high ProbLog harm probability");
+}
+
+void test_problog_bridge_rejects_unsafe_helper_path() {
+    ProbLogBridge baseline;
+    const fs::path unsafe_helper = unique_temp_path("cognos;unsafe_helper", ".py");
+    {
+        std::ofstream out(unsafe_helper);
+        out << "print('helper is never executed')\n";
+    }
+
+    ProbLogBridge unsafe_bridge(baseline.python_executable(), unsafe_helper);
+    const auto result = unsafe_bridge.evaluate_model("0.5::rain.\nquery(rain).\n");
+    expect(!result.ok, "expected unsafe helper path to fail cleanly");
+    expect(result.error_message.find("disallowed character") != std::string::npos,
+           "expected unsafe helper path error detail");
+
+    fs::remove(unsafe_helper);
 }
 
 void test_visual_grounding() {
@@ -524,6 +578,87 @@ void test_synthesis_composes_multiple_memories() {
     expect(contains_any, "synthesized response should include at least one trained memory");
 }
 
+void test_mission_confidence_trace_and_success_writeback() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "estuary";
+    meta.source_trust = 0.88;
+    meta.salience = 0.82;
+
+    kb->remember_example("What is an estuary?",
+                         "An estuary is where river water mixes with the sea and creates a fertile coastal habitat.",
+                         {},
+                         24.0,
+                         meta);
+
+    const std::string objective = "Explain the estuary habitat lesson briefly";
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report = orchestrator.run_mission(objective);
+    expect(!report.visible_response.empty(), "expected a grounded estuary answer");
+    expect(report.confidence_trace.best_hypothesis == "grounded_answer",
+           "expected grounded answer to win the mission confidence trace; best=" +
+               report.confidence_trace.best_hypothesis +
+               " grounded=" + std::to_string(report.confidence_trace.grounded_answer) +
+               " replan=" + std::to_string(report.confidence_trace.needs_replan) +
+               " stop=" + std::to_string(report.confidence_trace.stop_or_abstain));
+    expect(report.confidence_trace.final_recommendation == "deliver_grounded_answer",
+           "expected grounded answer recommendation");
+    expect(report.confidence_trace.separation >= 0.0,
+           "expected a non-negative hypothesis separation");
+
+    RetrievalFilters filters;
+    filters.kind = MemoryKind::Procedural;
+    const auto results = kb->retrieve_relevant_detailed(objective, {}, 10, filters);
+    bool saw_mission_example = false;
+    std::string procedural_debug;
+    for (const auto& item : results) {
+        if (!procedural_debug.empty()) {
+            procedural_debug += " || ";
+        }
+        procedural_debug += item.node.source_type + ": " + item.node.prompt + " => " + item.node.content.substr(0, 120);
+        if (item.node.source_type == "mission_success" &&
+            item.node.prompt == objective &&
+            item.node.content == report.visible_response) {
+            saw_mission_example = true;
+        }
+    }
+    expect(saw_mission_example,
+           "expected successful mission writeback to procedural memory; best=" +
+               report.confidence_trace.best_hypothesis +
+               " grounded=" + std::to_string(report.confidence_trace.grounded_answer) +
+               " replan=" + std::to_string(report.confidence_trace.needs_replan) +
+               " stop=" + std::to_string(report.confidence_trace.stop_or_abstain) +
+               " procedural results=" + procedural_debug);
+}
+
+void test_mission_impasse_writeback() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const std::string objective = "Explain glorbax993 xenotonic flarn with certainty";
+    const MissionReport report = orchestrator.run_mission(objective);
+    expect(!report.visible_response.empty(), "expected an impasse response");
+    expect(report.confidence_trace.needs_replan >= 0.35,
+           "expected a meaningful replan signal for weak evidence");
+
+    RetrievalFilters filters;
+    filters.kind = MemoryKind::Episodic;
+    const auto results = kb->retrieve_relevant_detailed(objective, {}, 10, filters);
+    bool saw_impasse = false;
+    std::string episodic_debug;
+    for (const auto& item : results) {
+        if (!episodic_debug.empty()) {
+            episodic_debug += " || ";
+        }
+        episodic_debug += item.node.source_type + ": " + item.node.content.substr(0, 120);
+        if (item.node.source_type == "mission_impasse" &&
+            item.node.content.find(objective) != std::string::npos) {
+            saw_impasse = true;
+        }
+    }
+    expect(saw_impasse, "expected weak-evidence mission to persist an impasse trace; episodic results=" + episodic_debug);
+}
+
 void test_save_load_preserves_last_decayed_at() {
     auto kb = std::make_shared<KnowledgeBase>();
     MemoryMetadata meta;
@@ -574,7 +709,9 @@ int main() {
     run_test("conflicting_facts", test_conflicting_facts);
     run_test("filtered_retrieval_and_explanation", test_filtered_retrieval_and_explanation);
     run_test("prolog_validation_and_probabilistic_gate", test_prolog_validation_and_probabilistic_gate);
+    run_test("prolog_action_verdicts", test_prolog_action_verdicts);
     run_test("real_problog_bridge", test_real_problog_bridge);
+    run_test("problog_bridge_rejects_unsafe_helper_path", test_problog_bridge_rejects_unsafe_helper_path);
     run_test("visual_grounding", test_visual_grounding);
     run_test("save_load_roundtrip", test_save_load_roundtrip);
     run_test("duplicate_detection", test_duplicate_detection);
@@ -593,6 +730,8 @@ int main() {
     run_test("forget_node_removes_everything", test_forget_node_removes_everything);
     run_test("top_salient_respects_status", test_top_salient_respects_status);
     run_test("synthesis_composes_multiple_memories", test_synthesis_composes_multiple_memories);
+    run_test("mission_confidence_trace_and_success_writeback", test_mission_confidence_trace_and_success_writeback);
+    run_test("mission_impasse_writeback", test_mission_impasse_writeback);
     run_test("save_load_preserves_last_decayed_at", test_save_load_preserves_last_decayed_at);
 
     std::cout << "\n=== Results: " << passed << " passed, " << failed << " failed ===\n";

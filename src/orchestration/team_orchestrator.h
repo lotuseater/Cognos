@@ -63,6 +63,24 @@ struct Blackboard {
     std::vector<VisualFact> active_visual_facts;
     std::string visible_response;
     bool stopped = false;
+    int plan_modify_count = 0;
+    int step_modify_count = 0;
+    int step_replan_count = 0;
+    int step_stop_count = 0;
+    bool validation_stop = false;
+    bool confirmation_stop = false;
+    bool probabilistic_stop = false;
+    bool problog_stop = false;
+    bool answer_completed = false;
+};
+
+struct MissionConfidenceTrace {
+    double grounded_answer = 0.0;
+    double needs_replan = 0.0;
+    double stop_or_abstain = 0.0;
+    std::string best_hypothesis;
+    double separation = 0.0;
+    std::string final_recommendation;
 };
 
 struct MissionReport {
@@ -71,6 +89,7 @@ struct MissionReport {
     std::vector<PlanDraft> plan_history;
     std::vector<ReviewDecision> review_history;
     std::vector<StepOutcome> execution_history;
+    MissionConfidenceTrace confidence_trace;
     bool stopped = false;
 };
 

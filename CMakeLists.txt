@@ -51,6 +51,7 @@ else()
 endif()
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
+find_package(SQLite3 REQUIRED)
 execute_process(
     COMMAND "${Python3_EXECUTABLE}" -c "import problog; print(getattr(problog, '__version__', 'unknown'))"
     RESULT_VARIABLE PROBLOG_STATUS
@@ -117,18 +118,24 @@ endfunction()
 add_library(cognos_core
     src/common/storage_paths.cpp
     src/common/text_utils.cpp
+    src/corpus/corpus_store.cpp
     src/core/probability.cpp
     src/logic/problog_bridge.cpp
     src/logic/solver_bridge.cpp
     src/memory/knowledge_base.cpp
     src/orchestration/consciousness.cpp
     src/orchestration/team_orchestrator.cpp
+    src/runtime/local_model_runtime.cpp
+    src/training/adapter_manager.cpp
+    src/training/corpus_ingestor.cpp
+    src/training/eval_runner.cpp
+    src/training/memory_consolidator.cpp
     src/training/trainer.cpp
     src/vision/visual_processor.cpp
 )
 
 target_include_directories(cognos_core PUBLIC src ${CMAKE_CURRENT_BINARY_DIR}/generated)
-target_link_libraries(cognos_core PUBLIC swipl::libswipl)
+target_link_libraries(cognos_core PUBLIC swipl::libswipl SQLite::SQLite3)
 
 add_executable(cognos src/main.cpp)
 target_link_libraries(cognos PRIVATE cognos_core)

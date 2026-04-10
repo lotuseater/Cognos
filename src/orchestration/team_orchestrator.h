@@ -1,9 +1,11 @@
 #pragma once
 
 #include "core/probability.h"
+#include "corpus/corpus_store.h"
 #include "logic/problog_bridge.h"
 #include "logic/solver_bridge.h"
 #include "orchestration/agent.h"
+#include "runtime/local_model_runtime.h"
 #include "training/trainer.h"
 #include "vision/visual_processor.h"
 
@@ -54,15 +56,43 @@ struct StepOutcome {
     std::string message;
 };
 
-struct Blackboard {
+struct EvidenceCard {
+    std::string memory_id;
+    std::string source_id;
+    std::string provenance;
+    std::string content;
+    std::string truth_status;
+    std::string supersedes_id;
+    double retrieval_score = 0.0;
+    double source_trust = 0.0;
+    double confidence_db = 0.0;
+    bool contradictory = false;
+};
+
+struct BeliefCard {
+    std::string proposition;
+    double probability = 0.0;
+    double confidence_db = 0.0;
+    std::string rationale;
+};
+
+struct CognitiveBlackboard {
     std::string objective;
     std::vector<RetrievedMemory> retrieved_evidence;
+    std::vector<CorpusSearchResult> corpus_evidence;
+    std::vector<EvidenceCard> evidence_cards;
+    std::vector<BeliefCard> belief_state;
+    std::vector<std::string> working_notes;
     std::vector<PlanDraft> plan_history;
     std::vector<ReviewDecision> review_history;
     std::vector<StepOutcome> execution_history;
     std::vector<VisualFact> active_visual_facts;
+    std::string draft_response;
+    std::string analytic_critique;
     std::string visible_response;
+    std::string local_model_backend;
     bool stopped = false;
+    bool force_abstain = false;
     int plan_modify_count = 0;
     int step_modify_count = 0;
     int step_replan_count = 0;
@@ -72,7 +102,10 @@ struct Blackboard {
     bool probabilistic_stop = false;
     bool problog_stop = false;
     bool answer_completed = false;
+    double execution_risk = 0.0;
 };
+
+using Blackboard = CognitiveBlackboard;
 
 struct MissionConfidenceTrace {
     double grounded_answer = 0.0;
@@ -102,36 +135,39 @@ private:
     std::unordered_map<std::string, std::string> prefixes_;
 };
 
-class PlannerAgent : public Agent {
+class IntuitiveRole : public Agent {
 public:
-    PlannerAgent(std::shared_ptr<KnowledgeBase> kb,
-                 NativeTrainer* responder,
-                 PromptPrefixCache* cache);
+    IntuitiveRole(std::shared_ptr<KnowledgeBase> kb,
+                  NativeTrainer* responder,
+                  std::shared_ptr<LocalModelRuntime> runtime,
+                  PromptPrefixCache* cache);
     std::string process(const std::string& input) override;
     [[nodiscard]] PlanDraft create_plan(const std::string& objective,
                                         const Blackboard& blackboard,
                                         int iteration) const;
-    [[nodiscard]] PlanStep implement_step(const PlanStep& step,
-                                          const Blackboard& blackboard) const;
+    [[nodiscard]] std::string draft_response(const Blackboard& blackboard) const;
     [[nodiscard]] std::string synthesize_response(const Blackboard& blackboard) const;
 
 private:
     NativeTrainer* responder_;
+    std::shared_ptr<LocalModelRuntime> runtime_;
     PromptPrefixCache* cache_;
 };
 
-class ReviewerAgent : public Agent {
+class AnalyticRole : public Agent {
 public:
-    ReviewerAgent(std::shared_ptr<KnowledgeBase> kb,
-                  LogicSolverBridge* solver,
-                  BeliefEngine* belief_engine,
-                  ProbLogBridge* problog_bridge,
-                  PromptPrefixCache* cache);
+    AnalyticRole(std::shared_ptr<KnowledgeBase> kb,
+                 LogicSolverBridge* solver,
+                 BeliefEngine* belief_engine,
+                 ProbLogBridge* problog_bridge,
+                 PromptPrefixCache* cache);
     std::string process(const std::string& input) override;
-    [[nodiscard]] ReviewDecision review_plan(const PlanDraft& plan,
-                                             const Blackboard& blackboard) const;
+    [[nodiscard]] ReviewDecision review_draft(const PlanDraft& draft,
+                                              const Blackboard& blackboard,
+                                              int iteration) const;
     [[nodiscard]] ReviewDecision review_step(const PlanStep& step,
                                              const Blackboard& blackboard) const;
+    [[nodiscard]] std::vector<BeliefCard> snapshot_beliefs() const;
 
 private:
     LogicSolverBridge* solver_;
@@ -160,14 +196,20 @@ class TeamOrchestrator {
 public:
     explicit TeamOrchestrator(std::shared_ptr<KnowledgeBase> kb = nullptr,
                               NativeTrainer* responder = nullptr,
-                              ScreenAnalyzer* vision = nullptr);
+                              ScreenAnalyzer* vision = nullptr,
+                              std::shared_ptr<LocalModelRuntime> runtime = nullptr,
+                              std::shared_ptr<CorpusStore> corpus_store = nullptr);
     [[nodiscard]] MissionReport run_mission(const std::string& objective);
     [[nodiscard]] std::string run_mission_silent(const std::string& objective);
+    static bool objective_needs_visual(const std::string& objective);
+    static void populate_evidence_cards(Blackboard& blackboard);
 
 private:
     std::shared_ptr<KnowledgeBase> kb_;
-    std::unique_ptr<PlannerAgent> planner_;
-    std::unique_ptr<ReviewerAgent> reviewer_;
+    std::shared_ptr<LocalModelRuntime> local_model_;
+    std::shared_ptr<CorpusStore> corpus_store_;
+    std::unique_ptr<IntuitiveRole> intuitive_;
+    std::unique_ptr<AnalyticRole> analytic_;
     std::unique_ptr<ActionExecutor> executor_;
     LogicSolverBridge solver_;
     BeliefEngine belief_engine_;

@@ -10,6 +10,9 @@
 
 namespace cognos {
 
+class CorpusStore;
+class LocalModelRuntime;
+
 class Tensor {
 public:
     std::vector<float> data;
@@ -49,6 +52,8 @@ public:
     bool load_weights(const std::filesystem::path& path);
 
     [[nodiscard]] std::string generate_response(const std::string& instruction) const;
+    [[nodiscard]] std::shared_ptr<CorpusStore> corpus_store() const;
+    [[nodiscard]] std::shared_ptr<LocalModelRuntime> local_model() const;
     void run_comprehensive_tests() const;
     void apply_jaynesian_evidence(Tensor& logits, const std::string& logic_constraint) const;
 
@@ -65,6 +70,8 @@ private:
     std::size_t visual_examples_ = 0;
     double average_output_length_ = 0.0;
     std::unordered_map<std::string, std::size_t> response_token_histogram_;
+    std::shared_ptr<CorpusStore> corpus_store_;
+    std::shared_ptr<LocalModelRuntime> local_model_;
 
     static std::vector<float> extract_visual_features(const std::string& instruction);
     static bool extract_json_string_field(const std::string& line,

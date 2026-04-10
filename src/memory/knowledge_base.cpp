@@ -318,6 +318,51 @@ bool KnowledgeBase::remember_example(const std::string& instruction,
     return add_node(node);
 }
 
+bool KnowledgeBase::remember_working(const std::string& summary,
+                                     const MemoryMetadata& metadata,
+                                     double confidence_db) {
+    MemoryMetadata working_meta = metadata;
+    if (working_meta.source_type.empty()) {
+        working_meta.source_type = "working_memory";
+    }
+    working_meta.salience = std::max(working_meta.salience, 0.45);
+    return assert_structured_fact(working_meta.fact_key.empty() ? summary : working_meta.fact_key,
+                                  summary,
+                                  MemoryKind::Working,
+                                  working_meta,
+                                  {},
+                                  confidence_db);
+}
+
+bool KnowledgeBase::remember_semantic(const std::string& fact_key,
+                                      const std::string& fact,
+                                      const MemoryMetadata& metadata,
+                                      double confidence_db) {
+    MemoryMetadata semantic_meta = metadata;
+    if (semantic_meta.source_type.empty()) {
+        semantic_meta.source_type = "semantic_memory";
+    }
+    semantic_meta.salience = std::max(semantic_meta.salience, 0.55);
+    return assert_structured_fact(fact_key,
+                                  fact,
+                                  MemoryKind::Semantic,
+                                  semantic_meta,
+                                  {},
+                                  confidence_db);
+}
+
+bool KnowledgeBase::remember_procedural(const std::string& instruction,
+                                        const std::string& output,
+                                        const MemoryMetadata& metadata,
+                                        double confidence_db) {
+    MemoryMetadata procedural_meta = metadata;
+    if (procedural_meta.source_type.empty()) {
+        procedural_meta.source_type = "procedural_memory";
+    }
+    procedural_meta.salience = std::max(procedural_meta.salience, 0.52);
+    return remember_example(instruction, output, {}, confidence_db, procedural_meta);
+}
+
 bool KnowledgeBase::remember_episode(const std::string& summary,
                                      const MemoryMetadata& metadata,
                                      double confidence_db) {

@@ -48,6 +48,7 @@ public:
                    double source_reliability = 0.7,
                    const std::string& evidence_id = {});
     [[nodiscard]] double probability_of(const std::string& proposition) const;
+    [[nodiscard]] std::vector<Belief> snapshot(const std::vector<std::string>& propositions) const;
     [[nodiscard]] ActionRiskAssessment assess_action(const std::string& action,
                                                      const std::vector<std::string>& satisfied_preconditions,
                                                      const std::vector<std::string>& missing_preconditions) const;

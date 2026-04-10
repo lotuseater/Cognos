@@ -1,11 +1,19 @@
 #include "training/trainer.h"
 
 #include "common/storage_paths.h"
+#include "common/text_utils.h"
+#include "corpus/corpus_store.h"
 #include "core/probability.h"
+#include "runtime/local_model_runtime.h"
+#include "training/adapter_manager.h"
+#include "training/corpus_ingestor.h"
+#include "training/eval_runner.h"
+#include "training/memory_consolidator.h"
 
 #include <algorithm>
 #include <cctype>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -21,20 +29,6 @@ namespace {
 constexpr std::uint32_t kWeightsMagic = 0x43574754; // CWGT
 constexpr std::uint32_t kWeightsVersion = 1;
 constexpr std::size_t kTrainingProgressReportEvery = 1000;
-
-class BulkIngestGuard {
-public:
-    explicit BulkIngestGuard(KnowledgeBase& kb) : kb_(kb) {
-        kb_.set_bulk_ingest_mode(true);
-    }
-
-    ~BulkIngestGuard() {
-        kb_.set_bulk_ingest_mode(false);
-    }
-
-private:
-    KnowledgeBase& kb_;
-};
 
 void write_token_map(std::ofstream& out, const std::unordered_map<std::string, std::size_t>& values) {
     const std::uint64_t size = static_cast<std::uint64_t>(values.size());
@@ -87,125 +81,50 @@ NativeTrainer::NativeTrainer(std::shared_ptr<KnowledgeBase> kb_ptr, double lr, i
 
 bool NativeTrainer::load_and_extract_memories(const fs::path& filepath, std::size_t max_examples) {
     dataset_.clear();
-    std::ifstream file(filepath);
-    if (!file.is_open()) {
+    if (!fs::exists(filepath)) {
         std::cerr << "[Trainer] Could not open dataset: " << filepath << '\n';
         return false;
     }
-    BulkIngestGuard bulk_ingest(*kb_);
-
-    std::error_code size_ec;
-    const std::uintmax_t total_bytes = fs::file_size(filepath, size_ec);
-    const auto started_at = std::chrono::steady_clock::now();
-
-    std::string line;
-    std::size_t ingested = 0;
-    std::size_t duplicates = 0;
-    std::size_t total_output_length = 0;
-    std::size_t local_visual_examples = 0;
-
-    const auto report_progress = [&](bool final_report) {
-        if (ingested == 0) {
-            return;
-        }
-
-        std::ostringstream oss;
-        oss << "[Trainer] Progress: " << ingested << " examples";
-
-        if (!size_ec) {
-            const std::streampos current_pos = file.tellg();
-            if (current_pos != std::streampos(-1) && total_bytes > 0) {
-                const double percent = 100.0 *
-                    static_cast<double>(static_cast<std::uintmax_t>(current_pos)) /
-                    static_cast<double>(total_bytes);
-                oss << " (" << std::fixed << std::setprecision(1) << std::min(percent, 100.0) << "%)";
-            }
-        }
-
-        const double elapsed_seconds =
-            std::chrono::duration<double>(std::chrono::steady_clock::now() - started_at).count();
-        if (elapsed_seconds > 0.0) {
-            oss << ", " << std::fixed << std::setprecision(1)
-                << (static_cast<double>(ingested) / elapsed_seconds) << " ex/s";
-        }
-        if (duplicates > 0) {
-            oss << ", duplicates=" << duplicates;
-        }
-        if (local_visual_examples > 0) {
-            oss << ", visuals=" << local_visual_examples;
-        }
-        if (final_report) {
-            oss << " [final]";
-        }
-        std::cout << oss.str() << std::endl;
-    };
-
-    while (std::getline(file, line)) {
-        if (line.empty()) {
-            continue;
-        }
-        std::string instruction;
-        std::string output;
-        if (!extract_json_string_field(line, "instruction", instruction) ||
-            !extract_json_string_field(line, "output", output)) {
-            continue;
-        }
-
-        TrainingExample example;
-        example.instruction = instruction;
-        example.output = output;
-        example.visual_features = extract_visual_features(instruction);
-        example.metadata.source_type = "dataset";
-        example.metadata.source_trust = 0.68;
-        example.metadata.salience = 0.58;
-
-        extract_json_string_field(line, "source_path", example.metadata.source_path);
-        extract_json_string_field(line, "author", example.metadata.author);
-        extract_json_string_field(line, "title", example.metadata.title);
-        extract_json_string_field(line, "topic", example.metadata.topic);
-        extract_json_string_field(line, "subtopic", example.metadata.subtopic);
-        extract_json_string_field(line, "language", example.metadata.language);
-        extract_json_string_field(line, "source_id", example.metadata.source_id);
-
-        if (example.metadata.source_id.empty()) {
-            example.metadata.source_id = example.metadata.source_path.empty()
-                ? (example.metadata.title.empty() ? "dataset" : example.metadata.title)
-                : example.metadata.source_path;
-        }
-        if (example.metadata.topic.empty()) {
-            example.metadata.topic = "general";
-        }
-
-        dataset_.add_example(example);
-        if (!kb_->remember_example(example.instruction,
-                                   example.output,
-                                   example.visual_features,
-                                   18.0,
-                                   example.metadata)) {
-            ++duplicates;
-        }
-
-        total_output_length += example.output.size();
-        if (!example.visual_features.empty()) {
-            ++local_visual_examples;
-        }
-        for (const auto& token : tokenize(example.output)) {
-            ++response_token_histogram_[token];
-        }
-
-        ++ingested;
-        if (ingested % kTrainingProgressReportEvery == 0) {
-            report_progress(false);
-        }
-        if (max_examples > 0 && ingested >= max_examples) {
-            break;
+    if (corpus_store_ == nullptr) {
+        const StorageLayout layout = discover_storage_layout();
+        corpus_store_ = std::make_shared<CorpusStore>();
+        if (!corpus_store_->open(layout.corpus_db_path())) {
+            std::cerr << "[Trainer] Could not open corpus store: " << layout.corpus_db_path() << '\n';
+            return false;
         }
     }
-    report_progress(true);
+
+    const StorageLayout layout = discover_storage_layout();
+    CorpusIngestor ingestor(corpus_store_);
+    IngestReport ingest_report;
+    const auto started_at = std::chrono::steady_clock::now();
+    if (!ingestor.ingest_jsonl(filepath, ingest_report, max_examples)) {
+        std::cerr << "[Trainer] Dataset ingest failed for " << filepath << '\n';
+        return false;
+    }
+    (void)ingestor.write_coverage_report(layout.coverage_report_path(), ingest_report);
+    (void)corpus_store_->export_dense_index(layout.dense_index_path());
+
+    MemoryConsolidator consolidator;
+    const ConsolidationReport consolidation = consolidator.consolidate(corpus_store_, *kb_);
+
+    std::size_t total_output_length = 0;
+    std::size_t local_visual_examples = 0;
+    for (const auto& document : corpus_store_->list_documents()) {
+        for (const auto& chunk : corpus_store_->list_chunks(document.source_id)) {
+            total_output_length += chunk.content.size();
+            if (!extract_visual_features(chunk.instruction).empty()) {
+                ++local_visual_examples;
+            }
+            for (const auto& token : tokenize(chunk.content)) {
+                ++response_token_histogram_[token];
+            }
+        }
+    }
 
     const std::size_t previous_examples = trained_examples_;
     const double previous_total_output_length = average_output_length_ * static_cast<double>(previous_examples);
-    trained_examples_ += ingested;
+    trained_examples_ += ingest_report.examples_ingested;
     visual_examples_ += local_visual_examples;
     if (trained_examples_ > 0) {
         average_output_length_ =
@@ -213,22 +132,50 @@ bool NativeTrainer::load_and_extract_memories(const fs::path& filepath, std::siz
             static_cast<double>(trained_examples_);
     }
 
-    std::cout << "[Trainer] Loaded " << ingested << " training examples";
-    if (duplicates > 0) {
-        std::cout << " (" << duplicates << " duplicates ignored)";
+    const double elapsed_seconds =
+        std::chrono::duration<double>(std::chrono::steady_clock::now() - started_at).count();
+    std::cout << "[Trainer] Ingested " << ingest_report.examples_ingested << " examples";
+    if (ingest_report.duplicates_skipped > 0) {
+        std::cout << " (" << ingest_report.duplicates_skipped << " duplicates ignored)";
     }
-    std::cout << "." << std::endl;
-    return ingested > 0;
+    std::cout << ", documents=" << corpus_store_->document_count()
+              << ", chunks=" << corpus_store_->chunk_count()
+              << ", distilled semantic=" << consolidation.semantic_memories
+              << ", procedural=" << consolidation.procedural_memories;
+    if (elapsed_seconds > 0.0) {
+        std::cout << ", " << std::fixed << std::setprecision(1)
+                  << (static_cast<double>(ingest_report.examples_ingested) / elapsed_seconds) << " ex/s";
+    }
+    std::cout << std::endl;
+    return ingest_report.examples_ingested > 0;
 }
 
 void NativeTrainer::init_model() {
     const StorageLayout layout = discover_storage_layout();
     layout.ensure_directories();
+    if (corpus_store_ == nullptr) {
+        corpus_store_ = std::make_shared<CorpusStore>();
+    }
+    if (!corpus_store_->is_open()) {
+        (void)corpus_store_->open(layout.corpus_db_path());
+    }
+    if (local_model_ == nullptr) {
+        local_model_ = make_default_local_model_runtime(layout);
+    }
+
     if (load_weights(layout.weights_path())) {
         std::cout << "[Trainer] Loaded native model summary from " << layout.weights_path() << std::endl;
     } else {
         std::cout << "[Trainer] Starting with a fresh native model summary." << std::endl;
     }
+
+    if (local_model_ != nullptr) {
+        const RuntimeHealth health = local_model_->health();
+        std::cout << "[Trainer] Local model runtime: " << health.backend
+                  << " [" << health.status << "] " << health.detail << std::endl;
+    }
+    AdapterManager adapter_manager(layout.models_dir / "adapters");
+    std::cout << "[Trainer] " << adapter_manager.status_summary() << std::endl;
 }
 
 bool NativeTrainer::train_system1(std::size_t max_examples) {
@@ -326,6 +273,33 @@ bool NativeTrainer::load_weights(const fs::path& path) {
 std::string NativeTrainer::generate_response(const std::string& instruction) const {
     const auto visual_features = extract_visual_features(instruction);
     const auto matches = kb_->retrieve_relevant_detailed(instruction, visual_features, 3);
+    const auto corpus_matches = corpus_store_ != nullptr
+        ? corpus_store_->search_chunks(instruction, 3)
+        : std::vector<CorpusSearchResult>{};
+
+    if (local_model_ != nullptr && (!matches.empty() || !corpus_matches.empty())) {
+        std::ostringstream evidence;
+        for (std::size_t index = 0; index < matches.size(); ++index) {
+            evidence << "[graph evidence " << (index + 1) << "] "
+                     << matches[index].node.content << '\n';
+        }
+        for (std::size_t index = 0; index < corpus_matches.size(); ++index) {
+            evidence << "[corpus evidence " << (index + 1) << "] "
+                     << corpus_matches[index].document.title << ": "
+                     << corpus_matches[index].chunk.content.substr(0, 420) << '\n';
+        }
+
+        const ChatResponse response = local_model_->chat({
+            {"user",
+             "Objective:\n" + instruction +
+                 "\n\nEvidence:\n" + evidence.str() +
+                 "\nAnswer in one grounded voice. Mention uncertainty if evidence is weak."}},
+            {.max_tokens = 192, .context_size = 4096, .temperature = 0.15F});
+        if (response.ok && !response.text.empty()) {
+            return response.text;
+        }
+    }
+
     if (!matches.empty()) {
         std::vector<std::string> touched_ids;
         for (const auto& match : matches) {
@@ -350,6 +324,25 @@ std::string NativeTrainer::generate_response(const std::string& instruction) con
         return oss.str();
     }
 
+    if (!corpus_matches.empty()) {
+        std::ostringstream oss;
+        const auto& primary = corpus_matches.front();
+        oss << primary.chunk.content;
+        if (!primary.document.title.empty()) {
+            oss << "\n[source] " << primary.document.title;
+            if (!primary.document.author.empty()) {
+                oss << " by " << primary.document.author;
+            }
+        }
+        for (std::size_t index = 1; index < corpus_matches.size(); ++index) {
+            if (corpus_matches[index].chunk.content == primary.chunk.content) {
+                continue;
+            }
+            oss << "\n[also] " << corpus_matches[index].chunk.content.substr(0, 240);
+        }
+        return oss.str();
+    }
+
     if (!response_token_histogram_.empty()) {
         const auto it = std::max_element(
             response_token_histogram_.begin(), response_token_histogram_.end(),
@@ -363,26 +356,16 @@ std::string NativeTrainer::generate_response(const std::string& instruction) con
 
 void NativeTrainer::run_comprehensive_tests() const {
     std::cout << "\n--- Cognos native evaluation ---\n";
-    const std::vector<std::pair<std::string, std::string>> prompts = {
-        {"who are you?", "cognos"},
-        {"analyze_visual_features: R:0.10 G:0.10 B:0.90 E:0.90", "blue"},
-        {"what is an HTN planner?", "planner"}
-    };
-
-    int score = 0;
-    for (const auto& [question, expected_keyword] : prompts) {
-        const std::string answer = generate_response(question);
-        std::cout << "Q: " << question << '\n';
-        std::cout << "A: " << answer << "\n\n";
-        std::string lowered_answer = answer;
-        std::transform(lowered_answer.begin(), lowered_answer.end(), lowered_answer.begin(), [](unsigned char ch) {
-            return static_cast<char>(std::tolower(ch));
-        });
-        if (lowered_answer.find(expected_keyword) != std::string::npos) {
-            ++score;
+    EvalRunner eval_runner;
+    const EvaluationSummary summary = eval_runner.run_native_suite(*this);
+    std::cout << "Native evaluation score: " << summary.passed << '/' << summary.total << '\n';
+    if (!summary.failing_prompts.empty()) {
+        std::cout << "Failing prompts:";
+        for (const auto& prompt : summary.failing_prompts) {
+            std::cout << ' ' << prompt;
         }
+        std::cout << '\n';
     }
-    std::cout << "Native evaluation score: " << score << '/' << prompts.size() << '\n';
 }
 
 void NativeTrainer::apply_jaynesian_evidence(Tensor& logits, const std::string& logic_constraint) const {
@@ -398,6 +381,8 @@ void NativeTrainer::apply_jaynesian_evidence(Tensor& logits, const std::string& 
 std::size_t NativeTrainer::training_example_count() const { return trained_examples_; }
 std::size_t NativeTrainer::visual_example_count() const { return visual_examples_; }
 double NativeTrainer::average_output_length() const { return average_output_length_; }
+std::shared_ptr<CorpusStore> NativeTrainer::corpus_store() const { return corpus_store_; }
+std::shared_ptr<LocalModelRuntime> NativeTrainer::local_model() const { return local_model_; }
 
 std::vector<float> NativeTrainer::extract_visual_features(const std::string& instruction) {
     std::vector<float> features;

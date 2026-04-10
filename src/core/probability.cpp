@@ -117,6 +117,24 @@ double BeliefEngine::probability_of(const std::string& proposition) const {
     return 0.5;
 }
 
+std::vector<Belief> BeliefEngine::snapshot(const std::vector<std::string>& propositions) const {
+    std::vector<Belief> snapshot;
+    snapshot.reserve(propositions.size());
+    for (const auto& proposition : propositions) {
+        const std::string key = normalize_belief_key(proposition);
+        if (const auto it = beliefs_.find(key); it != beliefs_.end()) {
+            snapshot.push_back(it->second);
+            continue;
+        }
+        Belief belief;
+        belief.proposition = key;
+        belief.probability = 0.5;
+        belief.confidence_db = JaynesianConfidence::prob_to_db(0.5);
+        snapshot.push_back(std::move(belief));
+    }
+    return snapshot;
+}
+
 ActionRiskAssessment BeliefEngine::assess_action(const std::string& action,
                                                  const std::vector<std::string>& satisfied_preconditions,
                                                  const std::vector<std::string>& missing_preconditions) const {

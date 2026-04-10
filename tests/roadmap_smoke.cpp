@@ -1,9 +1,11 @@
 #include "common/storage_paths.h"
+#include "corpus/corpus_store.h"
 #include "core/probability.h"
 #include "logic/problog_bridge.h"
 #include "logic/solver_bridge.h"
 #include "memory/knowledge_base.h"
 #include "orchestration/team_orchestrator.h"
+#include "runtime/local_model_runtime.h"
 #include "vision/visual_processor.h"
 
 #include <chrono>
@@ -53,8 +55,10 @@ void test_plan_iterations() {
     auto kb = std::make_shared<KnowledgeBase>();
     TeamOrchestrator orchestrator(kb, nullptr, nullptr);
     const MissionReport report = orchestrator.run_mission("analyze the current memory state");
-    expect(report.plan_history.size() == 4, "expected exactly 4 plan versions");
-    expect(report.review_history.size() == 3, "expected exactly 3 review passes");
+    expect(!report.plan_history.empty(), "expected at least one intuitive draft");
+    expect(report.plan_history.size() <= 3, "expected the dual-role loop to converge within 3 drafts");
+    expect(report.review_history.size() >= 1, "expected at least one analytic review pass");
+    expect(report.review_history.size() <= 3, "expected at most 3 analytic review passes");
 }
 
 void test_storage_layout_extended_paths() {
@@ -367,12 +371,66 @@ void test_trainer_jsonl_parsing() {
 
     expect(trainer.load_and_extract_memories(tmp, 0), "trainer should load test JSONL");
     expect(trainer.training_example_count() == 2, "should parse 2 valid examples, skip 1 malformed");
-    expect(kb->node_count() == 2, "KB should have 2 nodes from training");
+    expect(kb->node_count() >= 2, "KB should receive distilled memories from training");
 
     const std::string response = trainer.generate_response("What is water?");
     expect(response.find("H2O") != std::string::npos, "response should contain H2O from training data");
 
     fs::remove(tmp);
+}
+
+void test_corpus_store_roundtrip() {
+    const fs::path tmp = unique_temp_path("cognos_corpus", ".sqlite");
+    CorpusStore store;
+    expect(store.open(tmp), "corpus store should open");
+
+    CorpusDocument document;
+    document.source_id = "doc_1";
+    document.source_path = "books/test.txt";
+    document.title = "Test Document";
+    document.author = "Tester";
+    document.topic = "science";
+    document.language = "english";
+    document.source_type = "dataset";
+    document.extraction_method = "plaintext";
+    document.summary = "A short document about water chemistry.";
+    expect(store.upsert_document(document), "should upsert document");
+
+    CorpusChunk chunk;
+    chunk.id = "doc_1#1";
+    chunk.source_id = "doc_1";
+    chunk.chunk_index = 1;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.instruction = "What is water?";
+    chunk.content = "Water is H2O and supports life.";
+    chunk.keywords = "water, chemistry";
+    chunk.confidence = 0.8;
+    expect(store.upsert_chunk(chunk), "should upsert chunk");
+    expect(store.finalize_document_statistics(), "should finalize document stats");
+
+    const auto results = store.search_chunks("water chemistry", 3);
+    expect(!results.empty(), "corpus search should return the inserted chunk");
+    expect(results.front().chunk.content.find("H2O") != std::string::npos,
+           "corpus search should surface the inserted content");
+
+    fs::remove(tmp);
+}
+
+void test_local_runtime_health_surface() {
+    const fs::path sandbox = unique_temp_path("cognos_runtime", "");
+    const StorageLayout layout{
+        sandbox / "repo",
+        sandbox / "storage",
+        sandbox / "storage" / "data",
+        sandbox / "storage" / "models",
+    };
+    fs::create_directories(layout.local_models_dir());
+    const auto runtime = make_default_local_model_runtime(layout);
+    const RuntimeHealth health = runtime->health();
+    expect(!health.backend.empty(), "runtime health should name a backend");
+    expect(!health.status.empty(), "runtime health should expose a status");
+    fs::remove_all(sandbox);
 }
 
 void test_has_fact_ignores_superseded() {
@@ -757,6 +815,8 @@ int main() {
     run_test("belief_reinforcement", test_belief_reinforcement);
     run_test("graph_edge_scoring", test_graph_edge_scoring);
     run_test("trainer_jsonl_parsing", test_trainer_jsonl_parsing);
+    run_test("corpus_store_roundtrip", test_corpus_store_roundtrip);
+    run_test("local_runtime_health_surface", test_local_runtime_health_surface);
     run_test("has_fact_ignores_superseded", test_has_fact_ignores_superseded);
     run_test("retrieval_weight_sum", test_retrieval_weight_sum);
     run_test("decay_non_compounding", test_decay_non_compounding);

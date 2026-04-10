@@ -130,6 +130,18 @@ public:
                           double confidence_db = 18.0,
                           const MemoryMetadata& metadata = {});
 
+    bool remember_working(const std::string& summary,
+                          const MemoryMetadata& metadata = {},
+                          double confidence_db = 14.0);
+    bool remember_semantic(const std::string& fact_key,
+                           const std::string& fact,
+                           const MemoryMetadata& metadata = {},
+                           double confidence_db = 20.0);
+    bool remember_procedural(const std::string& instruction,
+                             const std::string& output,
+                             const MemoryMetadata& metadata = {},
+                             double confidence_db = 18.0);
+
     bool remember_episode(const std::string& summary,
                           const MemoryMetadata& metadata = {},
                           double confidence_db = 16.0);

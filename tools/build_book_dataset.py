@@ -15,6 +15,7 @@ Extra metadata fields are included as strings for future tooling.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -73,6 +74,14 @@ class ChunkRecord:
     page_end: int
 
 
+@dataclass(frozen=True)
+class ExtractionResult:
+    pages: List[str]
+    extraction_method: str
+    ocr_used: bool
+    page_count: int
+
+
 @dataclass
 class BuildStats:
     files_seen: int = 0
@@ -81,11 +90,15 @@ class BuildStats:
     output_bytes: int = 0
     unreadable_files: int = 0
     empty_files: int = 0
+    ocr_used_files: int = 0
     per_topic: Dict[str, int] = None
+    coverage_entries: List[Dict[str, object]] = None
 
     def __post_init__(self) -> None:
         if self.per_topic is None:
             self.per_topic = defaultdict(int)
+        if self.coverage_entries is None:
+            self.coverage_entries = []
 
 
 def repo_root() -> Path:
@@ -105,6 +118,14 @@ def default_source_root() -> Path:
 
 def default_output_path() -> Path:
     return default_storage_root() / "data" / "training_data.jsonl"
+
+
+def default_coverage_report_path() -> Path:
+    return default_storage_root() / "data" / "corpus_coverage.json"
+
+
+def default_ocr_cache_dir() -> Path:
+    return default_storage_root() / "data" / "ocr_cache"
 
 
 def sanitize_spaces(text: str) -> str:
@@ -153,6 +174,26 @@ def extract_text_from_html(path: Path) -> str:
     return soup.get_text("\n")
 
 
+def pdfinfo_page_count(path: Path) -> int:
+    if shutil.which("pdfinfo") is None:
+        return 0
+    try:
+        result = subprocess.run(
+            ["pdfinfo", str(path)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=False,
+            encoding="utf-8",
+            errors="ignore",
+        )
+    except OSError:
+        return 0
+    if result.returncode != 0:
+        return 0
+    match = re.search(r"^Pages:\s+(\d+)\s*$", result.stdout, flags=re.MULTILINE)
+    return int(match.group(1)) if match else 0
+
+
 def pdftotext_page(path: Path, page_number: int) -> str:
     if shutil.which("pdftotext") is None:
         return ""
@@ -173,30 +214,145 @@ def pdftotext_page(path: Path, page_number: int) -> str:
     return result.stdout if result.returncode == 0 else ""
 
 
-def extract_text_pages_from_pdf(path: Path) -> List[str]:
-    if PdfReader is None:
-        raise RuntimeError("pypdf is required for PDF extraction but is not available")
-    reader = PdfReader(str(path))
+def weak_text_score(text: str) -> float:
+    cleaned = clean_text(text)
+    if not cleaned:
+        return 1.0
+    alpha_chars = sum(1 for ch in cleaned if ch.isalpha())
+    if alpha_chars == 0:
+        return 1.0
+    alpha_ratio = alpha_chars / max(1, len(cleaned))
+    if len(cleaned) >= 500 and alpha_ratio >= 0.45:
+        return 0.0
+    if len(cleaned) >= 220 and alpha_ratio >= 0.30:
+        return 0.25
+    if len(cleaned) >= 120 and alpha_ratio >= 0.20:
+        return 0.55
+    return 1.0
+
+
+def extract_pdf_pages_with_pdftotext(path: Path, page_count: int) -> List[str]:
+    if page_count <= 0 or shutil.which("pdftotext") is None:
+        return []
     pages: List[str] = []
-    for page_index, page in enumerate(reader.pages, start=1):
-        text = page.extract_text() or ""
-        cleaned = clean_text(text)
-        if len(cleaned) < 120:
-            fallback = clean_text(pdftotext_page(path, page_index))
-            if len(fallback) > len(cleaned):
-                cleaned = fallback
-        pages.append(cleaned)
+    for page_number in range(1, page_count + 1):
+        pages.append(clean_text(pdftotext_page(path, page_number)))
     return pages
 
 
-def extract_text_pages(path: Path) -> List[str]:
+def extract_pdf_pages_with_pypdf(path: Path) -> List[str]:
+    if PdfReader is None:
+        return []
+    reader = PdfReader(str(path))
+    pages: List[str] = []
+    for page in reader.pages:
+        pages.append(clean_text(page.extract_text() or ""))
+    return pages
+
+
+def cached_ocr_path(path: Path, ocr_cache_dir: Path, force_ocr: bool = False) -> Path:
+    digest = hashlib.sha256(str(path.resolve()).encode("utf-8") + str(path.stat().st_mtime_ns).encode("utf-8")).hexdigest()[:16]
+    suffix = ".force_ocr.pdf" if force_ocr else ".ocr.pdf"
+    return ocr_cache_dir / f"{path.stem}_{digest}{suffix}"
+
+
+def maybe_run_ocr(path: Path, ocr_cache_dir: Optional[Path], verbose: bool, force_ocr: bool = False) -> Optional[Path]:
+    if ocr_cache_dir is None or shutil.which("ocrmypdf") is None:
+        return None
+    ocr_cache_dir.mkdir(parents=True, exist_ok=True)
+    output_pdf = cached_ocr_path(path, ocr_cache_dir, force_ocr=force_ocr)
+    if output_pdf.exists() and output_pdf.stat().st_size > 0:
+        return output_pdf
+    command = [
+        "ocrmypdf",
+        "--force-ocr" if force_ocr else "--skip-text",
+        "--quiet",
+        str(path),
+        str(output_pdf),
+    ]
+    try:
+        result = subprocess.run(
+            command,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=False,
+            encoding="utf-8",
+            errors="ignore",
+        )
+    except OSError:
+        return None
+    if result.returncode != 0:
+        if verbose:
+            print(f"[WARN] OCR failed for {path}: {result.stderr.strip()}", file=sys.stderr)
+        return None
+    return output_pdf if output_pdf.exists() else None
+
+
+def extract_text_pages_from_pdf(path: Path, ocr_cache_dir: Optional[Path] = None, verbose: bool = False) -> ExtractionResult:
+    page_count = pdfinfo_page_count(path)
+
+    pages = extract_pdf_pages_with_pdftotext(path, page_count)
+    extraction_method = "pdftotext"
+
+    if not pages:
+        pages = extract_pdf_pages_with_pypdf(path)
+        extraction_method = "pypdf" if pages else "unreadable"
+        page_count = max(page_count, len(pages))
+
+    weak_pages = sum(1 for page in pages if weak_text_score(page) >= 0.75)
+    needs_ocr = bool(pages) and weak_pages >= max(1, len(pages) // 2)
+    if not pages or needs_ocr:
+        ocr_pdf = maybe_run_ocr(path, ocr_cache_dir, verbose, force_ocr=False)
+        if ocr_pdf is not None:
+            ocr_page_count = pdfinfo_page_count(ocr_pdf) or page_count
+            ocr_pages = extract_pdf_pages_with_pdftotext(ocr_pdf, ocr_page_count)
+            if ocr_pages and sum(len(page) for page in ocr_pages) > sum(len(page) for page in pages):
+                return ExtractionResult(
+                    pages=ocr_pages,
+                    extraction_method="ocrmypdf+pdftotext",
+                    ocr_used=True,
+                    page_count=max(page_count, ocr_page_count),
+                )
+        force_ocr_pdf = maybe_run_ocr(path, ocr_cache_dir, verbose, force_ocr=True)
+        if force_ocr_pdf is not None:
+            force_ocr_page_count = pdfinfo_page_count(force_ocr_pdf) or page_count
+            force_ocr_pages = extract_pdf_pages_with_pdftotext(force_ocr_pdf, force_ocr_page_count)
+            if force_ocr_pages and sum(len(page) for page in force_ocr_pages) > sum(len(page) for page in pages):
+                return ExtractionResult(
+                    pages=force_ocr_pages,
+                    extraction_method="ocrmypdf(force)+pdftotext",
+                    ocr_used=True,
+                    page_count=max(page_count, force_ocr_page_count),
+                )
+
+    if not pages:
+        raise RuntimeError("No PDF extraction backend produced text")
+    return ExtractionResult(
+        pages=pages,
+        extraction_method=extraction_method,
+        ocr_used=False,
+        page_count=max(page_count, len(pages)),
+    )
+
+
+def extract_text_pages(path: Path, ocr_cache_dir: Optional[Path] = None, verbose: bool = False) -> ExtractionResult:
     suffix = path.suffix.lower()
     if suffix == ".pdf":
-        return extract_text_pages_from_pdf(path)
+        return extract_text_pages_from_pdf(path, ocr_cache_dir=ocr_cache_dir, verbose=verbose)
     if suffix in {".txt", ".md", ".rst"}:
-        return [clean_text(extract_text_from_plaintext(path))]
+        return ExtractionResult(
+            pages=[clean_text(extract_text_from_plaintext(path))],
+            extraction_method="plaintext",
+            ocr_used=False,
+            page_count=1,
+        )
     if suffix in {".html", ".htm"}:
-        return [clean_text(extract_text_from_html(path))]
+        return ExtractionResult(
+            pages=[clean_text(extract_text_from_html(path))],
+            extraction_method="html",
+            ocr_used=False,
+            page_count=1,
+        )
     raise ValueError(f"Unsupported file type: {path}")
 
 
@@ -493,27 +649,80 @@ def ensure_parent_dir(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
 
 
-def emit_records_for_source(spec: SourceSpec, handle, stats: BuildStats, chunk_size: int, overlap: int, min_chunk_chars: int, variants_per_chunk: int, dry_run: bool, verbose: bool) -> None:
+def emit_records_for_source(spec: SourceSpec,
+                            handle,
+                            stats: BuildStats,
+                            chunk_size: int,
+                            overlap: int,
+                            min_chunk_chars: int,
+                            variants_per_chunk: int,
+                            dry_run: bool,
+                            verbose: bool,
+                            ocr_cache_dir: Optional[Path] = None) -> None:
     stats.files_seen += 1
     try:
-        pages = extract_text_pages(spec.path)
+        extraction = extract_text_pages(spec.path, ocr_cache_dir=ocr_cache_dir, verbose=verbose)
     except Exception as exc:
         stats.unreadable_files += 1
+        stats.coverage_entries.append({
+            "source_id": spec.metadata.get("source_id", spec.metadata.get("source_path", spec.path.name)),
+            "source_path": spec.metadata.get("source_path", spec.path.name),
+            "title": spec.metadata.get("title", spec.path.stem),
+            "author": spec.metadata.get("author", ""),
+            "topic": spec.metadata.get("topic", "books"),
+            "language": spec.metadata.get("language", "unknown"),
+            "extraction_method": "failed",
+            "status": f"unreadable: {exc}",
+            "record_count": 0,
+            "page_count": 0,
+            "ocr_used": False,
+        })
         print(f"[WARN] Could not read {spec.path}: {exc}", file=sys.stderr)
         return
+    pages = extraction.pages
     if not pages or sum(len(page) for page in pages) < 200:
         stats.empty_files += 1
+        stats.coverage_entries.append({
+            "source_id": spec.metadata.get("source_id", spec.metadata.get("source_path", spec.path.name)),
+            "source_path": spec.metadata.get("source_path", spec.path.name),
+            "title": spec.metadata.get("title", spec.path.stem),
+            "author": spec.metadata.get("author", ""),
+            "topic": spec.metadata.get("topic", "books"),
+            "language": spec.metadata.get("language", "unknown"),
+            "extraction_method": extraction.extraction_method,
+            "status": "near_empty",
+            "record_count": 0,
+            "page_count": extraction.page_count,
+            "ocr_used": extraction.ocr_used,
+        })
         if verbose:
             print(f"[INFO] Skipping near-empty file: {spec.path}", file=sys.stderr)
         return
     chunks = chunk_pages(pages, chunk_size=chunk_size, overlap=overlap, min_chunk_chars=min_chunk_chars)
     if not chunks:
         stats.empty_files += 1
+        stats.coverage_entries.append({
+            "source_id": spec.metadata.get("source_id", spec.metadata.get("source_path", spec.path.name)),
+            "source_path": spec.metadata.get("source_path", spec.path.name),
+            "title": spec.metadata.get("title", spec.path.stem),
+            "author": spec.metadata.get("author", ""),
+            "topic": spec.metadata.get("topic", "books"),
+            "language": spec.metadata.get("language", "unknown"),
+            "extraction_method": extraction.extraction_method,
+            "status": "no_chunks",
+            "record_count": 0,
+            "page_count": extraction.page_count,
+            "ocr_used": extraction.ocr_used,
+        })
         if verbose:
             print(f"[INFO] No usable chunks extracted from: {spec.path}", file=sys.stderr)
         return
     stats.files_used += 1
+    if extraction.ocr_used:
+        stats.ocr_used_files += 1
     topic = spec.metadata.get("topic", "books")
+    source_id = spec.metadata.get("source_id") or spec.metadata.get("source_path", spec.path.name)
+    record_count_before = stats.records_written
     for chunk_index, chunk in enumerate(chunks, start=1):
         keywords = extract_keywords(chunk.text)
         instructions = instruction_variants(spec.metadata, keywords, chunk_index, chunk.page_start, chunk.page_end, variants_per_chunk)
@@ -532,6 +741,11 @@ def emit_records_for_source(spec: SourceSpec, handle, stats: BuildStats, chunk_s
                 "language": spec.metadata.get("language", "unknown"),
                 "page_start": str(chunk.page_start),
                 "page_end": str(chunk.page_end),
+                "source_id": source_id,
+                "source_type": "dataset",
+                "extraction_method": extraction.extraction_method,
+                "ocr_used": "true" if extraction.ocr_used else "false",
+                "page_count": str(extraction.page_count),
             }
             line = json.dumps(record, ensure_ascii=False)
             encoded = (line + "\n").encode("utf-8")
@@ -540,6 +754,19 @@ def emit_records_for_source(spec: SourceSpec, handle, stats: BuildStats, chunk_s
             stats.records_written += 1
             stats.output_bytes += len(encoded)
             stats.per_topic[topic] += 1
+    stats.coverage_entries.append({
+        "source_id": source_id,
+        "source_path": spec.metadata.get("source_path", spec.path.name),
+        "title": spec.metadata.get("title", spec.path.stem),
+        "author": spec.metadata.get("author", ""),
+        "topic": topic,
+        "language": spec.metadata.get("language", "unknown"),
+        "extraction_method": extraction.extraction_method,
+        "status": "ingested",
+        "record_count": stats.records_written - record_count_before,
+        "page_count": extraction.page_count,
+        "ocr_used": extraction.ocr_used,
+    })
 
 
 def parse_args() -> argparse.Namespace:
@@ -548,6 +775,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--manifest", type=Path, default=None, help="Optional JSON manifest mapping globs to metadata.")
     parser.add_argument("--write-example-manifest", type=Path, default=None, help="Write an example manifest with the requested subject areas and exit.")
     parser.add_argument("--output", type=Path, default=default_output_path(), help="Output JSONL path. Default: ../Cognos_Storage/data/training_data.jsonl")
+    parser.add_argument("--coverage-report", type=Path, default=default_coverage_report_path(), help="Coverage report JSON path. Default: ../Cognos_Storage/data/corpus_coverage.json")
+    parser.add_argument("--ocr-cache-dir", type=Path, default=default_ocr_cache_dir(), help="Cache dir for OCR outputs. Default: ../Cognos_Storage/data/ocr_cache")
     parser.add_argument("--append", action="store_true", help="Append to an existing dataset instead of replacing it.")
     parser.add_argument("--target-size-mb", type=int, default=DEFAULT_TARGET_SIZE_MB, help="Warn if the resulting dataset is smaller than this size.")
     parser.add_argument("--chunk-size", type=int, default=DEFAULT_CHUNK_SIZE, help="Target chunk size in characters.")
@@ -569,6 +798,8 @@ def main() -> int:
 
     source_root = args.source_root.expanduser().resolve()
     output_path = args.output.expanduser().resolve()
+    coverage_report_path = args.coverage_report.expanduser().resolve() if args.coverage_report else None
+    ocr_cache_dir = args.ocr_cache_dir.expanduser().resolve() if args.ocr_cache_dir else None
 
     if args.manifest is not None:
         manifest_path = args.manifest.expanduser().resolve()
@@ -603,7 +834,16 @@ def main() -> int:
         for spec in specs:
             if args.verbose:
                 print(f"[INFO] Processing {spec.path}", file=sys.stderr)
-            emit_records_for_source(spec, handle, stats, max(600, args.chunk_size), max(0, args.chunk_overlap), max(120, args.min_chunk_chars), args.variants_per_chunk, args.dry_run, args.verbose)
+            emit_records_for_source(spec,
+                                    handle,
+                                    stats,
+                                    max(600, args.chunk_size),
+                                    max(0, args.chunk_overlap),
+                                    max(120, args.min_chunk_chars),
+                                    args.variants_per_chunk,
+                                    args.dry_run,
+                                    args.verbose,
+                                    ocr_cache_dir=ocr_cache_dir)
 
     final_size = stats.output_bytes
     target_bytes = args.target_size_mb * 1024 * 1024
@@ -612,10 +852,31 @@ def main() -> int:
     print(f"Sources used:      {stats.files_used}")
     print(f"Unreadable files:  {stats.unreadable_files}")
     print(f"Near-empty files:  {stats.empty_files}")
+    print(f"OCR-used files:    {stats.ocr_used_files}")
     print(f"Records written:   {stats.records_written}")
     print(f"Dataset size:      {final_size / (1024 * 1024):.2f} MiB")
     if not args.dry_run:
         print(f"Output path:       {output_path}")
+    if coverage_report_path is not None:
+        coverage_report_path.parent.mkdir(parents=True, exist_ok=True)
+        coverage_report_path.write_text(
+            json.dumps(
+                {
+                    "files_seen": stats.files_seen,
+                    "files_used": stats.files_used,
+                    "unreadable_files": stats.unreadable_files,
+                    "near_empty_files": stats.empty_files,
+                    "ocr_used_files": stats.ocr_used_files,
+                    "records_written": stats.records_written,
+                    "dataset_size_bytes": final_size,
+                    "sources": stats.coverage_entries,
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        print(f"Coverage report:   {coverage_report_path}")
     if stats.per_topic:
         print("Topic distribution:")
         for topic, count in sorted(stats.per_topic.items(), key=lambda item: (-item[1], item[0])):

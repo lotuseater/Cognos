@@ -1,0 +1,632 @@
+#include "corpus/corpus_store.h"
+
+#include "common/text_utils.h"
+
+#include <sqlite3.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <fstream>
+#include <numeric>
+#include <sstream>
+
+namespace cognos {
+namespace fs = std::filesystem;
+
+struct CorpusStore::Impl {
+    sqlite3* db = nullptr;
+};
+
+namespace {
+
+class Statement final {
+public:
+    Statement(sqlite3* db, const std::string& sql) {
+        if (db != nullptr) {
+            sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt_, nullptr);
+        }
+    }
+
+    ~Statement() {
+        if (stmt_ != nullptr) {
+            sqlite3_finalize(stmt_);
+        }
+    }
+
+    Statement(const Statement&) = delete;
+    Statement& operator=(const Statement&) = delete;
+
+    [[nodiscard]] sqlite3_stmt* get() const { return stmt_; }
+    [[nodiscard]] bool valid() const { return stmt_ != nullptr; }
+
+private:
+    sqlite3_stmt* stmt_ = nullptr;
+};
+
+bool bind_text(sqlite3_stmt* stmt, int index, const std::string& value) {
+    return sqlite3_bind_text(stmt, index, value.c_str(), -1, SQLITE_TRANSIENT) == SQLITE_OK;
+}
+
+bool bind_int(sqlite3_stmt* stmt, int index, int value) {
+    return sqlite3_bind_int(stmt, index, value) == SQLITE_OK;
+}
+
+bool bind_double(sqlite3_stmt* stmt, int index, double value) {
+    return sqlite3_bind_double(stmt, index, value) == SQLITE_OK;
+}
+
+std::string column_text(sqlite3_stmt* stmt, int index) {
+    const unsigned char* value = sqlite3_column_text(stmt, index);
+    return value == nullptr ? std::string{} : std::string(reinterpret_cast<const char*>(value));
+}
+
+double cosine_similarity(const std::vector<float>& lhs, const std::vector<float>& rhs) {
+    if (lhs.empty() || rhs.empty() || lhs.size() != rhs.size()) {
+        return 0.0;
+    }
+
+    double dot = 0.0;
+    double lhs_norm = 0.0;
+    double rhs_norm = 0.0;
+    for (std::size_t index = 0; index < lhs.size(); ++index) {
+        dot += static_cast<double>(lhs[index]) * static_cast<double>(rhs[index]);
+        lhs_norm += static_cast<double>(lhs[index]) * static_cast<double>(lhs[index]);
+        rhs_norm += static_cast<double>(rhs[index]) * static_cast<double>(rhs[index]);
+    }
+    if (lhs_norm <= 0.0 || rhs_norm <= 0.0) {
+        return 0.0;
+    }
+    return dot / (std::sqrt(lhs_norm) * std::sqrt(rhs_norm));
+}
+
+std::vector<float> hash_embedding(const std::string& text) {
+    constexpr std::size_t kEmbeddingDim = 128;
+    std::vector<float> embedding(kEmbeddingDim, 0.0F);
+    const std::string normalized = normalize_text(text);
+    if (normalized.empty()) {
+        return embedding;
+    }
+
+    std::size_t offset = 0;
+    for (const char ch : normalized) {
+        const std::size_t bucket =
+            (static_cast<std::size_t>(static_cast<unsigned char>(ch)) * 167U + offset) % embedding.size();
+        embedding[bucket] += 1.0F;
+        ++offset;
+    }
+
+    const float norm = std::sqrt(std::inner_product(embedding.begin(), embedding.end(),
+                                                    embedding.begin(), 0.0F));
+    if (norm > 0.0F) {
+        for (float& value : embedding) {
+            value /= norm;
+        }
+    }
+    return embedding;
+}
+
+std::string sanitize_fts_query(const std::string& query) {
+    std::string cleaned;
+    cleaned.reserve(query.size());
+    bool previous_space = false;
+    for (const char ch : normalize_text(query)) {
+        if (std::isalnum(static_cast<unsigned char>(ch))) {
+            cleaned.push_back(ch);
+            previous_space = false;
+        } else if (!previous_space) {
+            cleaned.push_back(' ');
+            previous_space = true;
+        }
+    }
+    while (!cleaned.empty() && cleaned.front() == ' ') {
+        cleaned.erase(cleaned.begin());
+    }
+    while (!cleaned.empty() && cleaned.back() == ' ') {
+        cleaned.pop_back();
+    }
+    return cleaned;
+}
+
+} // namespace
+
+CorpusStore::CorpusStore(fs::path db_path)
+    : impl_(std::make_unique<Impl>()),
+      db_path_(std::move(db_path)) {}
+
+CorpusStore::~CorpusStore() {
+    if (impl_ != nullptr && impl_->db != nullptr) {
+        sqlite3_close(impl_->db);
+        impl_->db = nullptr;
+    }
+}
+
+bool CorpusStore::open(const fs::path& path) {
+    db_path_ = path;
+    std::error_code ec;
+    fs::create_directories(path.parent_path(), ec);
+
+    if (impl_->db != nullptr) {
+        sqlite3_close(impl_->db);
+        impl_->db = nullptr;
+    }
+
+    if (sqlite3_open(db_path_.string().c_str(), &impl_->db) != SQLITE_OK) {
+        if (impl_->db != nullptr) {
+            sqlite3_close(impl_->db);
+            impl_->db = nullptr;
+        }
+        return false;
+    }
+
+    return ensure_schema();
+}
+
+bool CorpusStore::is_open() const {
+    return impl_ != nullptr && impl_->db != nullptr;
+}
+
+const fs::path& CorpusStore::path() const {
+    return db_path_;
+}
+
+bool CorpusStore::ensure_schema() {
+    return exec(
+        "PRAGMA foreign_keys = ON;"
+        "CREATE TABLE IF NOT EXISTS documents ("
+        "  source_id TEXT PRIMARY KEY,"
+        "  source_path TEXT NOT NULL,"
+        "  title TEXT,"
+        "  author TEXT,"
+        "  topic TEXT,"
+        "  subtopic TEXT,"
+        "  language TEXT,"
+        "  source_type TEXT,"
+        "  extraction_method TEXT,"
+        "  ocr_used INTEGER NOT NULL DEFAULT 0,"
+        "  page_count INTEGER NOT NULL DEFAULT 0,"
+        "  chunk_count INTEGER NOT NULL DEFAULT 0,"
+        "  quality_score REAL NOT NULL DEFAULT 0.0,"
+        "  summary TEXT"
+        ");"
+        "CREATE TABLE IF NOT EXISTS chunks ("
+        "  id TEXT PRIMARY KEY,"
+        "  source_id TEXT NOT NULL REFERENCES documents(source_id) ON DELETE CASCADE,"
+        "  chunk_index INTEGER NOT NULL,"
+        "  page_start INTEGER NOT NULL,"
+        "  page_end INTEGER NOT NULL,"
+        "  instruction TEXT,"
+        "  content TEXT NOT NULL,"
+        "  keywords TEXT,"
+        "  confidence REAL NOT NULL DEFAULT 0.0"
+        ");"
+        "CREATE VIRTUAL TABLE IF NOT EXISTS chunk_fts USING fts5("
+        "  chunk_id UNINDEXED,"
+        "  source_id UNINDEXED,"
+        "  title,"
+        "  author,"
+        "  topic,"
+        "  content,"
+        "  keywords"
+        ");");
+}
+
+bool CorpusStore::clear() {
+    return exec(
+        "DELETE FROM chunk_fts;"
+        "DELETE FROM chunks;"
+        "DELETE FROM documents;");
+}
+
+bool CorpusStore::upsert_document(const CorpusDocument& document) {
+    if (!is_open()) {
+        return false;
+    }
+
+    Statement statement(
+        impl_->db,
+        "INSERT INTO documents ("
+        "  source_id, source_path, title, author, topic, subtopic, language, source_type,"
+        "  extraction_method, ocr_used, page_count, chunk_count, quality_score, summary"
+        ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+        "ON CONFLICT(source_id) DO UPDATE SET "
+        "  source_path=excluded.source_path,"
+        "  title=excluded.title,"
+        "  author=excluded.author,"
+        "  topic=excluded.topic,"
+        "  subtopic=excluded.subtopic,"
+        "  language=excluded.language,"
+        "  source_type=excluded.source_type,"
+        "  extraction_method=excluded.extraction_method,"
+        "  ocr_used=excluded.ocr_used,"
+        "  page_count=excluded.page_count,"
+        "  chunk_count=excluded.chunk_count,"
+        "  quality_score=excluded.quality_score,"
+        "  summary=excluded.summary;");
+    if (!statement.valid()) {
+        return false;
+    }
+
+    const bool bound =
+        bind_text(statement.get(), 1, document.source_id) &&
+        bind_text(statement.get(), 2, document.source_path) &&
+        bind_text(statement.get(), 3, document.title) &&
+        bind_text(statement.get(), 4, document.author) &&
+        bind_text(statement.get(), 5, document.topic) &&
+        bind_text(statement.get(), 6, document.subtopic) &&
+        bind_text(statement.get(), 7, document.language) &&
+        bind_text(statement.get(), 8, document.source_type) &&
+        bind_text(statement.get(), 9, document.extraction_method) &&
+        bind_int(statement.get(), 10, document.ocr_used ? 1 : 0) &&
+        bind_int(statement.get(), 11, document.page_count) &&
+        bind_int(statement.get(), 12, document.chunk_count) &&
+        bind_double(statement.get(), 13, document.quality_score) &&
+        bind_text(statement.get(), 14, document.summary);
+    if (!bound) {
+        return false;
+    }
+
+    return sqlite3_step(statement.get()) == SQLITE_DONE;
+}
+
+bool CorpusStore::upsert_chunk(const CorpusChunk& chunk) {
+    if (!is_open()) {
+        return false;
+    }
+
+    Statement chunk_statement(
+        impl_->db,
+        "INSERT INTO chunks (id, source_id, chunk_index, page_start, page_end, instruction, content, keywords, confidence) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) "
+        "ON CONFLICT(id) DO UPDATE SET "
+        "  source_id=excluded.source_id,"
+        "  chunk_index=excluded.chunk_index,"
+        "  page_start=excluded.page_start,"
+        "  page_end=excluded.page_end,"
+        "  instruction=excluded.instruction,"
+        "  content=excluded.content,"
+        "  keywords=excluded.keywords,"
+        "  confidence=excluded.confidence;");
+    if (!chunk_statement.valid()) {
+        return false;
+    }
+
+    const bool bound_chunk =
+        bind_text(chunk_statement.get(), 1, chunk.id) &&
+        bind_text(chunk_statement.get(), 2, chunk.source_id) &&
+        bind_int(chunk_statement.get(), 3, chunk.chunk_index) &&
+        bind_int(chunk_statement.get(), 4, chunk.page_start) &&
+        bind_int(chunk_statement.get(), 5, chunk.page_end) &&
+        bind_text(chunk_statement.get(), 6, chunk.instruction) &&
+        bind_text(chunk_statement.get(), 7, chunk.content) &&
+        bind_text(chunk_statement.get(), 8, chunk.keywords) &&
+        bind_double(chunk_statement.get(), 9, chunk.confidence);
+    if (!bound_chunk || sqlite3_step(chunk_statement.get()) != SQLITE_DONE) {
+        return false;
+    }
+
+    Statement delete_statement(impl_->db, "DELETE FROM chunk_fts WHERE chunk_id = ?;");
+    Statement insert_statement(
+        impl_->db,
+        "INSERT INTO chunk_fts (chunk_id, source_id, title, author, topic, content, keywords) "
+        "SELECT ?, d.source_id, d.title, d.author, d.topic, ?, ? "
+        "FROM documents d WHERE d.source_id = ?;");
+    if (!delete_statement.valid() || !insert_statement.valid()) {
+        return false;
+    }
+
+    if (!bind_text(delete_statement.get(), 1, chunk.id) ||
+        sqlite3_step(delete_statement.get()) != SQLITE_DONE) {
+        return false;
+    }
+
+    if (!bind_text(insert_statement.get(), 1, chunk.id) ||
+        !bind_text(insert_statement.get(), 2, chunk.content) ||
+        !bind_text(insert_statement.get(), 3, chunk.keywords) ||
+        !bind_text(insert_statement.get(), 4, chunk.source_id)) {
+        return false;
+    }
+
+    return sqlite3_step(insert_statement.get()) == SQLITE_DONE;
+}
+
+bool CorpusStore::finalize_document_statistics() {
+    return exec(
+        "UPDATE documents "
+        "SET chunk_count = COALESCE((SELECT COUNT(*) FROM chunks c WHERE c.source_id = documents.source_id), 0),"
+        "    page_count = COALESCE((SELECT MAX(c.page_end) FROM chunks c WHERE c.source_id = documents.source_id), page_count);");
+}
+
+std::size_t CorpusStore::document_count() const {
+    if (!is_open()) {
+        return 0;
+    }
+    Statement statement(impl_->db, "SELECT COUNT(*) FROM documents;");
+    if (!statement.valid() || sqlite3_step(statement.get()) != SQLITE_ROW) {
+        return 0;
+    }
+    return static_cast<std::size_t>(sqlite3_column_int64(statement.get(), 0));
+}
+
+std::size_t CorpusStore::chunk_count() const {
+    if (!is_open()) {
+        return 0;
+    }
+    Statement statement(impl_->db, "SELECT COUNT(*) FROM chunks;");
+    if (!statement.valid() || sqlite3_step(statement.get()) != SQLITE_ROW) {
+        return 0;
+    }
+    return static_cast<std::size_t>(sqlite3_column_int64(statement.get(), 0));
+}
+
+std::vector<CorpusDocument> CorpusStore::list_documents(std::size_t limit) const {
+    std::vector<CorpusDocument> documents;
+    if (!is_open()) {
+        return documents;
+    }
+
+    std::ostringstream sql;
+    sql << "SELECT source_id, source_path, title, author, topic, subtopic, language, source_type, "
+           "extraction_method, ocr_used, page_count, chunk_count, quality_score, summary "
+           "FROM documents ORDER BY topic, author, title";
+    if (limit > 0) {
+        sql << " LIMIT " << limit;
+    }
+    sql << ';';
+
+    Statement statement(impl_->db, sql.str());
+    if (!statement.valid()) {
+        return documents;
+    }
+
+    while (sqlite3_step(statement.get()) == SQLITE_ROW) {
+        CorpusDocument document;
+        document.source_id = column_text(statement.get(), 0);
+        document.source_path = column_text(statement.get(), 1);
+        document.title = column_text(statement.get(), 2);
+        document.author = column_text(statement.get(), 3);
+        document.topic = column_text(statement.get(), 4);
+        document.subtopic = column_text(statement.get(), 5);
+        document.language = column_text(statement.get(), 6);
+        document.source_type = column_text(statement.get(), 7);
+        document.extraction_method = column_text(statement.get(), 8);
+        document.ocr_used = sqlite3_column_int(statement.get(), 9) != 0;
+        document.page_count = sqlite3_column_int(statement.get(), 10);
+        document.chunk_count = sqlite3_column_int(statement.get(), 11);
+        document.quality_score = sqlite3_column_double(statement.get(), 12);
+        document.summary = column_text(statement.get(), 13);
+        documents.push_back(std::move(document));
+    }
+    return documents;
+}
+
+std::vector<CorpusChunk> CorpusStore::list_chunks(const std::string& source_id,
+                                                  std::size_t limit) const {
+    std::vector<CorpusChunk> chunks;
+    if (!is_open()) {
+        return chunks;
+    }
+
+    std::ostringstream sql;
+    sql << "SELECT id, source_id, chunk_index, page_start, page_end, instruction, content, keywords, confidence "
+           "FROM chunks WHERE source_id = ? ORDER BY chunk_index";
+    if (limit > 0) {
+        sql << " LIMIT " << limit;
+    }
+    sql << ';';
+
+    Statement statement(impl_->db, sql.str());
+    if (!statement.valid() || !bind_text(statement.get(), 1, source_id)) {
+        return chunks;
+    }
+
+    while (sqlite3_step(statement.get()) == SQLITE_ROW) {
+        CorpusChunk chunk;
+        chunk.id = column_text(statement.get(), 0);
+        chunk.source_id = column_text(statement.get(), 1);
+        chunk.chunk_index = sqlite3_column_int(statement.get(), 2);
+        chunk.page_start = sqlite3_column_int(statement.get(), 3);
+        chunk.page_end = sqlite3_column_int(statement.get(), 4);
+        chunk.instruction = column_text(statement.get(), 5);
+        chunk.content = column_text(statement.get(), 6);
+        chunk.keywords = column_text(statement.get(), 7);
+        chunk.confidence = sqlite3_column_double(statement.get(), 8);
+        chunks.push_back(std::move(chunk));
+    }
+    return chunks;
+}
+
+std::optional<CorpusDocument> CorpusStore::get_document(const std::string& source_id) const {
+    if (!is_open()) {
+        return std::nullopt;
+    }
+    Statement statement(
+        impl_->db,
+        "SELECT source_id, source_path, title, author, topic, subtopic, language, source_type, "
+        "extraction_method, ocr_used, page_count, chunk_count, quality_score, summary "
+        "FROM documents WHERE source_id = ?;");
+    if (!statement.valid() || !bind_text(statement.get(), 1, source_id) ||
+        sqlite3_step(statement.get()) != SQLITE_ROW) {
+        return std::nullopt;
+    }
+
+    CorpusDocument document;
+    document.source_id = column_text(statement.get(), 0);
+    document.source_path = column_text(statement.get(), 1);
+    document.title = column_text(statement.get(), 2);
+    document.author = column_text(statement.get(), 3);
+    document.topic = column_text(statement.get(), 4);
+    document.subtopic = column_text(statement.get(), 5);
+    document.language = column_text(statement.get(), 6);
+    document.source_type = column_text(statement.get(), 7);
+    document.extraction_method = column_text(statement.get(), 8);
+    document.ocr_used = sqlite3_column_int(statement.get(), 9) != 0;
+    document.page_count = sqlite3_column_int(statement.get(), 10);
+    document.chunk_count = sqlite3_column_int(statement.get(), 11);
+    document.quality_score = sqlite3_column_double(statement.get(), 12);
+    document.summary = column_text(statement.get(), 13);
+    return document;
+}
+
+std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& query,
+                                                           std::size_t limit) const {
+    std::vector<CorpusSearchResult> results;
+    if (!is_open() || query.empty() || limit == 0) {
+        return results;
+    }
+
+    const std::string cleaned_query = sanitize_fts_query(query);
+    std::vector<float> query_embedding = hash_embedding(query);
+
+    if (!cleaned_query.empty()) {
+        Statement statement(
+            impl_->db,
+            "SELECT c.id, c.source_id, c.chunk_index, c.page_start, c.page_end, c.instruction, c.content, "
+            "       c.keywords, c.confidence, d.source_path, d.title, d.author, d.topic, d.subtopic, "
+            "       d.language, d.source_type, d.extraction_method, d.ocr_used, d.page_count, d.chunk_count, "
+            "       d.quality_score, d.summary, bm25(chunk_fts) "
+            "FROM chunk_fts "
+            "JOIN chunks c ON c.id = chunk_fts.chunk_id "
+            "JOIN documents d ON d.source_id = c.source_id "
+            "WHERE chunk_fts MATCH ? "
+            "ORDER BY bm25(chunk_fts) LIMIT ?;");
+        if (statement.valid() &&
+            bind_text(statement.get(), 1, cleaned_query) &&
+            bind_int(statement.get(), 2, static_cast<int>(limit * 3))) {
+            while (sqlite3_step(statement.get()) == SQLITE_ROW) {
+                CorpusSearchResult result;
+                result.chunk.id = column_text(statement.get(), 0);
+                result.chunk.source_id = column_text(statement.get(), 1);
+                result.chunk.chunk_index = sqlite3_column_int(statement.get(), 2);
+                result.chunk.page_start = sqlite3_column_int(statement.get(), 3);
+                result.chunk.page_end = sqlite3_column_int(statement.get(), 4);
+                result.chunk.instruction = column_text(statement.get(), 5);
+                result.chunk.content = column_text(statement.get(), 6);
+                result.chunk.keywords = column_text(statement.get(), 7);
+                result.chunk.confidence = sqlite3_column_double(statement.get(), 8);
+                result.document.source_path = column_text(statement.get(), 9);
+                result.document.title = column_text(statement.get(), 10);
+                result.document.author = column_text(statement.get(), 11);
+                result.document.topic = column_text(statement.get(), 12);
+                result.document.subtopic = column_text(statement.get(), 13);
+                result.document.language = column_text(statement.get(), 14);
+                result.document.source_type = column_text(statement.get(), 15);
+                result.document.extraction_method = column_text(statement.get(), 16);
+                result.document.ocr_used = sqlite3_column_int(statement.get(), 17) != 0;
+                result.document.page_count = sqlite3_column_int(statement.get(), 18);
+                result.document.chunk_count = sqlite3_column_int(statement.get(), 19);
+                result.document.quality_score = sqlite3_column_double(statement.get(), 20);
+                result.document.summary = column_text(statement.get(), 21);
+                result.document.source_id = result.chunk.source_id;
+
+                const double lexical_rank = -sqlite3_column_double(statement.get(), 22);
+                const double dense_rank = cosine_similarity(query_embedding, hash_embedding(result.chunk.content));
+                result.score = 0.65 * lexical_rank + 0.35 * dense_rank;
+                result.snippet = result.chunk.content.substr(0, 220);
+                results.push_back(std::move(result));
+            }
+        }
+    }
+
+    if (results.empty()) {
+        Statement statement(
+            impl_->db,
+            "SELECT c.id, c.source_id, c.chunk_index, c.page_start, c.page_end, c.instruction, c.content, "
+            "       c.keywords, c.confidence, d.source_path, d.title, d.author, d.topic, d.subtopic, "
+            "       d.language, d.source_type, d.extraction_method, d.ocr_used, d.page_count, d.chunk_count, "
+            "       d.quality_score, d.summary "
+            "FROM chunks c "
+            "JOIN documents d ON d.source_id = c.source_id "
+            "WHERE c.content LIKE ? OR c.instruction LIKE ? "
+            "LIMIT ?;");
+        const std::string like_query = "%" + query + "%";
+        if (statement.valid() &&
+            bind_text(statement.get(), 1, like_query) &&
+            bind_text(statement.get(), 2, like_query) &&
+            bind_int(statement.get(), 3, static_cast<int>(limit * 3))) {
+            while (sqlite3_step(statement.get()) == SQLITE_ROW) {
+                CorpusSearchResult result;
+                result.chunk.id = column_text(statement.get(), 0);
+                result.chunk.source_id = column_text(statement.get(), 1);
+                result.chunk.chunk_index = sqlite3_column_int(statement.get(), 2);
+                result.chunk.page_start = sqlite3_column_int(statement.get(), 3);
+                result.chunk.page_end = sqlite3_column_int(statement.get(), 4);
+                result.chunk.instruction = column_text(statement.get(), 5);
+                result.chunk.content = column_text(statement.get(), 6);
+                result.chunk.keywords = column_text(statement.get(), 7);
+                result.chunk.confidence = sqlite3_column_double(statement.get(), 8);
+                result.document.source_path = column_text(statement.get(), 9);
+                result.document.title = column_text(statement.get(), 10);
+                result.document.author = column_text(statement.get(), 11);
+                result.document.topic = column_text(statement.get(), 12);
+                result.document.subtopic = column_text(statement.get(), 13);
+                result.document.language = column_text(statement.get(), 14);
+                result.document.source_type = column_text(statement.get(), 15);
+                result.document.extraction_method = column_text(statement.get(), 16);
+                result.document.ocr_used = sqlite3_column_int(statement.get(), 17) != 0;
+                result.document.page_count = sqlite3_column_int(statement.get(), 18);
+                result.document.chunk_count = sqlite3_column_int(statement.get(), 19);
+                result.document.quality_score = sqlite3_column_double(statement.get(), 20);
+                result.document.summary = column_text(statement.get(), 21);
+                result.document.source_id = result.chunk.source_id;
+                result.score = cosine_similarity(query_embedding, hash_embedding(result.chunk.content));
+                result.snippet = result.chunk.content.substr(0, 220);
+                results.push_back(std::move(result));
+            }
+        }
+    }
+
+    std::sort(results.begin(), results.end(), [](const auto& lhs, const auto& rhs) {
+        if (lhs.score == rhs.score) {
+            return lhs.chunk.id < rhs.chunk.id;
+        }
+        return lhs.score > rhs.score;
+    });
+    if (results.size() > limit) {
+        results.resize(limit);
+    }
+    return results;
+}
+
+bool CorpusStore::export_dense_index(const fs::path& output_path) const {
+    if (!is_open()) {
+        return false;
+    }
+
+    std::error_code ec;
+    fs::create_directories(output_path.parent_path(), ec);
+    std::ofstream out(output_path, std::ios::binary | std::ios::trunc);
+    if (!out.is_open()) {
+        return false;
+    }
+
+    const std::vector<CorpusDocument> documents = list_documents();
+    const std::uint64_t doc_count = static_cast<std::uint64_t>(documents.size());
+    out.write(reinterpret_cast<const char*>(&doc_count), sizeof(doc_count));
+    for (const auto& document : documents) {
+        const std::vector<float> embedding =
+            hash_embedding(document.title + "\n" + document.author + "\n" + document.topic + "\n" + document.summary);
+        const std::uint64_t id_size = static_cast<std::uint64_t>(document.source_id.size());
+        const std::uint64_t dims = static_cast<std::uint64_t>(embedding.size());
+        out.write(reinterpret_cast<const char*>(&id_size), sizeof(id_size));
+        out.write(document.source_id.data(), static_cast<std::streamsize>(id_size));
+        out.write(reinterpret_cast<const char*>(&dims), sizeof(dims));
+        out.write(reinterpret_cast<const char*>(embedding.data()),
+                  static_cast<std::streamsize>(embedding.size() * sizeof(float)));
+    }
+    return static_cast<bool>(out);
+}
+
+bool CorpusStore::exec(const std::string& sql) const {
+    if (!is_open()) {
+        return false;
+    }
+    char* error = nullptr;
+    const int rc = sqlite3_exec(impl_->db, sql.c_str(), nullptr, nullptr, &error);
+    if (error != nullptr) {
+        sqlite3_free(error);
+    }
+    return rc == SQLITE_OK;
+}
+
+} // namespace cognos

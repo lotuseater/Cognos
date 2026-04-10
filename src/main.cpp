@@ -35,6 +35,11 @@ void seed_core_facts(const std::shared_ptr<cognos::KnowledgeBase>& kb) {
                                semantic_meta,
                                {},
                                28.0);
+    kb->remember_example("who are you?",
+                         "You are Cognos, a native C++23 neuro-symbolic assistant.",
+                         {},
+                         28.0,
+                         semantic_meta);
 
     MemoryMetadata procedural_meta;
     procedural_meta.source_type = "bootstrap";
@@ -48,6 +53,21 @@ void seed_core_facts(const std::shared_ptr<cognos::KnowledgeBase>& kb) {
                                procedural_meta,
                                {},
                                24.0);
+    MemoryMetadata planner_meta = procedural_meta;
+    planner_meta.topic = "planning";
+    kb->remember_example("what is an HTN planner?",
+                         "A Hierarchical Task Network planner decomposes a task into smaller actionable steps.",
+                         {},
+                         26.0,
+                         planner_meta);
+    MemoryMetadata visual_meta = semantic_meta;
+    visual_meta.source_type = "bootstrap_visual";
+    visual_meta.topic = "visual_reasoning";
+    kb->remember_example("analyze_visual_features: R:0.10 G:0.10 B:0.90 E:0.90",
+                         "This looks like a mostly blue interface element with strong edge density.",
+                         {0.10F, 0.10F, 0.90F, 0.90F},
+                         24.0,
+                         visual_meta);
     kb->assert_structured_fact("warning_color_red",
                                "Red zones usually indicate alerts or destructive actions.",
                                MemoryKind::Semantic,

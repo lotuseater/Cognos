@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -19,6 +20,21 @@ namespace fs = std::filesystem;
 namespace {
 constexpr std::uint32_t kWeightsMagic = 0x43574754; // CWGT
 constexpr std::uint32_t kWeightsVersion = 1;
+constexpr std::size_t kTrainingProgressReportEvery = 1000;
+
+class BulkIngestGuard {
+public:
+    explicit BulkIngestGuard(KnowledgeBase& kb) : kb_(kb) {
+        kb_.set_bulk_ingest_mode(true);
+    }
+
+    ~BulkIngestGuard() {
+        kb_.set_bulk_ingest_mode(false);
+    }
+
+private:
+    KnowledgeBase& kb_;
+};
 
 void write_token_map(std::ofstream& out, const std::unordered_map<std::string, std::size_t>& values) {
     const std::uint64_t size = static_cast<std::uint64_t>(values.size());
@@ -76,12 +92,53 @@ bool NativeTrainer::load_and_extract_memories(const fs::path& filepath, std::siz
         std::cerr << "[Trainer] Could not open dataset: " << filepath << '\n';
         return false;
     }
+    BulkIngestGuard bulk_ingest(*kb_);
+
+    std::error_code size_ec;
+    const std::uintmax_t total_bytes = fs::file_size(filepath, size_ec);
+    const auto started_at = std::chrono::steady_clock::now();
 
     std::string line;
     std::size_t ingested = 0;
     std::size_t duplicates = 0;
     std::size_t total_output_length = 0;
     std::size_t local_visual_examples = 0;
+
+    const auto report_progress = [&](bool final_report) {
+        if (ingested == 0) {
+            return;
+        }
+
+        std::ostringstream oss;
+        oss << "[Trainer] Progress: " << ingested << " examples";
+
+        if (!size_ec) {
+            const std::streampos current_pos = file.tellg();
+            if (current_pos != std::streampos(-1) && total_bytes > 0) {
+                const double percent = 100.0 *
+                    static_cast<double>(static_cast<std::uintmax_t>(current_pos)) /
+                    static_cast<double>(total_bytes);
+                oss << " (" << std::fixed << std::setprecision(1) << std::min(percent, 100.0) << "%)";
+            }
+        }
+
+        const double elapsed_seconds =
+            std::chrono::duration<double>(std::chrono::steady_clock::now() - started_at).count();
+        if (elapsed_seconds > 0.0) {
+            oss << ", " << std::fixed << std::setprecision(1)
+                << (static_cast<double>(ingested) / elapsed_seconds) << " ex/s";
+        }
+        if (duplicates > 0) {
+            oss << ", duplicates=" << duplicates;
+        }
+        if (local_visual_examples > 0) {
+            oss << ", visuals=" << local_visual_examples;
+        }
+        if (final_report) {
+            oss << " [final]";
+        }
+        std::cout << oss.str() << std::endl;
+    };
 
     while (std::getline(file, line)) {
         if (line.empty()) {
@@ -137,10 +194,14 @@ bool NativeTrainer::load_and_extract_memories(const fs::path& filepath, std::siz
         }
 
         ++ingested;
+        if (ingested % kTrainingProgressReportEvery == 0) {
+            report_progress(false);
+        }
         if (max_examples > 0 && ingested >= max_examples) {
             break;
         }
     }
+    report_progress(true);
 
     const std::size_t previous_examples = trained_examples_;
     const double previous_total_output_length = average_output_length_ * static_cast<double>(previous_examples);
@@ -156,7 +217,7 @@ bool NativeTrainer::load_and_extract_memories(const fs::path& filepath, std::siz
     if (duplicates > 0) {
         std::cout << " (" << duplicates << " duplicates ignored)";
     }
-    std::cout << ".\n";
+    std::cout << "." << std::endl;
     return ingested > 0;
 }
 
@@ -164,9 +225,9 @@ void NativeTrainer::init_model() {
     const StorageLayout layout = discover_storage_layout();
     layout.ensure_directories();
     if (load_weights(layout.weights_path())) {
-        std::cout << "[Trainer] Loaded native model summary from " << layout.weights_path() << '\n';
+        std::cout << "[Trainer] Loaded native model summary from " << layout.weights_path() << std::endl;
     } else {
-        std::cout << "[Trainer] Starting with a fresh native model summary.\n";
+        std::cout << "[Trainer] Starting with a fresh native model summary." << std::endl;
     }
 }
 
@@ -179,7 +240,7 @@ bool NativeTrainer::train_system1(std::size_t max_examples) {
         return false;
     }
 
-    std::cout << "[Trainer] Training from " << layout.training_data_path() << '\n';
+    std::cout << "[Trainer] Training from " << layout.training_data_path() << std::endl;
     trained_examples_ = 0;
     visual_examples_ = 0;
     average_output_length_ = 0.0;
@@ -187,7 +248,7 @@ bool NativeTrainer::train_system1(std::size_t max_examples) {
 
     bool any_loaded = false;
     for (int epoch = 0; epoch < std::max(1, epochs_); ++epoch) {
-        std::cout << "[Trainer] Epoch " << (epoch + 1) << '/' << std::max(1, epochs_) << '\n';
+        std::cout << "[Trainer] Epoch " << (epoch + 1) << '/' << std::max(1, epochs_) << std::endl;
         if (!load_and_extract_memories(layout.training_data_path(), max_examples)) {
             return any_loaded;
         }
@@ -205,7 +266,7 @@ bool NativeTrainer::train_system1(std::size_t max_examples) {
 
     std::cout << "[Trainer] Training finished. Examples=" << dataset_.size()
               << ", avg_output_length=" << std::fixed << std::setprecision(1) << average_output_length_
-              << ", visuals=" << visual_examples_ << '\n';
+              << ", visuals=" << visual_examples_ << std::endl;
     return true;
 }
 

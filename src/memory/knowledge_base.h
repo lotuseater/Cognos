@@ -148,6 +148,9 @@ public:
 
     [[nodiscard]] std::string explain_retrieval(const RetrievedMemory& item) const;
 
+    void set_bulk_ingest_mode(bool enabled);
+    [[nodiscard]] bool bulk_ingest_mode() const;
+
     void note_memory_access(const std::string& node_id);
     void note_memory_access(const std::vector<std::string>& node_ids);
     void decay_memories();
@@ -171,6 +174,7 @@ private:
     std::unordered_map<std::string, std::size_t> document_frequency_;
     std::unordered_map<std::string, std::vector<std::size_t>> adjacency_;
     std::unordered_set<std::string> stop_words_;
+    bool bulk_ingest_mode_ = false;
     std::uint64_t next_id_counter_ = 0;
 
     [[nodiscard]] std::string next_id();

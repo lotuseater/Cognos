@@ -189,8 +189,18 @@ bool KnowledgeBase::add_node(const MemoryNode& node) {
         ++term_frequency_[token];
     }
     update_document_frequency(node, +1);
-    (void)auto_link_related(node.id, 5);
+    if (!bulk_ingest_mode_) {
+        (void)auto_link_related(node.id, 5);
+    }
     return true;
+}
+
+void KnowledgeBase::set_bulk_ingest_mode(bool enabled) {
+    bulk_ingest_mode_ = enabled;
+}
+
+bool KnowledgeBase::bulk_ingest_mode() const {
+    return bulk_ingest_mode_;
 }
 
 void KnowledgeBase::add_edge(const MemoryEdge& edge) {

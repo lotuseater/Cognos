@@ -382,6 +382,30 @@ void test_auto_link_related() {
     expect(any_whale_found, "expected retrieval to surface whale facts after auto-linking");
 }
 
+void test_bulk_ingest_skips_auto_linking() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "cetaceans";
+    meta.source_trust = 0.85;
+    meta.salience = 0.7;
+
+    kb->set_bulk_ingest_mode(true);
+    kb->assert_structured_fact("bulk_whales_1",
+                               "Whales are marine mammals that surface to breathe air.",
+                               MemoryKind::Semantic, meta, {}, 24.0);
+    kb->assert_structured_fact("bulk_whales_2",
+                               "Whales coordinate over long distances with low-frequency calls.",
+                               MemoryKind::Semantic, meta, {}, 24.0);
+    expect(kb->edge_count() == 0, "bulk ingest should skip per-node auto-link creation");
+
+    kb->set_bulk_ingest_mode(false);
+    kb->assert_structured_fact("bulk_whales_3",
+                               "Whales migrate across oceans and rely on acoustic communication.",
+                               MemoryKind::Semantic, meta, {}, 24.0);
+    expect(kb->edge_count() >= 1, "auto-linking should resume after bulk ingest mode is disabled");
+}
+
 void test_phrase_bonus_beats_bag_of_words() {
     auto kb = std::make_shared<KnowledgeBase>();
     MemoryMetadata meta;
@@ -563,6 +587,7 @@ int main() {
     run_test("retrieval_weight_sum", test_retrieval_weight_sum);
     run_test("decay_non_compounding", test_decay_non_compounding);
     run_test("auto_link_related", test_auto_link_related);
+    run_test("bulk_ingest_skips_auto_linking", test_bulk_ingest_skips_auto_linking);
     run_test("phrase_bonus_beats_bag_of_words", test_phrase_bonus_beats_bag_of_words);
     run_test("idf_ranking_beats_stopword_flood", test_idf_ranking_beats_stopword_flood);
     run_test("forget_node_removes_everything", test_forget_node_removes_everything);

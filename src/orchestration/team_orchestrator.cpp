@@ -147,7 +147,34 @@ std::string PlannerAgent::synthesize_response(const Blackboard& blackboard) cons
         return blackboard.visible_response;
     }
     if (!blackboard.retrieved_evidence.empty()) {
-        return blackboard.retrieved_evidence.front().node.content;
+        // Compose from up to three top memories instead of returning only the
+        // first hit. Keeps distinct content (avoids duplicates and near-misses)
+        // and annotates the trailing pieces with provenance to reflect that the
+        // answer is a synthesis.
+        const auto& evidence = blackboard.retrieved_evidence;
+        const auto& primary = evidence.front().node;
+        std::ostringstream oss;
+        oss << primary.content;
+
+        std::size_t added = 0;
+        for (std::size_t i = 1; i < evidence.size() && added < 2; ++i) {
+            const auto& node = evidence[i].node;
+            if (node.content.empty() || node.content == primary.content) {
+                continue;
+            }
+            if (primary.content.find(node.content) != std::string::npos ||
+                node.content.find(primary.content) != std::string::npos) {
+                continue;
+            }
+            oss << "\n— also: " << node.content;
+            if (!node.author.empty()) {
+                oss << " (" << node.author << ")";
+            } else if (!node.source_type.empty()) {
+                oss << " [" << node.source_type << "]";
+            }
+            ++added;
+        }
+        return oss.str();
     }
     if (responder_ != nullptr) {
         return responder_->generate_response(blackboard.objective);
@@ -401,7 +428,27 @@ StepOutcome ActionExecutor::execute_step(const PlanStep& step, Blackboard& black
             blackboard.visible_response = responder_->generate_response(blackboard.objective);
         }
         if (blackboard.visible_response.empty() && !blackboard.retrieved_evidence.empty()) {
-            blackboard.visible_response = blackboard.retrieved_evidence.front().node.content;
+            // Compose from the best distinct memories rather than parroting only
+            // the top hit. This makes the response richer when the planner falls
+            // back to the executor without a trained responder.
+            const auto& evidence = blackboard.retrieved_evidence;
+            const auto& primary = evidence.front().node;
+            std::ostringstream oss;
+            oss << primary.content;
+            std::size_t added = 0;
+            for (std::size_t i = 1; i < evidence.size() && added < 2; ++i) {
+                const auto& node = evidence[i].node;
+                if (node.content.empty() || node.content == primary.content) {
+                    continue;
+                }
+                if (primary.content.find(node.content) != std::string::npos ||
+                    node.content.find(primary.content) != std::string::npos) {
+                    continue;
+                }
+                oss << "\n— also: " << node.content;
+                ++added;
+            }
+            blackboard.visible_response = oss.str();
         }
         if (blackboard.visible_response.empty()) {
             blackboard.visible_response = "I should not overstate this. Memory is weak or conflicting, so I am answering cautiously.";

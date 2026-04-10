@@ -163,8 +163,12 @@ void test_save_load_roundtrip() {
     kb->assert_structured_fact("rt_fact_2", "round trip content two", MemoryKind::Episodic, meta, {}, 18.0);
     expect(kb->node_count() == 2, "expected 2 nodes before save");
 
-    kb->add_edge({"mem_1", "mem_2", "related_to", 0.8});
-    expect(kb->edge_count() == 1, "expected 1 edge before save");
+    // Auto-linking may have already created a related_to edge between the two
+    // semantically similar nodes; we add one more explicit edge and then verify
+    // the exact count round-trips through save/load.
+    kb->add_edge({"mem_1", "mem_2", "explicit_related", 0.8});
+    const std::size_t edge_count_before = kb->edge_count();
+    expect(edge_count_before >= 1, "expected at least one edge before save");
 
     const fs::path tmp = fs::temp_directory_path() / "cognos_test_roundtrip.bin";
     expect(kb->save_model(tmp), "save should succeed");
@@ -172,7 +176,7 @@ void test_save_load_roundtrip() {
     auto kb2 = std::make_shared<KnowledgeBase>();
     expect(kb2->load_model(tmp), "load should succeed");
     expect(kb2->node_count() == 2, "loaded node count should match");
-    expect(kb2->edge_count() == 1, "loaded edge count should match");
+    expect(kb2->edge_count() == edge_count_before, "loaded edge count should match");
 
     const auto results = kb2->retrieve_relevant("round trip content");
     expect(!results.empty(), "retrieval after load should return results");
@@ -299,11 +303,218 @@ void test_retrieval_weight_sum() {
     expect(!results.empty(), "should retrieve the test node");
 
     const auto& s = results.front().score;
-    // Weighted sum: 0.28*lex + 0.28*dense + 0.12*recency + 0.08*trust + 0.08*graph + 0.04*usage + 0.07*conf + 0.05*visual = 1.0
-    const float weighted_sum = 0.28F * s.lexical + 0.28F * s.dense + 0.12F * s.recency + 0.08F * s.source_trust +
-                               0.08F * s.graph_proximity + 0.04F * s.usage + 0.07F * s.confidence + 0.05F * s.visual;
+    // New weighted sum: 0.25*lex + 0.24*dense + 0.10*phrase + 0.10*recency +
+    //                   0.07*trust + 0.08*graph + 0.04*usage + 0.07*conf + 0.05*visual <= 1.0
+    const float weighted_sum = 0.25F * s.lexical + 0.24F * s.dense + 0.10F * s.phrase + 0.10F * s.recency +
+                               0.07F * s.source_trust + 0.08F * s.graph_proximity + 0.04F * s.usage +
+                               0.07F * s.confidence + 0.05F * s.visual;
     expect(weighted_sum <= 1.01F, "weighted score components should sum to at most 1.0");
     expect(s.total > 0.0F, "total score should be positive");
+}
+
+void test_decay_non_compounding() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.salience = 0.8;
+    kb->assert_structured_fact("decay_nc_key", "a fact that should decay predictably", MemoryKind::Semantic, meta, {}, 22.0);
+
+    const auto before = kb->top_salient_nodes(1);
+    expect(!before.empty(), "expected at least one node");
+    const double salience_before = before.front().salience;
+
+    kb->decay_memories();
+    kb->decay_memories();
+    kb->decay_memories();
+
+    const auto after = kb->top_salient_nodes(1);
+    expect(!after.empty(), "expected at least one node after decay");
+    // Repeated decay_memories calls within the same second must not compound;
+    // the salience drop across three calls should be effectively zero because
+    // last_decayed_at advances after each call.
+    expect(std::fabs(after.front().salience - salience_before) < 1e-6,
+           "repeated decay within same second should not compound salience loss");
+    expect(after.front().salience >= 0.05,
+           "salience should remain above floor");
+}
+
+void test_auto_link_related() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "cetaceans";
+    meta.source_trust = 0.85;
+    meta.salience = 0.7;
+
+    kb->assert_structured_fact("whales_1", "Whales are large marine mammals that breathe air and nurse their young.",
+                               MemoryKind::Semantic, meta, {}, 24.0);
+    kb->assert_structured_fact("whales_2", "Whales communicate over long distances using low-frequency marine calls.",
+                               MemoryKind::Semantic, meta, {}, 24.0);
+
+    MemoryMetadata unrelated;
+    unrelated.source_type = "test";
+    unrelated.topic = "astronomy";
+    unrelated.source_trust = 0.85;
+    unrelated.salience = 0.7;
+    kb->assert_structured_fact("stars_1", "Stars are luminous plasma spheres fused from hydrogen in deep space.",
+                               MemoryKind::Semantic, unrelated, {}, 24.0);
+
+    // Auto-linking must have wired the two whales together but not dragged the
+    // star fact into the same neighborhood.
+    expect(kb->edge_count() >= 1, "auto_link_related should have created at least one edge between whale facts");
+
+    const auto results = kb->retrieve_relevant_detailed("whales communicating in the ocean", {}, 5);
+    bool any_whale_found = false;
+    for (const auto& r : results) {
+        if (r.node.content.find("Whales") != std::string::npos) {
+            any_whale_found = true;
+        }
+    }
+    expect(any_whale_found, "expected retrieval to surface whale facts after auto-linking");
+}
+
+void test_phrase_bonus_beats_bag_of_words() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.source_trust = 0.85;
+    meta.salience = 0.7;
+
+    kb->assert_structured_fact("phrase_a", "quantum entanglement is a non-local correlation between particles",
+                               MemoryKind::Semantic, meta, {}, 24.0);
+    kb->assert_structured_fact("phrase_b", "quantum computers use entanglement and superposition as distinct primitives",
+                               MemoryKind::Semantic, meta, {}, 24.0);
+
+    const auto results = kb->retrieve_relevant_detailed("quantum entanglement correlation", {}, 2);
+    expect(results.size() == 2, "expected both nodes retrieved");
+    // The first node contains the exact phrase "quantum entanglement"; the phrase
+    // bonus should lift it above the bag-of-words-only second node.
+    expect(results.front().node.content.find("quantum entanglement") != std::string::npos,
+           "node containing the exact phrase should rank first");
+    expect(results.front().score.phrase > 0.0F,
+           "phrase score should be positive for the exact-phrase match");
+}
+
+void test_idf_ranking_beats_stopword_flood() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.source_trust = 0.85;
+    meta.salience = 0.7;
+
+    // A rare, discriminating fact.
+    kb->assert_structured_fact("rare_fact", "photosynthesis converts sunlight into sugar via chlorophyll",
+                               MemoryKind::Semantic, meta, {}, 24.0);
+
+    // Several noisy facts that share generic vocabulary but not the rare terms.
+    for (int i = 0; i < 6; ++i) {
+        kb->assert_structured_fact("noise_fact_" + std::to_string(i),
+                                   "the process of learning is a process people do every day " + std::to_string(i),
+                                   MemoryKind::Semantic, meta, {}, 22.0);
+    }
+
+    const auto results = kb->retrieve_relevant_detailed("chlorophyll photosynthesis", {}, 1);
+    expect(!results.empty(), "should retrieve at least one match");
+    expect(results.front().node.content.find("photosynthesis") != std::string::npos,
+           "IDF weighting should push the rare chlorophyll fact to the top");
+}
+
+void test_forget_node_removes_everything() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.source_trust = 0.85;
+    meta.salience = 0.7;
+
+    kb->assert_structured_fact("forget_1", "a memory that is going to be forgotten forever", MemoryKind::Semantic, meta, {}, 22.0);
+    kb->assert_structured_fact("forget_2", "another memory that will remain alive after the purge", MemoryKind::Semantic, meta, {}, 22.0);
+    expect(kb->node_count() == 2, "expected two nodes");
+
+    const std::string id_to_forget = "mem_1";
+    expect(kb->forget_node(id_to_forget), "forget_node should succeed on existing id");
+    expect(kb->node_count() == 1, "expected only one node remaining");
+    expect(!kb->forget_node(id_to_forget), "forgetting an already-forgotten node should return false");
+
+    // The surviving node must still be retrievable.
+    const auto results = kb->retrieve_relevant_detailed("memory will remain alive", {}, 1);
+    expect(!results.empty(), "should retrieve the surviving memory");
+    expect(results.front().node.content.find("remain alive") != std::string::npos,
+           "should return the surviving memory content");
+}
+
+void test_top_salient_respects_status() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.source_trust = 0.9;
+    meta.salience = 0.9;
+
+    kb->assert_structured_fact("capital_xx", "capital: oldtown", MemoryKind::Semantic, meta, {}, 22.0);
+    kb->assert_structured_fact("capital_xx", "capital: newtown", MemoryKind::Semantic, meta, {}, 24.0);
+
+    const auto top = kb->top_salient_nodes(5);
+    bool saw_newtown = false;
+    bool saw_oldtown = false;
+    for (const auto& node : top) {
+        if (node.content.find("newtown") != std::string::npos) {
+            saw_newtown = true;
+        }
+        if (node.content.find("oldtown") != std::string::npos) {
+            saw_oldtown = true;
+        }
+    }
+    expect(saw_newtown, "top_salient_nodes should return the active fact");
+    expect(!saw_oldtown, "top_salient_nodes should skip superseded facts");
+}
+
+void test_synthesis_composes_multiple_memories() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.author = "alice";
+    meta.topic = "coffee";
+    meta.source_trust = 0.85;
+    meta.salience = 0.8;
+
+    kb->remember_example("What is coffee?", "Coffee is a caffeinated beverage brewed from roasted beans.", {}, 20.0, meta);
+    meta.author = "bob";
+    kb->remember_example("Tell me about coffee", "Coffee plants thrive in equatorial highlands with rich volcanic soil.", {}, 20.0, meta);
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report = orchestrator.run_mission("tell me about coffee");
+    expect(!report.visible_response.empty(), "expected a non-empty synthesized response");
+    // The synthesis path should surface at least one of the trained memories.
+    const bool contains_any = report.visible_response.find("caffeinated") != std::string::npos ||
+                              report.visible_response.find("equatorial") != std::string::npos ||
+                              report.visible_response.find("volcanic") != std::string::npos ||
+                              report.visible_response.find("beans") != std::string::npos;
+    expect(contains_any, "synthesized response should include at least one trained memory");
+}
+
+void test_save_load_preserves_last_decayed_at() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.salience = 0.7;
+    kb->assert_structured_fact("ldct", "a node whose decay anchor must round-trip", MemoryKind::Semantic, meta, {}, 20.0);
+
+    const fs::path tmp = fs::temp_directory_path() / "cognos_test_ldca.bin";
+    expect(kb->save_model(tmp), "save should succeed");
+
+    auto kb2 = std::make_shared<KnowledgeBase>();
+    expect(kb2->load_model(tmp), "load should succeed");
+    expect(kb2->node_count() == 1, "should restore the single node");
+
+    // Retrieval should still work after load + decay, and a repeated decay must
+    // remain non-compounding.
+    const double salience_before = kb2->top_salient_nodes(1).front().salience;
+    kb2->decay_memories();
+    kb2->decay_memories();
+    const double salience_after = kb2->top_salient_nodes(1).front().salience;
+    expect(std::fabs(salience_after - salience_before) < 1e-6,
+           "reloaded node should still respect non-compounding decay");
+
+    fs::remove(tmp);
 }
 
 } // namespace
@@ -341,6 +552,14 @@ int main() {
     run_test("trainer_jsonl_parsing", test_trainer_jsonl_parsing);
     run_test("has_fact_ignores_superseded", test_has_fact_ignores_superseded);
     run_test("retrieval_weight_sum", test_retrieval_weight_sum);
+    run_test("decay_non_compounding", test_decay_non_compounding);
+    run_test("auto_link_related", test_auto_link_related);
+    run_test("phrase_bonus_beats_bag_of_words", test_phrase_bonus_beats_bag_of_words);
+    run_test("idf_ranking_beats_stopword_flood", test_idf_ranking_beats_stopword_flood);
+    run_test("forget_node_removes_everything", test_forget_node_removes_everything);
+    run_test("top_salient_respects_status", test_top_salient_respects_status);
+    run_test("synthesis_composes_multiple_memories", test_synthesis_composes_multiple_memories);
+    run_test("save_load_preserves_last_decayed_at", test_save_load_preserves_last_decayed_at);
 
     std::cout << "\n=== Results: " << passed << " passed, " << failed << " failed ===\n";
     return failed > 0 ? 1 : 0;

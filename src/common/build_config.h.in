@@ -1,0 +1,8 @@
+#pragma once
+
+#include <string_view>
+
+namespace cognos::build_config {
+inline constexpr std::string_view python_executable = "@COGNOS_PYTHON_EXECUTABLE@";
+inline constexpr std::string_view problog_helper_script = "@COGNOS_PROBLOG_HELPER@";
+} // namespace cognos::build_config

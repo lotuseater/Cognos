@@ -17,9 +17,16 @@ namespace fs = std::filesystem;
 namespace {
 
 constexpr std::uint32_t kModelMagic = 0x43474E53; // CGNS
-constexpr std::uint32_t kModelVersion = 3;
+constexpr std::uint32_t kModelVersion = 4;
 constexpr std::size_t kEmbeddingDim = 256;
 constexpr std::int64_t kRecencyHorizonSeconds = 60LL * 60LL * 24LL * 30LL;
+constexpr float kAutoLinkMinOverlap = 0.22F;
+constexpr double kSalienceFloor = 0.05;
+// Linear scan of every node on each insert is O(N) per add; skip auto-linking
+// once the KB grows past this size so the hot path stays affordable on large
+// persisted graphs (60k+ nodes). Retrieval, graph proximity, and manual edges
+// still work; we only stop *automatically* wiring new facts.
+constexpr std::size_t kAutoLinkMaxKbSize = 4000;
 
 void write_string(std::ofstream& out, const std::string& value) {
     const std::uint64_t size = static_cast<std::uint64_t>(value.size());
@@ -149,6 +156,7 @@ void KnowledgeBase::clear() {
     edges_.clear();
     fingerprint_to_id_.clear();
     term_frequency_.clear();
+    document_frequency_.clear();
     adjacency_.clear();
     next_id_counter_ = 0;
 }
@@ -172,12 +180,16 @@ bool KnowledgeBase::add_node(const MemoryNode& node) {
         return false;
     }
 
-    nodes_.emplace(node.id, node);
+    auto [inserted_it, _] = nodes_.emplace(node.id, node);
+    if (inserted_it->second.last_decayed_at == 0) {
+        inserted_it->second.last_decayed_at = inserted_it->second.created_at > 0 ? inserted_it->second.created_at : now_ts();
+    }
     fingerprint_to_id_[fingerprint] = node.id;
-    for (const auto& token : tokenize(node.fact_key + " " + node.prompt + " " + node.content + " " +
-                                       node.author + " " + node.title + " " + node.topic + " " + node.subtopic)) {
+    for (const auto& token : tokenize(indexable_text(node))) {
         ++term_frequency_[token];
     }
+    update_document_frequency(node, +1);
+    (void)auto_link_related(node.id, 5);
     return true;
 }
 
@@ -227,6 +239,7 @@ bool KnowledgeBase::assert_structured_fact(const std::string& fact_key,
     node.source_trust = clamp_unit_double(metadata.source_trust);
     node.created_at = metadata.created_at > 0 ? metadata.created_at : now_ts();
     node.last_accessed_at = node.created_at;
+    node.last_decayed_at = node.created_at;
     node.source_id = metadata.source_id;
     node.source_type = metadata.source_type;
     node.source_path = metadata.source_path;
@@ -253,6 +266,7 @@ bool KnowledgeBase::assert_structured_fact(const std::string& fact_key,
             existing.truth_status = "superseded";
             node.supersedes_id = existing.id;
             add_edge({node.id, existing.id, "supersedes", 1.0});
+            add_edge({existing.id, node.id, "contradicts", 0.9});
         }
     }
 
@@ -281,6 +295,7 @@ bool KnowledgeBase::remember_example(const std::string& instruction,
     node.source_trust = clamp_unit_double(metadata.source_trust);
     node.created_at = metadata.created_at > 0 ? metadata.created_at : now_ts();
     node.last_accessed_at = node.created_at;
+    node.last_decayed_at = node.created_at;
     node.source_id = metadata.source_id;
     node.source_type = metadata.source_type.empty() ? "dataset" : metadata.source_type;
     node.source_path = metadata.source_path;
@@ -311,6 +326,7 @@ bool KnowledgeBase::remember_episode(const std::string& summary,
     node.source_trust = clamp_unit_double(metadata.source_trust);
     node.created_at = metadata.created_at > 0 ? metadata.created_at : now_ts();
     node.last_accessed_at = node.created_at;
+    node.last_decayed_at = node.created_at;
     node.source_id = metadata.source_id;
     node.source_type = metadata.source_type.empty() ? "episode" : metadata.source_type;
     node.source_path = metadata.source_path;
@@ -366,6 +382,20 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
     const auto query_embedding = compute_embedding(query);
     const std::int64_t current_time = now_ts();
 
+    float max_query_idf = 0.0F;
+    for (const auto& token : query_tokens) {
+        max_query_idf = std::max(max_query_idf, idf(token));
+    }
+    if (max_query_idf <= std::numeric_limits<float>::epsilon()) {
+        max_query_idf = 1.0F;
+    }
+
+    std::vector<std::pair<std::string, std::string>> query_bigrams;
+    query_bigrams.reserve(query_tokens.size());
+    for (std::size_t i = 1; i < query_tokens.size(); ++i) {
+        query_bigrams.emplace_back(query_tokens[i - 1], query_tokens[i]);
+    }
+
     std::vector<RetrievedMemory> scored;
     scored.reserve(nodes_.size());
 
@@ -375,30 +405,41 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
             continue;
         }
 
-        const auto combined_text = node.fact_key + " " + node.prompt + " " + node.content + " " +
-            node.author + " " + node.title + " " + node.topic + " " + node.subtopic + " " + node.source_path;
+        const auto combined_text = indexable_text(node);
         const auto node_tokens = tokenize(combined_text);
-        const std::set<std::string> node_token_set(node_tokens.begin(), node_tokens.end());
+        const std::unordered_set<std::string> node_token_set(node_tokens.begin(), node_tokens.end());
 
-        float lexical_score = 0.0F;
+        float lexical_idf_sum = 0.0F;
+        float query_total_idf = 0.0F;
         for (const auto& token : query_tokens) {
+            const float token_idf = idf(token);
+            query_total_idf += token_idf;
             if (node_token_set.contains(token)) {
-                lexical_score += 1.0F;
-                const auto freq_it = term_frequency_.find(token);
-                if (freq_it != term_frequency_.end() && freq_it->second > 0) {
-                    lexical_score += 1.0F / static_cast<float>(freq_it->second);
-                }
+                lexical_idf_sum += token_idf;
             }
         }
-        if (!query_tokens.empty()) {
-            lexical_score /= static_cast<float>(query_tokens.size());
-        }
+        float lexical_score = query_total_idf > 0.0F ? (lexical_idf_sum / query_total_idf) : 0.0F;
         lexical_score = clamp_unit(lexical_score);
 
-        const float dense_score = clamp_unit(vector_similarity(query_embedding, node.embedding));
+        float phrase_score = 0.0F;
+        if (!query_bigrams.empty()) {
+            std::size_t phrase_hits = 0;
+            for (std::size_t i = 1; i < node_tokens.size(); ++i) {
+                for (const auto& [a, b] : query_bigrams) {
+                    if (node_tokens[i - 1] == a && node_tokens[i] == b) {
+                        ++phrase_hits;
+                        break;
+                    }
+                }
+            }
+            phrase_score = clamp_unit(static_cast<float>(phrase_hits) /
+                                      static_cast<float>(query_bigrams.size()));
+        }
+
+        const float dense_score = clamp_unit(dot_product(query_embedding, node.embedding));
         float visual_score = 0.0F;
         if (!query_visual.empty() && !node.visual_features.empty()) {
-            visual_score = clamp_unit(vector_similarity(query_visual, node.visual_features));
+            visual_score = clamp_unit(cosine_similarity(query_visual, node.visual_features));
         }
 
         const std::int64_t age_seconds = std::max<std::int64_t>(0, current_time - std::max<std::int64_t>(1, node.last_accessed_at));
@@ -409,9 +450,11 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
         const float graph_score = graph_proximity_score(node, query_tokens);
         const float usage_score = clamp_unit(static_cast<float>(std::log1p(std::max(0, node.use_count)) / std::log(8.0)));
         const float confidence_score = clamp_unit(static_cast<float>(node.confidence_db / 30.0));
+        const float salience_floor = clamp_unit(static_cast<float>(node.salience));
 
         const float age_days = static_cast<float>(age_seconds) / (60.0F * 60.0F * 24.0F);
         float forgetting_penalty = clamp_unit(age_days * static_cast<float>(node.decay_rate) * (1.0F - usage_score));
+        forgetting_penalty = std::max(0.0F, forgetting_penalty - 0.5F * salience_floor);
         if (node.truth_status == "superseded") {
             forgetting_penalty = std::max(forgetting_penalty, 0.25F);
         } else if (node.truth_status == "contradicted") {
@@ -419,26 +462,27 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
         }
 
         float total_score =
-            0.28F * lexical_score +
-            0.28F * dense_score +
-            0.12F * recency_score +
-            0.08F * source_trust_score +
+            0.25F * lexical_score +
+            0.24F * dense_score +
+            0.10F * phrase_score +
+            0.10F * recency_score +
+            0.07F * source_trust_score +
             0.08F * graph_score +
             0.04F * usage_score +
             0.07F * confidence_score +
             0.05F * visual_score -
-            0.15F * forgetting_penalty;
+            0.18F * forgetting_penalty;
 
         if (!node.prompt.empty() && normalize(query) == normalize(node.prompt)) {
-            total_score += 0.35F;
+            total_score += 0.40F;
         }
         if (!filters.kind.has_value() && node.kind == MemoryKind::Episodic && lexical_score > 0.0F) {
             total_score += 0.03F;
         }
         if (node.truth_status == "superseded") {
-            total_score *= 0.75F;
+            total_score *= 0.70F;
         } else if (node.truth_status == "contradicted") {
-            total_score *= 0.55F;
+            total_score *= 0.50F;
         }
 
         if (total_score <= 0.05F) {
@@ -454,6 +498,7 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
         breakdown.usage = usage_score;
         breakdown.confidence = confidence_score;
         breakdown.visual = visual_score;
+        breakdown.phrase = phrase_score;
         breakdown.forgetting_penalty = forgetting_penalty;
         breakdown.total = total_score;
 
@@ -478,6 +523,7 @@ std::string KnowledgeBase::explain_retrieval(const RetrievedMemory& item) const 
     std::vector<std::pair<float, std::string>> reasons;
     reasons.push_back({item.score.lexical, "keyword overlap"});
     reasons.push_back({item.score.dense, "semantic similarity"});
+    reasons.push_back({item.score.phrase, "phrase match"});
     reasons.push_back({item.score.recency, "recent access"});
     reasons.push_back({item.score.source_trust, "trusted source"});
     reasons.push_back({item.score.graph_proximity, "graph proximity"});
@@ -520,10 +566,20 @@ void KnowledgeBase::decay_memories() {
     const std::int64_t current_time = now_ts();
     for (auto& [id, node] : nodes_) {
         (void)id;
-        const std::int64_t age_seconds = std::max<std::int64_t>(0, current_time - std::max<std::int64_t>(1, node.last_accessed_at));
-        const double age_days = static_cast<double>(age_seconds) / (60.0 * 60.0 * 24.0);
-        const double retention = std::exp(-(age_days * node.decay_rate) / (1.0 + std::log1p(std::max(0, node.use_count))));
-        node.salience = std::clamp(node.salience * retention, 0.05, 1.0);
+        // Decay is measured from last_decayed_at rather than last_accessed_at so
+        // repeated calls to decay_memories do not double-compound the same interval.
+        const std::int64_t anchor = node.last_decayed_at > 0 ? node.last_decayed_at
+                                                             : (node.created_at > 0 ? node.created_at : current_time);
+        const std::int64_t delta_seconds = std::max<std::int64_t>(0, current_time - anchor);
+        const double delta_days = static_cast<double>(delta_seconds) / (60.0 * 60.0 * 24.0);
+        if (delta_days <= 0.0) {
+            node.last_decayed_at = current_time;
+            continue;
+        }
+        const double retention = std::exp(-(delta_days * node.decay_rate) /
+                                          (1.0 + std::log1p(std::max(0, node.use_count))));
+        node.salience = std::clamp(node.salience * retention, kSalienceFloor, 1.0);
+        node.last_decayed_at = current_time;
     }
 }
 
@@ -568,6 +624,7 @@ bool KnowledgeBase::save_model(const fs::path& filepath) const {
         write_scalar(out, node.source_trust);
         write_scalar(out, node.created_at);
         write_scalar(out, node.last_accessed_at);
+        write_scalar(out, node.last_decayed_at);
         write_string(out, node.source_id);
         write_string(out, node.source_type);
         write_string(out, node.source_path);
@@ -655,8 +712,19 @@ bool KnowledgeBase::load_model(const fs::path& filepath) {
 
         if (version >= 3) {
             if (!read_scalar(binary, node.salience) || !read_scalar(binary, node.source_trust) ||
-                !read_scalar(binary, node.created_at) || !read_scalar(binary, node.last_accessed_at) ||
-                !read_string(binary, node.source_id) || !read_string(binary, node.source_type) ||
+                !read_scalar(binary, node.created_at) || !read_scalar(binary, node.last_accessed_at)) {
+                clear();
+                return false;
+            }
+            if (version >= 4) {
+                if (!read_scalar(binary, node.last_decayed_at)) {
+                    clear();
+                    return false;
+                }
+            } else {
+                node.last_decayed_at = node.last_accessed_at;
+            }
+            if (!read_string(binary, node.source_id) || !read_string(binary, node.source_type) ||
                 !read_string(binary, node.source_path) || !read_string(binary, node.author) ||
                 !read_string(binary, node.title) || !read_string(binary, node.topic) ||
                 !read_string(binary, node.subtopic) || !read_string(binary, node.language) ||
@@ -669,6 +737,7 @@ bool KnowledgeBase::load_model(const fs::path& filepath) {
             node.source_trust = 0.6;
             node.created_at = now_ts();
             node.last_accessed_at = node.created_at;
+            node.last_decayed_at = node.created_at;
             node.truth_status = "active";
             node.fact_key = normalize(node.prompt.empty() ? node.content : node.prompt);
         }
@@ -753,7 +822,26 @@ std::vector<float> KnowledgeBase::compute_embedding(const std::string& text) con
     return embedding;
 }
 
-float KnowledgeBase::vector_similarity(const std::vector<float>& a, const std::vector<float>& b) {
+float KnowledgeBase::cosine_similarity(const std::vector<float>& a, const std::vector<float>& b) {
+    if (a.size() != b.size() || a.empty()) {
+        return 0.0F;
+    }
+    float dot = 0.0F;
+    float norm_a = 0.0F;
+    float norm_b = 0.0F;
+    for (std::size_t index = 0; index < a.size(); ++index) {
+        dot += a[index] * b[index];
+        norm_a += a[index] * a[index];
+        norm_b += b[index] * b[index];
+    }
+    const float denom = std::sqrt(norm_a) * std::sqrt(norm_b);
+    if (denom <= std::numeric_limits<float>::epsilon()) {
+        return 0.0F;
+    }
+    return std::max(0.0F, dot / denom);
+}
+
+float KnowledgeBase::dot_product(const std::vector<float>& a, const std::vector<float>& b) {
     if (a.size() != b.size() || a.empty()) {
         return 0.0F;
     }
@@ -761,7 +849,192 @@ float KnowledgeBase::vector_similarity(const std::vector<float>& a, const std::v
     for (std::size_t index = 0; index < a.size(); ++index) {
         dot += a[index] * b[index];
     }
-    return dot;
+    return std::max(0.0F, dot);
+}
+
+float KnowledgeBase::idf(const std::string& term) const {
+    const std::size_t total_docs = std::max<std::size_t>(1, nodes_.size());
+    std::size_t df = 0;
+    if (const auto it = document_frequency_.find(term); it != document_frequency_.end()) {
+        df = it->second;
+    }
+    return static_cast<float>(std::log((static_cast<double>(total_docs) + 1.0) /
+                                        (static_cast<double>(df) + 1.0)) + 1.0);
+}
+
+std::string KnowledgeBase::indexable_text(const MemoryNode& node) const {
+    std::ostringstream oss;
+    oss << node.fact_key << ' '
+        << node.prompt << ' '
+        << node.content << ' '
+        << node.author << ' '
+        << node.title << ' '
+        << node.topic << ' '
+        << node.subtopic << ' '
+        << node.source_path;
+    return oss.str();
+}
+
+void KnowledgeBase::update_document_frequency(const MemoryNode& node, int delta) {
+    const auto tokens = tokenize(indexable_text(node));
+    std::unordered_set<std::string> unique_tokens(tokens.begin(), tokens.end());
+    for (const auto& token : unique_tokens) {
+        auto it = document_frequency_.find(token);
+        if (delta > 0) {
+            if (it == document_frequency_.end()) {
+                document_frequency_[token] = 1;
+            } else {
+                it->second += 1;
+            }
+        } else if (delta < 0 && it != document_frequency_.end()) {
+            if (it->second <= 1) {
+                document_frequency_.erase(it);
+            } else {
+                it->second -= 1;
+            }
+        }
+    }
+}
+
+std::vector<MemoryNode> KnowledgeBase::top_salient_nodes(std::size_t limit) const {
+    std::vector<MemoryNode> result;
+    result.reserve(nodes_.size());
+    for (const auto& [id, node] : nodes_) {
+        (void)id;
+        if (node.truth_status == "superseded" || node.truth_status == "contradicted") {
+            continue;
+        }
+        result.push_back(node);
+    }
+    std::sort(result.begin(), result.end(), [](const MemoryNode& lhs, const MemoryNode& rhs) {
+        if (lhs.salience == rhs.salience) {
+            return lhs.confidence_db > rhs.confidence_db;
+        }
+        return lhs.salience > rhs.salience;
+    });
+    if (result.size() > limit) {
+        result.resize(limit);
+    }
+    return result;
+}
+
+std::size_t KnowledgeBase::auto_link_related(const std::string& seed_id, std::size_t max_new_edges) {
+    // Skip linear auto-linking on very large KBs — it becomes O(N) per insert
+    // and dominates bulk loading. Graph edges can still be added manually or
+    // rebuilt via an offline consolidation pass.
+    if (nodes_.size() > kAutoLinkMaxKbSize) {
+        return 0;
+    }
+    const auto seed_it = nodes_.find(seed_id);
+    if (seed_it == nodes_.end()) {
+        return 0;
+    }
+    const MemoryNode& seed = seed_it->second;
+    const auto seed_tokens_vec = tokenize(indexable_text(seed));
+    if (seed_tokens_vec.empty()) {
+        return 0;
+    }
+    const std::unordered_set<std::string> seed_tokens(seed_tokens_vec.begin(), seed_tokens_vec.end());
+
+    std::unordered_set<std::string> already_linked;
+    if (const auto adj_it = adjacency_.find(seed_id); adj_it != adjacency_.end()) {
+        for (const std::size_t edge_idx : adj_it->second) {
+            const auto& edge = edges_[edge_idx];
+            already_linked.insert(edge.source_id == seed_id ? edge.target_id : edge.source_id);
+        }
+    }
+
+    std::vector<std::pair<float, std::string>> candidates;
+    candidates.reserve(nodes_.size());
+    for (const auto& [id, other] : nodes_) {
+        if (id == seed_id || already_linked.contains(id)) {
+            continue;
+        }
+        if (other.truth_status == "superseded" || other.truth_status == "contradicted") {
+            continue;
+        }
+
+        const auto other_tokens_vec = tokenize(indexable_text(other));
+        if (other_tokens_vec.empty()) {
+            continue;
+        }
+        const std::unordered_set<std::string> other_tokens(other_tokens_vec.begin(), other_tokens_vec.end());
+
+        std::size_t intersect = 0;
+        for (const auto& token : seed_tokens) {
+            if (other_tokens.contains(token)) {
+                ++intersect;
+            }
+        }
+        const std::size_t union_size = seed_tokens.size() + other_tokens.size() - intersect;
+        if (union_size == 0) {
+            continue;
+        }
+        const float jaccard = static_cast<float>(intersect) / static_cast<float>(union_size);
+
+        float score = jaccard;
+        if (!seed.topic.empty() && !other.topic.empty() &&
+            normalize(seed.topic) == normalize(other.topic)) {
+            score += 0.15F;
+        }
+        if (!seed.author.empty() && !other.author.empty() &&
+            normalize(seed.author) == normalize(other.author)) {
+            score += 0.05F;
+        }
+
+        if (score >= kAutoLinkMinOverlap) {
+            candidates.emplace_back(score, id);
+        }
+    }
+
+    std::sort(candidates.begin(), candidates.end(), [](const auto& lhs, const auto& rhs) {
+        return lhs.first > rhs.first;
+    });
+
+    std::size_t created = 0;
+    for (const auto& [score, target_id] : candidates) {
+        if (created >= max_new_edges) {
+            break;
+        }
+        MemoryEdge edge;
+        edge.source_id = seed_id;
+        edge.target_id = target_id;
+        edge.relation = "related_to";
+        edge.weight = static_cast<double>(clamp_unit(score));
+        const std::size_t idx = edges_.size();
+        edges_.push_back(edge);
+        adjacency_[edge.source_id].push_back(idx);
+        adjacency_[edge.target_id].push_back(idx);
+        ++created;
+    }
+    return created;
+}
+
+bool KnowledgeBase::forget_node(const std::string& node_id) {
+    const auto it = nodes_.find(node_id);
+    if (it == nodes_.end()) {
+        return false;
+    }
+
+    update_document_frequency(it->second, -1);
+    fingerprint_to_id_.erase(make_fingerprint(it->second.prompt, it->second.content));
+    nodes_.erase(it);
+
+    std::vector<MemoryEdge> remaining;
+    remaining.reserve(edges_.size());
+    for (const auto& edge : edges_) {
+        if (edge.source_id != node_id && edge.target_id != node_id) {
+            remaining.push_back(edge);
+        }
+    }
+    edges_ = std::move(remaining);
+
+    adjacency_.clear();
+    for (std::size_t idx = 0; idx < edges_.size(); ++idx) {
+        adjacency_[edges_[idx].source_id].push_back(idx);
+        adjacency_[edges_[idx].target_id].push_back(idx);
+    }
+    return true;
 }
 
 std::string KnowledgeBase::make_fingerprint(const std::string& prompt, const std::string& content) const {
@@ -838,13 +1111,18 @@ float KnowledgeBase::graph_proximity_score(const MemoryNode& node,
 void KnowledgeBase::rebuild_indexes() {
     fingerprint_to_id_.clear();
     term_frequency_.clear();
+    document_frequency_.clear();
     adjacency_.clear();
     next_id_counter_ = 0;
     for (const auto& [id, node] : nodes_) {
         fingerprint_to_id_[make_fingerprint(node.prompt, node.content)] = id;
-        for (const auto& token : tokenize(node.fact_key + " " + node.prompt + " " + node.content + " " +
-                                          node.author + " " + node.title + " " + node.topic + " " + node.subtopic)) {
+        const auto tokens = tokenize(indexable_text(node));
+        for (const auto& token : tokens) {
             ++term_frequency_[token];
+        }
+        std::unordered_set<std::string> unique_tokens(tokens.begin(), tokens.end());
+        for (const auto& token : unique_tokens) {
+            ++document_frequency_[token];
         }
         if (id.starts_with("mem_")) {
             try {

@@ -23,8 +23,11 @@ std::string Consciousness::interact(const std::string& user_prompt) {
         kb_->decay_memories();
     }
 
-    const std::string contextual_prompt = build_contextual_prompt(user_prompt);
-    const MissionReport report = subconscious_->run_mission(contextual_prompt);
+    // Pass the raw user_prompt to the orchestrator so retrieval stays focused on
+    // the current query. Past turns are already persisted as episodic memories by
+    // `maybe_commit_episode` and will be recovered through retrieval when they
+    // are semantically relevant, instead of polluting every search with stale terms.
+    const MissionReport report = subconscious_->run_mission(user_prompt);
     const std::string& response = report.visible_response;
 
     conversation_history_.emplace_back(user_prompt, response);
@@ -46,6 +49,8 @@ std::size_t Consciousness::context_window_size() const {
 }
 
 std::string Consciousness::build_contextual_prompt(const std::string& user_prompt) const {
+    // Retained for diagnostic / display purposes only. Not used for retrieval —
+    // see Consciousness::interact for the rationale.
     if (conversation_history_.empty()) {
         return user_prompt;
     }

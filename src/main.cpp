@@ -5,6 +5,7 @@
 #include "vision/visual_processor.h"
 
 #include <algorithm>
+#include <cctype>
 #include <filesystem>
 #include <iostream>
 #include <memory>
@@ -62,7 +63,34 @@ void seed_core_facts(const std::shared_ptr<cognos::KnowledgeBase>& kb) {
 }
 
 void print_help() {
-    std::cout << "Commands: help, train, look, stats, quit\n";
+    std::cout << "Commands:\n"
+              << "  help                      — this message\n"
+              << "  train                     — ingest the dataset into memory\n"
+              << "  look                      — capture & analyse the current screen\n"
+              << "  stats                     — memory counts and training summary\n"
+              << "  memory [N]                — show top-N (default 5) most salient memories\n"
+              << "  recall <query>            — retrieve the best memories for a free-form query\n"
+              << "  explain <query>           — retrieve and print scoring breakdown per match\n"
+              << "  forget <mem_id>           — remove a memory node by id (e.g. mem_12)\n"
+              << "  decay                     — run one decay cycle over all memories\n"
+              << "  quit                      — exit\n"
+              << "Any other input is routed through the Planner/Reviewer loop.\n";
+}
+
+std::string strip_command_prefix(const std::string& line, const std::string& prefix) {
+    if (line.size() < prefix.size()) {
+        return {};
+    }
+    std::string rest = line.substr(prefix.size());
+    std::size_t start = 0;
+    while (start < rest.size() && std::isspace(static_cast<unsigned char>(rest[start]))) {
+        ++start;
+    }
+    return rest.substr(start);
+}
+
+bool starts_with(const std::string& value, const std::string& prefix) {
+    return value.size() >= prefix.size() && value.compare(0, prefix.size(), prefix) == 0;
 }
 
 } // namespace
@@ -71,7 +99,7 @@ int main() {
     using namespace cognos;
 
     std::cout << "=======================================================\n";
-    std::cout << "     Cognos v3.0 - Conscious Neuro-Symbolic Terminal   \n";
+    std::cout << "     Cognos v3.2 - Conscious Neuro-Symbolic Terminal   \n";
     std::cout << "=======================================================\n\n";
 
     const StorageLayout layout = discover_storage_layout();
@@ -155,6 +183,96 @@ int main() {
                 }
             }
             std::cout << "[Cognos] Committed " << committed << " grounded visual facts to memory.\n";
+            continue;
+        }
+        if (command == "decay") {
+            kb->decay_memories();
+            std::cout << "[Cognos] Decay pass complete. Nodes=" << kb->node_count() << '\n';
+            continue;
+        }
+        if (starts_with(command, "memory")) {
+            std::size_t limit = 5;
+            const std::string tail = strip_command_prefix(user_input, "memory");
+            if (!tail.empty()) {
+                try {
+                    limit = static_cast<std::size_t>(std::stoul(tail));
+                } catch (...) {
+                    limit = 5;
+                }
+            }
+            const auto top = kb->top_salient_nodes(limit);
+            if (top.empty()) {
+                std::cout << "[Cognos] No memories available yet.\n";
+            } else {
+                std::cout << "[Cognos] Top " << top.size() << " salient memories:\n";
+                for (const auto& node : top) {
+                    std::cout << "  " << node.id
+                              << " [" << to_string(node.kind) << "] salience=" << node.salience
+                              << " conf=" << node.confidence_db << "dB — "
+                              << node.content.substr(0, 120) << (node.content.size() > 120 ? "…" : "") << '\n';
+                }
+            }
+            continue;
+        }
+        if (starts_with(command, "recall")) {
+            const std::string query = strip_command_prefix(user_input, "recall");
+            if (query.empty()) {
+                std::cout << "[Cognos] Usage: recall <query>\n";
+                continue;
+            }
+            const auto results = kb->retrieve_relevant_detailed(query, {}, 5);
+            if (results.empty()) {
+                std::cout << "[Cognos] No matches for that query.\n";
+                continue;
+            }
+            for (const auto& item : results) {
+                std::cout << "  " << item.node.id
+                          << " score=" << item.score.total
+                          << " — " << item.node.content.substr(0, 160)
+                          << (item.node.content.size() > 160 ? "…" : "") << '\n';
+            }
+            continue;
+        }
+        if (starts_with(command, "explain")) {
+            const std::string query = strip_command_prefix(user_input, "explain");
+            if (query.empty()) {
+                std::cout << "[Cognos] Usage: explain <query>\n";
+                continue;
+            }
+            const auto results = kb->retrieve_relevant_detailed(query, {}, 3);
+            if (results.empty()) {
+                std::cout << "[Cognos] No matches for that query.\n";
+                continue;
+            }
+            for (const auto& item : results) {
+                std::cout << "  " << item.node.id << " total=" << item.score.total << '\n'
+                          << "    lex=" << item.score.lexical
+                          << " dense=" << item.score.dense
+                          << " phrase=" << item.score.phrase
+                          << " recency=" << item.score.recency << '\n'
+                          << "    trust=" << item.score.source_trust
+                          << " graph=" << item.score.graph_proximity
+                          << " usage=" << item.score.usage
+                          << " conf=" << item.score.confidence
+                          << " visual=" << item.score.visual
+                          << " forget=-" << item.score.forgetting_penalty << '\n'
+                          << "    content: " << item.node.content.substr(0, 140)
+                          << (item.node.content.size() > 140 ? "…" : "") << '\n'
+                          << "    reason:  " << item.reason << '\n';
+            }
+            continue;
+        }
+        if (starts_with(command, "forget")) {
+            const std::string target = strip_command_prefix(user_input, "forget");
+            if (target.empty()) {
+                std::cout << "[Cognos] Usage: forget <mem_id>\n";
+                continue;
+            }
+            if (kb->forget_node(target)) {
+                std::cout << "[Cognos] Forgot " << target << ". Nodes=" << kb->node_count() << '\n';
+            } else {
+                std::cout << "[Cognos] No memory with id '" << target << "' found.\n";
+            }
             continue;
         }
 

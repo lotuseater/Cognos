@@ -39,6 +39,7 @@ struct MemoryNode {
     double source_trust = 0.5;
     std::int64_t created_at = 0;
     std::int64_t last_accessed_at = 0;
+    std::int64_t last_decayed_at = 0;
     std::string source_id;
     std::string source_type;
     std::string source_path;
@@ -93,6 +94,7 @@ struct RetrievalScoreBreakdown {
     float usage = 0.0F;
     float confidence = 0.0F;
     float visual = 0.0F;
+    float phrase = 0.0F;
     float forgetting_penalty = 0.0F;
     float total = 0.0F;
 };
@@ -153,6 +155,11 @@ public:
     [[nodiscard]] std::size_t node_count() const;
     [[nodiscard]] std::size_t edge_count() const;
 
+    [[nodiscard]] std::vector<MemoryNode> top_salient_nodes(std::size_t limit) const;
+    [[nodiscard]] std::size_t auto_link_related(const std::string& seed_id,
+                                                std::size_t max_new_edges = 5);
+    bool forget_node(const std::string& node_id);
+
     bool save_model(const std::filesystem::path& filepath) const;
     bool load_model(const std::filesystem::path& filepath);
 
@@ -161,6 +168,7 @@ private:
     std::vector<MemoryEdge> edges_;
     std::unordered_map<std::string, std::string> fingerprint_to_id_;
     std::unordered_map<std::string, std::size_t> term_frequency_;
+    std::unordered_map<std::string, std::size_t> document_frequency_;
     std::unordered_map<std::string, std::vector<std::size_t>> adjacency_;
     std::unordered_set<std::string> stop_words_;
     std::uint64_t next_id_counter_ = 0;
@@ -169,12 +177,16 @@ private:
     [[nodiscard]] static std::string normalize(const std::string& text);
     [[nodiscard]] std::vector<std::string> tokenize(const std::string& text) const;
     [[nodiscard]] std::vector<float> compute_embedding(const std::string& text) const;
-    [[nodiscard]] static float vector_similarity(const std::vector<float>& a, const std::vector<float>& b);
+    [[nodiscard]] static float cosine_similarity(const std::vector<float>& a, const std::vector<float>& b);
+    [[nodiscard]] static float dot_product(const std::vector<float>& a, const std::vector<float>& b);
     [[nodiscard]] std::string make_fingerprint(const std::string& prompt, const std::string& content) const;
     [[nodiscard]] static std::int64_t now_ts();
     [[nodiscard]] static bool matches_filters(const MemoryNode& node, const RetrievalFilters& filters);
     [[nodiscard]] float graph_proximity_score(const MemoryNode& node,
                                               const std::vector<std::string>& query_tokens) const;
+    [[nodiscard]] float idf(const std::string& term) const;
+    [[nodiscard]] std::string indexable_text(const MemoryNode& node) const;
+    void update_document_frequency(const MemoryNode& node, int delta);
     void rebuild_indexes();
     bool load_legacy_model(const std::filesystem::path& filepath);
 };

@@ -35,6 +35,17 @@ struct EvalFailure {
     bool abstained = false;
 };
 
+struct EvalRecord {
+    std::string category;
+    std::string prompt;
+    std::vector<std::string> expected_keywords;
+    std::string answer;
+    bool require_all_keywords = true;
+    bool expect_abstention = false;
+    bool abstained = false;
+    bool passed = false;
+};
+
 struct EvaluationSummary {
     int passed = 0;
     int total = 0;
@@ -58,6 +69,7 @@ public:
     [[nodiscard]] std::vector<EvalCase> build_default_suite() const;
     [[nodiscard]] EvaluationSummary run_native_suite(const NativeTrainer& trainer) const;
     [[nodiscard]] EvaluationSummary run_suite(const NativeTrainer& trainer, EvalMode mode) const;
+    [[nodiscard]] std::vector<EvalRecord> run_suite_detailed(const NativeTrainer& trainer, EvalMode mode) const;
     [[nodiscard]] EvaluationMatrix run_workflow_matrix(const NativeTrainer& trainer) const;
 };
 

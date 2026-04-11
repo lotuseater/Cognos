@@ -252,6 +252,61 @@ EvaluationSummary EvalRunner::run_suite(const NativeTrainer& trainer, EvalMode m
     return summary;
 }
 
+std::vector<EvalRecord> EvalRunner::run_suite_detailed(const NativeTrainer& trainer, EvalMode mode) const {
+    const std::vector<EvalCase> cases = build_default_suite();
+    std::vector<EvalRecord> records;
+    records.reserve(cases.size());
+
+    if (mode == EvalMode::LocalModelOnly) {
+        const auto runtime = trainer.local_model();
+        const RuntimeHealth health = runtime != nullptr ? runtime->health() : RuntimeHealth{};
+        if (!health.ok) {
+            return records;
+        }
+    }
+
+    for (std::size_t index = 0; index < cases.size(); ++index) {
+        const auto& test_case = cases[index];
+        if (index == 0 || ((index + 1) % 12 == 0) || (index + 1) == cases.size()) {
+            std::cout << "[" << to_string(mode) << "-export] "
+                      << (index + 1) << "/" << cases.size()
+                      << " " << test_case.category << '\n'
+                      << std::flush;
+        }
+
+        std::string answer;
+        if (mode == EvalMode::Hybrid) {
+            TeamOrchestrator orchestrator(trainer.knowledge_base(),
+                                          const_cast<NativeTrainer*>(&trainer),
+                                          nullptr,
+                                          trainer.local_model(),
+                                          trainer.corpus_store());
+            answer = orchestrator.run_mission_silent(test_case.prompt);
+        } else {
+            answer = trainer.generate_response(
+                test_case.prompt,
+                mode == EvalMode::NativeOnly
+                    ? NativeTrainer::ResponseMode::NativeOnly
+                    : NativeTrainer::ResponseMode::LocalModelOnly);
+        }
+
+        const std::string lowered_answer = lowercase(answer);
+        const bool abstained = looks_like_abstention(lowered_answer);
+        records.push_back(EvalRecord{
+            test_case.category,
+            test_case.prompt,
+            test_case.expected_keywords,
+            answer,
+            test_case.require_all_keywords,
+            test_case.expect_abstention,
+            abstained,
+            case_passes(test_case, lowered_answer, abstained),
+        });
+    }
+
+    return records;
+}
+
 EvaluationMatrix EvalRunner::run_workflow_matrix(const NativeTrainer& trainer) const {
     EvaluationMatrix matrix;
     matrix.native_only = run_suite(trainer, EvalMode::NativeOnly);

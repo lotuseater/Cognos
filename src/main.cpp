@@ -4,14 +4,18 @@
 #include "orchestration/consciousness.h"
 #include "runtime/local_model_runtime.h"
 #include "training/adapter_manager.h"
+#include "training/eval_runner.h"
 #include "training/trainer.h"
 #include "vision/visual_processor.h"
 
 #include <algorithm>
 #include <cctype>
+#include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -23,6 +27,48 @@ std::string lowercase(std::string value) {
     });
     return value;
 }
+
+class ScopedEnvVar final {
+public:
+    ScopedEnvVar(std::string name, std::string value)
+        : name_(std::move(name)) {
+        if (const char* existing = std::getenv(name_.c_str())) {
+            previous_value_ = existing;
+        }
+#if defined(_WIN32)
+        _putenv_s(name_.c_str(), value.c_str());
+#else
+        setenv(name_.c_str(), value.c_str(), 1);
+#endif
+    }
+
+    ~ScopedEnvVar() {
+        if (!active_) {
+            return;
+        }
+        if (previous_value_.empty()) {
+#if defined(_WIN32)
+            _putenv_s(name_.c_str(), "");
+#else
+            unsetenv(name_.c_str());
+#endif
+        } else {
+#if defined(_WIN32)
+            _putenv_s(name_.c_str(), previous_value_.c_str());
+#else
+            setenv(name_.c_str(), previous_value_.c_str(), 1);
+#endif
+        }
+    }
+
+    ScopedEnvVar(const ScopedEnvVar&) = delete;
+    ScopedEnvVar& operator=(const ScopedEnvVar&) = delete;
+
+private:
+    std::string name_;
+    std::string previous_value_;
+    bool active_ = true;
+};
 
 void seed_core_facts(const std::shared_ptr<cognos::KnowledgeBase>& kb) {
     using namespace cognos;
@@ -106,6 +152,89 @@ bool starts_with(const std::string& value, const std::string& prefix) {
     return value.size() >= prefix.size() && value.compare(0, prefix.size(), prefix) == 0;
 }
 
+std::optional<cognos::EvalMode> parse_eval_mode(const std::string& value) {
+    const std::string lowered = lowercase(value);
+    if (lowered == "native" || lowered == "native-only") {
+        return cognos::EvalMode::NativeOnly;
+    }
+    if (lowered == "local" || lowered == "local-only" || lowered == "llm" || lowered == "local-model-only") {
+        return cognos::EvalMode::LocalModelOnly;
+    }
+    if (lowered == "hybrid") {
+        return cognos::EvalMode::Hybrid;
+    }
+    return std::nullopt;
+}
+
+int export_eval_answers(cognos::NativeTrainer& trainer,
+                        const std::vector<std::string>& args) {
+    using namespace cognos;
+
+    EvalMode mode = EvalMode::Hybrid;
+    std::filesystem::path output_path;
+    for (std::size_t index = 1; index < args.size(); ++index) {
+        if (args[index] == "--output" && index + 1 < args.size()) {
+            output_path = args[++index];
+            continue;
+        }
+        if (const auto parsed = parse_eval_mode(args[index]); parsed.has_value()) {
+            mode = *parsed;
+        }
+    }
+
+    std::ofstream out_file;
+    std::ostream* out = &std::cout;
+    if (!output_path.empty()) {
+        std::error_code ec;
+        if (!output_path.parent_path().empty()) {
+            std::filesystem::create_directories(output_path.parent_path(), ec);
+        }
+        out_file.open(output_path);
+        if (!out_file.is_open()) {
+            std::cerr << "[Workflow eval-export] could not open output file: " << output_path << '\n';
+            return 1;
+        }
+        out = &out_file;
+    }
+
+    const ScopedEnvVar eval_mode_env("COGNOS_EVAL_MODE", "1");
+    EvalRunner eval_runner;
+    const auto records = eval_runner.run_suite_detailed(trainer, mode);
+    *out << "mode: " << to_string(mode) << '\n';
+    *out << "total: " << records.size() << "\n\n";
+
+    for (std::size_t index = 0; index < records.size(); ++index) {
+        const auto& record = records[index];
+        *out << (index + 1) << ". [" << record.category << "] "
+             << (record.passed ? "PASS" : "FAIL");
+        if (record.abstained) {
+            *out << " abstained";
+        }
+        *out << '\n';
+        *out << "Q: " << record.prompt << '\n';
+        *out << "A: " << record.answer << '\n';
+        if (record.expect_abstention) {
+            *out << "Expected: abstention\n";
+        } else if (!record.expected_keywords.empty()) {
+            *out << "Expected: ";
+            for (std::size_t keyword_index = 0; keyword_index < record.expected_keywords.size(); ++keyword_index) {
+                if (keyword_index > 0) {
+                    *out << ", ";
+                }
+                *out << record.expected_keywords[keyword_index];
+            }
+            *out << (record.require_all_keywords ? " (all)" : " (any)") << '\n';
+        }
+        *out << '\n';
+    }
+
+    if (!output_path.empty()) {
+        std::cout << "[Workflow eval-export] wrote " << records.size()
+                  << " records to " << output_path << '\n';
+    }
+    return 0;
+}
+
 std::string resolve_catalog_command(const std::string& raw) {
     const auto entries = cognos::load_command_catalog();
     if (const auto entry = cognos::find_command_entry(raw, entries); entry.has_value()) {
@@ -139,6 +268,9 @@ int run_named_workflow(const std::string& workflow,
     if (command == "hybrid-eval") {
         trainer.run_comprehensive_tests();
         return 0;
+    }
+    if (command == "eval-export") {
+        return export_eval_answers(trainer, args);
     }
     if (command == "model-status") {
         trainer.init_model();
@@ -236,6 +368,10 @@ int main(int argc, char** argv) {
         }
         if (command == "hybrid-eval") {
             engine.run_comprehensive_tests();
+            continue;
+        }
+        if (command == "eval-export") {
+            (void)export_eval_answers(engine, {command});
             continue;
         }
         if (command == "model-status") {

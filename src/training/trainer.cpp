@@ -531,6 +531,13 @@ void NativeTrainer::run_comprehensive_tests() const {
             }
             std::cout << '\n';
         }
+        if (!summary.abstained_prompts.empty()) {
+            std::cout << "  abstained:";
+            for (const auto& prompt : summary.abstained_prompts) {
+                std::cout << ' ' << prompt;
+            }
+            std::cout << '\n';
+        }
     };
 
     print_summary("native-only", matrix.native_only);

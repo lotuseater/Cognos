@@ -9,6 +9,16 @@
 
 namespace cognos {
 
+namespace {
+
+bool looks_like_abstention(const std::string& answer) {
+    return answer.find("i should not overstate") != std::string::npos ||
+           answer.find("too weak") != std::string::npos ||
+           answer.find("cannot provide a grounded answer") != std::string::npos;
+}
+
+} // namespace
+
 std::string to_string(EvalMode mode) {
     switch (mode) {
         case EvalMode::NativeOnly: return "native-only";
@@ -28,6 +38,9 @@ EvaluationSummary EvalRunner::run_suite(const NativeTrainer& trainer, EvalMode m
         {"what command shows runtime gguf and adapter status?", "model-status"},
         {"how do i train native memory?", "native-memory-train"},
         {"what is an HTN planner?", "planner"},
+        {"who wrote alice in wonderland?", "lewis carroll"},
+        {"what can be grounded from vurt?", "jeff noon"},
+        {"what can be grounded about the second ring of power?", "castaneda"},
     };
 
     EvaluationSummary summary;
@@ -61,6 +74,9 @@ EvaluationSummary EvalRunner::run_suite(const NativeTrainer& trainer, EvalMode m
         std::transform(answer.begin(), answer.end(), answer.begin(), [](unsigned char ch) {
             return static_cast<char>(std::tolower(ch));
         });
+        if (looks_like_abstention(answer)) {
+            summary.abstained_prompts.push_back(test_case.prompt);
+        }
         if (answer.find(test_case.expected_keyword) != std::string::npos) {
             ++summary.passed;
         } else {

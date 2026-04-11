@@ -6,6 +6,7 @@
 #include <cctype>
 #include <fstream>
 #include <numeric>
+#include <optional>
 #include <sstream>
 #include <string_view>
 #include <unordered_set>
@@ -604,6 +605,93 @@ bool draft_sounds_overconfident(const std::string& draft) {
            contains_token(draft, "without question");
 }
 
+std::string strip_source_banner(const std::string& text) {
+    std::string cleaned = text;
+    if (cleaned.rfind("[Source:", 0) == 0) {
+        if (const std::size_t boundary = cleaned.find("\n\n"); boundary != std::string::npos) {
+            cleaned = cleaned.substr(boundary + 2);
+        } else if (const std::size_t newline = cleaned.find('\n'); newline != std::string::npos) {
+            cleaned = cleaned.substr(newline + 1);
+        }
+    }
+    return trim(cleaned);
+}
+
+std::string collapse_whitespace(const std::string& text) {
+    std::ostringstream out;
+    bool previous_space = false;
+    for (const unsigned char ch : text) {
+        if (std::isspace(ch)) {
+            if (!previous_space) {
+                out << ' ';
+                previous_space = true;
+            }
+        } else {
+            out << static_cast<char>(ch);
+            previous_space = false;
+        }
+    }
+    return trim(out.str());
+}
+
+std::string first_sentence_or_excerpt(const std::string& text, std::size_t max_chars = 220) {
+    const std::string compact = collapse_whitespace(strip_source_banner(text));
+    if (compact.empty()) {
+        return {};
+    }
+    const std::size_t sentence_end = compact.find('.');
+    if (sentence_end != std::string::npos && sentence_end + 1 <= max_chars) {
+        return trim(compact.substr(0, sentence_end + 1));
+    }
+    if (compact.size() <= max_chars) {
+        return compact;
+    }
+    return trim(compact.substr(0, max_chars)) + "...";
+}
+
+std::string corpus_evidence_provenance(const CorpusSearchResult& result) {
+    std::ostringstream provenance;
+    const std::string title = trim(result.document.title);
+    provenance << (title.empty() ? result.document.source_path : title);
+    const std::string author = trim(result.document.author);
+    if (!author.empty() && lowercase(author) != "unknown") {
+        provenance << " by " << author;
+    }
+    if (result.chunk.page_start > 0) {
+        provenance << " [pages " << result.chunk.page_start;
+        if (result.chunk.page_end > result.chunk.page_start) {
+            provenance << "-" << result.chunk.page_end;
+        }
+        provenance << "]";
+    }
+    return provenance.str();
+}
+
+std::string corpus_evidence_content(const CorpusSearchResult& result) {
+    std::ostringstream content;
+    const std::string topic = trim(result.document.topic);
+    const std::string summary = first_sentence_or_excerpt(result.document.summary, 180);
+    const std::string excerpt = first_sentence_or_excerpt(result.chunk.content, 220);
+
+    if (!topic.empty()) {
+        content << "Topic: " << topic;
+    }
+    if (!summary.empty()) {
+        if (content.tellp() > 0) {
+            content << '\n';
+        }
+        content << "Summary: " << summary;
+    }
+    if (!excerpt.empty()) {
+        if (content.tellp() > 0) {
+            content << '\n';
+        }
+        content << "Excerpt: " << excerpt;
+    }
+
+    return content.str();
+}
+
 } // namespace
 
 std::string to_string(ReviewStatus status) {
@@ -716,7 +804,7 @@ std::string IntuitiveRole::draft_response(const Blackboard& blackboard) const {
                 {"system",
                  "You are the intuitive role inside Cognos. "
                  "Answer only from the supplied evidence. "
-                 "Do not substitute outside knowledge, titles, authors, books, or facts. "
+                 "Do not introduce outside knowledge or unsupported titles, authors, books, or facts. "
                  "If the evidence is thin or conflicting, say so explicitly. "
                  "Reply with exactly one final answer prefixed by 'FINAL:'."},
                 {"user",
@@ -1279,9 +1367,7 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
         if (review.status == ReviewStatus::Stop) {
             blackboard.stopped = true;
             blackboard.force_abstain = true;
-            blackboard.visible_response = blackboard.draft_response.empty()
-                ? "I should not overstate this. " + blackboard.analytic_critique
-                : blackboard.draft_response + "\n\n[analytic guard] " + blackboard.analytic_critique;
+            blackboard.visible_response = grounded_fallback_response(blackboard);
             blackboard.validation_stop = true;
             blackboard.fusion_trace = fusion_engine_.fuse(build_sensor_readings(blackboard, &review));
             const MissionConfidenceTrace trace = build_confidence_trace(blackboard.fusion_trace);
@@ -1446,9 +1532,9 @@ void TeamOrchestrator::populate_evidence_cards(Blackboard& blackboard) {
         blackboard.evidence_cards.push_back({
             item.chunk.id,
             item.document.source_id,
-            item.document.title.empty() ? item.document.source_path : item.document.title,
+            corpus_evidence_provenance(item),
             "corpus",
-            item.chunk.content.substr(0, 320),
+            corpus_evidence_content(item),
             "active",
             {},
             item.score,

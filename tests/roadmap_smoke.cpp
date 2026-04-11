@@ -81,6 +81,40 @@ private:
     std::optional<std::string> previous_value_;
 };
 
+class ScriptedRuntime final : public LocalModelRuntime {
+public:
+    ChatResponse chat(const std::vector<ChatMessage>& messages,
+                      const ChatOptions& /*options*/) const override {
+        const bool analytic = !messages.empty() &&
+                              messages.front().role == "system" &&
+                              messages.front().content.find("analytic role inside Cognos") != std::string::npos;
+        if (analytic) {
+            return {true,
+                    "VERDICT: STOP\nREASON: draft invents unsupported facts\nREVISION: use only grounded evidence",
+                    "scripted",
+                    {}};
+        }
+        return {true,
+                "FINAL: The Second Ring of Power was forged by Sauron in Mount Doom.",
+                "scripted",
+                {}};
+    }
+
+    EmbeddingResponse embed(const std::vector<std::string>& texts) const override {
+        return {true, std::vector<std::vector<float>>(texts.size()), "scripted", {}};
+    }
+
+    RuntimeHealth health() const override {
+        RuntimeHealth health;
+        health.ok = true;
+        health.backend = "scripted";
+        health.status = "ready";
+        health.detail = "scripted test runtime";
+        health.model_id = "scripted-test-model";
+        return health;
+    }
+};
+
 void test_real_swi_prolog_embedding() {
     auto kb = std::make_shared<KnowledgeBase>();
     PrologBridge bridge(kb.get());
@@ -665,6 +699,86 @@ void test_command_help_mission_uses_catalog_evidence() {
            "expected strong command-help certainty for command mission");
 }
 
+void test_hybrid_grounds_author_question_from_corpus() {
+    const fs::path tmp = unique_temp_path("cognos_author_grounding", ".sqlite");
+    auto kb = std::make_shared<KnowledgeBase>();
+    auto store = std::make_shared<CorpusStore>();
+    expect(store->open(tmp), "corpus store should open for author grounding");
+
+    CorpusDocument document;
+    document.source_id = "alice_doc";
+    document.source_path = "books/alice.pdf";
+    document.title = "Alice in Wonderland";
+    document.author = "";
+    document.topic = "fiction";
+    document.language = "english";
+    document.source_type = "dataset";
+    document.extraction_method = "pdftotext";
+    document.summary = "Alice in Wonderland contains a title page that says by Lewis Carroll.";
+    expect(store->upsert_document(document), "should upsert alice document for author grounding");
+
+    CorpusChunk chunk;
+    chunk.id = "alice_doc#1";
+    chunk.source_id = "alice_doc";
+    chunk.chunk_index = 1;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.instruction = "Who wrote Alice in Wonderland?";
+    chunk.content = "[Source: Alice in Wonderland]\n\nAlice's Adventures in Wonderland\nby Lewis Carroll\nwith illustrations.";
+    chunk.keywords = "alice, lewis, carroll, author";
+    chunk.confidence = 0.95;
+    expect(store->upsert_chunk(chunk), "should upsert alice chunk for author grounding");
+    expect(store->finalize_document_statistics(), "should finalize author grounding document");
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr, nullptr, store);
+    const MissionReport report = orchestrator.run_mission("Who wrote Alice in Wonderland?");
+    expect(report.visible_response.find("Lewis Carroll") != std::string::npos,
+           "expected hybrid mission to extract Lewis Carroll from grounded corpus evidence");
+
+    fs::remove(tmp);
+}
+
+void test_hybrid_grounds_book_query_from_corpus() {
+    const fs::path tmp = unique_temp_path("cognos_book_grounding", ".sqlite");
+    auto kb = std::make_shared<KnowledgeBase>();
+    auto store = std::make_shared<CorpusStore>();
+    expect(store->open(tmp), "corpus store should open for book grounding");
+
+    CorpusDocument document;
+    document.source_id = "vurt_doc";
+    document.source_path = "14023087-Jeff-Noon-Vurt.pdf";
+    document.title = "14023087 Jeff Noon Vurt";
+    document.author = "";
+    document.topic = "fiction";
+    document.language = "english";
+    document.source_type = "dataset";
+    document.extraction_method = "pdftotext";
+    document.summary = "Vurt is a novel by Jeff Noon.";
+    expect(store->upsert_document(document), "should upsert vurt document");
+
+    CorpusChunk chunk;
+    chunk.id = "vurt_doc#1";
+    chunk.source_id = "vurt_doc";
+    chunk.chunk_index = 1;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.instruction = "What can be grounded from Vurt?";
+    chunk.content = "[Source: Vurt]\n\nVurt\nby Jeff Noon\nSynopsis: a hallucinatory novel set between ordinary reality and dreamlike feathers.";
+    chunk.keywords = "vurt, jeff, noon, synopsis";
+    chunk.confidence = 0.94;
+    expect(store->upsert_chunk(chunk), "should upsert vurt chunk");
+    expect(store->finalize_document_statistics(), "should finalize vurt grounding document");
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr, nullptr, store);
+    const MissionReport report = orchestrator.run_mission("what can be grounded from Vurt?");
+    expect(report.visible_response.find("Vurt") != std::string::npos,
+           "expected grounded response to mention Vurt");
+    expect(report.visible_response.find("Jeff Noon") != std::string::npos,
+           "expected grounded response to mention Jeff Noon");
+
+    fs::remove(tmp);
+}
+
 void test_answer_user_respects_force_abstain() {
     auto kb = std::make_shared<KnowledgeBase>();
     ActionExecutor executor(kb, nullptr, nullptr, nullptr);
@@ -696,6 +810,51 @@ void test_answer_user_respects_force_abstain() {
     expect(blackboard.visible_response.find("Carlos Castaneda") != std::string::npos ||
                blackboard.visible_response.find("I should not overstate") != std::string::npos,
            "force_abstain response should stay tied to the grounded evidence");
+}
+
+void test_stop_review_does_not_leak_unsafe_draft() {
+    const fs::path tmp = unique_temp_path("cognos_stop_guard", ".sqlite");
+    auto kb = std::make_shared<KnowledgeBase>();
+    auto store = std::make_shared<CorpusStore>();
+    expect(store->open(tmp), "corpus store should open for stop-guard test");
+
+    CorpusDocument document;
+    document.source_id = "castaneda_doc";
+    document.source_path = "5. Carlos Castaneda The Second Ring of Power.pdf";
+    document.title = "5. Carlos Castaneda The Second Ring of Power";
+    document.author = "";
+    document.topic = "books";
+    document.language = "english";
+    document.source_type = "dataset";
+    document.extraction_method = "pdftotext";
+    document.summary = "Carlos Castaneda wrote The Second Ring of Power.";
+    expect(store->upsert_document(document), "should upsert stop-guard document");
+
+    CorpusChunk chunk;
+    chunk.id = "castaneda_doc#1";
+    chunk.source_id = "castaneda_doc";
+    chunk.chunk_index = 1;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.instruction = "What can be grounded about The Second Ring of Power?";
+    chunk.content = "[Source: The Second Ring of Power]\n\nCarlos Castaneda explores apprenticeships and nagual-centered practices.";
+    chunk.keywords = "castaneda, second ring of power";
+    chunk.confidence = 0.95;
+    expect(store->upsert_chunk(chunk), "should upsert stop-guard chunk");
+    expect(store->finalize_document_statistics(), "should finalize stop-guard document");
+
+    auto runtime = std::make_shared<ScriptedRuntime>();
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr, runtime, store);
+    const MissionReport report = orchestrator.run_mission("what can be grounded about the second ring of power?");
+    expect(report.visible_response.find("Sauron") == std::string::npos,
+           "hard-stop review should not leak the rejected draft");
+    expect(report.visible_response.find("[analytic guard]") == std::string::npos,
+           "hard-stop review should not expose the unsafe draft plus guard note");
+    expect(report.visible_response.find("Carlos Castaneda") != std::string::npos ||
+               report.visible_response.find("I should not overstate") != std::string::npos,
+           "hard-stop review should fall back to grounded evidence");
+
+    fs::remove(tmp);
 }
 
 void test_local_runtime_health_surface() {
@@ -760,6 +919,39 @@ void test_adapter_manager_and_runtime_metadata() {
            "expected runtime health to expose quantization");
     expect(health.adapter_name == "cognos-lora",
            "expected runtime health to expose the active adapter name");
+
+    fs::remove_all(sandbox);
+}
+
+void test_adapter_manager_requires_explicit_activation() {
+    const fs::path sandbox = unique_temp_path("cognos_runtime_adapter_inactive", "");
+    const StorageLayout layout{
+        sandbox / "repo",
+        sandbox / "storage",
+        sandbox / "storage" / "data",
+        sandbox / "storage" / "models",
+    };
+    layout.ensure_directories();
+
+    std::ofstream(layout.local_models_dir() / "Qwen2.5-3B-Instruct-Q4_K_M.gguf") << "stub";
+
+    const fs::path adapter_dir = layout.adapters_dir() / "cognos-lora";
+    fs::create_directories(adapter_dir);
+    std::ofstream(adapter_dir / "ggml-adapter-model.gguf") << "stub";
+    {
+        std::ofstream manifest(adapter_dir / "adapter_manifest.json");
+        manifest << "{\n"
+                 << "  \"base_model_id\": \"Qwen2.5-3B-Instruct\",\n"
+                 << "  \"runtime_model_id\": \"Qwen2.5-3B-Instruct\"\n"
+                 << "}\n";
+    }
+
+    AdapterManager manager(layout);
+    const AdapterState state = manager.resolve_state();
+    expect(!state.active_adapter.has_value(),
+           "expected no active adapter without explicit activation");
+    expect(state.status == "ready_no_active_adapter",
+           "expected inactive adapters to be reported without auto-activation");
 
     fs::remove_all(sandbox);
 }
@@ -1156,8 +1348,12 @@ int main() {
     run_test("command_catalog_match_and_help", test_command_catalog_match_and_help);
     run_test("corpus_audit_detects_missing_and_placeholder_sources", test_corpus_audit_detects_missing_and_placeholder_sources);
     run_test("command_help_mission_uses_catalog_evidence", test_command_help_mission_uses_catalog_evidence);
+    run_test("hybrid_grounds_author_question_from_corpus", test_hybrid_grounds_author_question_from_corpus);
+    run_test("hybrid_grounds_book_query_from_corpus", test_hybrid_grounds_book_query_from_corpus);
     run_test("local_runtime_health_surface", test_local_runtime_health_surface);
     run_test("adapter_manager_and_runtime_metadata", test_adapter_manager_and_runtime_metadata);
+    run_test("adapter_manager_requires_explicit_activation", test_adapter_manager_requires_explicit_activation);
+    run_test("stop_review_does_not_leak_unsafe_draft", test_stop_review_does_not_leak_unsafe_draft);
     run_test("has_fact_ignores_superseded", test_has_fact_ignores_superseded);
     run_test("retrieval_weight_sum", test_retrieval_weight_sum);
     run_test("decay_non_compounding", test_decay_non_compounding);

@@ -26,6 +26,7 @@ struct EvaluationSummary {
     int total = 0;
     int skipped = 0;
     std::vector<std::string> failing_prompts;
+    std::vector<std::string> abstained_prompts;
 };
 
 struct EvaluationMatrix {

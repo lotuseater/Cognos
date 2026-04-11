@@ -386,10 +386,6 @@ std::optional<AdapterArtifact> AdapterManager::resolve_active_adapter(
             return matched;
         }
     }
-
-    if (adapters.size() == 1) {
-        return adapters.front();
-    }
     return std::nullopt;
 }
 

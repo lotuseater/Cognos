@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
@@ -66,12 +67,62 @@ def clean_excerpt(text: str, max_chars: int) -> str:
     return compact[: max_chars - 3].rstrip() + "..."
 
 
+def strip_source_banner(text: str) -> str:
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n").strip()
+    if not normalized:
+        return ""
+
+    lines = normalized.split("\n")
+    if lines and lines[0].strip().startswith("[Source:"):
+        lines = lines[1:]
+        while lines and not lines[0].strip():
+            lines = lines[1:]
+
+    body = "\n".join(lines).strip()
+    body = re.sub(r"\n{3,}", "\n\n", body)
+    return body
+
+
+def remove_light_boilerplate(text: str) -> str:
+    if not text:
+        return ""
+    filtered: List[str] = []
+    for line in text.splitlines():
+        compact = " ".join(line.split())
+        lowered = compact.lower()
+        if not compact:
+            filtered.append("")
+            continue
+        if lowered.startswith("www.") or lowered.startswith("http://") or lowered.startswith("https://"):
+            continue
+        if "all rights reserved" in lowered:
+            continue
+        if lowered.startswith("printed in the united states"):
+            continue
+        filtered.append(compact)
+    return "\n".join(filtered).strip()
+
+
+def cleaned_chunk_body(text: str) -> str:
+    return remove_light_boilerplate(strip_source_banner(text))
+
+
 def summarize_excerpt(text: str, max_chars: int = 360) -> str:
     compact = clean_excerpt(text, max_chars * 2)
-    sentences = [segment.strip() for segment in compact.replace("?", ".").replace("!", ".").split(".")]
-    selected = [segment for segment in sentences if len(segment.split()) >= 6][:2]
+    sentences = [segment.strip() for segment in re.split(r"[.!?]\s+", compact) if segment.strip()]
+    selected = []
+    for segment in sentences:
+        lowered = segment.lower()
+        if len(segment.split()) < 6:
+            continue
+        if "copyright" in lowered or "all rights reserved" in lowered:
+            continue
+        selected.append(segment)
+        if len(selected) >= 2:
+            break
     if not selected:
-        selected = [compact[:max_chars].strip()]
+        words = compact.split()
+        selected = [" ".join(words[: min(len(words), 45)]).strip()]
     summary = ". ".join(selected).strip()
     if summary and not summary.endswith("."):
         summary += "."
@@ -158,14 +209,20 @@ def corpus_records(conn: sqlite3.Connection,
             language=language or "",
         )
         chunk = CorpusChunk(source_id=source_id, chunk_index=chunk_index, content=content or "")
-        excerpt = clean_excerpt(chunk.content, excerpt_chars)
-        summary = summarize_excerpt(chunk.content)
+        body = cleaned_chunk_body(chunk.content)
+        if len(body.split()) < 40:
+            continue
+        excerpt = clean_excerpt(body, excerpt_chars)
+        summary = summarize_excerpt(body)
         label = source_label(document)
         topic_label = document.topic or "the passage"
+        provenance = f"{label}"
+        if document.topic:
+            provenance += f" [{document.topic}]"
 
         records.append(
             make_record(
-                f"Using only this excerpt from {label}, what does it say about {topic_label}?\n\nExcerpt:\n{excerpt}",
+                f"Using only this excerpt from {provenance}, what does it say about {topic_label}?\n\nExcerpt:\n{excerpt}",
                 f"According to {label}, {summary}\n[source] {label}",
                 {
                     "kind": "corpus_summary",
@@ -178,7 +235,7 @@ def corpus_records(conn: sqlite3.Connection,
         )
         records.append(
             make_record(
-                f"Answer cautiously and mention the source. What can be grounded from this excerpt?\n\nExcerpt:\n{excerpt}",
+                f"Answer cautiously and mention the source. What can be grounded from this excerpt from {provenance}?\n\nExcerpt:\n{excerpt}",
                 f"Grounded only in {label}, the excerpt indicates: {summary}\n"
                 f"If more detail is needed, I should retrieve more evidence rather than guess.\n[source] {label}",
                 {
@@ -274,7 +331,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--mission-traces", type=Path, default=default_mission_traces(), help="Optional mission trace JSONL")
     parser.add_argument("--output", type=Path, default=default_output(), help="Combined output JSONL path")
     parser.add_argument("--split-dir", type=Path, default=default_split_dir(), help="Directory for train/valid/test JSONL files")
-    parser.add_argument("--chunks-per-document", type=int, default=10, help="Maximum chunks per source document")
+    parser.add_argument("--chunks-per-document", type=int, default=30, help="Maximum chunks per source document")
     parser.add_argument("--excerpt-chars", type=int, default=900, help="Maximum excerpt size included in prompts")
     parser.add_argument("--skip-mission-traces", action="store_true", help="Do not include mission trace records")
     return parser.parse_args()

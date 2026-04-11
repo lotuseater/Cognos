@@ -31,8 +31,14 @@ def normalize_runtime_name(model_id: str) -> str:
     return tail.replace("_GGUF", "").replace("-GGUF", "")
 
 
-def command_exists(path: Path) -> bool:
-    return path.exists() and path.is_file()
+def resolve_hf_cli(python_bin: Path) -> Optional[Path]:
+    candidate = python_bin.with_name("hf")
+    if candidate.exists():
+        return candidate
+    resolved = shutil.which("hf")
+    if resolved:
+        return Path(resolved)
+    return None
 
 
 def run_step(label: str, command: List[str], dry_run: bool) -> None:
@@ -54,6 +60,52 @@ def find_matching_gguf(directory: Path, runtime_name: str, runtime_quant: str) -
     return None
 
 
+def download_runtime_gguf(
+    python_bin: Path,
+    repo_id: str,
+    runtime_quant: str,
+    target_dir: Path,
+    dry_run: bool,
+) -> None:
+    pattern = f"*{runtime_quant.lower()}*.gguf"
+    hf_cli = resolve_hf_cli(python_bin)
+    if hf_cli is not None:
+        run_step(
+            "download baseline runtime GGUF",
+            [
+                str(hf_cli),
+                "download",
+                repo_id,
+                "--include",
+                pattern,
+                "--local-dir",
+                str(target_dir),
+                "--quiet",
+            ],
+            dry_run,
+        )
+        return
+
+    try:
+        from huggingface_hub import snapshot_download
+    except ImportError as exc:  # pragma: no cover - environment dependent
+        raise SystemExit(
+            "Neither the `hf` CLI nor huggingface_hub is available. "
+            "Install huggingface_hub in this Python environment or ensure `hf` is on PATH."
+        ) from exc
+
+    print("[adapter-train] download baseline runtime GGUF")
+    print(f"  repo={repo_id} include={pattern} local_dir={target_dir}")
+    if dry_run:
+        return
+    snapshot_download(
+        repo_id=repo_id,
+        allow_patterns=[pattern],
+        local_dir=str(target_dir),
+        local_dir_use_symlinks=False,
+    )
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Train and export a Cognos local adapter with MLX.")
     parser.add_argument("--storage-root", type=Path, default=default_storage_root(), help="Path to Cognos_Storage")
@@ -62,6 +114,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--runtime-quant", type=str, default="Q4_K_M", help="Runtime GGUF quantization to download/export")
     parser.add_argument("--output-dir", type=Path, default=None, help="Adapter output directory")
     parser.add_argument("--sft-output", type=Path, default=None, help="Combined SFT JSONL output path")
+    parser.add_argument("--chunks-per-document", type=int, default=30, help="Maximum chunks per source document when building the SFT dataset")
+    parser.add_argument("--excerpt-chars", type=int, default=1200, help="Maximum excerpt size included in SFT prompts")
     parser.add_argument("--iters", type=int, default=120, help="LoRA training iterations")
     parser.add_argument("--batch-size", type=int, default=1, help="LoRA batch size")
     parser.add_argument("--max-seq-length", type=int, default=2048, help="LoRA max sequence length")
@@ -91,12 +145,9 @@ def main() -> int:
                   data_dir / "training_data_sft.jsonl")
 
     python_bin = Path(sys.executable)
-    hf_cli = python_bin.with_name("hf")
     builder = repo_root() / "tools" / "build_sft_dataset.py"
     quantize = shutil.which("llama-quantize")
 
-    if not command_exists(hf_cli):
-        raise SystemExit(f"hf CLI not found next to {python_bin}")
     if quantize is None and not args.dry_run:
         raise SystemExit("llama-quantize is required on PATH")
 
@@ -121,24 +172,21 @@ def main() -> int:
             str(sft_output),
             "--split-dir",
             str(split_dir),
+            "--chunks-per-document",
+            str(args.chunks_per_document),
+            "--excerpt-chars",
+            str(args.excerpt_chars),
         ],
         args.dry_run,
     )
 
     if runtime_baseline is None:
-        run_step(
-            "download baseline runtime GGUF",
-            [
-                str(hf_cli),
-                "download",
-                args.runtime_model_repo,
-                "--include",
-                f"*{args.runtime_quant.lower()}*.gguf",
-                "--local-dir",
-                str(gguf_dir),
-                "--quiet",
-            ],
-            args.dry_run,
+        download_runtime_gguf(
+            python_bin=python_bin,
+            repo_id=args.runtime_model_repo,
+            runtime_quant=args.runtime_quant,
+            target_dir=gguf_dir,
+            dry_run=args.dry_run,
         )
         runtime_baseline = find_matching_gguf(gguf_dir, base_model_name, args.runtime_quant)
 

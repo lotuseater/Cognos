@@ -35,6 +35,59 @@ def find_matching_gguf(directory: Path, runtime_name: str, runtime_quant: str) -
     return None
 
 
+def resolve_hf_cli() -> Optional[Path]:
+    candidate = Path(sys.executable).with_name("hf")
+    if candidate.exists():
+        return candidate
+    resolved = shutil.which("hf")
+    if resolved:
+        return Path(resolved)
+    return None
+
+
+def download_matching_gguf(repo_id: str, quant: str, target_dir: Path, dry_run: bool) -> None:
+    pattern = f"*{quant.lower()}*.gguf"
+    hf_cli = resolve_hf_cli()
+    if hf_cli is not None:
+        command = [
+            str(hf_cli),
+            "download",
+            repo_id,
+            "--include",
+            pattern,
+            "--local-dir",
+            str(target_dir),
+            "--quiet",
+        ]
+        print("[setup-local-llm] downloading baseline runtime model")
+        print("  " + " ".join(command))
+        if dry_run:
+            return
+        result = subprocess.run(command, check=False)
+        if result.returncode != 0:
+            raise SystemExit(f"Download failed with exit code {result.returncode}")
+        return
+
+    try:
+        from huggingface_hub import snapshot_download
+    except ImportError as exc:  # pragma: no cover - environment dependent
+        raise SystemExit(
+            "Neither the `hf` CLI nor huggingface_hub is available. "
+            "Install huggingface_hub in this Python environment or ensure `hf` is on PATH."
+        ) from exc
+
+    print("[setup-local-llm] downloading baseline runtime model via huggingface_hub")
+    print(f"  repo={repo_id} include={pattern} local_dir={target_dir}")
+    if dry_run:
+        return
+    snapshot_download(
+        repo_id=repo_id,
+        allow_patterns=[pattern],
+        local_dir=str(target_dir),
+        local_dir_use_symlinks=False,
+    )
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Download and activate a baseline GGUF model for Cognos.")
     parser.add_argument("--storage-root", type=Path, default=default_storage_root(), help="Path to Cognos_Storage")
@@ -51,32 +104,10 @@ def main() -> int:
     gguf_dir.mkdir(parents=True, exist_ok=True)
 
     runtime_name = normalize_runtime_name(args.model_repo)
-    hf_cli = Path(sys.executable).with_name("hf")
-    if not hf_cli.exists():
-        resolved = shutil.which("hf")
-        if resolved:
-            hf_cli = Path(resolved)
-    if not hf_cli.exists():
-        raise SystemExit("hf CLI not found. Install huggingface_hub in the Python environment or ensure `hf` is on PATH.")
 
     model_path = find_matching_gguf(gguf_dir, runtime_name, args.quant)
     if model_path is None:
-        command = [
-            str(hf_cli),
-            "download",
-            args.model_repo,
-            "--include",
-            f"*{args.quant.lower()}*.gguf",
-            "--local-dir",
-            str(gguf_dir),
-            "--quiet",
-        ]
-        print("[setup-local-llm] downloading baseline runtime model")
-        print("  " + " ".join(command))
-        if not args.dry_run:
-            result = subprocess.run(command, check=False)
-            if result.returncode != 0:
-                raise SystemExit(f"Download failed with exit code {result.returncode}")
+        download_matching_gguf(args.model_repo, args.quant, gguf_dir, args.dry_run)
         model_path = find_matching_gguf(gguf_dir, runtime_name, args.quant)
 
     if model_path is None:

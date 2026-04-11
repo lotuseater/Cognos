@@ -435,6 +435,79 @@ void test_corpus_store_roundtrip() {
     fs::remove(tmp);
 }
 
+void test_corpus_search_handles_question_style_title_queries() {
+    const fs::path tmp = unique_temp_path("cognos_corpus_question", ".sqlite");
+    CorpusStore store;
+    expect(store.open(tmp), "corpus store should open for question-style retrieval");
+
+    CorpusDocument document;
+    document.source_id = "alice_doc";
+    document.source_path = "books/alice.pdf";
+    document.title = "Alice in Wonderland";
+    document.author = "Lewis Carroll";
+    document.topic = "fiction";
+    document.language = "english";
+    document.source_type = "dataset";
+    document.extraction_method = "pdftotext";
+    document.summary = "Alice in Wonderland is a novel by Lewis Carroll.";
+    expect(store.upsert_document(document), "should upsert alice document");
+
+    CorpusChunk chunk;
+    chunk.id = "alice_doc#1";
+    chunk.source_id = "alice_doc";
+    chunk.chunk_index = 1;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.instruction = "Who wrote Alice in Wonderland?";
+    chunk.content = "Alice in Wonderland is a novel by Lewis Carroll.";
+    chunk.keywords = "alice, wonderland, lewis, carroll";
+    chunk.confidence = 0.9;
+    expect(store.upsert_chunk(chunk), "should upsert alice chunk");
+    expect(store.finalize_document_statistics(), "should finalize alice document stats");
+
+    const auto results = store.search_chunks("Who wrote Alice in Wonderland?", 3);
+    expect(!results.empty(), "question-style title query should return a chunk");
+    expect(results.front().document.title == "Alice in Wonderland",
+           "expected title-aware search to surface the matching document");
+    expect(results.front().chunk.content.find("Lewis Carroll") != std::string::npos,
+           "expected the returned chunk to contain the author grounding");
+
+    fs::remove(tmp);
+}
+
+void test_answer_user_respects_force_abstain() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    ActionExecutor executor(kb, nullptr, nullptr, nullptr);
+
+    Blackboard blackboard;
+    blackboard.objective = "What can be grounded about The Second Ring of Power?";
+    blackboard.force_abstain = true;
+    blackboard.draft_response = "The Second Ring of Power was forged by Sauron in Mount Doom.";
+
+    EvidenceCard card;
+    card.memory_id = "castaneda_doc#1";
+    card.source_id = "castaneda_doc";
+    card.provenance = "5. Carlos Castaneda The Second Ring of Power";
+    card.source_type = "corpus";
+    card.content = "The Second Ring of Power by Carlos Castaneda is the source currently on the blackboard.";
+    card.truth_status = "active";
+    card.retrieval_score = 0.92;
+    card.source_trust = 0.72;
+    card.confidence_db = 18.0;
+    blackboard.evidence_cards.push_back(card);
+
+    const StepOutcome outcome = executor.execute_step(
+        {"s1", "answer_user", {"knowledge_base_ready"}, "produce a grounded answer"},
+        blackboard);
+
+    expect(outcome.status == "DONE", "answer_user should still complete under abstain guard");
+    expect(blackboard.visible_response.find("Sauron") == std::string::npos,
+           "force_abstain should prevent leaking the unsupported draft");
+    expect(blackboard.visible_response.find("Carlos Castaneda") != std::string::npos ||
+               blackboard.visible_response.find("I should not overstate") != std::string::npos,
+           "force_abstain response should stay tied to the grounded evidence");
+}
+
 void test_local_runtime_health_surface() {
     const fs::path sandbox = unique_temp_path("cognos_runtime", "");
     const StorageLayout layout{
@@ -884,6 +957,7 @@ int main() {
     run_test("graph_edge_scoring", test_graph_edge_scoring);
     run_test("trainer_jsonl_parsing", test_trainer_jsonl_parsing);
     run_test("corpus_store_roundtrip", test_corpus_store_roundtrip);
+    run_test("corpus_search_handles_question_style_title_queries", test_corpus_search_handles_question_style_title_queries);
     run_test("local_runtime_health_surface", test_local_runtime_health_surface);
     run_test("adapter_manager_and_runtime_metadata", test_adapter_manager_and_runtime_metadata);
     run_test("has_fact_ignores_superseded", test_has_fact_ignores_superseded);
@@ -898,6 +972,7 @@ int main() {
     run_test("synthesis_composes_multiple_memories", test_synthesis_composes_multiple_memories);
     run_test("mission_confidence_trace_and_success_writeback", test_mission_confidence_trace_and_success_writeback);
     run_test("mission_impasse_writeback", test_mission_impasse_writeback);
+    run_test("answer_user_respects_force_abstain", test_answer_user_respects_force_abstain);
     run_test("save_load_preserves_last_decayed_at", test_save_load_preserves_last_decayed_at);
 
     std::cout << "\n=== Results: " << passed << " passed, " << failed << " failed ===\n";

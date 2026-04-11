@@ -20,6 +20,13 @@ namespace {
 
 constexpr std::size_t kFallbackEmbeddingDim = 128;
 
+std::string lowercase(std::string value) {
+    std::transform(value.begin(), value.end(), value.begin(), [](unsigned char ch) {
+        return static_cast<char>(std::tolower(ch));
+    });
+    return value;
+}
+
 std::string read_pipe_output(FILE* pipe) {
     if (pipe == nullptr) {
         return {};
@@ -53,7 +60,7 @@ FILE* open_pipe(const std::string& command) {
 
 bool looks_like_valid_output(const std::string& text) {
     const std::string cleaned = trim(text);
-    return cleaned.size() >= 16;
+    return cleaned.size() >= 4;
 }
 
 std::string read_text_file(const fs::path& path) {
@@ -62,6 +69,66 @@ std::string read_text_file(const fs::path& path) {
         return {};
     }
     return trim(std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()));
+}
+
+std::string sanitize_llama_output(const std::string& text) {
+    const std::string lowered = lowercase(text);
+    if (const std::size_t final_pos = lowered.rfind("final:"); final_pos != std::string::npos) {
+        return trim(text.substr(final_pos + 6));
+    }
+    if (const std::size_t verdict_pos = lowered.find("verdict:"); verdict_pos != std::string::npos) {
+        return trim(text.substr(verdict_pos));
+    }
+
+    std::istringstream iss(text);
+    std::ostringstream cleaned;
+    std::string line;
+    bool skipping_command_block = false;
+    bool saw_content = false;
+
+    while (std::getline(iss, line)) {
+        const std::string trimmed_line = trim(line);
+        if (trimmed_line.empty()) {
+            if (skipping_command_block) {
+                skipping_command_block = false;
+            }
+            continue;
+        }
+
+        if (trimmed_line == "available commands:" ||
+            trimmed_line == "using custom system prompt" ||
+            trimmed_line == "Exiting..." ||
+            trimmed_line.rfind("Loading model", 0) == 0 ||
+            trimmed_line.rfind("build      :", 0) == 0 ||
+            trimmed_line.rfind("model      :", 0) == 0 ||
+            trimmed_line.rfind("modalities :", 0) == 0 ||
+            trimmed_line.rfind("[ Prompt:", 0) == 0 ||
+            trimmed_line == "/exit or Ctrl+C     stop or exit" ||
+            trimmed_line == "/regen              regenerate the last response" ||
+            trimmed_line == "/clear              clear the chat history" ||
+            trimmed_line == "/read <file>        add a text file" ||
+            trimmed_line == "/glob <pattern>     add text files using globbing pattern" ||
+            trimmed_line.find("▄▄") != std::string::npos ||
+            trimmed_line.find("██") != std::string::npos) {
+            continue;
+        }
+
+        if (!trimmed_line.empty() && trimmed_line.front() == '>') {
+            skipping_command_block = true;
+            continue;
+        }
+        if (skipping_command_block) {
+            continue;
+        }
+
+        if (saw_content) {
+            cleaned << '\n';
+        }
+        cleaned << trimmed_line;
+        saw_content = true;
+    }
+
+    return trim(cleaned.str());
 }
 
 } // namespace
@@ -103,19 +170,50 @@ ChatResponse LlamaCppRuntime::chat(const std::vector<ChatMessage>& messages,
         return response;
     }
 
-    const std::string prompt = render_prompt(messages);
+    std::string system_prompt =
+        "You are Cognos, a local-first neuro-symbolic assistant.\n"
+        "Stay grounded in the supplied evidence. If evidence is weak or conflicting, say so.\n";
+    std::ostringstream user_prompt;
+    for (const auto& message : messages) {
+        if (message.content.empty()) {
+            continue;
+        }
+        if (message.role == "system") {
+            system_prompt += "\n" + message.content;
+            continue;
+        }
+        if (user_prompt.tellp() > 0) {
+            user_prompt << "\n\n";
+        }
+        if (message.role == "assistant") {
+            user_prompt << "Assistant draft:\n" << message.content;
+        } else if (message.role == "user") {
+            user_prompt << message.content;
+        } else {
+            user_prompt << "[" << message.role << "]\n" << message.content;
+        }
+    }
+
     const fs::path prompt_file = fs::temp_directory_path() / "cognos_llama_prompt.txt";
-    std::ofstream out(prompt_file, std::ios::binary | std::ios::trunc);
-    if (!out.is_open()) {
-        response.error_message = "could not create temporary llama prompt file";
+    const fs::path system_file = fs::temp_directory_path() / "cognos_llama_system.txt";
+    std::ofstream prompt_out(prompt_file, std::ios::binary | std::ios::trunc);
+    std::ofstream system_out(system_file, std::ios::binary | std::ios::trunc);
+    if (!prompt_out.is_open() || !system_out.is_open()) {
+        response.error_message = "could not create temporary llama prompt files";
         return response;
     }
-    out << prompt;
-    out.close();
+    prompt_out << user_prompt.str();
+    system_out << system_prompt;
+    prompt_out.close();
+    system_out.close();
 
     std::ostringstream command;
     command << shell_escape(llama_cli_path_.string())
+            << " --log-disable"
             << " -m " << shell_escape(model_path_.string())
+            << " --conversation --single-turn --simple-io --reasoning off"
+            << " --no-display-prompt --no-show-timings --no-warmup"
+            << " -sysf " << shell_escape(system_file.string())
             << " -f " << shell_escape(prompt_file.string())
             << " -n " << std::max(32, options.max_tokens)
             << " -c " << std::max(1024, options.context_size)
@@ -123,14 +221,14 @@ ChatResponse LlamaCppRuntime::chat(const std::vector<ChatMessage>& messages,
     if (!adapter_path_.empty()) {
         command << " --lora " << shell_escape(adapter_path_.string());
     }
-    command
-            << " --no-display-prompt 2>/dev/null";
+    command << " 2>/dev/null";
 
     FILE* pipe = open_pipe(command.str());
-    response.text = trim(read_pipe_output(pipe));
+    response.text = sanitize_llama_output(read_pipe_output(pipe));
     const int status = close_pipe(pipe);
     std::error_code ec;
     fs::remove(prompt_file, ec);
+    fs::remove(system_file, ec);
 
     if (status != 0 || !looks_like_valid_output(response.text)) {
         response.error_message = response.text.empty()

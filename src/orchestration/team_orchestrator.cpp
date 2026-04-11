@@ -1,9 +1,12 @@
 #include "orchestration/team_orchestrator.h"
 
+#include "common/text_utils.h"
+
 #include <algorithm>
 #include <cctype>
 #include <sstream>
 #include <string_view>
+#include <unordered_set>
 
 namespace cognos {
 namespace {
@@ -17,6 +20,38 @@ std::string lowercase(std::string value) {
 
 bool contains_token(const std::string& haystack, const std::string& needle) {
     return lowercase(haystack).find(lowercase(needle)) != std::string::npos;
+}
+
+bool is_stopword(const std::string& token) {
+    static const std::unordered_set<std::string> stopwords = {
+        "a",       "about",   "an",        "and",      "answer",   "are",
+        "as",      "at",      "be",        "by",       "can",      "could",
+        "did",     "do",      "does",      "for",      "from",     "given",
+        "grounded","how",     "i",         "if",       "in",       "into",
+        "is",      "it",      "its",       "me",       "my",       "of",
+        "on",      "or",      "our",       "say",      "should",   "tell",
+        "that",    "the",     "their",     "them",     "there",    "these",
+        "this",    "those",   "to",        "us",       "was",      "we",
+        "what",    "when",    "where",     "which",    "who",      "why",
+        "with",    "would",   "wrote",     "your"
+    };
+    return stopwords.contains(token);
+}
+
+std::vector<std::string> significant_terms(const std::string& text) {
+    std::vector<std::string> terms;
+    std::unordered_set<std::string> seen;
+    std::istringstream iss(normalize_text(text));
+    std::string token;
+    while (iss >> token) {
+        if (token.size() < 3 || is_stopword(token)) {
+            continue;
+        }
+        if (seen.insert(token).second) {
+            terms.push_back(token);
+        }
+    }
+    return terms;
 }
 
 double clamp_confidence(double value) {
@@ -194,12 +229,11 @@ void remember_mission_outcome(KnowledgeBase* kb,
     const bool abstaining = contains_token(blackboard.visible_response, "should not overstate") ||
                             contains_token(blackboard.visible_response, "too weak") ||
                             blackboard.force_abstain;
-    const bool impasse_outcome = blackboard.stopped ||
-                                 blackboard.step_replan_count > 0 ||
-                                 abstaining ||
-                                 trace.best_hypothesis != "grounded_answer";
+    const bool grounded_outcome = !blackboard.stopped &&
+                                  !blackboard.visible_response.empty() &&
+                                  trace.best_hypothesis == "grounded_answer";
 
-    if (!impasse_outcome && !blackboard.visible_response.empty()) {
+    if (grounded_outcome) {
         MemoryMetadata metadata;
         metadata.source_type = "mission_success";
         metadata.source_trust = clamp_confidence(trace.grounded_answer);
@@ -247,6 +281,131 @@ std::string join_lines(const std::vector<std::string>& values, std::size_t limit
         oss << values[index];
     }
     return oss.str();
+}
+
+double evidence_card_priority(const EvidenceCard& card) {
+    double score = card.retrieval_score + 0.05 * card.source_trust + 0.02 * (card.confidence_db / 20.0);
+    if (card.source_type == "corpus") {
+        score += 0.26;
+    } else if (card.source_type == "corpus_summary") {
+        score += 0.16;
+    } else if (card.source_type == "bootstrap" || card.source_type == "bootstrap_visual") {
+        score -= 0.18;
+    } else if (card.source_type == "inline_fact") {
+        score -= 0.08;
+    } else if (card.source_type == "mission_impasse") {
+        score -= 0.22;
+    }
+    if (card.contradictory) {
+        score -= 0.25;
+    }
+    if (card.truth_status != "active") {
+        score -= 0.10;
+    }
+    return score;
+}
+
+std::vector<EvidenceCard> prioritized_evidence_cards(const Blackboard& blackboard,
+                                                     std::size_t limit = 5) {
+    std::vector<EvidenceCard> cards = blackboard.evidence_cards;
+    std::sort(cards.begin(), cards.end(), [](const EvidenceCard& lhs, const EvidenceCard& rhs) {
+        const double lhs_priority = evidence_card_priority(lhs);
+        const double rhs_priority = evidence_card_priority(rhs);
+        if (lhs_priority == rhs_priority) {
+            return lhs.provenance < rhs.provenance;
+        }
+        return lhs_priority > rhs_priority;
+    });
+    if (cards.size() > limit) {
+        cards.resize(limit);
+    }
+    return cards;
+}
+
+std::string format_evidence_for_prompt(const Blackboard& blackboard,
+                                       std::size_t limit = 5) {
+    std::ostringstream evidence;
+    const auto cards = prioritized_evidence_cards(blackboard, limit);
+    for (const auto& card : cards) {
+        evidence << "- [" << (card.source_type.empty() ? "evidence" : card.source_type) << "] "
+                 << card.provenance;
+        if (card.contradictory) {
+            evidence << " (contradictory)";
+        }
+        evidence << ": " << card.content << '\n';
+    }
+    return evidence.str();
+}
+
+std::vector<std::string> unsupported_draft_terms(const std::string& draft,
+                                                 const Blackboard& blackboard) {
+    if (draft.empty()) {
+        return {};
+    }
+
+    std::unordered_set<std::string> supported;
+    for (const auto& token : significant_terms(blackboard.objective)) {
+        supported.insert(token);
+    }
+    for (const auto& card : blackboard.evidence_cards) {
+        for (const auto& token : significant_terms(card.provenance + " " + card.content)) {
+            supported.insert(token);
+        }
+    }
+
+    std::vector<std::string> unsupported;
+    std::unordered_set<std::string> seen;
+    for (const auto& token : significant_terms(draft)) {
+        if (supported.contains(token)) {
+            continue;
+        }
+        if (seen.insert(token).second) {
+            unsupported.push_back(token);
+        }
+        if (unsupported.size() >= 6) {
+            break;
+        }
+    }
+    return unsupported;
+}
+
+std::string grounded_fallback_response(const Blackboard& blackboard) {
+    const auto cards = prioritized_evidence_cards(blackboard, 2);
+    if (cards.empty()) {
+        return "I should not overstate this. The available evidence is too weak or conflicting for a confident answer.";
+    }
+
+    std::ostringstream oss;
+    if (blackboard.force_abstain) {
+        oss << "I should not overstate this. Grounded evidence currently supports only:\n";
+    }
+    for (std::size_t index = 0; index < cards.size(); ++index) {
+        if (index > 0) {
+            oss << '\n';
+        }
+        if (blackboard.force_abstain) {
+            oss << "- ";
+        } else if (index > 0) {
+            oss << "[also] ";
+        }
+        oss << cards[index].provenance << ": "
+            << cards[index].content.substr(0, 240)
+            << (cards[index].content.size() > 240 ? "..." : "");
+    }
+    return oss.str();
+}
+
+std::string extract_prefixed_line(const std::string& text, const std::string& prefix) {
+    std::istringstream iss(text);
+    std::string line;
+    while (std::getline(iss, line)) {
+        const std::string cleaned = trim(line);
+        if (cleaned.size() >= prefix.size() &&
+            lowercase(cleaned.substr(0, prefix.size())) == lowercase(prefix)) {
+            return trim(cleaned.substr(prefix.size()));
+        }
+    }
+    return {};
 }
 
 bool draft_sounds_overconfident(const std::string& draft) {
@@ -351,20 +510,23 @@ std::string IntuitiveRole::draft_response(const Blackboard& blackboard) const {
     if (runtime_ != nullptr) {
         const RuntimeHealth health = runtime_->health();
         if (health.ok && (!blackboard.retrieved_evidence.empty() || !blackboard.corpus_evidence.empty())) {
-            std::ostringstream evidence;
-            for (std::size_t index = 0; index < blackboard.evidence_cards.size() && index < 5; ++index) {
-                const auto& card = blackboard.evidence_cards[index];
-                evidence << "- " << card.provenance << ": " << card.content << '\n';
-            }
+            std::ostringstream prompt;
+            prompt << "Objective:\n" << blackboard.objective
+                   << "\n\nEvidence:\n" << format_evidence_for_prompt(blackboard, 6);
             if (!blackboard.analytic_critique.empty()) {
-                evidence << "\nAnalytic critique so far:\n" << blackboard.analytic_critique << '\n';
+                prompt << "\nAnalytic critique so far:\n" << blackboard.analytic_critique << '\n';
             }
             const ChatResponse response = runtime_->chat({
+                {"system",
+                 "You are the intuitive role inside Cognos. "
+                 "Answer only from the supplied evidence. "
+                 "Do not substitute outside knowledge, titles, authors, books, or facts. "
+                 "If the evidence is thin or conflicting, say so explicitly. "
+                 "Reply with exactly one final answer prefixed by 'FINAL:'."},
                 {"user",
-                 "Objective:\n" + blackboard.objective +
-                     "\n\nEvidence:\n" + evidence.str() +
-                     "\nDraft a concise grounded answer. If evidence is thin or conflicting, say so explicitly."}},
-                {.max_tokens = 220, .context_size = 4096, .temperature = 0.15F});
+                 prompt.str() +
+                     "\nDraft a concise grounded answer in one Cognos voice."}},
+                {.max_tokens = 180, .context_size = 4096, .temperature = 0.05F});
             if (response.ok && !response.text.empty()) {
                 return response.text;
             }
@@ -378,6 +540,9 @@ std::string IntuitiveRole::draft_response(const Blackboard& blackboard) const {
 }
 
 std::string IntuitiveRole::synthesize_response(const Blackboard& blackboard) const {
+    if (blackboard.force_abstain) {
+        return grounded_fallback_response(blackboard);
+    }
     if (!blackboard.visible_response.empty()) {
         return blackboard.visible_response;
     }
@@ -423,14 +588,43 @@ AnalyticRole::AnalyticRole(std::shared_ptr<KnowledgeBase> kb,
                            LogicSolverBridge* solver,
                            BeliefEngine* belief_engine,
                            ProbLogBridge* problog_bridge,
+                           std::shared_ptr<LocalModelRuntime> runtime,
                            PromptPrefixCache* cache)
     : Agent("AnalyticRole", std::move(kb)),
       solver_(solver),
       belief_engine_(belief_engine),
       problog_bridge_(problog_bridge),
+      runtime_(std::move(runtime)),
       cache_(cache) {}
 
 std::string AnalyticRole::process(const std::string& input) { return input; }
+
+std::string AnalyticRole::critique_with_local_model(const Blackboard& blackboard) const {
+    if (runtime_ == nullptr || blackboard.draft_response.empty() || blackboard.evidence_cards.empty()) {
+        return {};
+    }
+    const RuntimeHealth health = runtime_->health();
+    if (!health.ok) {
+        return {};
+    }
+
+    const ChatResponse response = runtime_->chat({
+        {"system",
+         "You are the analytic role inside Cognos. Review the draft against the evidence. "
+         "Use only the supplied evidence. Reply in exactly this format:\n"
+         "VERDICT: APPROVE|MODIFY|STOP\n"
+         "REASON: one short sentence\n"
+         "REVISION: one short sentence"},
+        {"user",
+         "Objective:\n" + blackboard.objective +
+             "\n\nEvidence:\n" + format_evidence_for_prompt(blackboard, 6) +
+             "\nDraft:\n" + blackboard.draft_response}},
+        {.max_tokens = 140, .context_size = 4096, .temperature = 0.0F});
+    if (!response.ok) {
+        return {};
+    }
+    return response.text;
+}
 
 ReviewDecision AnalyticRole::review_draft(const PlanDraft& draft,
                                           const Blackboard& blackboard,
@@ -503,6 +697,36 @@ ReviewDecision AnalyticRole::review_draft(const PlanDraft& draft,
         decision.status = ReviewStatus::Modify;
         decision.issues.push_back("draft sounds more certain than the supporting evidence warrants");
         decision.suggested_changes.push_back("soften certainty language and explain what remains uncertain");
+    }
+
+    const auto unsupported = unsupported_draft_terms(blackboard.draft_response, blackboard);
+    if (!unsupported.empty()) {
+        decision.status = ReviewStatus::Modify;
+        decision.issues.push_back("draft introduces terms that are not grounded in the current evidence: " +
+                                  join_lines(unsupported));
+        decision.suggested_changes.push_back("remove unsupported claims and stay closer to the supplied evidence");
+    }
+
+    if (const std::string critique = critique_with_local_model(blackboard); !critique.empty()) {
+        const std::string reason = extract_prefixed_line(critique, "REASON:");
+        const std::string revision = extract_prefixed_line(critique, "REVISION:");
+        if (contains_token(critique, "VERDICT: STOP")) {
+            decision.status = ReviewStatus::Stop;
+            decision.hard_stops.push_back(reason.empty()
+                                              ? "analytic local-model critique rejected the draft"
+                                              : "analytic local-model critique: " + reason);
+            decision.confidence = 0.93;
+            return decision;
+        }
+        if (contains_token(critique, "VERDICT: MODIFY")) {
+            decision.status = ReviewStatus::Modify;
+            if (!reason.empty()) {
+                decision.issues.push_back("analytic local-model critique: " + reason);
+            }
+            if (!revision.empty()) {
+                decision.suggested_changes.push_back(revision);
+            }
+        }
     }
 
     if (!has_any_evidence) {
@@ -686,7 +910,9 @@ StepOutcome ActionExecutor::execute_step(const PlanStep& step, Blackboard& black
         return {step.id, step.action, "DONE", oss.str()};
     }
     if (step.action == "answer_user") {
-        if (!blackboard.draft_response.empty()) {
+        if (blackboard.force_abstain) {
+            blackboard.visible_response = grounded_fallback_response(blackboard);
+        } else if (!blackboard.draft_response.empty()) {
             blackboard.visible_response = blackboard.draft_response;
         } else if (responder_ != nullptr) {
             blackboard.visible_response = responder_->generate_response(blackboard.objective);
@@ -694,11 +920,8 @@ StepOutcome ActionExecutor::execute_step(const PlanStep& step, Blackboard& black
         if (blackboard.visible_response.empty() && !blackboard.retrieved_evidence.empty()) {
             blackboard.visible_response = blackboard.retrieved_evidence.front().node.content;
         }
-        if (blackboard.visible_response.empty() && blackboard.force_abstain) {
-            blackboard.visible_response = "I should not overstate this. The available evidence is too weak or conflicting for a confident answer.";
-        }
         if (blackboard.visible_response.empty()) {
-            blackboard.visible_response = "I should not overstate this. Memory is weak or conflicting, so I am answering cautiously.";
+            blackboard.visible_response = grounded_fallback_response(blackboard);
         }
         blackboard.answer_completed = true;
         return {step.id, step.action, "DONE", "user response synthesized"};
@@ -749,7 +972,7 @@ TeamOrchestrator::TeamOrchestrator(std::shared_ptr<KnowledgeBase> kb,
     }
 
     intuitive_ = std::make_unique<IntuitiveRole>(kb_, responder, local_model_, &prefix_cache_);
-    analytic_ = std::make_unique<AnalyticRole>(kb_, &solver_, &belief_engine_, &problog_bridge_, &prefix_cache_);
+    analytic_ = std::make_unique<AnalyticRole>(kb_, &solver_, &belief_engine_, &problog_bridge_, local_model_, &prefix_cache_);
     executor_ = std::make_unique<ActionExecutor>(kb_, responder, vision, &solver_);
 
     solver_.assert_fact("knowledge_base_ready.");
@@ -935,6 +1158,7 @@ void TeamOrchestrator::populate_evidence_cards(Blackboard& blackboard) {
             item.node.id,
             item.node.source_id,
             item.node.title.empty() ? item.node.source_type : item.node.title,
+            item.node.source_type,
             item.node.content,
             item.node.truth_status,
             item.node.supersedes_id,
@@ -949,6 +1173,7 @@ void TeamOrchestrator::populate_evidence_cards(Blackboard& blackboard) {
             item.chunk.id,
             item.document.source_id,
             item.document.title.empty() ? item.document.source_path : item.document.title,
+            "corpus",
             item.chunk.content.substr(0, 320),
             "active",
             {},
@@ -958,6 +1183,15 @@ void TeamOrchestrator::populate_evidence_cards(Blackboard& blackboard) {
             false,
         });
     }
+    std::sort(blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(),
+              [](const EvidenceCard& lhs, const EvidenceCard& rhs) {
+                  const double lhs_priority = evidence_card_priority(lhs);
+                  const double rhs_priority = evidence_card_priority(rhs);
+                  if (lhs_priority == rhs_priority) {
+                      return lhs.provenance < rhs.provenance;
+                  }
+                  return lhs_priority > rhs_priority;
+              });
 }
 
 } // namespace cognos

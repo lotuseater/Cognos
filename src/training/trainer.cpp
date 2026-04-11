@@ -392,11 +392,14 @@ std::string NativeTrainer::generate_response(const std::string& instruction,
         }
 
         const ChatResponse response = local_model_->chat({
+            {"system",
+             "You are Cognos. Answer only from the supplied evidence. "
+             "If evidence is weak, say so. Reply with exactly one final answer prefixed by 'FINAL:'."},
             {"user",
              "Objective:\n" + instruction +
                  "\n\nEvidence:\n" + evidence.str() +
                  "\nAnswer in one grounded voice. Mention uncertainty if evidence is weak."}},
-            {.max_tokens = 192, .context_size = 4096, .temperature = 0.15F});
+            {.max_tokens = 192, .context_size = 4096, .temperature = 0.05F});
         if (response.ok && !response.text.empty()) {
             return response.text;
         }

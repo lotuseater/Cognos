@@ -11,6 +11,7 @@
 #include <iostream>
 #include <numeric>
 #include <sstream>
+#include <unordered_set>
 
 namespace cognos {
 namespace fs = std::filesystem;
@@ -135,6 +136,75 @@ std::string sanitize_fts_query(const std::string& query) {
         cleaned.pop_back();
     }
     return cleaned;
+}
+
+bool is_query_stopword(const std::string& token) {
+    static const std::unordered_set<std::string> stopwords = {
+        "a",      "about",  "an",      "and",   "are",     "as",      "at",
+        "be",     "by",     "can",     "could", "do",      "does",    "for",
+        "from",   "how",    "i",       "if",    "in",      "into",    "is",
+        "it",     "its",    "of",      "on",    "or",      "should",  "tell",
+        "that",   "the",    "their",   "them",  "there",   "these",   "this",
+        "those",  "to",     "us",      "was",   "we",      "what",    "when",
+        "where",  "which",  "who",     "why",   "with",    "would",   "wrote"
+    };
+    return stopwords.contains(token);
+}
+
+std::vector<std::string> extract_query_terms(const std::string& query) {
+    std::vector<std::string> terms;
+    std::unordered_set<std::string> seen;
+    std::istringstream iss(sanitize_fts_query(query));
+    std::string token;
+    while (iss >> token) {
+        if (token.size() < 3 || is_query_stopword(token)) {
+            continue;
+        }
+        if (seen.insert(token).second) {
+            terms.push_back(token);
+        }
+    }
+    return terms;
+}
+
+std::string build_fts_query(const std::vector<std::string>& terms,
+                            const std::string& fallback) {
+    if (terms.empty()) {
+        return fallback;
+    }
+
+    std::ostringstream oss;
+    for (std::size_t index = 0; index < terms.size(); ++index) {
+        if (index > 0) {
+            oss << " OR ";
+        }
+        oss << terms[index] << '*';
+    }
+    return oss.str();
+}
+
+double token_overlap_score(const std::vector<std::string>& query_terms,
+                           const std::string& text) {
+    if (query_terms.empty()) {
+        return 0.0;
+    }
+
+    std::unordered_set<std::string> text_terms;
+    std::istringstream iss(normalize_text(text));
+    std::string token;
+    while (iss >> token) {
+        if (token.size() >= 3) {
+            text_terms.insert(token);
+        }
+    }
+
+    std::size_t matches = 0;
+    for (const auto& query_term : query_terms) {
+        if (text_terms.contains(query_term)) {
+            ++matches;
+        }
+    }
+    return query_terms.empty() ? 0.0 : static_cast<double>(matches) / static_cast<double>(query_terms.size());
 }
 
 } // namespace
@@ -523,9 +593,11 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
     }
 
     const std::string cleaned_query = sanitize_fts_query(query);
-    std::vector<float> query_embedding = hash_embedding(query);
+    const std::vector<std::string> query_terms = extract_query_terms(query);
+    const std::string fts_query = build_fts_query(query_terms, cleaned_query);
+    std::vector<float> query_embedding = hash_embedding(query + "\n" + cleaned_query);
 
-    if (!cleaned_query.empty()) {
+    if (!fts_query.empty()) {
         Statement statement(
             impl_->db,
             "SELECT c.id, c.source_id, c.chunk_index, c.page_start, c.page_end, c.instruction, c.content, "
@@ -538,7 +610,7 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
             "WHERE chunk_fts MATCH ? "
             "ORDER BY bm25(chunk_fts) LIMIT ?;");
         if (statement.valid() &&
-            bind_text(statement.get(), 1, cleaned_query) &&
+            bind_text(statement.get(), 1, fts_query) &&
             bind_int(statement.get(), 2, static_cast<int>(limit * 3))) {
             while (sqlite3_step(statement.get()) == SQLITE_ROW) {
                 CorpusSearchResult result;
@@ -566,9 +638,23 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
                 result.document.summary = column_text(statement.get(), 21);
                 result.document.source_id = result.chunk.source_id;
 
-                const double lexical_rank = -sqlite3_column_double(statement.get(), 22);
-                const double dense_rank = cosine_similarity(query_embedding, hash_embedding(result.chunk.content));
-                result.score = 0.65 * lexical_rank + 0.35 * dense_rank;
+                const double raw_bm25 = -sqlite3_column_double(statement.get(), 22);
+                const double lexical_rank = raw_bm25 <= 0.0 ? 0.0 : raw_bm25 / (1.0 + raw_bm25);
+                const double dense_rank = cosine_similarity(
+                    query_embedding,
+                    hash_embedding(result.document.title + "\n" + result.document.author + "\n" +
+                                   result.document.topic + "\n" + result.document.summary + "\n" +
+                                   result.chunk.content));
+                const double title_rank = token_overlap_score(query_terms, result.document.title);
+                const double author_rank = token_overlap_score(query_terms, result.document.author);
+                const double topic_rank = token_overlap_score(query_terms, result.document.topic + " " + result.document.subtopic);
+                const double summary_rank = token_overlap_score(query_terms, result.document.summary);
+                result.score = 0.44 * lexical_rank +
+                               0.22 * dense_rank +
+                               0.16 * title_rank +
+                               0.08 * author_rank +
+                               0.05 * topic_rank +
+                               0.05 * summary_rank;
                 result.snippet = result.chunk.content.substr(0, 220);
                 results.push_back(std::move(result));
             }
@@ -584,13 +670,18 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
             "       d.quality_score, d.summary "
             "FROM chunks c "
             "JOIN documents d ON d.source_id = c.source_id "
-            "WHERE c.content LIKE ? OR c.instruction LIKE ? "
+            "WHERE c.content LIKE ? OR c.instruction LIKE ? OR d.title LIKE ? OR d.author LIKE ? OR d.topic LIKE ? OR d.summary LIKE ? "
             "LIMIT ?;");
-        const std::string like_query = "%" + query + "%";
+        const std::string fallback_term = !query_terms.empty() ? query_terms.front() : query;
+        const std::string like_query = "%" + fallback_term + "%";
         if (statement.valid() &&
             bind_text(statement.get(), 1, like_query) &&
             bind_text(statement.get(), 2, like_query) &&
-            bind_int(statement.get(), 3, static_cast<int>(limit * 3))) {
+            bind_text(statement.get(), 3, like_query) &&
+            bind_text(statement.get(), 4, like_query) &&
+            bind_text(statement.get(), 5, like_query) &&
+            bind_text(statement.get(), 6, like_query) &&
+            bind_int(statement.get(), 7, static_cast<int>(limit * 3))) {
             while (sqlite3_step(statement.get()) == SQLITE_ROW) {
                 CorpusSearchResult result;
                 result.chunk.id = column_text(statement.get(), 0);
@@ -616,7 +707,11 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
                 result.document.quality_score = sqlite3_column_double(statement.get(), 20);
                 result.document.summary = column_text(statement.get(), 21);
                 result.document.source_id = result.chunk.source_id;
-                result.score = cosine_similarity(query_embedding, hash_embedding(result.chunk.content));
+                result.score = 0.55 * cosine_similarity(
+                                   query_embedding,
+                                   hash_embedding(result.document.title + "\n" + result.document.author + "\n" +
+                                                  result.document.summary + "\n" + result.chunk.content)) +
+                               0.45 * token_overlap_score(query_terms, result.document.title + " " + result.document.summary);
                 result.snippet = result.chunk.content.substr(0, 220);
                 results.push_back(std::move(result));
             }

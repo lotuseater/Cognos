@@ -60,6 +60,7 @@ struct EvidenceCard {
     std::string memory_id;
     std::string source_id;
     std::string provenance;
+    std::string source_type;
     std::string content;
     std::string truth_status;
     std::string supersedes_id;
@@ -160,6 +161,7 @@ public:
                  LogicSolverBridge* solver,
                  BeliefEngine* belief_engine,
                  ProbLogBridge* problog_bridge,
+                 std::shared_ptr<LocalModelRuntime> runtime,
                  PromptPrefixCache* cache);
     std::string process(const std::string& input) override;
     [[nodiscard]] ReviewDecision review_draft(const PlanDraft& draft,
@@ -170,9 +172,12 @@ public:
     [[nodiscard]] std::vector<BeliefCard> snapshot_beliefs() const;
 
 private:
+    [[nodiscard]] std::string critique_with_local_model(const Blackboard& blackboard) const;
+
     LogicSolverBridge* solver_;
     BeliefEngine* belief_engine_;
     ProbLogBridge* problog_bridge_;
+    std::shared_ptr<LocalModelRuntime> runtime_;
     PromptPrefixCache* cache_;
 };
 

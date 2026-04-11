@@ -534,6 +534,7 @@ int main(int argc, char** argv) {
                 std::cout << "  " << item.node.id << " total=" << item.score.total << '\n'
                           << "    lex=" << item.score.lexical
                           << " dense=" << item.score.dense
+                          << " focus=" << item.score.focus_coverage
                           << " phrase=" << item.score.phrase
                           << " recency=" << item.score.recency << '\n'
                           << "    trust=" << item.score.source_trust

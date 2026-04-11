@@ -91,6 +91,7 @@ struct RetrievalScoreBreakdown {
     float recency = 0.0F;
     float source_trust = 0.0F;
     float graph_proximity = 0.0F;
+    float focus_coverage = 0.0F;
     float usage = 0.0F;
     float confidence = 0.0F;
     float visual = 0.0F;

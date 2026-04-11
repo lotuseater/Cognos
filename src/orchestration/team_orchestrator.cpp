@@ -18,6 +18,7 @@ namespace {
 
 std::string strip_source_banner(const std::string& text);
 std::string collapse_whitespace(const std::string& text);
+std::string first_sentence_or_excerpt(const std::string& text, std::size_t max_chars = 220);
 
 std::string lowercase(std::string value) {
     std::transform(value.begin(), value.end(), value.begin(), [](unsigned char ch) {
@@ -137,6 +138,51 @@ std::vector<std::string> significant_terms(const std::string& text) {
         }
     }
     return terms;
+}
+
+bool is_low_signal_objective_term(const std::string& token) {
+    static const std::unordered_set<std::string> low_signal_terms = {
+        "about", "answer", "briefly", "compare", "describe", "difference",
+        "discuss", "explain", "general", "grounded", "help", "lesson",
+        "please", "tell", "using", "works"
+    };
+    return low_signal_terms.contains(token);
+}
+
+std::vector<std::string> focus_terms_for_text(const std::string& text) {
+    std::vector<std::string> focus_terms;
+    for (const auto& token : significant_terms(text)) {
+        if (!is_low_signal_objective_term(token)) {
+            focus_terms.push_back(token);
+        }
+    }
+    return focus_terms.empty() ? significant_terms(text) : focus_terms;
+}
+
+double text_focus_coverage(const std::string& text,
+                           const std::vector<std::string>& focus_terms) {
+    if (focus_terms.empty()) {
+        return 0.0;
+    }
+    const std::string normalized = normalize_text(text);
+    std::size_t matched = 0;
+    for (const auto& token : focus_terms) {
+        if (contains_token(normalized, token)) {
+            ++matched;
+        }
+    }
+    return std::max(0.0, std::min(0.99, static_cast<double>(matched) /
+                                            static_cast<double>(focus_terms.size())));
+}
+
+double evidence_focus_coverage(const EvidenceCard& card, const Blackboard& blackboard) {
+    const auto focus_terms = focus_terms_for_text(blackboard.objective);
+    if (focus_terms.empty()) {
+        return 0.0;
+    }
+    const double provenance_coverage = text_focus_coverage(card.provenance + " " + card.source_id, focus_terms);
+    const double content_coverage = text_focus_coverage(card.content, focus_terms);
+    return std::max(0.0, std::min(0.99, 0.58 * provenance_coverage + 0.42 * content_coverage));
 }
 
 double clamp_confidence(double value) {
@@ -335,6 +381,15 @@ std::vector<SensorReading> build_sensor_readings(const Blackboard& blackboard,
             return card.source_type == "corpus_summary";
         });
     const double consensus = evidence_consensus_score(blackboard);
+    const double focus_coverage = blackboard.evidence_cards.empty()
+        ? 0.05
+        : clamp_unit(std::accumulate(blackboard.evidence_cards.begin(),
+                                     blackboard.evidence_cards.end(),
+                                     0.0,
+                                     [&](double total, const EvidenceCard& card) {
+                                         return total + evidence_focus_coverage(card, blackboard);
+                                     }) /
+                     static_cast<double>(blackboard.evidence_cards.size()));
     const auto unsupported = unsupported_draft_terms(blackboard.draft_response, blackboard);
     const bool missing_evidence = blackboard.retrieved_evidence.empty() &&
                                   blackboard.corpus_evidence.empty() &&
@@ -355,6 +410,10 @@ std::vector<SensorReading> build_sensor_readings(const Blackboard& blackboard,
                         0.28,
                         "draft",
                         blackboard.draft_response.empty() ? "no intuitive draft yet" : "intuitive draft exists"});
+    readings.push_back({"focus_coverage", "grounded_answer", focus_coverage, 0.18,
+                        "focus", "top evidence covers the user's focus terms"});
+    readings.push_back({"focus_coverage", "needs_replan", 1.0 - focus_coverage, 0.20,
+                        "focus", "poor focus coverage suggests retrieval drift"});
 
     if (missing_evidence) {
         if (blackboard.general_reasoning_allowed) {
@@ -674,9 +733,11 @@ double evidence_card_priority(const EvidenceCard& card) {
 std::vector<EvidenceCard> prioritized_evidence_cards(const Blackboard& blackboard,
                                                      std::size_t limit = 5) {
     std::vector<EvidenceCard> cards = blackboard.evidence_cards;
-    std::sort(cards.begin(), cards.end(), [](const EvidenceCard& lhs, const EvidenceCard& rhs) {
-        const double lhs_priority = evidence_card_priority(lhs);
-        const double rhs_priority = evidence_card_priority(rhs);
+    std::sort(cards.begin(), cards.end(), [&](const EvidenceCard& lhs, const EvidenceCard& rhs) {
+        const double lhs_priority =
+            evidence_card_priority(lhs) + 0.34 * evidence_focus_coverage(lhs, blackboard);
+        const double rhs_priority =
+            evidence_card_priority(rhs) + 0.34 * evidence_focus_coverage(rhs, blackboard);
         if (lhs_priority == rhs_priority) {
             return lhs.provenance < rhs.provenance;
         }
@@ -696,12 +757,14 @@ double evidence_consensus_score(const Blackboard& blackboard) {
 
     std::string anchor;
     std::size_t aligned = 0;
+    double coverage_total = 0.0;
     for (const auto& card : cards) {
         std::string key = !card.source_id.empty() ? sanitize_atom(card.source_id)
                                                   : sanitize_atom(card.provenance);
         if (key == "unnamed_atom") {
             continue;
         }
+        coverage_total += evidence_focus_coverage(card, blackboard);
         if (anchor.empty()) {
             anchor = key;
         }
@@ -715,7 +778,8 @@ double evidence_consensus_score(const Blackboard& blackboard) {
 
     const double retrieval = retrieval_strength(blackboard);
     const double alignment = static_cast<double>(aligned) / static_cast<double>(cards.size());
-    return clamp_unit(0.45 * alignment + 0.55 * retrieval);
+    const double coverage = clamp_unit(coverage_total / static_cast<double>(cards.size()));
+    return clamp_unit(0.25 * alignment + 0.40 * retrieval + 0.35 * coverage);
 }
 
 bool can_attempt_grounded_recovery(const Blackboard& blackboard) {
@@ -733,19 +797,107 @@ bool can_attempt_grounded_recovery(const Blackboard& blackboard) {
            evidence_consensus_score(blackboard) >= 0.70;
 }
 
+std::vector<std::string> sentence_candidates(const std::string& text) {
+    const std::string compact = collapse_whitespace(strip_source_banner(text));
+    if (compact.empty()) {
+        return {};
+    }
+
+    std::vector<std::string> sentences;
+    std::string current;
+    auto flush = [&]() {
+        current = collapse_whitespace(trim(current));
+        if (current.size() >= 28) {
+            sentences.push_back(current);
+        }
+        current.clear();
+    };
+
+    for (const char ch : compact) {
+        current.push_back(ch);
+        if (ch == '.' || ch == '!' || ch == '?' || ch == ';') {
+            flush();
+        }
+    }
+    flush();
+
+    if (sentences.empty()) {
+        sentences.push_back(first_sentence_or_excerpt(compact));
+    }
+    return sentences;
+}
+
+std::string synthesize_evidence_only_answer(const Blackboard& blackboard) {
+    const auto cards = prioritized_evidence_cards(blackboard, 4);
+    if (cards.empty()) {
+        return {};
+    }
+
+    struct Candidate {
+        std::string text;
+        double score = 0.0;
+    };
+
+    std::vector<Candidate> candidates;
+    std::unordered_set<std::string> seen;
+    for (const auto& card : cards) {
+        const double card_priority =
+            evidence_card_priority(card) + 0.34 * evidence_focus_coverage(card, blackboard);
+        for (const auto& sentence : sentence_candidates(card.content)) {
+            const std::string normalized = normalize_text(sentence);
+            if (normalized.empty() || !seen.insert(normalized).second) {
+                continue;
+            }
+            const double focus = text_focus_coverage(sentence, focus_terms_for_text(blackboard.objective));
+            const double brevity = sentence.size() <= 220 ? 0.18 : 0.08;
+            candidates.push_back({sentence, clamp_unit(0.62 * focus + 0.20 * card_priority + brevity)});
+        }
+    }
+
+    if (candidates.empty()) {
+        return first_sentence_or_excerpt(cards.front().content);
+    }
+
+    std::sort(candidates.begin(), candidates.end(), [](const Candidate& lhs, const Candidate& rhs) {
+        if (lhs.score == rhs.score) {
+            return lhs.text.size() < rhs.text.size();
+        }
+        return lhs.score > rhs.score;
+    });
+
+    std::string answer = candidates.front().text;
+    if (candidates.size() > 1 &&
+        candidates[1].score >= 0.42 &&
+        normalize_text(candidates[1].text) != normalize_text(candidates.front().text) &&
+        !contains_token(answer, candidates[1].text)) {
+        answer += ' ';
+        answer += candidates[1].text;
+    }
+    return collapse_whitespace(answer);
+}
+
+bool response_is_raw_evidence_echo(const Blackboard& blackboard) {
+    if (blackboard.visible_response.empty()) {
+        return false;
+    }
+    const std::string normalized_visible = normalize_text(blackboard.visible_response);
+    if (!blackboard.retrieved_evidence.empty() &&
+        normalized_visible == normalize_text(blackboard.retrieved_evidence.front().node.content)) {
+        return true;
+    }
+    if (!blackboard.corpus_evidence.empty() &&
+        normalized_visible == normalize_text(first_sentence_or_excerpt(blackboard.corpus_evidence.front().chunk.content))) {
+        return true;
+    }
+    return false;
+}
+
 bool draft_addresses_general_objective(const Blackboard& blackboard) {
     if (!blackboard.general_reasoning_allowed || blackboard.draft_response.empty()) {
         return true;
     }
 
-    std::vector<std::string> focus_terms;
-    for (const auto& token : significant_terms(blackboard.objective)) {
-        if (token == "difference" || token == "between" || token == "briefly" ||
-            token == "explain" || token == "about" || token == "tell") {
-            continue;
-        }
-        focus_terms.push_back(token);
-    }
+    std::vector<std::string> focus_terms = focus_terms_for_text(blackboard.objective);
     if (focus_terms.empty()) {
         return true;
     }
@@ -886,7 +1038,7 @@ std::string collapse_whitespace(const std::string& text) {
     return trim(out.str());
 }
 
-std::string first_sentence_or_excerpt(const std::string& text, std::size_t max_chars = 220) {
+std::string first_sentence_or_excerpt(const std::string& text, std::size_t max_chars) {
     const std::string compact = collapse_whitespace(strip_source_banner(text));
     if (compact.empty()) {
         return {};
@@ -1371,6 +1523,11 @@ std::string IntuitiveRole::synthesize_response(const Blackboard& blackboard) con
     if (const std::string finalized = finalize_response(blackboard); !finalized.empty()) {
         return finalized;
     }
+    if (const std::string evidence_only = synthesize_evidence_only_answer(blackboard);
+        !evidence_only.empty() &&
+        (blackboard.visible_response.empty() || response_is_raw_evidence_echo(blackboard))) {
+        return evidence_only;
+    }
     if (!blackboard.visible_response.empty()) {
         return blackboard.visible_response;
     }
@@ -1792,10 +1949,9 @@ StepOutcome ActionExecutor::execute_step(const PlanStep& step, Blackboard& black
         } else if (responder_ != nullptr) {
             blackboard.visible_response = responder_->generate_response(blackboard.objective);
         }
-        if (blackboard.visible_response.empty() && !blackboard.retrieved_evidence.empty()) {
-            blackboard.visible_response = blackboard.retrieved_evidence.front().node.content;
-        }
-        if (blackboard.visible_response.empty()) {
+        if (blackboard.visible_response.empty() &&
+            blackboard.retrieved_evidence.empty() &&
+            blackboard.corpus_evidence.empty()) {
             blackboard.visible_response = grounded_fallback_response(blackboard);
         }
         blackboard.answer_completed = true;
@@ -2187,9 +2343,11 @@ void TeamOrchestrator::populate_evidence_cards(Blackboard& blackboard) {
         });
     }
     std::sort(blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(),
-              [](const EvidenceCard& lhs, const EvidenceCard& rhs) {
-                  const double lhs_priority = evidence_card_priority(lhs);
-                  const double rhs_priority = evidence_card_priority(rhs);
+              [&](const EvidenceCard& lhs, const EvidenceCard& rhs) {
+                  const double lhs_priority =
+                      evidence_card_priority(lhs) + 0.34 * evidence_focus_coverage(lhs, blackboard);
+                  const double rhs_priority =
+                      evidence_card_priority(rhs) + 0.34 * evidence_focus_coverage(rhs, blackboard);
                   if (lhs_priority == rhs_priority) {
                       return lhs.provenance < rhs.provenance;
                   }

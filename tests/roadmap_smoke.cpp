@@ -1246,6 +1246,42 @@ void test_general_question_uses_broad_runtime_without_corpus_noise() {
     fs::remove(tmp);
 }
 
+void test_non_llm_synthesis_prefers_focus_covering_memory() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata recursion_meta;
+    recursion_meta.source_type = "test";
+    recursion_meta.topic = "computer_science";
+    recursion_meta.source_trust = 0.88;
+    recursion_meta.salience = 0.80;
+    kb->assert_structured_fact("recursion_definition",
+                               "Recursion is a technique where a function calls itself on smaller inputs until it reaches a base case.",
+                               MemoryKind::Semantic,
+                               recursion_meta,
+                               {},
+                               24.0);
+
+    MemoryMetadata noise_meta;
+    noise_meta.source_type = "test";
+    noise_meta.topic = "fiction";
+    noise_meta.source_trust = 0.75;
+    noise_meta.salience = 0.72;
+    kb->assert_structured_fact("mars_noise",
+                               "Mars folklore describes floating cities, emperors, and red deserts.",
+                               MemoryKind::Semantic,
+                               noise_meta,
+                               {},
+                               20.0);
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report = orchestrator.run_mission("what is recursion?");
+    expect(report.visible_response.find("calls itself") != std::string::npos ||
+               report.visible_response.find("base case") != std::string::npos,
+           "non-LLM synthesis should surface the recursion memory directly");
+    expect(report.visible_response.find("Mars") == std::string::npos,
+           "non-LLM synthesis should avoid off-topic noisy evidence");
+}
+
 void test_hybrid_prefers_chunk_author_over_noisy_summary_author() {
     const fs::path tmp = unique_temp_path("cognos_noisy_author", ".sqlite");
     CorpusStore store;
@@ -2008,6 +2044,8 @@ int main() {
     run_test("hybrid_grounds_book_query_from_corpus", test_hybrid_grounds_book_query_from_corpus);
     run_test("general_question_uses_broad_runtime_without_corpus_noise",
              test_general_question_uses_broad_runtime_without_corpus_noise);
+    run_test("non_llm_synthesis_prefers_focus_covering_memory",
+             test_non_llm_synthesis_prefers_focus_covering_memory);
     run_test("hybrid_prefers_chunk_author_over_noisy_summary_author",
              test_hybrid_prefers_chunk_author_over_noisy_summary_author);
     run_test("hybrid_uses_shared_source_identity_for_noisy_titles",

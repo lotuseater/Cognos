@@ -434,11 +434,26 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
     }
 
     const auto query_tokens = tokenize(query);
+    auto focus_tokens = query_tokens;
+    focus_tokens.erase(std::remove_if(focus_tokens.begin(),
+                                      focus_tokens.end(),
+                                      [](const std::string& token) {
+                                          static const std::unordered_set<std::string> low_signal_terms = {
+                                              "about", "briefly", "compare", "describe", "difference",
+                                              "explain", "general", "grounded", "lesson", "tell",
+                                              "using", "works"
+                                          };
+                                          return low_signal_terms.contains(token);
+                                      }),
+                       focus_tokens.end());
+    if (focus_tokens.empty()) {
+        focus_tokens = query_tokens;
+    }
     const auto query_embedding = compute_embedding(query);
     const std::int64_t current_time = now_ts();
 
     float max_query_idf = 0.0F;
-    for (const auto& token : query_tokens) {
+    for (const auto& token : focus_tokens) {
         max_query_idf = std::max(max_query_idf, idf(token));
     }
     if (max_query_idf <= std::numeric_limits<float>::epsilon()) {
@@ -446,9 +461,9 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
     }
 
     std::vector<std::pair<std::string, std::string>> query_bigrams;
-    query_bigrams.reserve(query_tokens.size());
-    for (std::size_t i = 1; i < query_tokens.size(); ++i) {
-        query_bigrams.emplace_back(query_tokens[i - 1], query_tokens[i]);
+    query_bigrams.reserve(focus_tokens.size());
+    for (std::size_t i = 1; i < focus_tokens.size(); ++i) {
+        query_bigrams.emplace_back(focus_tokens[i - 1], focus_tokens[i]);
     }
 
     std::vector<RetrievedMemory> scored;
@@ -463,18 +478,47 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
         const auto combined_text = indexable_text(node);
         const auto node_tokens = tokenize(combined_text);
         const std::unordered_set<std::string> node_token_set(node_tokens.begin(), node_tokens.end());
+        const auto metadata_tokens =
+            tokenize(node.fact_key + " " + node.prompt + " " + node.author + " " + node.title + " " +
+                     node.topic + " " + node.subtopic + " " + node.source_path);
+        const auto content_tokens = tokenize(node.content);
+        const std::unordered_set<std::string> metadata_token_set(metadata_tokens.begin(), metadata_tokens.end());
+        const std::unordered_set<std::string> content_token_set(content_tokens.begin(), content_tokens.end());
 
         float lexical_idf_sum = 0.0F;
         float query_total_idf = 0.0F;
-        for (const auto& token : query_tokens) {
+        float metadata_idf_sum = 0.0F;
+        float content_idf_sum = 0.0F;
+        for (const auto& token : focus_tokens) {
             const float token_idf = idf(token);
             query_total_idf += token_idf;
             if (node_token_set.contains(token)) {
                 lexical_idf_sum += token_idf;
             }
+            if (metadata_token_set.contains(token)) {
+                metadata_idf_sum += token_idf;
+            }
+            if (content_token_set.contains(token)) {
+                content_idf_sum += token_idf;
+            }
         }
         float lexical_score = query_total_idf > 0.0F ? (lexical_idf_sum / query_total_idf) : 0.0F;
         lexical_score = clamp_unit(lexical_score);
+        float metadata_focus_score = query_total_idf > 0.0F ? (metadata_idf_sum / query_total_idf) : 0.0F;
+        float content_focus_score = query_total_idf > 0.0F ? (content_idf_sum / query_total_idf) : 0.0F;
+        float focus_score = clamp_unit(0.65F * metadata_focus_score + 0.35F * content_focus_score);
+        if (!node.prompt.empty() && normalize(query) == normalize(node.prompt)) {
+            focus_score = std::max(focus_score, 0.98F);
+        }
+        if (!node.title.empty()) {
+            const std::string normalized_query = normalize(query);
+            const std::string normalized_title = normalize(node.title);
+            if (!normalized_title.empty() &&
+                (normalized_query == normalized_title ||
+                 normalized_query.find(normalized_title) != std::string::npos)) {
+                focus_score = std::max(focus_score, 0.92F);
+            }
+        }
 
         float phrase_score = 0.0F;
         if (!query_bigrams.empty()) {
@@ -502,7 +546,7 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
                                                         static_cast<double>(kRecencyHorizonSeconds))));
 
         const float source_trust_score = clamp_unit(static_cast<float>(node.source_trust));
-        const float graph_score = graph_proximity_score(node, query_tokens);
+        const float graph_score = graph_proximity_score(node, focus_tokens);
         const float usage_score = clamp_unit(static_cast<float>(std::log1p(std::max(0, node.use_count)) / std::log(8.0)));
         const float confidence_score = clamp_unit(static_cast<float>(node.confidence_db / 30.0));
         const float salience_floor = clamp_unit(static_cast<float>(node.salience));
@@ -517,16 +561,17 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
         }
 
         float total_score =
-            0.25F * lexical_score +
-            0.24F * dense_score +
-            0.10F * phrase_score +
-            0.10F * recency_score +
-            0.07F * source_trust_score +
-            0.08F * graph_score +
+            0.20F * lexical_score +
+            0.21F * dense_score +
+            0.12F * focus_score +
+            0.09F * phrase_score +
+            0.08F * recency_score +
+            0.06F * source_trust_score +
+            0.07F * graph_score +
             0.04F * usage_score +
-            0.07F * confidence_score +
+            0.08F * confidence_score +
             0.05F * visual_score -
-            0.18F * forgetting_penalty;
+            0.14F * forgetting_penalty;
 
         if (!node.prompt.empty() && normalize(query) == normalize(node.prompt)) {
             total_score += 0.40F;
@@ -550,6 +595,7 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
         breakdown.recency = recency_score;
         breakdown.source_trust = source_trust_score;
         breakdown.graph_proximity = graph_score;
+        breakdown.focus_coverage = focus_score;
         breakdown.usage = usage_score;
         breakdown.confidence = confidence_score;
         breakdown.visual = visual_score;
@@ -578,6 +624,7 @@ std::string KnowledgeBase::explain_retrieval(const RetrievedMemory& item) const 
     std::vector<std::pair<float, std::string>> reasons;
     reasons.push_back({item.score.lexical, "keyword overlap"});
     reasons.push_back({item.score.dense, "semantic similarity"});
+    reasons.push_back({item.score.focus_coverage, "focus coverage"});
     reasons.push_back({item.score.phrase, "phrase match"});
     reasons.push_back({item.score.recency, "recent access"});
     reasons.push_back({item.score.source_trust, "trusted source"});

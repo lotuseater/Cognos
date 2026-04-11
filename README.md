@@ -7,6 +7,8 @@ It combines:
 - a native memory graph with semantic, episodic, procedural, visual, and working memory
 - a searchable corpus store in SQLite for grounded source retrieval
 - a dual-role orchestration loop where an intuitive role drafts and an analytic role critiques
+- a Kalman-style evidence fusion layer that combines multiple noisy signals into one answerability verdict
+- a canonical command catalog that powers both CLI help and retrievable self-knowledge
 - a local `llama.cpp` runtime for fluent answer generation
 - symbolic and probabilistic checks that push Cognos to abstain, revise, or stop when evidence is weak or risky
 
@@ -23,6 +25,7 @@ Think of Cognos as a local hybrid system rather than a single monolithic model:
 - the memory graph keeps distilled reusable knowledge
 - the local LLM turns grounded evidence into better language
 - the analytic layer checks contradictions, provenance, and risk before answers are exposed
+- the fusion layer weighs retrieval, command matches, model critique, beliefs, and symbolic gates like sensors
 
 That design is why the repo now has explicit workflows instead of one generic `train` command.
 
@@ -33,13 +36,17 @@ At a high level:
 1. Books and other sources are converted into `training_data.jsonl`
 2. `native-memory-train` ingests that dataset into:
    - `corpus.sqlite`
+   - `dataset_coverage.json`
+   - `corpus_coverage.json`
+   - `corpus_truth_report.json`
    - `cognos_v1.bin`
    - `system1_weights.bin`
 3. Retrieval pulls evidence from the graph and corpus store
 4. The intuitive role drafts a plan or answer
 5. The analytic role checks logic, belief state, contradictions, and action safety
-6. If a local GGUF model is available, `llama.cpp` helps synthesize the final answer in one visible Cognos voice
-7. Optional `adapter-train` builds an SFT dataset from the corpus and fine-tunes a local model with MLX LoRA
+6. The evidence-fusion layer combines retrieval, command, belief, logic, probability, and critique signals into a final verdict
+7. If a local GGUF model is available, `llama.cpp` helps synthesize the final answer in one visible Cognos voice
+8. Optional `adapter-train` builds an SFT dataset from the corpus and fine-tunes a local model with MLX LoRA
 
 ## Repository Structure
 
@@ -86,7 +93,9 @@ Repo-tracked code lives in `Cognos/`, while data and models live in a sibling st
 │  │  └─ test.jsonl
 │  ├─ corpus.sqlite
 │  ├─ corpus_dense.bin
+│  ├─ dataset_coverage.json
 │  ├─ corpus_coverage.json
+│  ├─ corpus_truth_report.json
 │  ├─ mission_traces.jsonl
 │  └─ ocr_cache/
 ├─ models/
@@ -212,8 +221,25 @@ This refreshes:
 
 - `corpus.sqlite`
 - `corpus_dense.bin`
+- `dataset_coverage.json`
+- `corpus_coverage.json`
+- `corpus_truth_report.json`
 - `cognos_v1.bin`
 - `system1_weights.bin`
+
+### 3a. Audit dataset-vs-corpus truth directly
+
+```bash
+./build/cognos corpus-audit
+```
+
+This checks whether searchable corpus coverage actually matches the dataset and reports:
+
+- missing sources
+- placeholder-only sources
+- duplicate-only sources
+- zero-searchable corpus entries
+- normalized source-id mismatches
 
 ### 4. Evaluate the current setup
 
@@ -237,6 +263,7 @@ Useful commands inside the terminal:
 
 - `help`
 - `native-memory-train`
+- `corpus-audit`
 - `adapter-train`
 - `hybrid-eval`
 - `model-status`
@@ -268,6 +295,10 @@ Output:
 - `cognos_v1.bin`
 - `system1_weights.bin`
 - `corpus.sqlite`
+- `dataset_coverage.json`
+- `corpus_coverage.json`
+- `corpus_truth_report.json`
+- `mission_traces.jsonl`
 
 This is not transformer fine-tuning.
 
@@ -293,11 +324,14 @@ Under the hood it:
 
 1. builds `training_data_sft.jsonl`
 2. creates `sft_dataset/{train,valid,test}.jsonl`
-3. converts `Qwen/Qwen2.5-3B-Instruct` into MLX format
-4. trains a LoRA adapter with `mlx_lm lora`
-5. fuses the adapter with `mlx_lm fuse`
-6. quantizes the fused model to GGUF with `llama-quantize`
-7. activates the resulting runtime model
+3. filters corpus inputs through the audit report and adds command/help plus fusion-trace examples
+4. converts `Qwen/Qwen2.5-3B-Instruct` into MLX format
+5. trains a LoRA adapter with `mlx_lm lora`
+6. fuses the adapter with `mlx_lm fuse`
+7. quantizes the fused model to GGUF with `llama-quantize`
+8. activates the resulting runtime model
+
+If the current model family cannot be exported back to GGUF by `mlx_lm`, the script now keeps the trained adapter and fused MLX weights, writes that status into `adapter_manifest.json`, and leaves the active baseline runtime GGUF unchanged.
 
 The direct script is also available:
 
@@ -339,11 +373,18 @@ This creates:
 - `sft_dataset/valid.jsonl`
 - `sft_dataset/test.jsonl`
 
+It now draws from:
+
+- audited corpus documents
+- command/help exemplars
+- abstention and contradiction examples
+- fusion-backed mission traces
+
 ### Train the local adapter directly
 
 ```bash
-python tools/train_local_adapter.py --dry-run
-python tools/train_local_adapter.py
+/Users/oleh/.venvs/cognos/bin/python tools/train_local_adapter.py --dry-run
+/Users/oleh/.venvs/cognos/bin/python tools/train_local_adapter.py
 ```
 
 ## What To Do To Use Cognos
@@ -371,6 +412,7 @@ If you want to specialize the local model more deeply:
 - The native memory/corpus system is still core to how the project works.
 - The baseline local model can be downloaded with one script now.
 - The adapter path is designed for Apple Silicon and uses MLX, not full-parameter pretraining.
+- Smoke tests run against isolated temp storage and no longer mutate your shared `Cognos_Storage`.
 
 For more detail, see:
 

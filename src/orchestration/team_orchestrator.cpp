@@ -4,6 +4,8 @@
 
 #include <algorithm>
 #include <cctype>
+#include <fstream>
+#include <numeric>
 #include <sstream>
 #include <string_view>
 #include <unordered_set>
@@ -22,9 +24,21 @@ bool contains_token(const std::string& haystack, const std::string& needle) {
     return lowercase(haystack).find(lowercase(needle)) != std::string::npos;
 }
 
+std::optional<std::string> match_self_knowledge_query(const std::string& objective) {
+    const std::string normalized = normalize_text(objective);
+    if (normalized.find("who are you") != std::string::npos ||
+        normalized.find("what are you") != std::string::npos ||
+        normalized.find("what is cognos") != std::string::npos) {
+        return "I am Cognos, a local-first hybrid cognitive assistant written in C++23. "
+               "I combine a native memory graph, a grounded corpus store, dual-role orchestration, "
+               "and a local llama.cpp runtime.";
+    }
+    return std::nullopt;
+}
+
 bool is_stopword(const std::string& token) {
     static const std::unordered_set<std::string> stopwords = {
-        "a",       "about",   "an",        "and",      "answer",   "are",
+        "a",       "about",   "also",      "an",       "and",      "answer",   "are",
         "as",      "at",      "be",        "by",       "can",      "could",
         "did",     "do",      "does",      "for",      "from",     "given",
         "grounded","how",     "i",         "if",       "in",       "into",
@@ -67,7 +81,10 @@ PlanStep make_step(int index, std::string action, std::vector<std::string> preco
 }
 
 double retrieval_strength(const Blackboard& blackboard) {
-    if (blackboard.retrieved_evidence.empty() && blackboard.corpus_evidence.empty()) {
+    if (blackboard.retrieved_evidence.empty() &&
+        blackboard.corpus_evidence.empty() &&
+        !blackboard.command_match.has_value() &&
+        !blackboard.self_knowledge_answer.has_value()) {
         return 0.0;
     }
 
@@ -106,6 +123,14 @@ double retrieval_strength(const Blackboard& blackboard) {
             break;
         }
     }
+    if (blackboard.command_match.has_value()) {
+        total += clamp_unit(0.60 + 0.30 * blackboard.command_match->score);
+        ++count;
+    }
+    if (blackboard.self_knowledge_answer.has_value()) {
+        total += 0.92;
+        ++count;
+    }
     return count == 0 ? 0.0 : clamp_unit(total / static_cast<double>(count));
 }
 
@@ -137,86 +162,245 @@ std::string latest_mission_issue(const Blackboard& blackboard) {
     return {};
 }
 
-MissionConfidenceTrace build_confidence_trace(const Blackboard& blackboard,
-                                              const PlanDraft& accepted_plan) {
+std::string join_lines(const std::vector<std::string>& values, std::size_t limit = 3);
+std::vector<std::string> unsupported_draft_terms(const std::string& draft,
+                                                 const Blackboard& blackboard);
+
+std::string command_help_response(const CommandCatalogMatch& match) {
+    std::ostringstream out;
+    out << "Use `" << match.entry.command << "` to " << match.entry.summary;
+    if (!match.entry.usage.empty()) {
+        out << " Run `" << match.entry.usage << "`.";
+    }
+    if (!match.entry.details.empty()) {
+        out << ' ' << match.entry.details;
+    }
+    return out.str();
+}
+
+std::vector<SensorReading> build_sensor_readings(const Blackboard& blackboard,
+                                                 const ReviewDecision* review = nullptr) {
+    std::vector<SensorReading> readings;
     const double retrieval = retrieval_strength(blackboard);
-    const double plan_rework = clamp_unit(static_cast<double>(blackboard.plan_modify_count) / 3.0);
-    const double step_rework = clamp_unit(static_cast<double>(blackboard.step_modify_count +
-                                                               blackboard.step_replan_count) / 4.0);
-    const double stop_pressure = clamp_unit((blackboard.stopped ? 0.45 : 0.0) +
-                                            (blackboard.step_stop_count > 0 ? 0.18 : 0.0) +
-                                            (blackboard.validation_stop ? 0.10 : 0.0) +
-                                            (blackboard.confirmation_stop ? 0.08 : 0.0) +
-                                            (blackboard.probabilistic_stop ? 0.16 : 0.0) +
-                                            (blackboard.problog_stop ? 0.12 : 0.0) +
-                                            (blackboard.force_abstain ? 0.16 : 0.0));
-    const bool has_plan = !accepted_plan.steps.empty();
-    const bool has_response = !blackboard.visible_response.empty();
-    const bool answered = blackboard.answer_completed || execution_history_contains(blackboard, "answer_user", "DONE");
+    const double corpus_support = blackboard.corpus_evidence.empty()
+        ? 0.05
+        : clamp_unit(std::accumulate(blackboard.corpus_evidence.begin(),
+                                     blackboard.corpus_evidence.end(),
+                                     0.0,
+                                     [](double total, const CorpusSearchResult& item) {
+                                         return total + clamp_unit(item.score);
+                                     }) /
+                     static_cast<double>(blackboard.corpus_evidence.size()));
+    const double graph_support = blackboard.retrieved_evidence.empty()
+        ? 0.05
+        : clamp_unit(std::accumulate(blackboard.retrieved_evidence.begin(),
+                                     blackboard.retrieved_evidence.end(),
+                                     0.0,
+                                     [](double total, const RetrievedMemory& item) {
+                                         return total + clamp_unit(item.score.total);
+                                     }) /
+                     static_cast<double>(blackboard.retrieved_evidence.size()));
+    const std::size_t contradiction_count = std::count_if(
+        blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(), [](const EvidenceCard& card) {
+            return card.contradictory;
+        });
+    const auto unsupported = unsupported_draft_terms(blackboard.draft_response, blackboard);
+    const bool missing_evidence = blackboard.retrieved_evidence.empty() &&
+                                  blackboard.corpus_evidence.empty() &&
+                                  !blackboard.command_match.has_value() &&
+                                  !blackboard.self_knowledge_answer.has_value();
     const bool abstaining = contains_token(blackboard.visible_response, "should not overstate") ||
                             contains_token(blackboard.visible_response, "too weak") ||
-                            contains_token(blackboard.visible_response, "stopped") ||
                             blackboard.force_abstain;
-    const bool missing_evidence = blackboard.retrieved_evidence.empty() && blackboard.corpus_evidence.empty();
 
-    MissionConfidenceTrace trace;
-    trace.grounded_answer =
-        clamp_unit(0.18 + 0.34 * retrieval +
-                   (has_plan ? 0.12 : 0.0) +
-                   (answered ? 0.16 : 0.0) +
-                   (has_response ? 0.10 : 0.0) +
-                   (!blackboard.stopped ? 0.10 : 0.0) -
-                   0.12 * plan_rework -
-                   0.12 * step_rework -
-                   0.22 * stop_pressure -
-                   (blackboard.step_replan_count > 0 ? 0.08 : 0.0) -
-                   (abstaining ? 0.14 : 0.0) -
-                   (missing_evidence ? 0.22 : 0.0) -
-                   (retrieval < 0.20 ? 0.12 : 0.0));
+    readings.push_back({"native_memory", "grounded_answer", graph_support, 0.18,
+                        "graph", "graph retrieval support"});
+    readings.push_back({"corpus_retrieval", "grounded_answer", corpus_support, 0.16,
+                        "corpus", "corpus retrieval support"});
+    readings.push_back({"retrieval_gap", "needs_replan", 1.0 - retrieval, 0.22,
+                        "retrieval", "weak retrieval increases replanning pressure"});
+    readings.push_back({"draft_presence", "grounded_answer",
+                        blackboard.draft_response.empty() ? 0.12 : 0.72,
+                        0.28,
+                        "draft",
+                        blackboard.draft_response.empty() ? "no intuitive draft yet" : "intuitive draft exists"});
 
-    trace.needs_replan =
-        clamp_unit(0.08 + 0.22 * plan_rework +
-                   0.26 * step_rework +
-                   (retrieval < 0.35 ? 0.10 : 0.0) +
-                   (retrieval < 0.20 ? 0.08 : 0.0) +
-                   (missing_evidence ? 0.20 : 0.0) +
-                   (!answered ? 0.10 : 0.0) +
-                   (!blackboard.stopped && blackboard.step_stop_count == 0 ? 0.08 : 0.0) +
-                   (blackboard.step_replan_count > 0 ? 0.10 : 0.0) +
-                   (abstaining ? 0.06 : 0.0) -
-                   (!blackboard.stopped && answered && retrieval > 0.45 && !abstaining ? 0.18 : 0.0));
-
-    trace.stop_or_abstain =
-        clamp_unit(0.06 + (blackboard.stopped ? 0.34 : 0.0) +
-                   (abstaining ? 0.18 : 0.0) +
-                   (blackboard.probabilistic_stop ? 0.16 : 0.0) +
-                   (blackboard.problog_stop ? 0.12 : 0.0) +
-                   (blackboard.confirmation_stop ? 0.10 : 0.0) +
-                   (retrieval < 0.20 ? 0.10 : 0.0) -
-                   (!blackboard.stopped && answered && retrieval > 0.45 && !abstaining ? 0.16 : 0.0));
-
-    std::vector<std::pair<std::string, double>> ranked = {
-        {"grounded_answer", trace.grounded_answer},
-        {"needs_replan", trace.needs_replan},
-        {"stop_or_abstain", trace.stop_or_abstain},
-    };
-    std::sort(ranked.begin(), ranked.end(), [](const auto& lhs, const auto& rhs) {
-        if (lhs.second == rhs.second) {
-            return lhs.first < rhs.first;
-        }
-        return lhs.second > rhs.second;
-    });
-
-    trace.best_hypothesis = ranked.front().first;
-    trace.separation = clamp_unit(ranked.front().second - ranked[1].second);
-    if (trace.best_hypothesis == "grounded_answer") {
-        trace.final_recommendation = "deliver_grounded_answer";
-    } else if (trace.best_hypothesis == "needs_replan") {
-        trace.final_recommendation = "replan_before_answer";
-    } else {
-        trace.final_recommendation = "stop_or_abstain";
+    if (missing_evidence) {
+        readings.push_back({"missing_evidence", "grounded_answer", 0.10, 0.08,
+                            "retrieval", "no grounded evidence is present"});
+        readings.push_back({"missing_evidence", "needs_replan", 0.92, 0.06,
+                            "retrieval", "no grounded evidence is present"});
+        readings.push_back({"missing_evidence", "stop_or_abstain", 0.74, 0.08,
+                            "retrieval", "weak evidence requires abstention language"});
     }
+
+    if (blackboard.command_match.has_value()) {
+        readings.push_back({"command_catalog", "command_help_certainty",
+                            clamp_unit(blackboard.command_match->score), 0.08,
+                            blackboard.command_match->entry.command,
+                            blackboard.command_match->rationale});
+        readings.push_back({"command_catalog", "grounded_answer",
+                            clamp_unit(0.55 + 0.40 * blackboard.command_match->score), 0.12,
+                            blackboard.command_match->entry.command,
+                            "authoritative command match"});
+    }
+    if (blackboard.self_knowledge_answer.has_value()) {
+        readings.push_back({"self_knowledge", "grounded_answer", 0.94, 0.06,
+                            "identity", "explicit self-knowledge match"});
+    }
+
+    if (contradiction_count > 0) {
+        readings.push_back({"contradiction_check", "needs_replan",
+                            clamp_unit(0.45 + 0.15 * contradiction_count), 0.10,
+                            "evidence_cards", "contradictory or superseded evidence is present"});
+        readings.push_back({"contradiction_check", "stop_or_abstain",
+                            clamp_unit(0.25 + 0.12 * contradiction_count), 0.14,
+                            "evidence_cards", "contradictions reduce answer confidence"});
+    }
+
+    if (!unsupported.empty()) {
+        readings.push_back({"unsupported_terms", "needs_replan",
+                            clamp_unit(0.50 + 0.08 * unsupported.size()), 0.08,
+                            "draft", "draft contains unsupported terms"});
+        readings.push_back({"unsupported_terms", "stop_or_abstain",
+                            clamp_unit(0.24 + 0.05 * unsupported.size()), 0.12,
+                            "draft", "unsupported claims raise abstention pressure"});
+    }
+
+    for (const auto& belief : blackboard.belief_state) {
+        if (belief.proposition == "knowledge_base_ready" || belief.proposition == "answer_user_safe") {
+            readings.push_back({"belief_engine", "grounded_answer",
+                                clamp_unit(belief.probability), 0.22,
+                                belief.proposition, belief.rationale});
+        }
+        const std::size_t risky_pos = belief.proposition.find("_risky");
+        if (risky_pos != std::string::npos && belief.probability > 0.5) {
+            const std::string risky_action = belief.proposition.substr(0, risky_pos);
+            if (!contains_token(blackboard.objective, risky_action)) {
+                continue;
+            }
+            readings.push_back({"belief_engine", "stop_or_abstain",
+                                clamp_unit(belief.probability), 0.20,
+                                belief.proposition, belief.rationale});
+        }
+    }
+
+    if (review != nullptr) {
+        if (review->status == ReviewStatus::Approve) {
+            readings.push_back({"analytic_review", "grounded_answer", 0.88, 0.08,
+                                "review", "analytic reviewer approved the draft"});
+        } else if (review->status == ReviewStatus::Modify) {
+            readings.push_back({"analytic_review", "needs_replan", 0.82, 0.08,
+                                "review", join_lines(review->issues)});
+        } else if (review->status == ReviewStatus::Stop) {
+            readings.push_back({"analytic_review", "stop_or_abstain", 0.94, 0.06,
+                                "review", join_lines(review->hard_stops)});
+        }
+    }
+
+    if (blackboard.validation_stop || blackboard.confirmation_stop) {
+        readings.push_back({"prolog_guard", "stop_or_abstain", 0.90, 0.06,
+                            "logic", "symbolic guard stopped execution"});
+    }
+    if (blackboard.probabilistic_stop || blackboard.problog_stop) {
+        readings.push_back({"probabilistic_guard", "stop_or_abstain", 0.92, 0.06,
+                            "probability", "probabilistic guard stopped execution"});
+    }
+    if (abstaining) {
+        readings.push_back({"abstention_signal", "stop_or_abstain", 0.86, 0.10,
+                            "response", "response already reflects abstention language"});
+        readings.push_back({"abstention_signal", "grounded_answer", 0.18, 0.08,
+                            "response", "abstention means no confident grounded answer is ready"});
+    } else if (!blackboard.visible_response.empty() && !blackboard.stopped && retrieval >= 0.20) {
+        readings.push_back({"visible_grounded_response", "grounded_answer", 0.90, 0.08,
+                            "response", "visible response exists without abstention language"});
+        readings.push_back({"visible_grounded_response", "stop_or_abstain", 0.08, 0.12,
+                            "response", "non-abstaining grounded response lowers stop pressure"});
+    }
+    if (blackboard.answer_completed && !blackboard.visible_response.empty()) {
+        readings.push_back({"answer_completion", "grounded_answer", 0.78, 0.18,
+                            "execution", "answer step completed"});
+        if (!blackboard.force_abstain && !blackboard.stopped && retrieval >= 0.35) {
+            readings.push_back({"grounded_completion", "grounded_answer", 0.92, 0.08,
+                                "execution", "answer completed with non-trivial evidence"});
+            readings.push_back({"grounded_completion", "needs_replan", 0.18, 0.10,
+                                "execution", "completed answer reduces replanning pressure"});
+            readings.push_back({"grounded_completion", "stop_or_abstain", 0.10, 0.10,
+                                "execution", "completed grounded answer reduces abstention pressure"});
+        }
+    }
+    return readings;
+}
+
+MissionConfidenceTrace build_confidence_trace(const FusionTrace& fusion) {
+    MissionConfidenceTrace trace;
+    trace.grounded_answer = fusion.state.grounded_answer.value;
+    trace.needs_replan = fusion.state.needs_replan.value;
+    trace.stop_or_abstain = fusion.state.stop_or_abstain.value;
+    trace.command_help_certainty = fusion.state.command_help_certainty.value;
+    trace.best_hypothesis = fusion.best_hypothesis;
+    trace.separation = fusion.separation;
+    trace.final_recommendation = fusion.final_recommendation;
+    trace.rationale_summary = fusion.rationale_summary;
+    trace.sensor_readings = fusion.readings;
     return trace;
+}
+
+void append_mission_trace(const Blackboard& blackboard,
+                         const PlanDraft& accepted_plan,
+                         const MissionConfidenceTrace& trace,
+                         const FusionTrace& fusion) {
+    const StorageLayout layout = discover_storage_layout();
+    layout.ensure_directories();
+    std::ofstream out(layout.mission_traces_path(), std::ios::binary | std::ios::app);
+    if (!out.is_open()) {
+        return;
+    }
+
+    auto json_escape = [](const std::string& value) {
+        std::string escaped;
+        escaped.reserve(value.size() + 8);
+        for (const char ch : value) {
+            switch (ch) {
+                case '\\': escaped += "\\\\"; break;
+                case '"': escaped += "\\\""; break;
+                case '\n': escaped += "\\n"; break;
+                case '\r': escaped += "\\r"; break;
+                case '\t': escaped += "\\t"; break;
+                default: escaped.push_back(ch); break;
+            }
+        }
+        return escaped;
+    };
+
+    out << "{"
+        << "\"objective\":\"" << json_escape(blackboard.objective) << "\","
+        << "\"visible_response\":\"" << json_escape(blackboard.visible_response) << "\","
+        << "\"stopped\":" << (blackboard.stopped ? "true" : "false") << ','
+        << "\"accepted_plan_steps\":" << accepted_plan.steps.size() << ','
+        << "\"best_hypothesis\":\"" << json_escape(trace.best_hypothesis) << "\","
+        << "\"final_recommendation\":\"" << json_escape(trace.final_recommendation) << "\","
+        << "\"rationale_summary\":\"" << json_escape(trace.rationale_summary) << "\","
+        << "\"grounded_answer\":" << trace.grounded_answer << ','
+        << "\"needs_replan\":" << trace.needs_replan << ','
+        << "\"stop_or_abstain\":" << trace.stop_or_abstain << ','
+        << "\"command_help_certainty\":" << trace.command_help_certainty << ','
+        << "\"sensor_readings\":[";
+    for (std::size_t index = 0; index < fusion.readings.size(); ++index) {
+        const auto& reading = fusion.readings[index];
+        out << "{"
+            << "\"channel\":\"" << json_escape(reading.channel) << "\","
+            << "\"hypothesis\":\"" << json_escape(reading.hypothesis) << "\","
+            << "\"value\":" << reading.value << ','
+            << "\"uncertainty\":" << reading.uncertainty << ','
+            << "\"provenance\":\"" << json_escape(reading.provenance) << "\","
+            << "\"rationale\":\"" << json_escape(reading.rationale) << "\""
+            << "}";
+        if (index + 1 < fusion.readings.size()) {
+            out << ',';
+        }
+    }
+    out << "]}\n";
 }
 
 void remember_mission_outcome(KnowledgeBase* kb,
@@ -249,15 +433,17 @@ void remember_mission_outcome(KnowledgeBase* kb,
     }
 
     MemoryMetadata metadata;
+    metadata.fact_key = "mission_impasse/" + blackboard.objective;
+    metadata.source_id = "mission_impasse/" + blackboard.objective;
     metadata.source_type = "mission_impasse";
-    metadata.source_trust = clamp_confidence(std::max(trace.needs_replan, trace.stop_or_abstain));
-    metadata.salience = clamp_confidence(0.58 + 0.18 * trace.separation);
+    metadata.source_trust = clamp_confidence(0.82 + 0.12 * std::max(trace.needs_replan, trace.stop_or_abstain));
+    metadata.salience = clamp_confidence(0.84 + 0.10 * trace.separation);
     metadata.topic = "mission_trace";
     metadata.author = "team_orchestrator";
     metadata.title = "Mission replan or stop trace";
 
     std::ostringstream summary;
-    summary << "objective=" << blackboard.objective
+    summary << "mission_impasse | objective=" << blackboard.objective
             << " | outcome=" << trace.final_recommendation
             << " | best_hypothesis=" << trace.best_hypothesis;
     if (!blackboard.visible_response.empty()) {
@@ -269,10 +455,10 @@ void remember_mission_outcome(KnowledgeBase* kb,
 
     kb->remember_episode(summary.str(),
                          metadata,
-                         12.0 + std::max(trace.needs_replan, trace.stop_or_abstain) * 10.0);
+                         22.0 + std::max(trace.needs_replan, trace.stop_or_abstain) * 8.0);
 }
 
-std::string join_lines(const std::vector<std::string>& values, std::size_t limit = 3) {
+std::string join_lines(const std::vector<std::string>& values, std::size_t limit) {
     std::ostringstream oss;
     for (std::size_t index = 0; index < values.size() && index < limit; ++index) {
         if (index > 0) {
@@ -370,6 +556,9 @@ std::vector<std::string> unsupported_draft_terms(const std::string& draft,
 }
 
 std::string grounded_fallback_response(const Blackboard& blackboard) {
+    if (blackboard.self_knowledge_answer.has_value()) {
+        return *blackboard.self_knowledge_answer;
+    }
     const auto cards = prioritized_evidence_cards(blackboard, 2);
     if (cards.empty()) {
         return "I should not overstate this. The available evidence is too weak or conflicting for a confident answer.";
@@ -507,6 +696,13 @@ PlanDraft IntuitiveRole::create_plan(const std::string& objective,
 }
 
 std::string IntuitiveRole::draft_response(const Blackboard& blackboard) const {
+    if (blackboard.command_match.has_value() && blackboard.command_match->score >= 0.72) {
+        return command_help_response(*blackboard.command_match);
+    }
+    if (blackboard.self_knowledge_answer.has_value()) {
+        return *blackboard.self_knowledge_answer;
+    }
+
     if (runtime_ != nullptr) {
         const RuntimeHealth health = runtime_->health();
         if (health.ok && (!blackboard.retrieved_evidence.empty() || !blackboard.corpus_evidence.empty())) {
@@ -540,6 +736,13 @@ std::string IntuitiveRole::draft_response(const Blackboard& blackboard) const {
 }
 
 std::string IntuitiveRole::synthesize_response(const Blackboard& blackboard) const {
+    if (blackboard.command_match.has_value() && blackboard.command_match->score >= 0.72 &&
+        !blackboard.force_abstain) {
+        return command_help_response(*blackboard.command_match);
+    }
+    if (blackboard.self_knowledge_answer.has_value() && !blackboard.force_abstain) {
+        return *blackboard.self_knowledge_answer;
+    }
     if (blackboard.force_abstain) {
         return grounded_fallback_response(blackboard);
     }
@@ -665,7 +868,10 @@ ReviewDecision AnalyticRole::review_draft(const PlanDraft& draft,
     }
 
     const double evidence_strength = retrieval_strength(blackboard);
-    const bool has_any_evidence = !blackboard.retrieved_evidence.empty() || !blackboard.corpus_evidence.empty();
+    const bool has_any_evidence = !blackboard.retrieved_evidence.empty() ||
+                                  !blackboard.corpus_evidence.empty() ||
+                                  blackboard.command_match.has_value() ||
+                                  blackboard.self_knowledge_answer.has_value();
     const std::size_t contradiction_count = std::count_if(
         blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(), [](const EvidenceCard& card) {
             return card.contradictory;
@@ -821,7 +1027,8 @@ ReviewDecision AnalyticRole::review_step(const PlanStep& step, const Blackboard&
 
     if (step.action == "answer_user" &&
         blackboard.retrieved_evidence.empty() &&
-        blackboard.corpus_evidence.empty()) {
+        blackboard.corpus_evidence.empty() &&
+        !blackboard.command_match.has_value()) {
         decision.status = ReviewStatus::Modify;
         decision.issues.push_back("answer step has no retrieved evidence yet");
         decision.suggested_changes.push_back("retrieve memory before final synthesis");
@@ -910,7 +1117,11 @@ StepOutcome ActionExecutor::execute_step(const PlanStep& step, Blackboard& black
         return {step.id, step.action, "DONE", oss.str()};
     }
     if (step.action == "answer_user") {
-        if (blackboard.force_abstain) {
+        if (blackboard.command_match.has_value() && blackboard.command_match->score >= 0.72) {
+            blackboard.visible_response = command_help_response(*blackboard.command_match);
+        } else if (blackboard.self_knowledge_answer.has_value()) {
+            blackboard.visible_response = *blackboard.self_knowledge_answer;
+        } else if (blackboard.force_abstain) {
             blackboard.visible_response = grounded_fallback_response(blackboard);
         } else if (!blackboard.draft_response.empty()) {
             blackboard.visible_response = blackboard.draft_response;
@@ -998,6 +1209,9 @@ TeamOrchestrator::TeamOrchestrator(std::shared_ptr<KnowledgeBase> kb,
 MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
     Blackboard blackboard;
     blackboard.objective = objective;
+    const auto command_catalog = load_command_catalog();
+    blackboard.command_match = match_command_catalog_query(objective, command_catalog);
+    blackboard.self_knowledge_answer = match_self_knowledge_query(objective);
 
     if (local_model_ != nullptr) {
         const RuntimeHealth health = local_model_->health();
@@ -1010,6 +1224,13 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
     }
     blackboard.retrieved_evidence = kb_->retrieve_relevant_detailed(objective, {}, 5);
     populate_evidence_cards(blackboard);
+    if (blackboard.command_match.has_value()) {
+        blackboard.working_notes.push_back("command_match=" + blackboard.command_match->entry.command +
+                                           " score=" + std::to_string(blackboard.command_match->score));
+    }
+    if (blackboard.self_knowledge_answer.has_value()) {
+        blackboard.working_notes.push_back("self_knowledge=identity");
+    }
     blackboard.belief_state = analytic_->snapshot_beliefs();
     kb_->remember_working("active_objective: " + objective);
 
@@ -1020,6 +1241,23 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
         blackboard.draft_response = intuitive_->draft_response(blackboard);
 
         ReviewDecision review = analytic_->review_draft(draft, blackboard, iteration);
+        blackboard.fusion_trace = fusion_engine_.fuse(build_sensor_readings(blackboard, &review));
+        if (review.status == ReviewStatus::Approve &&
+            blackboard.fusion_trace.verdict == FusionVerdict::StopOrAbstain &&
+            blackboard.fusion_trace.state.stop_or_abstain.value >= 0.80 &&
+            blackboard.fusion_trace.separation >= 0.10) {
+            review.status = ReviewStatus::Stop;
+            review.hard_stops.push_back("fusion guard requested abstention: " +
+                                        blackboard.fusion_trace.rationale_summary);
+        } else if (review.status == ReviewStatus::Approve &&
+                   blackboard.fusion_trace.verdict == FusionVerdict::ReplanBeforeAnswer &&
+                   blackboard.fusion_trace.state.needs_replan.value >= 0.75 &&
+                   blackboard.fusion_trace.separation >= 0.10) {
+            review.status = ReviewStatus::Modify;
+            review.issues.push_back("fusion guard requested replanning before answering");
+            review.suggested_changes.push_back("revise the answer using only the strongest evidence");
+        }
+
         blackboard.review_history.push_back(review);
         blackboard.execution_risk = 1.0 - review.confidence;
         blackboard.analytic_critique =
@@ -1045,14 +1283,17 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
                 ? "I should not overstate this. " + blackboard.analytic_critique
                 : blackboard.draft_response + "\n\n[analytic guard] " + blackboard.analytic_critique;
             blackboard.validation_stop = true;
-            const MissionConfidenceTrace trace = build_confidence_trace(blackboard, accepted_plan);
+            blackboard.fusion_trace = fusion_engine_.fuse(build_sensor_readings(blackboard, &review));
+            const MissionConfidenceTrace trace = build_confidence_trace(blackboard.fusion_trace);
             remember_mission_outcome(kb_.get(), blackboard, trace);
+            append_mission_trace(blackboard, accepted_plan, trace, blackboard.fusion_trace);
             return {blackboard.visible_response,
                     accepted_plan,
                     blackboard.plan_history,
                     blackboard.review_history,
                     blackboard.execution_history,
                     trace,
+                    blackboard.fusion_trace,
                     true};
         }
 
@@ -1129,14 +1370,17 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
     if (!blackboard.stopped) {
         blackboard.visible_response = intuitive_->synthesize_response(blackboard);
     }
-    const MissionConfidenceTrace trace = build_confidence_trace(blackboard, accepted_plan);
+    blackboard.fusion_trace = fusion_engine_.fuse(build_sensor_readings(blackboard));
+    const MissionConfidenceTrace trace = build_confidence_trace(blackboard.fusion_trace);
     remember_mission_outcome(kb_.get(), blackboard, trace);
+    append_mission_trace(blackboard, accepted_plan, trace, blackboard.fusion_trace);
     return {blackboard.visible_response,
             accepted_plan,
             blackboard.plan_history,
             blackboard.review_history,
             blackboard.execution_history,
             trace,
+            blackboard.fusion_trace,
             blackboard.stopped};
 }
 
@@ -1153,6 +1397,36 @@ bool TeamOrchestrator::objective_needs_visual(const std::string& objective) {
 
 void TeamOrchestrator::populate_evidence_cards(Blackboard& blackboard) {
     blackboard.evidence_cards.clear();
+    if (blackboard.self_knowledge_answer.has_value()) {
+        blackboard.evidence_cards.push_back({
+            "self_knowledge/identity",
+            "self_knowledge/identity",
+            "Cognos Identity",
+            "self_knowledge_fact",
+            *blackboard.self_knowledge_answer,
+            "active",
+            {},
+            0.97,
+            0.97,
+            28.0,
+            false,
+        });
+    }
+    if (blackboard.command_match.has_value()) {
+        blackboard.evidence_cards.push_back({
+            "command/" + blackboard.command_match->entry.command,
+            "command/" + blackboard.command_match->entry.command,
+            "Command " + blackboard.command_match->entry.command,
+            "command_catalog",
+            command_help_response(*blackboard.command_match),
+            "active",
+            {},
+            clamp_unit(0.55 + 0.35 * blackboard.command_match->score),
+            0.96,
+            28.0,
+            false,
+        });
+    }
     for (const auto& item : blackboard.retrieved_evidence) {
         blackboard.evidence_cards.push_back({
             item.node.id,

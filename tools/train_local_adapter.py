@@ -51,6 +51,19 @@ def run_step(label: str, command: List[str], dry_run: bool) -> None:
         raise SystemExit(f"{label} failed with exit code {result.returncode}")
 
 
+def run_step_capture(label: str, command: List[str], dry_run: bool) -> Optional[subprocess.CompletedProcess[str]]:
+    print(f"[adapter-train] {label}")
+    print("  " + " ".join(command))
+    if dry_run:
+        return None
+    result = subprocess.run(command, check=False, text=True, capture_output=True)
+    if result.stdout:
+        print(result.stdout, end="")
+    if result.stderr:
+        print(result.stderr, end="", file=sys.stderr)
+    return result
+
+
 def find_matching_gguf(directory: Path, runtime_name: str, runtime_quant: str) -> Optional[Path]:
     quant_lower = runtime_quant.lower()
     for candidate in sorted(directory.glob("*.gguf")):
@@ -242,7 +255,9 @@ def main() -> int:
         args.dry_run,
     )
 
-    run_step(
+    runtime_export_status = "ready"
+    gguf_ready = args.dry_run
+    fuse_result = run_step_capture(
         "fuse adapter and export GGUF",
         [
             str(python_bin),
@@ -261,19 +276,49 @@ def main() -> int:
         ],
         args.dry_run,
     )
+    if args.dry_run:
+        gguf_ready = True
+    elif fuse_result is not None and fuse_result.returncode == 0:
+        gguf_ready = True
+    else:
+        combined_output = ((fuse_result.stdout if fuse_result is not None else "") or "") + "\n" + \
+                          ((fuse_result.stderr if fuse_result is not None else "") or "")
+        if "not supported for gguf conversion" in combined_output.lower():
+            runtime_export_status = "mlx_fused_only"
+            run_step(
+                "fuse adapter without GGUF export",
+                [
+                    str(python_bin),
+                    "-m",
+                    "mlx_lm",
+                    "fuse",
+                    "--model",
+                    str(base_model_dir),
+                    "--adapter-path",
+                    str(output_dir),
+                    "--save-path",
+                    str(fused_dir),
+                ],
+                args.dry_run,
+            )
+            print("[adapter-train] GGUF export is not yet supported for this model family via mlx_lm; "
+                  "keeping the trained adapter and fused MLX weights, and leaving the active runtime model unchanged.")
+        else:
+            raise SystemExit("fuse adapter and export GGUF failed")
 
-    run_step(
-        "quantize fused GGUF for runtime",
-        [
-            str(quantize or "llama-quantize"),
-            str(fused_f16),
-            str(runtime_output),
-            args.runtime_quant.upper(),
-        ],
-        args.dry_run,
-    )
+    if gguf_ready:
+        run_step(
+            "quantize fused GGUF for runtime",
+            [
+                str(quantize or "llama-quantize"),
+                str(fused_f16),
+                str(runtime_output),
+                args.runtime_quant.upper(),
+            ],
+            args.dry_run,
+        )
 
-    if not args.dry_run:
+    if not args.dry_run and gguf_ready:
         runtime_pointer.write_text(runtime_output.name + "\n", encoding="utf-8")
         manifest = {
             "base_model_id": args.base_model_id,
@@ -286,6 +331,28 @@ def main() -> int:
             "sft_split_dir": str(split_dir),
             "training_backend": "mlx-lm",
             "adapter_format": "mlx-lora",
+            "runtime_export_status": runtime_export_status,
+            "fused_model_dir": str(fused_dir),
+        }
+        (output_dir / "adapter_manifest.json").write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+    elif not args.dry_run:
+        manifest = {
+            "base_model_id": args.base_model_id,
+            "runtime_model_id": base_model_name,
+            "runtime_quantization": args.runtime_quant.upper(),
+            "baseline_runtime_model": str(runtime_baseline) if runtime_baseline else "",
+            "fused_runtime_model": "",
+            "base_model_dir": str(base_model_dir),
+            "sft_dataset": str(sft_output),
+            "sft_split_dir": str(split_dir),
+            "training_backend": "mlx-lm",
+            "adapter_format": "mlx-lora",
+            "runtime_export_status": runtime_export_status,
+            "fused_model_dir": str(fused_dir),
+            "runtime_activation_skipped": True,
         }
         (output_dir / "adapter_manifest.json").write_text(
             json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",

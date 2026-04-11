@@ -1,5 +1,6 @@
 #include "training/corpus_ingestor.h"
 
+#include "common/source_identity.h"
 #include "common/text_utils.h"
 
 #include <algorithm>
@@ -287,16 +288,7 @@ bool CorpusIngestor::extract_json_string_field(const std::string& line,
 std::string CorpusIngestor::normalize_source_id(std::string source_id,
                                                 const std::string& source_path,
                                                 const std::string& title) {
-    if (!source_id.empty()) {
-        return sanitize_atom(source_id);
-    }
-    if (!source_path.empty()) {
-        return sanitize_atom(source_path);
-    }
-    if (!title.empty()) {
-        return sanitize_atom(title);
-    }
-    return "dataset";
+    return cognos::normalize_source_id(source_id, source_path, title);
 }
 
 std::string CorpusIngestor::fingerprint(const std::string& instruction,

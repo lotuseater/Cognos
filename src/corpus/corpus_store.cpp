@@ -595,9 +595,69 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
     const std::string cleaned_query = sanitize_fts_query(query);
     const std::vector<std::string> query_terms = extract_query_terms(query);
     const std::string fts_query = build_fts_query(query_terms, cleaned_query);
+    const std::string trimmed_query = trim(query);
+    const std::string normalized_identity = sanitize_atom(query);
     std::vector<float> query_embedding = hash_embedding(query + "\n" + cleaned_query);
 
-    if (!fts_query.empty()) {
+    if (!trimmed_query.empty() && normalized_identity != "unnamed_atom") {
+        Statement statement(
+            impl_->db,
+            "SELECT c.id, c.source_id, c.chunk_index, c.page_start, c.page_end, c.instruction, c.content, "
+            "       c.keywords, c.confidence, d.source_path, d.title, d.author, d.topic, d.subtopic, "
+            "       d.language, d.source_type, d.extraction_method, d.ocr_used, d.page_count, d.chunk_count, "
+            "       d.quality_score, d.summary "
+            "FROM chunks c "
+            "JOIN documents d ON d.source_id = c.source_id "
+            "WHERE d.source_id = ? OR lower(d.title) = lower(?) OR lower(d.source_path) = lower(?) "
+            "ORDER BY CASE "
+            "           WHEN d.source_id = ? THEN 0 "
+            "           WHEN lower(d.title) = lower(?) THEN 1 "
+            "           ELSE 2 "
+            "         END, c.chunk_index "
+            "LIMIT ?;");
+        if (statement.valid() &&
+            bind_text(statement.get(), 1, normalized_identity) &&
+            bind_text(statement.get(), 2, trimmed_query) &&
+            bind_text(statement.get(), 3, trimmed_query) &&
+            bind_text(statement.get(), 4, normalized_identity) &&
+            bind_text(statement.get(), 5, trimmed_query) &&
+            bind_int(statement.get(), 6, static_cast<int>(limit))) {
+            while (sqlite3_step(statement.get()) == SQLITE_ROW) {
+                CorpusSearchResult result;
+                result.chunk.id = column_text(statement.get(), 0);
+                result.chunk.source_id = column_text(statement.get(), 1);
+                result.chunk.chunk_index = sqlite3_column_int(statement.get(), 2);
+                result.chunk.page_start = sqlite3_column_int(statement.get(), 3);
+                result.chunk.page_end = sqlite3_column_int(statement.get(), 4);
+                result.chunk.instruction = column_text(statement.get(), 5);
+                result.chunk.content = column_text(statement.get(), 6);
+                result.chunk.keywords = column_text(statement.get(), 7);
+                result.chunk.confidence = sqlite3_column_double(statement.get(), 8);
+                result.document.source_path = column_text(statement.get(), 9);
+                result.document.title = column_text(statement.get(), 10);
+                result.document.author = column_text(statement.get(), 11);
+                result.document.topic = column_text(statement.get(), 12);
+                result.document.subtopic = column_text(statement.get(), 13);
+                result.document.language = column_text(statement.get(), 14);
+                result.document.source_type = column_text(statement.get(), 15);
+                result.document.extraction_method = column_text(statement.get(), 16);
+                result.document.ocr_used = sqlite3_column_int(statement.get(), 17) != 0;
+                result.document.page_count = sqlite3_column_int(statement.get(), 18);
+                result.document.chunk_count = sqlite3_column_int(statement.get(), 19);
+                result.document.quality_score = sqlite3_column_double(statement.get(), 20);
+                result.document.summary = column_text(statement.get(), 21);
+                result.document.source_id = result.chunk.source_id;
+
+                const bool source_id_match = result.document.source_id == normalized_identity;
+                const bool title_match = normalize_text(result.document.title) == normalize_text(trimmed_query);
+                result.score = source_id_match ? 1.0 : (title_match ? 0.98 : 0.96);
+                result.snippet = result.chunk.content.substr(0, 220);
+                results.push_back(std::move(result));
+            }
+        }
+    }
+
+    if (results.empty() && !fts_query.empty()) {
         Statement statement(
             impl_->db,
             "SELECT c.id, c.source_id, c.chunk_index, c.page_start, c.page_end, c.instruction, c.content, "
@@ -670,7 +730,8 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
             "       d.quality_score, d.summary "
             "FROM chunks c "
             "JOIN documents d ON d.source_id = c.source_id "
-            "WHERE c.content LIKE ? OR c.instruction LIKE ? OR d.title LIKE ? OR d.author LIKE ? OR d.topic LIKE ? OR d.summary LIKE ? "
+            "WHERE c.content LIKE ? OR c.instruction LIKE ? OR d.title LIKE ? OR d.author LIKE ? OR "
+            "      d.topic LIKE ? OR d.summary LIKE ? OR d.source_path LIKE ? "
             "LIMIT ?;");
         const std::string fallback_term = !query_terms.empty() ? query_terms.front() : query;
         const std::string like_query = "%" + fallback_term + "%";
@@ -681,7 +742,8 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
             bind_text(statement.get(), 4, like_query) &&
             bind_text(statement.get(), 5, like_query) &&
             bind_text(statement.get(), 6, like_query) &&
-            bind_int(statement.get(), 7, static_cast<int>(limit * 3))) {
+            bind_text(statement.get(), 7, like_query) &&
+            bind_int(statement.get(), 8, static_cast<int>(limit * 3))) {
             while (sqlite3_step(statement.get()) == SQLITE_ROW) {
                 CorpusSearchResult result;
                 result.chunk.id = column_text(statement.get(), 0);
@@ -707,11 +769,14 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
                 result.document.quality_score = sqlite3_column_double(statement.get(), 20);
                 result.document.summary = column_text(statement.get(), 21);
                 result.document.source_id = result.chunk.source_id;
+                const double source_path_rank = token_overlap_score(query_terms, result.document.source_path);
                 result.score = 0.55 * cosine_similarity(
                                    query_embedding,
                                    hash_embedding(result.document.title + "\n" + result.document.author + "\n" +
+                                                  result.document.source_path + "\n" +
                                                   result.document.summary + "\n" + result.chunk.content)) +
-                               0.45 * token_overlap_score(query_terms, result.document.title + " " + result.document.summary);
+                               0.35 * token_overlap_score(query_terms, result.document.title + " " + result.document.summary) +
+                               0.10 * source_path_rank;
                 result.snippet = result.chunk.content.substr(0, 220);
                 results.push_back(std::move(result));
             }

@@ -1,15 +1,18 @@
 #pragma once
 
+#include "common/command_catalog.h"
 #include "core/probability.h"
 #include "corpus/corpus_store.h"
 #include "logic/problog_bridge.h"
 #include "logic/solver_bridge.h"
 #include "orchestration/agent.h"
+#include "orchestration/evidence_fusion.h"
 #include "runtime/local_model_runtime.h"
 #include "training/trainer.h"
 #include "vision/visual_processor.h"
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -92,6 +95,9 @@ struct CognitiveBlackboard {
     std::string analytic_critique;
     std::string visible_response;
     std::string local_model_backend;
+    std::optional<CommandCatalogMatch> command_match;
+    std::optional<std::string> self_knowledge_answer;
+    FusionTrace fusion_trace;
     bool stopped = false;
     bool force_abstain = false;
     int plan_modify_count = 0;
@@ -112,9 +118,12 @@ struct MissionConfidenceTrace {
     double grounded_answer = 0.0;
     double needs_replan = 0.0;
     double stop_or_abstain = 0.0;
+    double command_help_certainty = 0.0;
     std::string best_hypothesis;
     double separation = 0.0;
     std::string final_recommendation;
+    std::string rationale_summary;
+    std::vector<SensorReading> sensor_readings;
 };
 
 struct MissionReport {
@@ -124,6 +133,7 @@ struct MissionReport {
     std::vector<ReviewDecision> review_history;
     std::vector<StepOutcome> execution_history;
     MissionConfidenceTrace confidence_trace;
+    FusionTrace fusion_trace;
     bool stopped = false;
 };
 
@@ -220,6 +230,7 @@ private:
     BeliefEngine belief_engine_;
     ProbLogBridge problog_bridge_;
     PromptPrefixCache prefix_cache_;
+    EvidenceFusionEngine fusion_engine_;
 };
 
 } // namespace cognos

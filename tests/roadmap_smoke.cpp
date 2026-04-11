@@ -1,3 +1,4 @@
+#include "common/command_catalog.h"
 #include "common/storage_paths.h"
 #include "corpus/corpus_store.h"
 #include "core/probability.h"
@@ -7,15 +8,18 @@
 #include "orchestration/team_orchestrator.h"
 #include "runtime/local_model_runtime.h"
 #include "training/adapter_manager.h"
+#include "training/corpus_audit.h"
 #include "vision/visual_processor.h"
 
 #include <chrono>
 #include <atomic>
 #include <cmath>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -38,6 +42,44 @@ fs::path unique_temp_path(const std::string& stem, const std::string& extension)
     return fs::temp_directory_path() /
            (stem + "_" + std::to_string(now) + "_" + std::to_string(++g_temp_counter) + extension);
 }
+
+class ScopedEnvVar final {
+public:
+    ScopedEnvVar(std::string name, std::string value)
+        : name_(std::move(name)) {
+        if (const char* existing = std::getenv(name_.c_str())) {
+            previous_value_ = existing;
+        }
+#if defined(_WIN32)
+        _putenv_s(name_.c_str(), value.c_str());
+#else
+        setenv(name_.c_str(), value.c_str(), 1);
+#endif
+    }
+
+    ~ScopedEnvVar() {
+        if (previous_value_.has_value()) {
+#if defined(_WIN32)
+            _putenv_s(name_.c_str(), previous_value_->c_str());
+#else
+            setenv(name_.c_str(), previous_value_->c_str(), 1);
+#endif
+        } else {
+#if defined(_WIN32)
+            _putenv_s(name_.c_str(), "");
+#else
+            unsetenv(name_.c_str());
+#endif
+        }
+    }
+
+    ScopedEnvVar(const ScopedEnvVar&) = delete;
+    ScopedEnvVar& operator=(const ScopedEnvVar&) = delete;
+
+private:
+    std::string name_;
+    std::optional<std::string> previous_value_;
+};
 
 void test_real_swi_prolog_embedding() {
     auto kb = std::make_shared<KnowledgeBase>();
@@ -63,6 +105,7 @@ void test_plan_iterations() {
 }
 
 void test_storage_layout_extended_paths() {
+    ScopedEnvVar storage_override("COGNOS_STORAGE_ROOT", "");
     const fs::path sandbox = unique_temp_path("cognos_storage_layout", "");
     const fs::path repo_root = sandbox / "repo";
     const fs::path nested = repo_root / "src" / "common";
@@ -71,8 +114,11 @@ void test_storage_layout_extended_paths() {
 
     const StorageLayout layout = discover_storage_layout(nested);
     expect(layout.repo_root == fs::absolute(repo_root), "expected discover_storage_layout to find the repo root");
-    expect(layout.storage_root == repo_root.parent_path() / "Cognos_Storage",
+    expect(fs::weakly_canonical(layout.storage_root) ==
+               fs::weakly_canonical(repo_root.parent_path() / "Cognos_Storage"),
            "expected default storage root next to the repo");
+    expect(layout.dataset_coverage_report_path() == layout.data_dir / "dataset_coverage.json",
+           "expected dataset coverage report path inside the data dir");
     expect(layout.corpus_db_path() == layout.data_dir / "corpus.sqlite",
            "expected corpus DB path inside the data dir");
     expect(layout.sft_dataset_path() == layout.data_dir / "training_data_sft.jsonl",
@@ -85,6 +131,8 @@ void test_storage_layout_extended_paths() {
            "expected dense index path inside the data dir");
     expect(layout.coverage_report_path() == layout.data_dir / "corpus_coverage.json",
            "expected coverage report path inside the data dir");
+    expect(layout.corpus_truth_report_path() == layout.data_dir / "corpus_truth_report.json",
+           "expected corpus truth report path inside the data dir");
     expect(layout.ocr_cache_dir() == layout.data_dir / "ocr_cache",
            "expected OCR cache dir inside the data dir");
     expect(layout.local_models_dir() == layout.models_dir / "gguf",
@@ -473,6 +521,148 @@ void test_corpus_search_handles_question_style_title_queries() {
            "expected the returned chunk to contain the author grounding");
 
     fs::remove(tmp);
+}
+
+void test_corpus_search_handles_exact_short_title_queries() {
+    const fs::path tmp = unique_temp_path("cognos_corpus_short_title", ".sqlite");
+    CorpusStore store;
+    expect(store.open(tmp), "corpus store should open for short-title retrieval");
+
+    CorpusDocument document;
+    document.source_id = "add_3_atpdf";
+    document.source_path = "Add_3/AT.pdf";
+    document.title = "AT";
+    document.author = "Unknown";
+    document.topic = "Add 3";
+    document.language = "unknown";
+    document.source_type = "dataset";
+    document.extraction_method = "pdftotext";
+    document.summary = "AT is a short-titled source that still needs exact identity retrieval.";
+    expect(store.upsert_document(document), "should upsert short-title document");
+
+    CorpusChunk chunk;
+    chunk.id = "add_3_atpdf#1";
+    chunk.source_id = "add_3_atpdf";
+    chunk.chunk_index = 1;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.instruction = "What is AT about?";
+    chunk.content = "AT contains grounded material for exact-title and exact-source-id retrieval.";
+    chunk.keywords = "at, short title, retrieval";
+    chunk.confidence = 0.8;
+    expect(store.upsert_chunk(chunk), "should upsert short-title chunk");
+    expect(store.finalize_document_statistics(), "should finalize short-title document stats");
+
+    const auto title_results = store.search_chunks("AT", 3);
+    expect(!title_results.empty(), "exact short title query should return a chunk");
+    expect(title_results.front().document.source_id == "add_3_atpdf",
+           "exact short title query should prefer the matching document");
+
+    const auto identity_results = store.search_chunks("add_3_atpdf", 3);
+    expect(!identity_results.empty(), "exact source-id query should return a chunk");
+    expect(identity_results.front().document.source_id == "add_3_atpdf",
+           "exact source-id query should prefer the matching document");
+
+    fs::remove(tmp);
+}
+
+void test_command_catalog_match_and_help() {
+    const auto entries = load_command_catalog();
+    expect(!entries.empty(), "expected command catalog entries to load");
+
+    const auto match = match_command_catalog_query(
+        "what command shows runtime gguf and adapter status?",
+        entries);
+    expect(match.has_value(), "expected command catalog to match model-status help prompt");
+    expect(match->entry.command == "model-status", "expected model-status command match");
+
+    const std::string help = render_command_help(entries);
+    expect(help.find("corpus-audit") != std::string::npos,
+           "expected rendered help to include corpus-audit");
+}
+
+void test_corpus_audit_detects_missing_and_placeholder_sources() {
+    const fs::path sqlite_path = unique_temp_path("cognos_audit", ".sqlite");
+    const fs::path dataset_path = unique_temp_path("cognos_audit_dataset", ".jsonl");
+    const fs::path coverage_path = unique_temp_path("cognos_audit_coverage", ".json");
+
+    auto store = std::make_shared<CorpusStore>();
+    expect(store->open(sqlite_path), "expected corpus store to open for audit test");
+
+    CorpusDocument document;
+    document.source_id = "alice_doc";
+    document.source_path = "books/alice.pdf";
+    document.title = "Alice in Wonderland";
+    document.author = "Lewis Carroll";
+    document.topic = "fiction";
+    document.language = "english";
+    document.source_type = "dataset";
+    document.extraction_method = "pdftotext";
+    document.summary = "Alice in Wonderland is a novel by Lewis Carroll.";
+    expect(store->upsert_document(document), "expected corpus audit test document insert");
+
+    CorpusChunk chunk;
+    chunk.id = "alice_doc#1";
+    chunk.source_id = "alice_doc";
+    chunk.chunk_index = 1;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.instruction = "Who wrote Alice in Wonderland?";
+    chunk.content = "Alice in Wonderland is a novel by Lewis Carroll.";
+    chunk.keywords = "alice, wonderland, lewis, carroll";
+    chunk.confidence = 0.9;
+    expect(store->upsert_chunk(chunk), "expected corpus audit test chunk insert");
+    expect(store->finalize_document_statistics(), "expected corpus audit finalization");
+
+    {
+        std::ofstream out(dataset_path);
+        out << R"({"instruction":"Who wrote Alice in Wonderland?","output":"Alice in Wonderland is a novel by Lewis Carroll.","source_id":"alice_doc","source_path":"books/alice.pdf","title":"Alice in Wonderland"})" << '\n';
+        out << R"({"instruction":"What can be grounded from Vurt?","output":"Jeff Noon wrote Vurt.","source_id":"14023087-Jeff-Noon-Vurt.pdf","source_path":"books/vurt.pdf","title":"Vurt"})" << '\n';
+        out << R"({"instruction":"What can be grounded from unreadable source?","output":"Placeholder: no usable text could be extracted from this source.","source_id":"broken_scan.pdf","source_path":"books/broken_scan.pdf","title":"Broken Scan"})" << '\n';
+    }
+    {
+        std::ofstream out(coverage_path);
+        out << "{\n"
+            << "  \"sources\": [\n"
+            << "    {\"source_id\": \"alice_doc\", \"status\": \"ingested\", \"record_count\": 1},\n"
+            << "    {\"source_id\": \"14023087-Jeff-Noon-Vurt.pdf\", \"status\": \"ingested\", \"record_count\": 1},\n"
+            << "    {\"source_id\": \"broken_scan.pdf\", \"status\": \"near_empty\", \"record_count\": 1}\n"
+            << "  ]\n"
+            << "}\n";
+    }
+
+    CorpusAuditor auditor(store);
+    const CorpusAuditReport report = auditor.audit(dataset_path, coverage_path);
+    expect(report.missing_from_corpus == 1, "expected one missing searchable source");
+    expect(report.placeholder_only == 1, "expected one placeholder-only source");
+
+    bool saw_vurt = false;
+    bool saw_placeholder = false;
+    for (const auto& entry : report.entries) {
+        if (entry.title == "Vurt") {
+            saw_vurt = !entry.present_in_corpus;
+        }
+        if (entry.title == "Broken Scan") {
+            saw_placeholder = entry.placeholder_only;
+        }
+    }
+    expect(saw_vurt, "expected Vurt to be reported missing from the corpus");
+    expect(saw_placeholder, "expected placeholder source to be classified correctly");
+
+    fs::remove(sqlite_path);
+    fs::remove(dataset_path);
+    fs::remove(coverage_path);
+}
+
+void test_command_help_mission_uses_catalog_evidence() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report = orchestrator.run_mission(
+        "what command shows runtime gguf and adapter status?");
+    expect(report.visible_response.find("model-status") != std::string::npos,
+           "expected command-help mission to answer from the command catalog");
+    expect(report.confidence_trace.command_help_certainty > 0.6,
+           "expected strong command-help certainty for command mission");
 }
 
 void test_answer_user_respects_force_abstain() {
@@ -923,6 +1113,10 @@ void test_save_load_preserves_last_decayed_at() {
 } // namespace
 
 int main() {
+    const fs::path sandbox_storage = unique_temp_path("cognos_smoke_storage", "");
+    fs::create_directories(sandbox_storage);
+    ScopedEnvVar storage_override("COGNOS_STORAGE_ROOT", sandbox_storage.string());
+
     int passed = 0;
     int failed = 0;
 
@@ -958,6 +1152,10 @@ int main() {
     run_test("trainer_jsonl_parsing", test_trainer_jsonl_parsing);
     run_test("corpus_store_roundtrip", test_corpus_store_roundtrip);
     run_test("corpus_search_handles_question_style_title_queries", test_corpus_search_handles_question_style_title_queries);
+    run_test("corpus_search_handles_exact_short_title_queries", test_corpus_search_handles_exact_short_title_queries);
+    run_test("command_catalog_match_and_help", test_command_catalog_match_and_help);
+    run_test("corpus_audit_detects_missing_and_placeholder_sources", test_corpus_audit_detects_missing_and_placeholder_sources);
+    run_test("command_help_mission_uses_catalog_evidence", test_command_help_mission_uses_catalog_evidence);
     run_test("local_runtime_health_surface", test_local_runtime_health_surface);
     run_test("adapter_manager_and_runtime_metadata", test_adapter_manager_and_runtime_metadata);
     run_test("has_fact_ignores_superseded", test_has_fact_ignores_superseded);
@@ -976,5 +1174,6 @@ int main() {
     run_test("save_load_preserves_last_decayed_at", test_save_load_preserves_last_decayed_at);
 
     std::cout << "\n=== Results: " << passed << " passed, " << failed << " failed ===\n";
+    fs::remove_all(sandbox_storage);
     return failed > 0 ? 1 : 0;
 }

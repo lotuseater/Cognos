@@ -116,6 +116,8 @@ function(cognos_prepare_runtime target)
 endfunction()
 
 add_library(cognos_core
+    src/common/command_catalog.cpp
+    src/common/source_identity.cpp
     src/common/storage_paths.cpp
     src/common/text_utils.cpp
     src/corpus/corpus_store.cpp
@@ -124,12 +126,15 @@ add_library(cognos_core
     src/logic/solver_bridge.cpp
     src/memory/knowledge_base.cpp
     src/orchestration/consciousness.cpp
+    src/orchestration/evidence_fusion.cpp
     src/orchestration/team_orchestrator.cpp
     src/runtime/local_model_runtime.cpp
     src/training/adapter_manager.cpp
+    src/training/corpus_audit.cpp
     src/training/corpus_ingestor.cpp
     src/training/eval_runner.cpp
     src/training/memory_consolidator.cpp
+    src/training/self_knowledge.cpp
     src/training/trainer.cpp
     src/vision/visual_processor.cpp
 )

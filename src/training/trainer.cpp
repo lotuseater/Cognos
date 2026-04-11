@@ -1,15 +1,18 @@
 #include "training/trainer.h"
 
 #include "build_config.h"
+#include "common/command_catalog.h"
 #include "common/storage_paths.h"
 #include "common/text_utils.h"
 #include "corpus/corpus_store.h"
 #include "core/probability.h"
 #include "runtime/local_model_runtime.h"
 #include "training/adapter_manager.h"
+#include "training/corpus_audit.h"
 #include "training/corpus_ingestor.h"
 #include "training/eval_runner.h"
 #include "training/memory_consolidator.h"
+#include "training/self_knowledge.h"
 
 #include <algorithm>
 #include <array>
@@ -32,6 +35,18 @@ namespace {
 constexpr std::uint32_t kWeightsMagic = 0x43574754; // CWGT
 constexpr std::uint32_t kWeightsVersion = 1;
 constexpr std::size_t kTrainingProgressReportEvery = 1000;
+
+std::string command_match_response(const CommandCatalogMatch& match) {
+    std::ostringstream out;
+    out << "Use `" << match.entry.command << "` to " << match.entry.summary;
+    if (!match.entry.usage.empty()) {
+        out << " Run `" << match.entry.usage << "`.";
+    }
+    if (!match.entry.details.empty()) {
+        out << ' ' << match.entry.details;
+    }
+    return out.str();
+}
 
 std::string read_pipe_output(FILE* pipe) {
     if (pipe == nullptr) {
@@ -136,7 +151,9 @@ bool NativeTrainer::load_and_extract_memories(const fs::path& filepath, std::siz
         std::cerr << "[Trainer] Dataset ingest failed for " << filepath << '\n';
         return false;
     }
+    seed_self_knowledge();
     (void)ingestor.write_coverage_report(layout.coverage_report_path(), ingest_report);
+    (void)ingestor.write_coverage_report(layout.dataset_coverage_report_path(), ingest_report);
     (void)corpus_store_->export_dense_index(layout.dense_index_path());
 
     MemoryConsolidator consolidator;
@@ -199,6 +216,7 @@ void NativeTrainer::init_model() {
     if (adapter_manager_ == nullptr) {
         adapter_manager_ = std::make_shared<AdapterManager>(layout);
     }
+    seed_self_knowledge();
 
     if (load_weights(layout.weights_path())) {
         std::cout << "[Trainer] Loaded native model summary from " << layout.weights_path() << std::endl;
@@ -212,6 +230,10 @@ void NativeTrainer::init_model() {
                   << " [" << health.status << "] " << health.detail << std::endl;
     }
     std::cout << "[Trainer] " << adapter_manager_->status_summary() << std::endl;
+}
+
+void NativeTrainer::refresh_self_knowledge() const {
+    seed_self_knowledge();
 }
 
 bool NativeTrainer::train_system1(std::size_t max_examples) {
@@ -242,6 +264,14 @@ bool NativeTrainer::run_native_memory_train(std::size_t max_examples) {
         any_loaded = true;
     }
 
+    const CorpusAuditReport audit = run_corpus_audit(layout.training_data_path());
+    std::cout << "[Workflow corpus-audit] " << audit.summary() << std::endl;
+    if (audit.has_blocking_issues()) {
+        std::cerr << "[Workflow native-memory-train] audit detected blocking corpus issues. "
+                  << "See " << layout.corpus_truth_report_path() << '\n';
+        return false;
+    }
+
     if (!save_weights(layout.weights_path())) {
         std::cerr << "[Trainer] Failed to persist weight summary.\n";
         return false;
@@ -255,6 +285,17 @@ bool NativeTrainer::run_native_memory_train(std::size_t max_examples) {
               << ", avg_output_length=" << std::fixed << std::setprecision(1) << average_output_length_
               << ", visuals=" << visual_examples_ << std::endl;
     return true;
+}
+
+CorpusAuditReport NativeTrainer::run_corpus_audit(const fs::path& dataset_path) {
+    const StorageLayout layout = discover_storage_layout();
+    layout.ensure_directories();
+    init_model();
+    CorpusAuditor auditor(corpus_store_, layout);
+    const fs::path target_dataset = dataset_path.empty() ? layout.training_data_path() : dataset_path;
+    const CorpusAuditReport report = auditor.audit(target_dataset, layout.coverage_report_path());
+    (void)auditor.write_report(layout.corpus_truth_report_path(), report);
+    return report;
 }
 
 NativeTrainer::AdapterTrainingReport NativeTrainer::run_adapter_training() const {
@@ -370,6 +411,12 @@ bool NativeTrainer::load_weights(const fs::path& path) {
 
 std::string NativeTrainer::generate_response(const std::string& instruction,
                                             ResponseMode mode) const {
+    const auto command_catalog = load_command_catalog();
+    if (const auto match = match_command_catalog_query(instruction, command_catalog);
+        match.has_value() && match->score >= 0.72 && mode != ResponseMode::LocalModelOnly) {
+        return command_match_response(*match);
+    }
+
     const auto visual_features = extract_visual_features(instruction);
     const auto matches = kb_->retrieve_relevant_detailed(instruction, visual_features, 3);
     const auto corpus_matches = corpus_store_ != nullptr
@@ -507,9 +554,19 @@ void NativeTrainer::apply_jaynesian_evidence(Tensor& logits, const std::string& 
 std::size_t NativeTrainer::training_example_count() const { return trained_examples_; }
 std::size_t NativeTrainer::visual_example_count() const { return visual_examples_; }
 double NativeTrainer::average_output_length() const { return average_output_length_; }
+std::shared_ptr<KnowledgeBase> NativeTrainer::knowledge_base() const { return kb_; }
 std::shared_ptr<CorpusStore> NativeTrainer::corpus_store() const { return corpus_store_; }
 std::shared_ptr<LocalModelRuntime> NativeTrainer::local_model() const { return local_model_; }
 std::shared_ptr<AdapterManager> NativeTrainer::adapter_manager() const { return adapter_manager_; }
+
+void NativeTrainer::seed_self_knowledge() const {
+    if (kb_ == nullptr) {
+        return;
+    }
+    const StorageLayout layout = discover_storage_layout();
+    SelfKnowledgeSeeder seeder(layout);
+    (void)seeder.seed(*kb_, corpus_store_);
+}
 
 std::vector<float> NativeTrainer::extract_visual_features(const std::string& instruction) {
     std::vector<float> features;

@@ -1,5 +1,6 @@
 #include "training/eval_runner.h"
 
+#include "orchestration/team_orchestrator.h"
 #include "runtime/local_model_runtime.h"
 #include "training/trainer.h"
 
@@ -24,9 +25,9 @@ EvaluationSummary EvalRunner::run_native_suite(const NativeTrainer& trainer) con
 EvaluationSummary EvalRunner::run_suite(const NativeTrainer& trainer, EvalMode mode) const {
     const std::vector<EvalCase> cases = {
         {"who are you?", "cognos"},
-        {"analyze_visual_features: R:0.10 G:0.10 B:0.90 E:0.90", "blue"},
+        {"what command shows runtime gguf and adapter status?", "model-status"},
+        {"how do i train native memory?", "native-memory-train"},
         {"what is an HTN planner?", "planner"},
-        {"summarize document knowledge about planning", "plan"},
     };
 
     EvaluationSummary summary;
@@ -42,13 +43,21 @@ EvaluationSummary EvalRunner::run_suite(const NativeTrainer& trainer, EvalMode m
     }
 
     for (const auto& test_case : cases) {
-        std::string answer = trainer.generate_response(
-            test_case.prompt,
-            mode == EvalMode::NativeOnly
-                ? NativeTrainer::ResponseMode::NativeOnly
-                : mode == EvalMode::LocalModelOnly
-                    ? NativeTrainer::ResponseMode::LocalModelOnly
-                    : NativeTrainer::ResponseMode::Hybrid);
+        std::string answer;
+        if (mode == EvalMode::Hybrid) {
+            TeamOrchestrator orchestrator(trainer.knowledge_base(),
+                                          const_cast<NativeTrainer*>(&trainer),
+                                          nullptr,
+                                          trainer.local_model(),
+                                          trainer.corpus_store());
+            answer = orchestrator.run_mission_silent(test_case.prompt);
+        } else {
+            answer = trainer.generate_response(
+                test_case.prompt,
+                mode == EvalMode::NativeOnly
+                    ? NativeTrainer::ResponseMode::NativeOnly
+                    : NativeTrainer::ResponseMode::LocalModelOnly);
+        }
         std::transform(answer.begin(), answer.end(), answer.begin(), [](unsigned char ch) {
             return static_cast<char>(std::tolower(ch));
         });

@@ -1,3 +1,4 @@
+#include "common/command_catalog.h"
 #include "common/storage_paths.h"
 #include "memory/knowledge_base.h"
 #include "orchestration/consciousness.h"
@@ -86,21 +87,7 @@ void seed_core_facts(const std::shared_ptr<cognos::KnowledgeBase>& kb) {
 }
 
 void print_help() {
-    std::cout << "Commands:\n"
-              << "  help                      — this message\n"
-              << "  native-memory-train       — ingest the dataset into native memory\n"
-              << "  adapter-train             — build SFT data and run the MLX LoRA pipeline\n"
-              << "  hybrid-eval               — compare native-only, local-only, and hybrid responses\n"
-              << "  model-status              — show runtime GGUF and adapter status\n"
-              << "  look                      — capture & analyse the current screen\n"
-              << "  stats                     — memory counts and training summary\n"
-              << "  memory [N]                — show top-N (default 5) most salient memories\n"
-              << "  recall <query>            — retrieve the best memories for a free-form query\n"
-              << "  explain <query>           — retrieve and print scoring breakdown per match\n"
-              << "  forget <mem_id>           — remove a memory node by id (e.g. mem_12)\n"
-              << "  decay                     — run one decay cycle over all memories\n"
-              << "  quit                      — exit\n"
-              << "Any other input is routed through the Planner/Reviewer loop.\n";
+    std::cout << cognos::render_command_help(cognos::load_command_catalog());
 }
 
 std::string strip_command_prefix(const std::string& line, const std::string& prefix) {
@@ -119,14 +106,29 @@ bool starts_with(const std::string& value, const std::string& prefix) {
     return value.size() >= prefix.size() && value.compare(0, prefix.size(), prefix) == 0;
 }
 
+std::string resolve_catalog_command(const std::string& raw) {
+    const auto entries = cognos::load_command_catalog();
+    if (const auto entry = cognos::find_command_entry(raw, entries); entry.has_value()) {
+        return entry->command;
+    }
+    return lowercase(raw);
+}
+
 int run_named_workflow(const std::string& workflow,
                        const std::vector<std::string>& args,
                        cognos::NativeTrainer& trainer) {
     using namespace cognos;
 
-    const std::string command = lowercase(workflow);
+    const std::string command = resolve_catalog_command(workflow);
     if (command == "native-memory-train" || command == "train") {
         return trainer.run_native_memory_train() ? 0 : 1;
+    }
+    if (command == "corpus-audit") {
+        const CorpusAuditReport report = trainer.run_corpus_audit();
+        const StorageLayout layout = discover_storage_layout();
+        std::cout << "[Workflow corpus-audit] " << report.summary() << '\n'
+                  << "[Workflow corpus-audit] report=" << layout.corpus_truth_report_path() << '\n';
+        return report.has_blocking_issues() ? 1 : 0;
     }
     if (command == "adapter-train") {
         NativeTrainer::AdapterTrainingRequest request;
@@ -192,6 +194,7 @@ int main(int argc, char** argv) {
         if (kb->load_model(layout.model_path())) {
             std::cout << "[System] Loaded knowledge base from " << layout.model_path() << '\n';
             seed_core_facts(kb);
+            engine.refresh_self_knowledge();
         }
     } else if (std::filesystem::exists(layout.training_data_path())) {
         std::cout << "[System] No saved model found. Bootstrapping from dataset.\n";
@@ -212,7 +215,7 @@ int main(int argc, char** argv) {
             break;
         }
 
-        const std::string command = lowercase(user_input);
+        const std::string command = resolve_catalog_command(user_input);
         if (command == "quit" || command == "exit") {
             break;
         }

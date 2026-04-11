@@ -121,7 +121,7 @@ def default_output_path() -> Path:
 
 
 def default_coverage_report_path() -> Path:
-    return default_storage_root() / "data" / "corpus_coverage.json"
+    return default_storage_root() / "data" / "dataset_coverage.json"
 
 
 def default_ocr_cache_dir() -> Path:
@@ -135,6 +135,17 @@ def sanitize_spaces(text: str) -> str:
     text = re.sub(r"\n{3,}", "\n\n", text)
     text = re.sub(r"[ \t]{2,}", " ", text)
     return text.strip()
+
+
+def normalize_source_id(source_id: str, source_path: str, title: str) -> str:
+    value = (source_id or "").strip() or (source_path or "").strip() or (title or "").strip() or "dataset"
+    cleaned = []
+    for char in value:
+        if char.isalnum() or char == "_":
+            cleaned.append(char.lower())
+        elif char.isspace() or char in "-/:":
+            cleaned.append("_")
+    return "".join(cleaned) or "unnamed_atom"
 
 
 def strip_repeated_short_lines(text: str) -> str:
@@ -660,12 +671,15 @@ def emit_records_for_source(spec: SourceSpec,
                             verbose: bool,
                             ocr_cache_dir: Optional[Path] = None) -> None:
     stats.files_seen += 1
+    normalized_source_id = normalize_source_id(spec.metadata.get("source_id", ""),
+                                               spec.metadata.get("source_path", spec.path.name),
+                                               spec.metadata.get("title", spec.path.stem))
     try:
         extraction = extract_text_pages(spec.path, ocr_cache_dir=ocr_cache_dir, verbose=verbose)
     except Exception as exc:
         stats.unreadable_files += 1
         stats.coverage_entries.append({
-            "source_id": spec.metadata.get("source_id", spec.metadata.get("source_path", spec.path.name)),
+            "source_id": normalized_source_id,
             "source_path": spec.metadata.get("source_path", spec.path.name),
             "title": spec.metadata.get("title", spec.path.stem),
             "author": spec.metadata.get("author", ""),
@@ -683,7 +697,7 @@ def emit_records_for_source(spec: SourceSpec,
     if not pages or sum(len(page) for page in pages) < 200:
         stats.empty_files += 1
         stats.coverage_entries.append({
-            "source_id": spec.metadata.get("source_id", spec.metadata.get("source_path", spec.path.name)),
+            "source_id": normalized_source_id,
             "source_path": spec.metadata.get("source_path", spec.path.name),
             "title": spec.metadata.get("title", spec.path.stem),
             "author": spec.metadata.get("author", ""),
@@ -702,7 +716,7 @@ def emit_records_for_source(spec: SourceSpec,
     if not chunks:
         stats.empty_files += 1
         stats.coverage_entries.append({
-            "source_id": spec.metadata.get("source_id", spec.metadata.get("source_path", spec.path.name)),
+            "source_id": normalized_source_id,
             "source_path": spec.metadata.get("source_path", spec.path.name),
             "title": spec.metadata.get("title", spec.path.stem),
             "author": spec.metadata.get("author", ""),
@@ -721,7 +735,7 @@ def emit_records_for_source(spec: SourceSpec,
     if extraction.ocr_used:
         stats.ocr_used_files += 1
     topic = spec.metadata.get("topic", "books")
-    source_id = spec.metadata.get("source_id") or spec.metadata.get("source_path", spec.path.name)
+    source_id = normalized_source_id
     record_count_before = stats.records_written
     for chunk_index, chunk in enumerate(chunks, start=1):
         keywords = extract_keywords(chunk.text)
@@ -775,7 +789,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--manifest", type=Path, default=None, help="Optional JSON manifest mapping globs to metadata.")
     parser.add_argument("--write-example-manifest", type=Path, default=None, help="Write an example manifest with the requested subject areas and exit.")
     parser.add_argument("--output", type=Path, default=default_output_path(), help="Output JSONL path. Default: ../Cognos_Storage/data/training_data.jsonl")
-    parser.add_argument("--coverage-report", type=Path, default=default_coverage_report_path(), help="Coverage report JSON path. Default: ../Cognos_Storage/data/corpus_coverage.json")
+    parser.add_argument("--coverage-report", type=Path, default=default_coverage_report_path(), help="Coverage report JSON path. Default: ../Cognos_Storage/data/dataset_coverage.json")
     parser.add_argument("--ocr-cache-dir", type=Path, default=default_ocr_cache_dir(), help="Cache dir for OCR outputs. Default: ../Cognos_Storage/data/ocr_cache")
     parser.add_argument("--append", action="store_true", help="Append to an existing dataset instead of replacing it.")
     parser.add_argument("--target-size-mb", type=int, default=DEFAULT_TARGET_SIZE_MB, help="Warn if the resulting dataset is smaller than this size.")

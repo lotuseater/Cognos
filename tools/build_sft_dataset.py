@@ -40,12 +40,24 @@ class CorpusChunk:
     content: str
 
 
+def repo_root() -> Path:
+    return Path(__file__).resolve().parents[1]
+
+
 def default_storage_root() -> Path:
-    return (Path(__file__).resolve().parents[1] / ".." / "Cognos_Storage").resolve()
+    return (repo_root() / ".." / "Cognos_Storage").resolve()
 
 
 def default_corpus_db() -> Path:
     return default_storage_root() / "data" / "corpus.sqlite"
+
+
+def default_audit_report() -> Path:
+    return default_storage_root() / "data" / "corpus_truth_report.json"
+
+
+def default_command_catalog() -> Path:
+    return repo_root() / "docs" / "command_catalog.jsonl"
 
 
 def default_output() -> Path:
@@ -181,9 +193,69 @@ def synthetic_records() -> List[Dict[str, object]]:
     ]
 
 
+def audited_source_ids(path: Path) -> Optional[set[str]]:
+    if not path.exists():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return None
+
+    allowed: set[str] = set()
+    for item in payload.get("sources", []):
+        if item.get("present_in_corpus") and item.get("searchable") and not item.get("placeholder_only") and not item.get("duplicate_only"):
+            source_id = item.get("source_id")
+            if source_id:
+                allowed.add(str(source_id))
+    return allowed if allowed else None
+
+
+def command_catalog_records(path: Path) -> List[Dict[str, object]]:
+    if not path.exists():
+        return []
+    records: List[Dict[str, object]] = []
+    with path.open("r", encoding="utf-8", errors="ignore") as handle:
+        for line in handle:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                payload = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+
+            command = str(payload.get("command", "")).strip()
+            summary = str(payload.get("summary", "")).strip()
+            details = str(payload.get("details", "")).strip()
+            usage = str(payload.get("usage", "")).strip()
+            prompts = [segment.strip() for segment in str(payload.get("prompts", "")).split("|") if segment.strip()]
+            if not command or not summary:
+                continue
+
+            answer = f"Use `{command}` to {summary}"
+            if usage:
+                answer += f" Run `{usage}`."
+            if details:
+                answer += f" {details}"
+
+            for prompt in prompts or [f"How do I use {command}?"]:
+                records.append(
+                    make_record(
+                        prompt,
+                        answer,
+                        {
+                            "kind": "command_help",
+                            "command": command,
+                        },
+                    )
+                )
+    return records
+
+
 def corpus_records(conn: sqlite3.Connection,
                    chunks_per_document: int,
-                   excerpt_chars: int) -> List[Dict[str, object]]:
+                   excerpt_chars: int,
+                   allowed_source_ids: Optional[set[str]] = None) -> List[Dict[str, object]]:
     query = """
         SELECT d.source_id, d.title, d.author, d.topic, d.language,
                c.chunk_index, c.content
@@ -196,6 +268,8 @@ def corpus_records(conn: sqlite3.Connection,
     per_doc_counts: Dict[str, int] = {}
     records: List[Dict[str, object]] = []
     for source_id, title, author, topic, language, chunk_index, content in rows:
+        if allowed_source_ids is not None and source_id not in allowed_source_ids:
+            continue
         count = per_doc_counts.get(source_id, 0)
         if count >= chunks_per_document:
             continue
@@ -267,6 +341,8 @@ def mission_trace_records(path: Path) -> List[Dict[str, object]]:
             objective = payload.get("objective") or payload.get("prompt")
             response = payload.get("visible_response") or payload.get("response")
             recommendation = payload.get("final_recommendation", "")
+            rationale_summary = payload.get("rationale_summary", "")
+            sensor_readings = payload.get("sensor_readings") or []
             if not objective or not response:
                 continue
 
@@ -280,6 +356,30 @@ def mission_trace_records(path: Path) -> List[Dict[str, object]]:
                     },
                 )
             )
+
+            if sensor_readings:
+                sensor_lines = []
+                for reading in sensor_readings[:6]:
+                    sensor_lines.append(
+                        f"- {reading.get('channel', 'sensor')} -> {reading.get('hypothesis', 'grounded_answer')} = "
+                        f"{reading.get('value', 0.0)} ({reading.get('rationale', '')})"
+                    )
+                records.append(
+                    make_record(
+                        "Explain why Cognos allowed or blocked this answer based on the fusion sensors.\n"
+                        f"Objective: {objective}\n"
+                        f"Recommendation: {recommendation}\n"
+                        "Sensor readings:\n" + "\n".join(sensor_lines),
+                        (
+                            "The answer policy should follow the fusion evidence. "
+                            + (rationale_summary or "Use the strongest grounded sensors, mention conflicts, and do not overstate certainty.")
+                        ),
+                        {
+                            "kind": "fusion_trace",
+                            "recommendation": recommendation,
+                        },
+                    )
+                )
     return records
 
 
@@ -328,6 +428,8 @@ def split_records(records: Sequence[Dict[str, object]]) -> Tuple[List[Dict[str, 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build a chat-format SFT dataset from Cognos corpus storage.")
     parser.add_argument("--corpus-db", type=Path, default=default_corpus_db(), help="Path to corpus.sqlite")
+    parser.add_argument("--audit-report", type=Path, default=default_audit_report(), help="Optional corpus truth report JSON")
+    parser.add_argument("--command-catalog", type=Path, default=default_command_catalog(), help="Command catalog JSONL path")
     parser.add_argument("--mission-traces", type=Path, default=default_mission_traces(), help="Optional mission trace JSONL")
     parser.add_argument("--output", type=Path, default=default_output(), help="Combined output JSONL path")
     parser.add_argument("--split-dir", type=Path, default=default_split_dir(), help="Directory for train/valid/test JSONL files")
@@ -345,10 +447,16 @@ def main() -> int:
 
     conn = sqlite3.connect(str(corpus_db))
     try:
-        records = corpus_records(conn, args.chunks_per_document, args.excerpt_chars)
+        records = corpus_records(
+            conn,
+            args.chunks_per_document,
+            args.excerpt_chars,
+            audited_source_ids(args.audit_report.expanduser().resolve()),
+        )
     finally:
         conn.close()
 
+    records.extend(command_catalog_records(args.command_catalog.expanduser().resolve()))
     records.extend(synthetic_records())
     if not args.skip_mission_traces:
         records.extend(mission_trace_records(args.mission_traces.expanduser().resolve()))

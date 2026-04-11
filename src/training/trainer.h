@@ -1,5 +1,7 @@
 #pragma once
 
+#include "training/corpus_audit.h"
+
 #include "memory/knowledge_base.h"
 
 #include <filesystem>
@@ -75,8 +77,11 @@ public:
     bool load_and_extract_memories(const std::filesystem::path& filepath,
                                    std::size_t max_examples = 0);
     void init_model();
+    void refresh_self_knowledge() const;
     bool train_system1(std::size_t max_examples = 0);
     bool run_native_memory_train(std::size_t max_examples = 0);
+    [[nodiscard]] CorpusAuditReport run_corpus_audit(
+        const std::filesystem::path& dataset_path = {});
     [[nodiscard]] AdapterTrainingReport run_adapter_training() const;
     [[nodiscard]] AdapterTrainingReport run_adapter_training(
         const AdapterTrainingRequest& request) const;
@@ -85,6 +90,7 @@ public:
 
     [[nodiscard]] std::string generate_response(const std::string& instruction,
                                                 ResponseMode mode = ResponseMode::Hybrid) const;
+    [[nodiscard]] std::shared_ptr<KnowledgeBase> knowledge_base() const;
     [[nodiscard]] std::shared_ptr<CorpusStore> corpus_store() const;
     [[nodiscard]] std::shared_ptr<LocalModelRuntime> local_model() const;
     [[nodiscard]] std::shared_ptr<AdapterManager> adapter_manager() const;
@@ -107,6 +113,8 @@ private:
     std::shared_ptr<CorpusStore> corpus_store_;
     std::shared_ptr<LocalModelRuntime> local_model_;
     std::shared_ptr<AdapterManager> adapter_manager_;
+
+    void seed_self_knowledge() const;
 
     static std::vector<float> extract_visual_features(const std::string& instruction);
     static bool extract_json_string_field(const std::string& line,

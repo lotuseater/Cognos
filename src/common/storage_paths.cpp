@@ -42,6 +42,10 @@ fs::path StorageLayout::training_data_path() const {
     return data_dir / "training_data.jsonl";
 }
 
+fs::path StorageLayout::dataset_coverage_report_path() const {
+    return data_dir / "dataset_coverage.json";
+}
+
 fs::path StorageLayout::sft_dataset_path() const {
     return data_dir / "training_data_sft.jsonl";
 }
@@ -72,6 +76,10 @@ fs::path StorageLayout::dense_index_path() const {
 
 fs::path StorageLayout::coverage_report_path() const {
     return data_dir / "corpus_coverage.json";
+}
+
+fs::path StorageLayout::corpus_truth_report_path() const {
+    return data_dir / "corpus_truth_report.json";
 }
 
 fs::path StorageLayout::ocr_cache_dir() const {
@@ -131,9 +139,11 @@ std::string storage_summary(const StorageLayout& layout) {
     oss << "repo=" << layout.repo_root.string()
         << ", storage=" << layout.storage_root.string()
         << ", data=" << layout.training_data_path().string()
+        << ", dataset_coverage=" << layout.dataset_coverage_report_path().string()
         << ", sft=" << layout.sft_dataset_path().string()
         << ", model=" << layout.model_path().string()
         << ", corpus=" << layout.corpus_db_path().string()
+        << ", corpus_truth=" << layout.corpus_truth_report_path().string()
         << ", gguf=" << layout.local_models_dir().string()
         << ", adapters=" << layout.adapters_dir().string();
     return oss.str();

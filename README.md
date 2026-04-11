@@ -1,298 +1,378 @@
 # Cognos
 
-Cognos is a compact C++23 neuro-symbolic playground with four main pieces:
+Cognos is a local-first hybrid cognitive assistant written in C++23.
 
-- a lightweight memory store for facts and training pairs
-- a native C++ trainer that ingests JSONL data and persists a model snapshot
-- a simple logic bridge and orchestration layer
-- a mock vision module that can convert screen zones into memory facts
+It combines:
 
-The repo keeps **training and talking in native C++**. The only Python files now present are optional offline corpus-preparation utilities. They do not replace the trainer, the terminal, or the model format.
+- a native memory graph with semantic, episodic, procedural, visual, and working memory
+- a searchable corpus store in SQLite for grounded source retrieval
+- a dual-role orchestration loop where an intuitive role drafts and an analytic role critiques
+- a local `llama.cpp` runtime for fluent answer generation
+- symbolic and probabilistic checks that push Cognos to abstain, revise, or stop when evidence is weak or risky
 
-> “Too many books? Impossible. Only too few shelves.” 📚
+It is not a from-scratch LLM trainer. Cognos has two different learning paths:
 
-## Repository layout
+- `native-memory-train`: ingest data into Cognos's own memory/corpus system
+- `adapter-train`: fine-tune an existing local model with MLX LoRA on Apple Silicon
+
+## What Cognos Is
+
+Think of Cognos as a local hybrid system rather than a single monolithic model:
+
+- the corpus store keeps raw source coverage
+- the memory graph keeps distilled reusable knowledge
+- the local LLM turns grounded evidence into better language
+- the analytic layer checks contradictions, provenance, and risk before answers are exposed
+
+That design is why the repo now has explicit workflows instead of one generic `train` command.
+
+## How It Works
+
+At a high level:
+
+1. Books and other sources are converted into `training_data.jsonl`
+2. `native-memory-train` ingests that dataset into:
+   - `corpus.sqlite`
+   - `cognos_v1.bin`
+   - `system1_weights.bin`
+3. Retrieval pulls evidence from the graph and corpus store
+4. The intuitive role drafts a plan or answer
+5. The analytic role checks logic, belief state, contradictions, and action safety
+6. If a local GGUF model is available, `llama.cpp` helps synthesize the final answer in one visible Cognos voice
+7. Optional `adapter-train` builds an SFT dataset from the corpus and fine-tunes a local model with MLX LoRA
+
+## Repository Structure
 
 ```text
 Cognos/
 ├─ CMakeLists.txt
+├─ README.md
+├─ docs/
+│  ├─ cognos_hybrid_architecture_research.md
+│  ├─ cognos_implementation_roadmap.md
+│  ├─ local_llm_workflows.md
+│  └─ real_reasoners_build_and_test.md
 ├─ src/
-│  ├─ common/
-│  ├─ core/
-│  ├─ llm_bridge/
-│  ├─ logic/
-│  ├─ memory/
-│  ├─ orchestration/
-│  ├─ training/
-│  └─ vision/
+│  ├─ common/          # storage layout and shared utilities
+│  ├─ core/            # probability / belief logic
+│  ├─ corpus/          # corpus.sqlite ingestion and retrieval
+│  ├─ logic/           # SWI-Prolog and ProbLog bridges
+│  ├─ memory/          # native memory graph
+│  ├─ orchestration/   # consciousness and dual-role loop
+│  ├─ runtime/         # local llama.cpp runtime abstraction
+│  ├─ training/        # trainer, adapter manager, eval runner
+│  └─ vision/          # visual grounding
 ├─ tests/
 └─ tools/
    ├─ build_book_dataset.py
-   └─ extend_dataset_with_pdf.py
+   ├─ build_sft_dataset.py
+   ├─ extend_dataset_with_pdf.py
+   ├─ setup_local_llm.py
+   └─ train_local_adapter.py
 ```
 
-## External storage layout
+## External Storage Layout
 
-Training data and saved models are intentionally **not** stored inside the repo.
-
-Cognos expects this sibling directory relative to the repo root:
+Repo-tracked code lives in `Cognos/`, while data and models live in a sibling storage directory:
 
 ```text
 ../Cognos_Storage/
 ├─ data/
-│  └─ training_data.jsonl
+│  ├─ training_data.jsonl
+│  ├─ training_data_sft.jsonl
+│  ├─ sft_dataset/
+│  │  ├─ train.jsonl
+│  │  ├─ valid.jsonl
+│  │  └─ test.jsonl
+│  ├─ corpus.sqlite
+│  ├─ corpus_dense.bin
+│  ├─ corpus_coverage.json
+│  ├─ mission_traces.jsonl
+│  └─ ocr_cache/
 ├─ models/
 │  ├─ cognos_v1.bin
-│  └─ system1_weights.bin
+│  ├─ system1_weights.bin
+│  ├─ gguf/
+│  │  ├─ active_model.txt
+│  │  └─ *.gguf
+│  ├─ base/
+│  └─ adapters/
 └─ source_books/
-   ├─ physics/
-   ├─ math/
-   ├─ philosophy/
-   ├─ religion/
-   ├─ myths/
-   ├─ fairy_tales/
-   ├─ language_manuals/
-   └─ literature/
 ```
 
-So if the repo lives here:
+You can override the default storage root with:
 
-```text
-/path/to/Cognos
+```bash
+export COGNOS_STORAGE_ROOT=/path/to/Cognos_Storage
 ```
 
-then storage should live here:
+## Requirements
 
-```text
-/path/to/Cognos_Storage
+### Core build/runtime
+
+- CMake 3.20+
+- C++23 compiler
+- SWI-Prolog on `PATH`
+- SQLite
+- Python 3 with `problog` importable by CMake
+
+### Optional corpus and local-model tooling
+
+- `pypdf`
+- `beautifulsoup4`
+- `huggingface_hub`
+- `mlx-lm`
+- `llama.cpp`
+- `pdfinfo` / `pdftotext`
+- `tesseract`
+- `ocrmypdf`
+
+On macOS with Homebrew, a practical setup looks like:
+
+```bash
+brew install swi-prolog poppler tesseract ocrmypdf llama.cpp
 ```
 
-You can also override the storage root with the environment variable `COGNOS_STORAGE_ROOT`.
+And in your Python environment:
 
-## Training data format
-
-The trainer reads JSONL with one object per line:
-
-```json
-{"instruction":"What is an HTN planner?","output":"A Hierarchical Task Network planner decomposes a task into smaller actionable steps."}
-{"instruction":"analyze_visual_features: R:0.15 G:0.20 B:0.90 E:0.70","output":"This looks like a mostly blue interface element with moderate edge density."}
+```bash
+python -m pip install problog pypdf beautifulsoup4 huggingface_hub mlx-lm
 ```
 
-Only two fields are required:
+If you build with a venv, point CMake at that Python explicitly:
 
-- `instruction`
-- `output`
-
-Extra fields are allowed. The native trainer currently ignores them, but the dataset tools include metadata such as title, author, topic, page range, and source path.
-
-If the instruction contains `R:... G:... B:... E:...`, Cognos will also store those four visual features.
+```bash
+cmake -S . -B build -DPython3_EXECUTABLE=/path/to/venv/bin/python
+```
 
 ## Build
-
-### Linux / macOS
 
 ```bash
 cmake -S . -B build
 cmake --build build -j
 ```
 
-### Windows with Visual Studio generator
+Useful binaries:
 
-```powershell
-cmake -S . -B build
-cmake --build build --config Release
-```
+- `./build/cognos`
+- `./build/cognos_training_demo`
+- `./build/cognos_roadmap_smoke`
+- `./build/cognos_orchestration_demo`
 
-## Use Cognos in native C++
+## Quick Start
 
-### Train natively in C++
+### 1. Prepare or update the native dataset
 
-If `../Cognos_Storage/models/cognos_v1.bin` does not exist, `cognos_terminal` can bootstrap from the dataset automatically.
+If you already have `training_data.jsonl`, you can skip this step.
 
-You can also train explicitly:
-
-```bash
-./build/cognos_training_demo
-```
-
-or inside the interactive terminal with:
-
-```text
-train
-```
-
-The trainer writes:
-
-- `../Cognos_Storage/models/cognos_v1.bin`
-- `../Cognos_Storage/models/system1_weights.bin`
-
-### Talk to Cognos
-
-Run:
-
-```bash
-./build/cognos_terminal
-```
-
-Useful terminal commands:
-
-- `help` shows commands
-- `train` ingests the external JSONL dataset
-- `look` runs the mock vision pipeline and stores observations
-- `stats` shows storage and memory stats
-- `quit` exits
-
-Example session:
-
-```text
-Cognos> who are you?
-Cognos> look
-Cognos> what do red zones indicate?
-Cognos> train
-Cognos> stats
-```
-
-## Optional offline dataset utilities
-
-These utilities exist only to prepare text corpora. They **do not** replace the C++ trainer.
-
-### Legal note
-
-Use only:
-
-- public-domain books, or
-- local copies you are legally allowed to process
-
-The scripts do **not** download books. For modern copyrighted works such as Harry Potter, they will only process a file you already have locally.
-
-“Dura lex, sed lex.”  
-“Закон суворий, але це закон.”
-
-### Requirements for the utilities
-
-The optional Python tools expect:
-
-- Python 3.10+
-- `pypdf` for PDF extraction
-- `beautifulsoup4` for HTML extraction
-- `pdftotext` is optional, but helps when some PDFs yield weak text via `pypdf`
-
-### 1. Build a large books-only dataset
-
-`tools/build_book_dataset.py` scans a local library and creates JSONL in the format expected by Cognos.
-
-Supported inputs:
-
-- PDF
-- TXT
-- Markdown
-- reStructuredText
-- HTML
-
-Default paths:
-
-- source root: `../Cognos_Storage/source_books`
-- output: `../Cognos_Storage/data/training_data.jsonl`
-
-Basic run:
+Build it from your local books:
 
 ```bash
 python tools/build_book_dataset.py
 ```
 
-That command walks the local `source_books` tree, extracts text, chunks it, adds metadata-rich instructions, and writes one JSON object per line.
-
-If your local corpus is large enough, it can easily exceed 100 MiB. The script warns when the resulting dataset is smaller than the requested target.
-
-Useful options:
+Append additional PDFs later:
 
 ```bash
-python tools/build_book_dataset.py \
-  --source-root ../Cognos_Storage/source_books \
-  --output ../Cognos_Storage/data/training_data.jsonl \
-  --target-size-mb 100 \
-  --chunk-size 2200 \
-  --chunk-overlap 280 \
-  --variants-per-chunk 2
+python tools/extend_dataset_with_pdf.py --pdf /path/to/file-or-folder
 ```
 
-Dry-run the scan without writing output:
+### 2. Download and activate a baseline local model
+
+This is the simplest path to a working local LLM runtime:
+
+```bash
+python tools/setup_local_llm.py
+```
+
+By default this downloads:
+
+- repo: `Qwen/Qwen2.5-3B-Instruct-GGUF`
+- quantization: `Q4_K_M`
+
+And writes the active runtime pointer to:
+
+```text
+../Cognos_Storage/models/gguf/active_model.txt
+```
+
+Check what Cognos sees:
+
+```bash
+./build/cognos model-status
+```
+
+### 3. Ingest the dataset into Cognos native memory
+
+```bash
+./build/cognos native-memory-train
+```
+
+This refreshes:
+
+- `corpus.sqlite`
+- `corpus_dense.bin`
+- `cognos_v1.bin`
+- `system1_weights.bin`
+
+### 4. Evaluate the current setup
+
+```bash
+./build/cognos hybrid-eval
+```
+
+This compares:
+
+- native-only responses
+- local-model-only responses
+- hybrid responses
+
+### 5. Use Cognos interactively
+
+```bash
+./build/cognos
+```
+
+Useful commands inside the terminal:
+
+- `help`
+- `native-memory-train`
+- `adapter-train`
+- `hybrid-eval`
+- `model-status`
+- `look`
+- `stats`
+- `memory 10`
+- `recall <query>`
+- `explain <query>`
+- `forget <mem_id>`
+- `decay`
+- `quit`
+
+Any other input goes through the dual-role Cognos loop.
+
+## Training Workflows
+
+### `native-memory-train`
+
+Purpose:
+
+- update Cognos's native graph memory and corpus store
+
+Input:
+
+- `training_data.jsonl`
+
+Output:
+
+- `cognos_v1.bin`
+- `system1_weights.bin`
+- `corpus.sqlite`
+
+This is not transformer fine-tuning.
+
+### `adapter-train`
+
+Purpose:
+
+- fine-tune a local LLM with MLX LoRA on Apple Silicon
+
+Run it with:
+
+```bash
+./build/cognos adapter-train
+```
+
+Or preview the exact steps without mutating anything:
+
+```bash
+./build/cognos adapter-train --dry-run
+```
+
+Under the hood it:
+
+1. builds `training_data_sft.jsonl`
+2. creates `sft_dataset/{train,valid,test}.jsonl`
+3. converts `Qwen/Qwen2.5-3B-Instruct` into MLX format
+4. trains a LoRA adapter with `mlx_lm lora`
+5. fuses the adapter with `mlx_lm fuse`
+6. quantizes the fused model to GGUF with `llama-quantize`
+7. activates the resulting runtime model
+
+The direct script is also available:
+
+```bash
+python tools/train_local_adapter.py
+```
+
+### `hybrid-eval`
+
+Purpose:
+
+- compare Cognos native retrieval against local-model synthesis and the combined path
+
+Run:
+
+```bash
+./build/cognos hybrid-eval
+```
+
+## Optional Data Utilities
+
+### Build a books dataset
 
 ```bash
 python tools/build_book_dataset.py --dry-run --verbose
+python tools/build_book_dataset.py
 ```
 
-### Example manifest for your book shelves
-
-If you want explicit metadata mapping for shelves like physics, Kant, Husserl, myths by region, language manuals, Lem in Ukrainian, Kafka, Joyce, Shakespeare, Alice in Wonderland, and a local Harry Potter copy, generate an example manifest:
+### Build an SFT dataset from the corpus store
 
 ```bash
-python tools/build_book_dataset.py --write-example-manifest ./book_manifest.json
+python tools/build_sft_dataset.py
 ```
 
-Then edit the glob patterns so they match your own files and run:
+This creates:
+
+- `training_data_sft.jsonl`
+- `sft_dataset/train.jsonl`
+- `sft_dataset/valid.jsonl`
+- `sft_dataset/test.jsonl`
+
+### Train the local adapter directly
 
 ```bash
-python tools/build_book_dataset.py \
-  --source-root ../Cognos_Storage/source_books \
-  --manifest ./book_manifest.json \
-  --output ../Cognos_Storage/data/training_data.jsonl
+python tools/train_local_adapter.py --dry-run
+python tools/train_local_adapter.py
 ```
 
-### 2. Extend the dataset with any local PDF
+## What To Do To Use Cognos
 
-`tools/extend_dataset_with_pdf.py` appends one PDF, or a directory of PDFs, to an existing dataset.
+If you want the shortest practical path:
 
-Append one PDF:
+1. build the project
+2. make sure `Cognos_Storage` exists
+3. generate or update `training_data.jsonl`
+4. run `python tools/setup_local_llm.py`
+5. run `./build/cognos native-memory-train`
+6. run `./build/cognos hybrid-eval`
+7. run `./build/cognos`
 
-```bash
-python tools/extend_dataset_with_pdf.py \
-  --pdf /path/to/book.pdf \
-  --topic philosophy \
-  --author "Immanuel Kant" \
-  --title "Critique of Pure Reason" \
-  --language german
-```
+If you want to specialize the local model more deeply:
 
-Append a whole folder of PDFs:
+1. complete the steps above
+2. run `./build/cognos adapter-train`
+3. check `./build/cognos model-status`
+4. rerun `./build/cognos hybrid-eval`
 
-```bash
-python tools/extend_dataset_with_pdf.py \
-  --pdf /path/to/pdf_folder \
-  --recursive \
-  --topic literature \
-  --subtopic novels
-```
+## Notes
 
-Overwrite the output dataset instead of appending:
+- Cognos is local-first, but it is not a single pure LLM.
+- The native memory/corpus system is still core to how the project works.
+- The baseline local model can be downloaded with one script now.
+- The adapter path is designed for Apple Silicon and uses MLX, not full-parameter pretraining.
 
-```bash
-python tools/extend_dataset_with_pdf.py \
-  --pdf /path/to/book.pdf \
-  --replace
-```
+For more detail, see:
 
-### Notes about PDF extraction
-
-- The scripts try `pypdf` first.
-- If a page looks too empty, they try the local `pdftotext` tool when available.
-- Image-only scanned PDFs are **not** OCRed by these utilities.
-
-## Recommended workflow
-
-1. Put your books into `../Cognos_Storage/source_books/`.
-2. Build or extend `../Cognos_Storage/data/training_data.jsonl` with the Python utilities.
-3. Train in C++ with `./build/cognos_training_demo` or `train` inside `cognos_terminal`.
-4. Talk to Cognos with `./build/cognos_terminal`.
-
-## Design notes
-
-- The memory model stores both `instruction` and `output`, so retrieval can match against the question instead of only the answer text.
-- The trainer no longer allocates absurd multi-gigabyte tensors. It performs deterministic native ingestion and persists a lightweight model summary.
-- Path handling is relative and portable instead of hard-coded to one Windows machine.
-- The saved knowledge base supports edges, visual features, and backward-compatible loading for older snapshots when possible.
-- The dataset utilities keep all corpus preparation local and offline.
-
-## What was removed
-
-The repo previously contained many repo-local Python patch scripts, temporary fix scripts, and parallel training paths. Those were removed to reduce drift and ambiguity. The two Python files kept now are narrow utilities for local corpus preparation only.
+- [docs/local_llm_workflows.md](docs/local_llm_workflows.md)
+- [docs/cognos_hybrid_architecture_research.md](docs/cognos_hybrid_architecture_research.md)

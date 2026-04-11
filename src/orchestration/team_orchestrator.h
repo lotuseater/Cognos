@@ -160,6 +160,8 @@ public:
     [[nodiscard]] std::string synthesize_response(const Blackboard& blackboard) const;
 
 private:
+    [[nodiscard]] std::string finalize_response(const Blackboard& blackboard) const;
+
     NativeTrainer* responder_;
     std::shared_ptr<LocalModelRuntime> runtime_;
     PromptPrefixCache* cache_;

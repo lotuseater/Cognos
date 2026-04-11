@@ -4,6 +4,7 @@
 #include "common/text_utils.h"
 
 #include <algorithm>
+#include <array>
 #include <fstream>
 #include <iostream>
 #include <regex>
@@ -39,6 +40,68 @@ std::string json_escape(const std::string& value) {
         }
     }
     return escaped;
+}
+
+std::string strip_source_banner(const std::string& text) {
+    std::string cleaned = trim(text);
+    if (cleaned.rfind("[Source:", 0) != 0) {
+        return cleaned;
+    }
+    const std::size_t separator = cleaned.find("\n\n");
+    if (separator == std::string::npos) {
+        return cleaned;
+    }
+    return trim(cleaned.substr(separator + 2));
+}
+
+double summary_quality_score(const std::string& text) {
+    const std::string cleaned = normalize_text(strip_source_banner(text));
+    if (cleaned.empty()) {
+        return 0.0;
+    }
+
+    const std::array<std::string, 7> noisy_markers = {
+        "digital edition",
+        "all rights reserved",
+        "patent pending",
+        "publishing",
+        "copyright",
+        "volumeone",
+        "bookvirtual",
+    };
+
+    double score = std::min<std::size_t>(cleaned.size(), 500) / 500.0;
+    if (cleaned.find(" by ") != std::string::npos) {
+        score += 0.3;
+    }
+    if (cleaned.find(". ") != std::string::npos) {
+        score += 0.15;
+    }
+    for (const auto& marker : noisy_markers) {
+        if (cleaned.find(marker) != std::string::npos) {
+            score -= 0.2;
+        }
+    }
+    return score;
+}
+
+double document_quality_score(const CorpusDocument& document,
+                              const std::string& summary_candidate) {
+    double score = 0.35;
+    if (!trim(document.title).empty()) {
+        score += 0.15;
+    }
+    if (!trim(document.author).empty()) {
+        score += 0.18;
+    }
+    if (!trim(document.topic).empty() && document.topic != "general") {
+        score += 0.04;
+    }
+    if (!document.ocr_used) {
+        score += 0.03;
+    }
+    score += 0.25 * std::max(0.0, summary_quality_score(summary_candidate));
+    return std::min(1.0, std::max(0.0, score));
 }
 
 } // namespace
@@ -122,16 +185,25 @@ bool CorpusIngestor::ingest_jsonl(const fs::path& dataset_path,
         auto& document = documents[source_id];
         document.source_id = source_id;
         document.source_path = source_path.empty() ? source_id : source_path;
-        document.title = title.empty() ? source_id : title;
-        document.author = author;
+        const std::string text_hint = output;
+        document.title = infer_source_title(title.empty() ? source_path : title, document.source_path);
+        if (document.title.empty()) {
+            document.title = title.empty() ? source_id : title;
+        }
+        document.author = infer_source_author(author, title, document.source_path, text_hint);
         document.topic = topic.empty() ? "general" : topic;
         document.subtopic = subtopic;
         document.language = language.empty() ? "unknown" : language;
         document.source_type = source_type.empty() ? "dataset" : source_type;
         document.extraction_method = extraction_method.empty() ? "dataset_import" : extraction_method;
         document.ocr_used = normalize_text(ocr_used_field) == "true" || normalize_text(ocr_used_field) == "1";
-        document.summary = document.summary.empty() ? output.substr(0, 280) : document.summary;
-        document.quality_score = std::max(document.quality_score, 0.45 + std::min<std::size_t>(output.size(), 1200) / 4000.0);
+        const std::string summary_candidate = strip_source_banner(output);
+        if (document.summary.empty() ||
+            summary_quality_score(summary_candidate) > summary_quality_score(document.summary)) {
+            document.summary = summary_candidate.substr(0, 420);
+        }
+        document.quality_score = std::max(document.quality_score,
+                                          document_quality_score(document, summary_candidate));
         document.page_count = std::max(document.page_count, parse_int_field(line, "page_end"));
 
         if (!store_->upsert_document(document)) {

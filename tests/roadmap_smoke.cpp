@@ -9,6 +9,7 @@
 #include "runtime/local_model_runtime.h"
 #include "training/adapter_manager.h"
 #include "training/corpus_audit.h"
+#include "training/corpus_ingestor.h"
 #include "vision/visual_processor.h"
 
 #include <chrono>
@@ -111,6 +112,112 @@ public:
         health.status = "ready";
         health.detail = "scripted test runtime";
         health.model_id = "scripted-test-model";
+        return health;
+    }
+};
+
+class RevisionRuntime final : public LocalModelRuntime {
+public:
+    ChatResponse chat(const std::vector<ChatMessage>& messages,
+                      const ChatOptions& /*options*/) const override {
+        if (messages.empty()) {
+            return {false, {}, "revision", "missing messages"};
+        }
+        const std::string& system = messages.front().content;
+        const std::string user = messages.size() > 1 ? messages.back().content : std::string{};
+
+        if (system.find("analytic role inside Cognos") != std::string::npos) {
+            return {true,
+                    "VERDICT: APPROVE\nREASON: supported by the evidence\nREVISION: none",
+                    "revision",
+                    {}};
+        }
+        if (system.find("final answer synthesizer inside Cognos") != std::string::npos) {
+            return {true,
+                    "FINAL: Alice in Wonderland was written by Lewis Carroll.",
+                    "revision",
+                    {}};
+        }
+        if (system.find("intuitive role inside Cognos") != std::string::npos) {
+            if (user.find("Analytic critique so far:") != std::string::npos) {
+                return {true,
+                        "FINAL: Summary: Alice in Wonderland by Lewis Carroll.",
+                        "revision",
+                        {}};
+            }
+            return {true,
+                    "FINAL: Summary: Alice in Wonderland by Lewis Carroll.",
+                    "revision",
+                    {}};
+        }
+
+        return {false, {}, "revision", "unexpected prompt"};
+    }
+
+    EmbeddingResponse embed(const std::vector<std::string>& texts) const override {
+        return {true, std::vector<std::vector<float>>(texts.size()), "revision", {}};
+    }
+
+    RuntimeHealth health() const override {
+        RuntimeHealth health;
+        health.ok = true;
+        health.backend = "revision";
+        health.status = "ready";
+        health.detail = "revision test runtime";
+        health.model_id = "revision-test-model";
+        return health;
+    }
+};
+
+class FinalGuardRuntime final : public LocalModelRuntime {
+public:
+    ChatResponse chat(const std::vector<ChatMessage>& messages,
+                      const ChatOptions& /*options*/) const override {
+        if (messages.empty()) {
+            return {false, {}, "final-guard", "missing messages"};
+        }
+        const std::string& system = messages.front().content;
+        const std::string user = messages.size() > 1 ? messages.back().content : std::string{};
+
+        if (system.find("analytic role inside Cognos") != std::string::npos) {
+            if (user.find("Draft:\nThe Second Ring of Power was forged by Sauron") != std::string::npos) {
+                return {true,
+                        "VERDICT: STOP\nREASON: draft invents unsupported Tolkien content\nREVISION: stay with the Castaneda evidence only",
+                        "final-guard",
+                        {}};
+            }
+            return {true,
+                    "VERDICT: APPROVE\nREASON: supported by the evidence\nREVISION: none",
+                    "final-guard",
+                    {}};
+        }
+        if (system.find("final answer synthesizer inside Cognos") != std::string::npos) {
+            return {true,
+                    "FINAL: The Second Ring of Power was forged by Sauron in Mount Doom.",
+                    "final-guard",
+                    {}};
+        }
+        if (system.find("intuitive role inside Cognos") != std::string::npos) {
+            return {true,
+                    "FINAL: The available evidence is about Carlos Castaneda and The Second Ring of Power.",
+                    "final-guard",
+                    {}};
+        }
+
+        return {false, {}, "final-guard", "unexpected prompt"};
+    }
+
+    EmbeddingResponse embed(const std::vector<std::string>& texts) const override {
+        return {true, std::vector<std::vector<float>>(texts.size()), "final-guard", {}};
+    }
+
+    RuntimeHealth health() const override {
+        RuntimeHealth health;
+        health.ok = true;
+        health.backend = "final-guard";
+        health.status = "ready";
+        health.detail = "final guard test runtime";
+        health.model_id = "final-guard-test-model";
         return health;
     }
 };
@@ -600,6 +707,100 @@ void test_corpus_search_handles_exact_short_title_queries() {
     fs::remove(tmp);
 }
 
+void test_corpus_search_prefers_cleaner_duplicate_sources() {
+    const fs::path tmp = unique_temp_path("cognos_corpus_duplicate_quality", ".sqlite");
+    CorpusStore store;
+    expect(store.open(tmp), "corpus store should open for duplicate-quality retrieval");
+
+    CorpusDocument clean_document;
+    clean_document.source_id = "alice_clean";
+    clean_document.source_path = "alice-in-wonderland.pdf";
+    clean_document.title = "Alice In Wonderland";
+    clean_document.author = "";
+    clean_document.topic = "books";
+    clean_document.language = "english";
+    clean_document.source_type = "dataset";
+    clean_document.extraction_method = "pdftotext";
+    clean_document.quality_score = 0.82;
+    clean_document.summary = "Alice's Adventures in Wonderland by Lewis Carroll.";
+    expect(store.upsert_document(clean_document), "should upsert clean duplicate document");
+
+    CorpusChunk clean_chunk;
+    clean_chunk.id = "alice_clean#1";
+    clean_chunk.source_id = "alice_clean";
+    clean_chunk.chunk_index = 1;
+    clean_chunk.page_start = 1;
+    clean_chunk.page_end = 1;
+    clean_chunk.instruction = "Who wrote Alice in Wonderland?";
+    clean_chunk.content = "[Source: Alice In Wonderland]\n\nAlice's Adventures in Wonderland\nby Lewis Carroll\nwith illustrations by John Tenniel.";
+    clean_chunk.keywords = "alice, lewis, carroll";
+    clean_chunk.confidence = 0.96;
+    expect(store.upsert_chunk(clean_chunk), "should upsert clean duplicate chunk");
+
+    CorpusDocument noisy_document;
+    noisy_document.source_id = "alice_noisy";
+    noisy_document.source_path = "Add_3/Alice_in_Wonderland.pdf";
+    noisy_document.title = "Alice in Wonderland";
+    noisy_document.author = "";
+    noisy_document.topic = "Add 3";
+    noisy_document.language = "english";
+    noisy_document.source_type = "dataset";
+    noisy_document.extraction_method = "pdftotext";
+    noisy_document.quality_score = 0.21;
+    noisy_document.summary = "The world's digital edition to that of the original. VolumeOne Publishing.";
+    expect(store.upsert_document(noisy_document), "should upsert noisy duplicate document");
+
+    CorpusChunk noisy_chunk;
+    noisy_chunk.id = "alice_noisy#1";
+    noisy_chunk.source_id = "alice_noisy";
+    noisy_chunk.chunk_index = 1;
+    noisy_chunk.page_start = 1;
+    noisy_chunk.page_end = 1;
+    noisy_chunk.instruction = "Who wrote Alice in Wonderland?";
+    noisy_chunk.content = "[Source: Alice in Wonderland]\n\nJOHN TENNIEL\nVolumeOne Publishing\nChicago, Illinois 1998.";
+    noisy_chunk.keywords = "alice, tenniel";
+    noisy_chunk.confidence = 0.61;
+    expect(store.upsert_chunk(noisy_chunk), "should upsert noisy duplicate chunk");
+    expect(store.finalize_document_statistics(), "should finalize duplicate-quality document stats");
+
+    const auto results = store.search_chunks("Who wrote Alice in Wonderland?", 3);
+    expect(!results.empty(), "duplicate-quality search should return a chunk");
+    expect(results.front().document.source_id == "alice_clean",
+           "expected search to prefer the cleaner duplicate source");
+    expect(results.front().document.author == "Lewis Carroll",
+           "expected search to enrich the preferred duplicate with the correct author");
+
+    fs::remove(tmp);
+}
+
+void test_corpus_ingestor_enriches_missing_metadata() {
+    const fs::path sqlite_path = unique_temp_path("cognos_ingestor_metadata", ".sqlite");
+    const fs::path dataset_path = unique_temp_path("cognos_ingestor_metadata", ".jsonl");
+    auto store = std::make_shared<CorpusStore>();
+    expect(store->open(sqlite_path), "corpus store should open for ingestor metadata test");
+
+    {
+        std::ofstream out(dataset_path);
+        out << R"({"instruction":"What can be grounded from Vurt?","output":"[Source: 14023087 Jeff Noon Vurt | Author: unknown | Topic: books]\n\nVurt\nby Jeff Noon\nSynopsis: a hallucinatory novel.","source_id":"14023087-Jeff-Noon-Vurt.pdf","source_path":"14023087-Jeff-Noon-Vurt.pdf","title":"14023087 Jeff Noon Vurt","author":"","topic":"books","language":"english"})" << '\n';
+    }
+
+    CorpusIngestor ingestor(store);
+    IngestReport report;
+    expect(ingestor.ingest_jsonl(dataset_path, report), "ingestor should process metadata-enrichment dataset");
+
+    const auto documents = store->list_documents();
+    expect(documents.size() == 1, "expected one document after metadata-enrichment ingest");
+    expect(documents.front().title == "Vurt",
+           "expected ingestor to infer a clean document title from the source identity");
+    expect(documents.front().author == "Jeff Noon",
+           "expected ingestor to infer the author from source identity and chunk text");
+    expect(documents.front().summary.find("[Source:") == std::string::npos,
+           "expected ingestor to store a cleaned summary without the dataset banner");
+
+    fs::remove(sqlite_path);
+    fs::remove(dataset_path);
+}
+
 void test_command_catalog_match_and_help() {
     const auto entries = load_command_catalog();
     expect(!entries.empty(), "expected command catalog entries to load");
@@ -779,6 +980,73 @@ void test_hybrid_grounds_book_query_from_corpus() {
     fs::remove(tmp);
 }
 
+void test_populate_evidence_cards_adds_corpus_summary_card() {
+    Blackboard blackboard;
+
+    CorpusSearchResult result;
+    result.document.source_id = "alice_summary_doc";
+    result.document.title = "Alice in Wonderland";
+    result.document.author = "Lewis Carroll";
+    result.document.topic = "books";
+    result.document.summary = "Alice in Wonderland is a novel by Lewis Carroll.";
+    result.chunk.id = "alice_summary_doc#1";
+    result.chunk.source_id = "alice_summary_doc";
+    result.chunk.page_start = 1;
+    result.chunk.page_end = 1;
+    result.chunk.instruction = "Who wrote Alice in Wonderland?";
+    result.chunk.content = "Alice's Adventures in Wonderland was written by Lewis Carroll.";
+    result.score = 0.91;
+    blackboard.corpus_evidence.push_back(result);
+
+    TeamOrchestrator::populate_evidence_cards(blackboard);
+
+    const auto summary_it = std::find_if(
+        blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(), [](const EvidenceCard& card) {
+            return card.source_type == "corpus_summary";
+        });
+    expect(summary_it != blackboard.evidence_cards.end(),
+           "expected corpus summary card to be added for corpus evidence");
+    expect(summary_it->content.find("Lewis Carroll") != std::string::npos,
+           "expected corpus summary card to include document metadata");
+}
+
+void test_hybrid_final_synthesis_revises_to_direct_grounded_answer() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    Blackboard blackboard;
+    blackboard.objective = "Who wrote Alice in Wonderland?";
+    blackboard.draft_response = "Summary: Alice in Wonderland by Lewis Carroll.";
+
+    CorpusSearchResult result;
+    result.document.source_id = "alice_revision_doc";
+    result.document.source_path = "books/alice.pdf";
+    result.document.title = "Alice in Wonderland";
+    result.document.author = "Lewis Carroll";
+    result.document.topic = "books";
+    result.document.language = "english";
+    result.document.summary = "Alice in Wonderland is a book by Lewis Carroll.";
+    result.chunk.id = "alice_revision_doc#1";
+    result.chunk.source_id = "alice_revision_doc";
+    result.chunk.chunk_index = 1;
+    result.chunk.page_start = 1;
+    result.chunk.page_end = 1;
+    result.chunk.instruction = "Who wrote Alice in Wonderland?";
+    result.chunk.content = "[Source: Alice in Wonderland]\n\nAlice's Adventures in Wonderland was written by Lewis Carroll.";
+    result.chunk.keywords = "alice, lewis, carroll, author";
+    result.chunk.confidence = 0.97;
+    result.score = 0.94;
+    blackboard.corpus_evidence.push_back(result);
+    TeamOrchestrator::populate_evidence_cards(blackboard);
+
+    auto runtime = std::make_shared<RevisionRuntime>();
+    IntuitiveRole intuitive(kb, nullptr, runtime, nullptr);
+    const std::string response = intuitive.synthesize_response(blackboard);
+    expect(response.find("Lewis Carroll") != std::string::npos,
+           "expected final synthesis to answer directly from grounded evidence");
+    expect(response.find("Summary:") == std::string::npos,
+           "expected final synthesis to replace the draft-style phrasing with a direct grounded answer; got: " +
+               response);
+}
+
 void test_answer_user_respects_force_abstain() {
     auto kb = std::make_shared<KnowledgeBase>();
     ActionExecutor executor(kb, nullptr, nullptr, nullptr);
@@ -853,6 +1121,49 @@ void test_stop_review_does_not_leak_unsafe_draft() {
     expect(report.visible_response.find("Carlos Castaneda") != std::string::npos ||
                report.visible_response.find("I should not overstate") != std::string::npos,
            "hard-stop review should fall back to grounded evidence");
+
+    fs::remove(tmp);
+}
+
+void test_final_synthesis_stop_falls_back_to_grounded_evidence() {
+    const fs::path tmp = unique_temp_path("cognos_final_guard", ".sqlite");
+    auto kb = std::make_shared<KnowledgeBase>();
+    auto store = std::make_shared<CorpusStore>();
+    expect(store->open(tmp), "corpus store should open for final guard test");
+
+    CorpusDocument document;
+    document.source_id = "castaneda_guard_doc";
+    document.source_path = "5. Carlos Castaneda The Second Ring of Power.pdf";
+    document.title = "5. Carlos Castaneda The Second Ring of Power";
+    document.author = "Carlos Castaneda";
+    document.topic = "books";
+    document.language = "english";
+    document.source_type = "dataset";
+    document.extraction_method = "pdftotext";
+    document.summary = "Carlos Castaneda wrote The Second Ring of Power.";
+    expect(store->upsert_document(document), "should upsert final guard document");
+
+    CorpusChunk chunk;
+    chunk.id = "castaneda_guard_doc#1";
+    chunk.source_id = "castaneda_guard_doc";
+    chunk.chunk_index = 1;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.instruction = "What can be grounded about The Second Ring of Power?";
+    chunk.content = "[Source: The Second Ring of Power]\n\nCarlos Castaneda explores apprenticeships and nagual-centered practices.";
+    chunk.keywords = "castaneda, second ring of power";
+    chunk.confidence = 0.95;
+    expect(store->upsert_chunk(chunk), "should upsert final guard chunk");
+    expect(store->finalize_document_statistics(), "should finalize final guard document");
+
+    auto runtime = std::make_shared<FinalGuardRuntime>();
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr, runtime, store);
+    const MissionReport report = orchestrator.run_mission("what can be grounded about the second ring of power?");
+    expect(report.visible_response.find("Sauron") == std::string::npos,
+           "final synthesis stop should not leak unsupported content");
+    expect(report.visible_response.find("Carlos Castaneda") != std::string::npos ||
+               report.visible_response.find("I should not overstate") != std::string::npos,
+           "final synthesis stop should fall back to grounded evidence");
 
     fs::remove(tmp);
 }
@@ -1345,15 +1656,23 @@ int main() {
     run_test("corpus_store_roundtrip", test_corpus_store_roundtrip);
     run_test("corpus_search_handles_question_style_title_queries", test_corpus_search_handles_question_style_title_queries);
     run_test("corpus_search_handles_exact_short_title_queries", test_corpus_search_handles_exact_short_title_queries);
+    run_test("corpus_search_prefers_cleaner_duplicate_sources", test_corpus_search_prefers_cleaner_duplicate_sources);
+    run_test("corpus_ingestor_enriches_missing_metadata", test_corpus_ingestor_enriches_missing_metadata);
     run_test("command_catalog_match_and_help", test_command_catalog_match_and_help);
     run_test("corpus_audit_detects_missing_and_placeholder_sources", test_corpus_audit_detects_missing_and_placeholder_sources);
     run_test("command_help_mission_uses_catalog_evidence", test_command_help_mission_uses_catalog_evidence);
     run_test("hybrid_grounds_author_question_from_corpus", test_hybrid_grounds_author_question_from_corpus);
     run_test("hybrid_grounds_book_query_from_corpus", test_hybrid_grounds_book_query_from_corpus);
+    run_test("populate_evidence_cards_adds_corpus_summary_card",
+             test_populate_evidence_cards_adds_corpus_summary_card);
+    run_test("hybrid_final_synthesis_revises_to_direct_grounded_answer",
+             test_hybrid_final_synthesis_revises_to_direct_grounded_answer);
     run_test("local_runtime_health_surface", test_local_runtime_health_surface);
     run_test("adapter_manager_and_runtime_metadata", test_adapter_manager_and_runtime_metadata);
     run_test("adapter_manager_requires_explicit_activation", test_adapter_manager_requires_explicit_activation);
     run_test("stop_review_does_not_leak_unsafe_draft", test_stop_review_does_not_leak_unsafe_draft);
+    run_test("final_synthesis_stop_falls_back_to_grounded_evidence",
+             test_final_synthesis_stop_falls_back_to_grounded_evidence);
     run_test("has_fact_ignores_superseded", test_has_fact_ignores_superseded);
     run_test("retrieval_weight_sum", test_retrieval_weight_sum);
     run_test("decay_non_compounding", test_decay_non_compounding);

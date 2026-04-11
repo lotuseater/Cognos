@@ -477,6 +477,47 @@ def slug_to_title(text: str) -> str:
     return cleaned.title() if cleaned and cleaned.lower() == cleaned else cleaned
 
 
+def split_source_tokens(text: str) -> List[str]:
+    return re.findall(r"[A-Za-z0-9][A-Za-z0-9'-]*", text)
+
+
+def strip_leading_numeric_tokens(tokens: Sequence[str]) -> List[str]:
+    items = list(tokens)
+    while items and items[0].isdigit():
+        items.pop(0)
+    return items
+
+
+def looks_like_name_token(token: str) -> bool:
+    if len(token) < 2:
+        return False
+    if token.lower() in {"a", "an", "and", "at", "by", "for", "from", "in", "of", "on", "or", "the", "to", "with"}:
+        return False
+    return token[0].isupper() and all(ch.isalpha() or ch in "'-" for ch in token[1:])
+
+
+def can_infer_author_from_source_name(name: str) -> bool:
+    stem = Path(name).stem
+    return bool(re.match(r"^\s*\d+", stem)) or " - " in name or " — " in name
+
+
+def infer_author_and_title_from_source(path: Path) -> Dict[str, str]:
+    stem = path.stem.replace("_", " ").replace("-", " ")
+    tokens = strip_leading_numeric_tokens(split_source_tokens(stem))
+    if not tokens:
+        return {"author": "", "title": slug_to_title(path.stem)}
+
+    author = ""
+    title_tokens = list(tokens)
+    if can_infer_author_from_source_name(path.name) and len(tokens) >= 3:
+        if looks_like_name_token(tokens[0]) and looks_like_name_token(tokens[1]):
+            author = f"{tokens[0]} {tokens[1]}"
+            title_tokens = tokens[2:]
+
+    title = slug_to_title(" ".join(title_tokens).strip()) if title_tokens else slug_to_title(path.stem)
+    return {"author": author, "title": title}
+
+
 def infer_language_from_path(rel_path: Path) -> str:
     mapping = {
         "uk": "ukrainian", "ukrainian": "ukrainian", "ua": "ukrainian",
@@ -499,13 +540,14 @@ def infer_metadata(path: Path, source_root: Path) -> Dict[str, str]:
     parts = list(rel.parts)
     topic = slug_to_title(parts[0]) if len(parts) >= 2 else "books"
     subtopic = slug_to_title(parts[1]) if len(parts) >= 3 else ""
-    author = slug_to_title(parts[-2]) if len(parts) >= 3 else ""
+    inferred = infer_author_and_title_from_source(path)
+    author = inferred["author"] or (slug_to_title(parts[-2]) if len(parts) >= 3 else "")
     return {
         "collection": "books",
         "topic": topic,
         "subtopic": subtopic,
         "author": author,
-        "title": slug_to_title(path.stem),
+        "title": inferred["title"] or slug_to_title(path.stem),
         "language": infer_language_from_path(rel),
         "source_path": rel.as_posix(),
     }

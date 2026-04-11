@@ -14,6 +14,9 @@
 namespace cognos {
 namespace {
 
+std::string strip_source_banner(const std::string& text);
+std::string collapse_whitespace(const std::string& text);
+
 std::string lowercase(std::string value) {
     std::transform(value.begin(), value.end(), value.begin(), [](unsigned char ch) {
         return static_cast<char>(std::tolower(ch));
@@ -75,6 +78,39 @@ double clamp_confidence(double value) {
 
 double clamp_unit(double value) {
     return std::max(0.0, std::min(0.99, value));
+}
+
+bool has_grounded_evidence(const Blackboard& blackboard) {
+    return !blackboard.retrieved_evidence.empty() ||
+           !blackboard.corpus_evidence.empty() ||
+           blackboard.command_match.has_value() ||
+           blackboard.self_knowledge_answer.has_value();
+}
+
+std::vector<RetrievedMemory> prune_retrieved_evidence(const std::vector<RetrievedMemory>& items) {
+    std::vector<RetrievedMemory> filtered;
+    filtered.reserve(items.size());
+    std::unordered_set<std::string> seen_ids;
+    std::unordered_set<std::string> seen_content;
+
+    for (const auto& item : items) {
+        if (item.node.source_type == "mission_impasse" ||
+            item.node.source_type == "mission_success" ||
+            item.node.source_type == "working_memory") {
+            continue;
+        }
+        if (item.node.truth_status == "superseded" || !item.node.supersedes_id.empty()) {
+            continue;
+        }
+        if (!item.node.id.empty() && !seen_ids.insert(item.node.id).second) {
+            continue;
+        }
+        if (!item.node.content.empty() && !seen_content.insert(item.node.content).second) {
+            continue;
+        }
+        filtered.push_back(item);
+    }
+    return filtered;
 }
 
 PlanStep make_step(int index, std::string action, std::vector<std::string> preconditions, std::string expected) {
@@ -201,9 +237,18 @@ std::vector<SensorReading> build_sensor_readings(const Blackboard& blackboard,
                                          return total + clamp_unit(item.score.total);
                                      }) /
                      static_cast<double>(blackboard.retrieved_evidence.size()));
+    const double strongest_support = std::max({retrieval, corpus_support, graph_support,
+                                               blackboard.command_match.has_value()
+                                                   ? clamp_unit(0.60 + 0.30 * blackboard.command_match->score)
+                                                   : 0.0,
+                                               blackboard.self_knowledge_answer.has_value() ? 0.92 : 0.0});
     const std::size_t contradiction_count = std::count_if(
         blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(), [](const EvidenceCard& card) {
             return card.contradictory;
+        });
+    const bool has_corpus_summary_card = std::any_of(
+        blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(), [](const EvidenceCard& card) {
+            return card.source_type == "corpus_summary";
         });
     const auto unsupported = unsupported_draft_terms(blackboard.draft_response, blackboard);
     const bool missing_evidence = blackboard.retrieved_evidence.empty() &&
@@ -218,7 +263,7 @@ std::vector<SensorReading> build_sensor_readings(const Blackboard& blackboard,
                         "graph", "graph retrieval support"});
     readings.push_back({"corpus_retrieval", "grounded_answer", corpus_support, 0.16,
                         "corpus", "corpus retrieval support"});
-    readings.push_back({"retrieval_gap", "needs_replan", 1.0 - retrieval, 0.22,
+    readings.push_back({"retrieval_gap", "needs_replan", 1.0 - strongest_support, 0.22,
                         "retrieval", "weak retrieval increases replanning pressure"});
     readings.push_back({"draft_presence", "grounded_answer",
                         blackboard.draft_response.empty() ? 0.12 : 0.72,
@@ -249,6 +294,14 @@ std::vector<SensorReading> build_sensor_readings(const Blackboard& blackboard,
         readings.push_back({"self_knowledge", "grounded_answer", 0.94, 0.06,
                             "identity", "explicit self-knowledge match"});
     }
+    if (has_corpus_summary_card) {
+        readings.push_back({"corpus_summary", "grounded_answer",
+                            clamp_unit(0.78 + 0.16 * corpus_support), 0.10,
+                            "corpus_summary", "document-level summary evidence is available"});
+        readings.push_back({"corpus_summary", "needs_replan",
+                            clamp_unit(0.18 - 0.10 * corpus_support), 0.16,
+                            "corpus_summary", "summary evidence reduces replanning pressure"});
+    }
 
     if (contradiction_count > 0) {
         readings.push_back({"contradiction_check", "needs_replan",
@@ -266,6 +319,13 @@ std::vector<SensorReading> build_sensor_readings(const Blackboard& blackboard,
         readings.push_back({"unsupported_terms", "stop_or_abstain",
                             clamp_unit(0.24 + 0.05 * unsupported.size()), 0.12,
                             "draft", "unsupported claims raise abstention pressure"});
+    } else if (!blackboard.draft_response.empty() && !missing_evidence) {
+        readings.push_back({"supported_draft", "grounded_answer",
+                            clamp_unit(0.82 + 0.12 * strongest_support), 0.10,
+                            "draft", "draft terms are grounded in the current evidence"});
+        readings.push_back({"supported_draft", "needs_replan",
+                            0.14, 0.16,
+                            "draft", "supported draft lowers replanning pressure"});
     }
 
     for (const auto& belief : blackboard.belief_state) {
@@ -649,12 +709,131 @@ std::string first_sentence_or_excerpt(const std::string& text, std::size_t max_c
     return trim(compact.substr(0, max_chars)) + "...";
 }
 
+std::vector<std::string> path_tokens_without_numeric_prefix(const std::string& value) {
+    std::vector<std::string> tokens;
+    std::string token;
+    for (const char ch : value) {
+        if (std::isalnum(static_cast<unsigned char>(ch))) {
+            token.push_back(ch);
+        } else if (!token.empty()) {
+            tokens.push_back(token);
+            token.clear();
+        }
+    }
+    if (!token.empty()) {
+        tokens.push_back(token);
+    }
+    while (!tokens.empty() &&
+           std::all_of(tokens.front().begin(), tokens.front().end(), [](unsigned char ch) {
+               return std::isdigit(ch);
+           })) {
+        tokens.erase(tokens.begin());
+    }
+    return tokens;
+}
+
+bool looks_like_name_token(const std::string& token) {
+    return !token.empty() &&
+           std::isupper(static_cast<unsigned char>(token.front())) &&
+           std::all_of(token.begin() + 1, token.end(), [](unsigned char ch) {
+               return std::isalpha(ch) || ch == '\'' || ch == '-';
+           });
+}
+
+std::string sanitize_author_candidate(std::string candidate) {
+    candidate = collapse_whitespace(trim(candidate));
+    const std::string lower_candidate = lowercase(candidate);
+    const std::array<std::string, 8> stop_markers = {
+        " with ",
+        " illustrated ",
+        " illustrations ",
+        " translated ",
+        " edited ",
+        " this book is ",
+        "\n",
+        " by ",
+    };
+    std::size_t stop = candidate.find_first_of(".,;:!?(");
+    for (const auto& marker : stop_markers) {
+        if (const std::size_t marker_pos = lower_candidate.find(marker); marker_pos != std::string::npos) {
+            stop = stop == std::string::npos ? marker_pos : std::min(stop, marker_pos);
+        }
+    }
+    if (stop != std::string::npos) {
+        candidate = trim(candidate.substr(0, stop));
+    }
+    return collapse_whitespace(candidate);
+}
+
+std::string infer_author_from_summary(const std::string& summary) {
+    const std::string cleaned_summary = strip_source_banner(summary);
+    const std::string lower_summary = lowercase(cleaned_summary);
+    if (const std::size_t by_pos = lower_summary.find(" by "); by_pos != std::string::npos) {
+        return sanitize_author_candidate(cleaned_summary.substr(by_pos + 4));
+    }
+    return {};
+}
+
+std::string inferred_document_author(const CorpusDocument& document) {
+    if (const std::string summary_author = infer_author_from_summary(document.summary); !summary_author.empty()) {
+        return summary_author;
+    }
+
+    const std::string author = sanitize_author_candidate(document.author);
+    if (!author.empty() && lowercase(author) != "unknown") {
+        return author;
+    }
+
+    const auto title_tokens = path_tokens_without_numeric_prefix(document.title);
+    if (title_tokens.size() >= 3 &&
+        looks_like_name_token(title_tokens[0]) &&
+        looks_like_name_token(title_tokens[1])) {
+        return title_tokens[0] + " " + title_tokens[1];
+    }
+
+    const auto path_tokens =
+        path_tokens_without_numeric_prefix(std::filesystem::path(document.source_path).stem().string());
+    if (path_tokens.size() >= 3 &&
+        looks_like_name_token(path_tokens[0]) &&
+        looks_like_name_token(path_tokens[1])) {
+        return path_tokens[0] + " " + path_tokens[1];
+    }
+
+    return {};
+}
+
+std::string display_document_title(const CorpusDocument& document) {
+    std::string title = trim(document.title);
+    if (title.empty()) {
+        title = trim(std::filesystem::path(document.source_path).stem().string());
+    }
+    const auto tokens = path_tokens_without_numeric_prefix(title);
+    if (!tokens.empty()) {
+        std::ostringstream cleaned;
+        for (std::size_t index = 0; index < tokens.size(); ++index) {
+            if (index > 0) {
+                cleaned << ' ';
+            }
+            cleaned << tokens[index];
+        }
+        title = cleaned.str();
+    }
+
+    const std::string author = inferred_document_author(document);
+    const std::string lower_title = lowercase(title);
+    const std::string lower_author = lowercase(author);
+    if (!author.empty() && lower_title.rfind(lower_author + " ", 0) == 0) {
+        title = trim(title.substr(author.size()));
+    }
+    return trim(title);
+}
+
 std::string corpus_evidence_provenance(const CorpusSearchResult& result) {
     std::ostringstream provenance;
-    const std::string title = trim(result.document.title);
+    const std::string title = display_document_title(result.document);
     provenance << (title.empty() ? result.document.source_path : title);
-    const std::string author = trim(result.document.author);
-    if (!author.empty() && lowercase(author) != "unknown") {
+    const std::string author = inferred_document_author(result.document);
+    if (!author.empty()) {
         provenance << " by " << author;
     }
     if (result.chunk.page_start > 0) {
@@ -669,11 +848,26 @@ std::string corpus_evidence_provenance(const CorpusSearchResult& result) {
 
 std::string corpus_evidence_content(const CorpusSearchResult& result) {
     std::ostringstream content;
+    const std::string title = display_document_title(result.document);
+    const std::string author = inferred_document_author(result.document);
     const std::string topic = trim(result.document.topic);
     const std::string summary = first_sentence_or_excerpt(result.document.summary, 180);
+    const std::string instruction = first_sentence_or_excerpt(result.chunk.instruction, 140);
     const std::string excerpt = first_sentence_or_excerpt(result.chunk.content, 220);
 
+    if (!title.empty()) {
+        content << "Title: " << title;
+    }
+    if (!author.empty() && lowercase(author) != "unknown") {
+        if (content.tellp() > 0) {
+            content << '\n';
+        }
+        content << "Author: " << author;
+    }
     if (!topic.empty()) {
+        if (content.tellp() > 0) {
+            content << '\n';
+        }
         content << "Topic: " << topic;
     }
     if (!summary.empty()) {
@@ -682,6 +876,12 @@ std::string corpus_evidence_content(const CorpusSearchResult& result) {
         }
         content << "Summary: " << summary;
     }
+    if (!instruction.empty()) {
+        if (content.tellp() > 0) {
+            content << '\n';
+        }
+        content << "Matched request: " << instruction;
+    }
     if (!excerpt.empty()) {
         if (content.tellp() > 0) {
             content << '\n';
@@ -689,6 +889,37 @@ std::string corpus_evidence_content(const CorpusSearchResult& result) {
         content << "Excerpt: " << excerpt;
     }
 
+    return content.str();
+}
+
+std::string corpus_summary_content(const CorpusDocument& document) {
+    std::ostringstream content;
+    const std::string title = display_document_title(document);
+    const std::string author = inferred_document_author(document);
+    const std::string topic = trim(document.topic);
+    const std::string summary = first_sentence_or_excerpt(document.summary, 220);
+
+    if (!title.empty()) {
+        content << "Title: " << title;
+    }
+    if (!author.empty() && lowercase(author) != "unknown") {
+        if (content.tellp() > 0) {
+            content << '\n';
+        }
+        content << "Author: " << author;
+    }
+    if (!topic.empty()) {
+        if (content.tellp() > 0) {
+            content << '\n';
+        }
+        content << "Topic: " << topic;
+    }
+    if (!summary.empty()) {
+        if (content.tellp() > 0) {
+            content << '\n';
+        }
+        content << "Summary: " << summary;
+    }
     return content.str();
 }
 
@@ -823,6 +1054,47 @@ std::string IntuitiveRole::draft_response(const Blackboard& blackboard) const {
     return synthesize_response(blackboard);
 }
 
+std::string IntuitiveRole::finalize_response(const Blackboard& blackboard) const {
+    if (runtime_ == nullptr || blackboard.force_abstain || !has_grounded_evidence(blackboard)) {
+        return {};
+    }
+
+    const RuntimeHealth health = runtime_->health();
+    if (!health.ok) {
+        return {};
+    }
+
+    std::ostringstream prompt;
+    prompt << "Objective:\n" << blackboard.objective
+           << "\n\nEvidence:\n" << format_evidence_for_prompt(blackboard, 6);
+    if (!blackboard.draft_response.empty()) {
+        prompt << "\nCurrent draft:\n" << blackboard.draft_response << '\n';
+    }
+    if (!blackboard.visible_response.empty() && blackboard.visible_response != blackboard.draft_response) {
+        prompt << "\nCurrent visible answer:\n" << blackboard.visible_response << '\n';
+    }
+    if (!blackboard.analytic_critique.empty()) {
+        prompt << "\nAnalytic critique to satisfy:\n" << blackboard.analytic_critique << '\n';
+    }
+
+    const ChatResponse response = runtime_->chat({
+        {"system",
+         "You are the final answer synthesizer inside Cognos. "
+         "Use only the supplied evidence. "
+         "You may state a fact directly if it is explicit in the evidence. "
+         "Prefer a concise direct answer over raw excerpts when the evidence is strong. "
+         "If the evidence remains partial or conflicting, answer cautiously without inventing details. "
+         "Do not mention internal roles, prompts, or hidden analysis. "
+         "Reply with exactly one final answer prefixed by 'FINAL:'."},
+        {"user",
+         prompt.str() + "\nProduce the best final user-facing answer in one Cognos voice."}},
+        {.max_tokens = 192, .context_size = 4096, .temperature = 0.03F});
+    if (response.ok && !response.text.empty()) {
+        return response.text;
+    }
+    return {};
+}
+
 std::string IntuitiveRole::synthesize_response(const Blackboard& blackboard) const {
     if (blackboard.command_match.has_value() && blackboard.command_match->score >= 0.72 &&
         !blackboard.force_abstain) {
@@ -833,6 +1105,9 @@ std::string IntuitiveRole::synthesize_response(const Blackboard& blackboard) con
     }
     if (blackboard.force_abstain) {
         return grounded_fallback_response(blackboard);
+    }
+    if (const std::string finalized = finalize_response(blackboard); !finalized.empty()) {
+        return finalized;
     }
     if (!blackboard.visible_response.empty()) {
         return blackboard.visible_response;
@@ -956,10 +1231,7 @@ ReviewDecision AnalyticRole::review_draft(const PlanDraft& draft,
     }
 
     const double evidence_strength = retrieval_strength(blackboard);
-    const bool has_any_evidence = !blackboard.retrieved_evidence.empty() ||
-                                  !blackboard.corpus_evidence.empty() ||
-                                  blackboard.command_match.has_value() ||
-                                  blackboard.self_knowledge_answer.has_value();
+    const bool has_any_evidence = has_grounded_evidence(blackboard);
     const std::size_t contradiction_count = std::count_if(
         blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(), [](const EvidenceCard& card) {
             return card.contradictory;
@@ -1161,7 +1433,8 @@ std::string ActionExecutor::process(const std::string& input) {
 
 StepOutcome ActionExecutor::execute_step(const PlanStep& step, Blackboard& blackboard) {
     if (step.action == "retrieve_relevant_memory") {
-        blackboard.retrieved_evidence = shared_kb_->retrieve_relevant_detailed(blackboard.objective, {}, 5);
+        blackboard.retrieved_evidence =
+            prune_retrieved_evidence(shared_kb_->retrieve_relevant_detailed(blackboard.objective, {}, 5));
         std::vector<std::string> ids;
         for (const auto& item : blackboard.retrieved_evidence) {
             ids.push_back(item.node.id);
@@ -1310,7 +1583,7 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
         blackboard.corpus_evidence = corpus_store_->search_chunks(objective, 3);
         blackboard.working_notes.push_back("corpus_hits=" + std::to_string(blackboard.corpus_evidence.size()));
     }
-    blackboard.retrieved_evidence = kb_->retrieve_relevant_detailed(objective, {}, 5);
+    blackboard.retrieved_evidence = prune_retrieved_evidence(kb_->retrieve_relevant_detailed(objective, {}, 5));
     populate_evidence_cards(blackboard);
     if (blackboard.command_match.has_value()) {
         blackboard.working_notes.push_back("command_match=" + blackboard.command_match->entry.command +
@@ -1339,8 +1612,8 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
                                         blackboard.fusion_trace.rationale_summary);
         } else if (review.status == ReviewStatus::Approve &&
                    blackboard.fusion_trace.verdict == FusionVerdict::ReplanBeforeAnswer &&
-                   blackboard.fusion_trace.state.needs_replan.value >= 0.75 &&
-                   blackboard.fusion_trace.separation >= 0.10) {
+                   blackboard.fusion_trace.state.needs_replan.value >= 0.85 &&
+                   blackboard.fusion_trace.separation >= 0.15) {
             review.status = ReviewStatus::Modify;
             review.issues.push_back("fusion guard requested replanning before answering");
             review.suggested_changes.push_back("revise the answer using only the strongest evidence");
@@ -1431,7 +1704,8 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
             if (step.action == "answer_user" &&
                 blackboard.retrieved_evidence.empty() &&
                 blackboard.corpus_evidence.empty()) {
-                blackboard.retrieved_evidence = kb_->retrieve_relevant_detailed(blackboard.objective, {}, 5);
+                blackboard.retrieved_evidence =
+                    prune_retrieved_evidence(kb_->retrieve_relevant_detailed(blackboard.objective, {}, 5));
                 if (corpus_store_ != nullptr && corpus_store_->is_open()) {
                     blackboard.corpus_evidence = corpus_store_->search_chunks(blackboard.objective, 3);
                 }
@@ -1455,6 +1729,24 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
 
     if (!blackboard.stopped) {
         blackboard.visible_response = intuitive_->synthesize_response(blackboard);
+        if (!blackboard.visible_response.empty() &&
+            !blackboard.force_abstain &&
+            !blackboard.command_match.has_value() &&
+            !blackboard.self_knowledge_answer.has_value()) {
+            Blackboard final_review_board = blackboard;
+            final_review_board.draft_response = blackboard.visible_response;
+            const ReviewDecision final_review = analytic_->review_draft(accepted_plan, final_review_board, 3);
+            if (final_review.status != ReviewStatus::Approve) {
+                blackboard.review_history.push_back(final_review);
+                blackboard.analytic_critique =
+                    join_lines(!final_review.hard_stops.empty() ? final_review.hard_stops : final_review.issues);
+            }
+            if (final_review.status == ReviewStatus::Stop) {
+                blackboard.force_abstain = true;
+                blackboard.validation_stop = true;
+                blackboard.visible_response = grounded_fallback_response(blackboard);
+            }
+        }
     }
     blackboard.fusion_trace = fusion_engine_.fuse(build_sensor_readings(blackboard));
     const MissionConfidenceTrace trace = build_confidence_trace(blackboard.fusion_trace);
@@ -1514,6 +1806,10 @@ void TeamOrchestrator::populate_evidence_cards(Blackboard& blackboard) {
         });
     }
     for (const auto& item : blackboard.retrieved_evidence) {
+        if (item.node.source_type == "working_memory" ||
+            item.node.source_type == "mission_impasse") {
+            continue;
+        }
         blackboard.evidence_cards.push_back({
             item.node.id,
             item.node.source_id,
@@ -1528,7 +1824,23 @@ void TeamOrchestrator::populate_evidence_cards(Blackboard& blackboard) {
             item.node.truth_status == "superseded" || !item.node.supersedes_id.empty(),
         });
     }
+    std::unordered_set<std::string> summarized_sources;
     for (const auto& item : blackboard.corpus_evidence) {
+        if (summarized_sources.insert(item.document.source_id).second) {
+            blackboard.evidence_cards.push_back({
+                item.document.source_id + "/summary",
+                item.document.source_id,
+                corpus_evidence_provenance(item) + " [summary]",
+                "corpus_summary",
+                corpus_summary_content(item.document),
+                "active",
+                {},
+                clamp_unit(item.score * 0.92 + 0.04),
+                0.78,
+                20.0,
+                false,
+            });
+        }
         blackboard.evidence_cards.push_back({
             item.chunk.id,
             item.document.source_id,

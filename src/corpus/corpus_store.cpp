@@ -1,16 +1,19 @@
 #include "corpus/corpus_store.h"
 
+#include "common/source_identity.h"
 #include "common/text_utils.h"
 
 #include <sqlite3.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <fstream>
 #include <iostream>
 #include <numeric>
 #include <sstream>
+#include <unordered_map>
 #include <unordered_set>
 
 namespace cognos {
@@ -205,6 +208,64 @@ double token_overlap_score(const std::vector<std::string>& query_terms,
         }
     }
     return query_terms.empty() ? 0.0 : static_cast<double>(matches) / static_cast<double>(query_terms.size());
+}
+
+double noisy_text_penalty(const std::string& text) {
+    const std::string normalized = normalize_text(text);
+    if (normalized.empty()) {
+        return 0.0;
+    }
+    const std::array<std::string, 7> noisy_markers = {
+        "digital edition",
+        "all rights reserved",
+        "patent pending",
+        "publishing",
+        "copyright",
+        "volumeone",
+        "bookvirtual",
+    };
+    double penalty = 0.0;
+    for (const auto& marker : noisy_markers) {
+        if (normalized.find(marker) != std::string::npos) {
+            penalty += 0.08;
+        }
+    }
+    return std::min(0.32, penalty);
+}
+
+void enrich_document_metadata(CorpusDocument& document,
+                              const CorpusChunk& chunk) {
+    const std::string original_title = document.title;
+    const std::string text_hint = document.summary + "\n" + chunk.content;
+    if (const std::string inferred_title = infer_source_title(document.title, document.source_path);
+        !inferred_title.empty()) {
+        document.title = inferred_title;
+    }
+    if (const std::string inferred_author =
+            infer_source_author(document.author, original_title, document.source_path, text_hint);
+        !inferred_author.empty()) {
+        document.author = inferred_author;
+    }
+}
+
+double metadata_quality_rank(const CorpusDocument& document,
+                             const CorpusChunk& chunk) {
+    double rank = std::clamp(document.quality_score, 0.0, 1.0);
+    if (!trim(document.author).empty() && normalize_text(document.author) != "unknown") {
+        rank += 0.14;
+    }
+    if (!trim(document.summary).empty()) {
+        rank += 0.05;
+    }
+    if (!document.ocr_used) {
+        rank += 0.03;
+    }
+    if (normalize_text(chunk.content).find(" by ") != std::string::npos) {
+        rank += 0.06;
+    }
+    rank -= noisy_text_penalty(document.summary);
+    rank -= noisy_text_penalty(chunk.content);
+    return std::clamp(rank, 0.0, 1.0);
 }
 
 } // namespace
@@ -647,10 +708,12 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
                 result.document.quality_score = sqlite3_column_double(statement.get(), 20);
                 result.document.summary = column_text(statement.get(), 21);
                 result.document.source_id = result.chunk.source_id;
+                enrich_document_metadata(result.document, result.chunk);
 
                 const bool source_id_match = result.document.source_id == normalized_identity;
                 const bool title_match = normalize_text(result.document.title) == normalize_text(trimmed_query);
-                result.score = source_id_match ? 1.0 : (title_match ? 0.98 : 0.96);
+                result.score = (source_id_match ? 1.0 : (title_match ? 0.98 : 0.96)) +
+                               0.05 * metadata_quality_rank(result.document, result.chunk);
                 result.snippet = result.chunk.content.substr(0, 220);
                 results.push_back(std::move(result));
             }
@@ -697,6 +760,7 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
                 result.document.quality_score = sqlite3_column_double(statement.get(), 20);
                 result.document.summary = column_text(statement.get(), 21);
                 result.document.source_id = result.chunk.source_id;
+                enrich_document_metadata(result.document, result.chunk);
 
                 const double raw_bm25 = -sqlite3_column_double(statement.get(), 22);
                 const double lexical_rank = raw_bm25 <= 0.0 ? 0.0 : raw_bm25 / (1.0 + raw_bm25);
@@ -709,12 +773,14 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
                 const double author_rank = token_overlap_score(query_terms, result.document.author);
                 const double topic_rank = token_overlap_score(query_terms, result.document.topic + " " + result.document.subtopic);
                 const double summary_rank = token_overlap_score(query_terms, result.document.summary);
+                const double metadata_rank = metadata_quality_rank(result.document, result.chunk);
                 result.score = 0.44 * lexical_rank +
                                0.22 * dense_rank +
                                0.16 * title_rank +
                                0.08 * author_rank +
                                0.05 * topic_rank +
-                               0.05 * summary_rank;
+                               0.05 * summary_rank +
+                               0.06 * metadata_rank;
                 result.snippet = result.chunk.content.substr(0, 220);
                 results.push_back(std::move(result));
             }
@@ -769,14 +835,17 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
                 result.document.quality_score = sqlite3_column_double(statement.get(), 20);
                 result.document.summary = column_text(statement.get(), 21);
                 result.document.source_id = result.chunk.source_id;
+                enrich_document_metadata(result.document, result.chunk);
                 const double source_path_rank = token_overlap_score(query_terms, result.document.source_path);
+                const double metadata_rank = metadata_quality_rank(result.document, result.chunk);
                 result.score = 0.55 * cosine_similarity(
                                    query_embedding,
                                    hash_embedding(result.document.title + "\n" + result.document.author + "\n" +
                                                   result.document.source_path + "\n" +
                                                   result.document.summary + "\n" + result.chunk.content)) +
                                0.35 * token_overlap_score(query_terms, result.document.title + " " + result.document.summary) +
-                               0.10 * source_path_rank;
+                               0.10 * source_path_rank +
+                               0.06 * metadata_rank;
                 result.snippet = result.chunk.content.substr(0, 220);
                 results.push_back(std::move(result));
             }
@@ -789,10 +858,31 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
         }
         return lhs.score > rhs.score;
     });
-    if (results.size() > limit) {
-        results.resize(limit);
+
+    std::unordered_map<std::string, std::pair<std::string, double>> preferred_source_by_work;
+    for (const auto& result : results) {
+        const std::string work_key = canonical_work_key(result.document.title, result.document.source_path);
+        const double candidate_score = result.score + 0.08 * metadata_quality_rank(result.document, result.chunk);
+        auto it = preferred_source_by_work.find(work_key);
+        if (it == preferred_source_by_work.end() || candidate_score > it->second.second) {
+            preferred_source_by_work[work_key] = {result.document.source_id, candidate_score};
+        }
     }
-    return results;
+
+    std::vector<CorpusSearchResult> filtered;
+    filtered.reserve(std::min(limit, results.size()));
+    for (auto& result : results) {
+        const std::string work_key = canonical_work_key(result.document.title, result.document.source_path);
+        const auto it = preferred_source_by_work.find(work_key);
+        if (it != preferred_source_by_work.end() && it->second.first != result.document.source_id) {
+            continue;
+        }
+        filtered.push_back(std::move(result));
+        if (filtered.size() >= limit) {
+            break;
+        }
+    }
+    return filtered;
 }
 
 bool CorpusStore::export_dense_index(const fs::path& output_path) const {

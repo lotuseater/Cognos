@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <fstream>
+#include <iostream>
 #include <regex>
 #include <sstream>
 #include <unordered_map>
@@ -133,6 +134,8 @@ bool CorpusIngestor::ingest_jsonl(const fs::path& dataset_path,
         document.page_count = std::max(document.page_count, parse_int_field(line, "page_end"));
 
         if (!store_->upsert_document(document)) {
+            std::cerr << "[CorpusIngestor] upsert_document failed for source_id=" << source_id
+                      << " title=" << document.title << '\n';
             return false;
         }
 
@@ -147,6 +150,8 @@ bool CorpusIngestor::ingest_jsonl(const fs::path& dataset_path,
         chunk.keywords = join_keywords(instruction, output);
         chunk.confidence = 0.45 + std::min<std::size_t>(output.size(), 1800) / 3600.0;
         if (!store_->upsert_chunk(chunk)) {
+            std::cerr << "[CorpusIngestor] upsert_chunk failed for source_id=" << source_id
+                      << " chunk_index=" << chunk.chunk_index << '\n';
             return false;
         }
 
@@ -172,6 +177,7 @@ bool CorpusIngestor::ingest_jsonl(const fs::path& dataset_path,
     }
 
     if (!store_->finalize_document_statistics()) {
+        std::cerr << "[CorpusIngestor] finalize_document_statistics failed\n";
         return false;
     }
     report.corpus_records = store_->chunk_count();

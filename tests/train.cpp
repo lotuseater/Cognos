@@ -85,7 +85,8 @@ int main() {
     }
 
     NativeTrainer trainer(kb, 0.01, 1);
-    const bool trained = std::filesystem::exists(layout.training_data_path()) && trainer.train_system1();
+    const bool trained = std::filesystem::exists(layout.training_data_path()) &&
+                         trainer.run_native_memory_train();
     if (!trained) {
         std::cout << "[TrainingDemo] Dataset missing at " << layout.training_data_path() << '\n';
         std::cout << "[TrainingDemo] Add training_data.jsonl to ../Cognos_Storage/data and rerun.\n";

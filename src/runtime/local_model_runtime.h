@@ -40,6 +40,10 @@ struct RuntimeHealth {
     std::string status;
     std::string detail;
     std::filesystem::path model_path;
+    std::string model_id;
+    std::string quantization;
+    std::filesystem::path adapter_path;
+    std::string adapter_name;
 };
 
 class LocalModelRuntime {
@@ -65,6 +69,11 @@ private:
     std::filesystem::path llama_cli_path_;
     std::filesystem::path llama_embedding_path_;
     std::filesystem::path model_path_;
+    std::filesystem::path adapter_path_;
+    std::string model_id_;
+    std::string quantization_;
+    std::string adapter_name_;
+    std::string adapter_warning_;
 
     [[nodiscard]] static std::filesystem::path find_executable(const char* env_name,
                                                                const std::string& fallback_name);

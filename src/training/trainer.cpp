@@ -1,5 +1,6 @@
 #include "training/trainer.h"
 
+#include "build_config.h"
 #include "common/storage_paths.h"
 #include "common/text_utils.h"
 #include "corpus/corpus_store.h"
@@ -11,10 +12,12 @@
 #include "training/memory_consolidator.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -29,6 +32,37 @@ namespace {
 constexpr std::uint32_t kWeightsMagic = 0x43574754; // CWGT
 constexpr std::uint32_t kWeightsVersion = 1;
 constexpr std::size_t kTrainingProgressReportEvery = 1000;
+
+std::string read_pipe_output(FILE* pipe) {
+    if (pipe == nullptr) {
+        return {};
+    }
+    std::array<char, 4096> buffer{};
+    std::string output;
+    while (const std::size_t bytes = std::fread(buffer.data(), 1, buffer.size(), pipe)) {
+        output.append(buffer.data(), bytes);
+    }
+    return output;
+}
+
+int close_pipe(FILE* pipe) {
+    if (pipe == nullptr) {
+        return -1;
+    }
+#if defined(_WIN32)
+    return _pclose(pipe);
+#else
+    return pclose(pipe);
+#endif
+}
+
+FILE* open_pipe(const std::string& command) {
+#if defined(_WIN32)
+    return _popen(command.c_str(), "r");
+#else
+    return popen(command.c_str(), "r");
+#endif
+}
 
 void write_token_map(std::ofstream& out, const std::unordered_map<std::string, std::size_t>& values) {
     const std::uint64_t size = static_cast<std::uint64_t>(values.size());
@@ -162,6 +196,9 @@ void NativeTrainer::init_model() {
     if (local_model_ == nullptr) {
         local_model_ = make_default_local_model_runtime(layout);
     }
+    if (adapter_manager_ == nullptr) {
+        adapter_manager_ = std::make_shared<AdapterManager>(layout);
+    }
 
     if (load_weights(layout.weights_path())) {
         std::cout << "[Trainer] Loaded native model summary from " << layout.weights_path() << std::endl;
@@ -174,11 +211,14 @@ void NativeTrainer::init_model() {
         std::cout << "[Trainer] Local model runtime: " << health.backend
                   << " [" << health.status << "] " << health.detail << std::endl;
     }
-    AdapterManager adapter_manager(layout.models_dir / "adapters");
-    std::cout << "[Trainer] " << adapter_manager.status_summary() << std::endl;
+    std::cout << "[Trainer] " << adapter_manager_->status_summary() << std::endl;
 }
 
 bool NativeTrainer::train_system1(std::size_t max_examples) {
+    return run_native_memory_train(max_examples);
+}
+
+bool NativeTrainer::run_native_memory_train(std::size_t max_examples) {
     const StorageLayout layout = discover_storage_layout();
     layout.ensure_directories();
     init_model();
@@ -187,7 +227,7 @@ bool NativeTrainer::train_system1(std::size_t max_examples) {
         return false;
     }
 
-    std::cout << "[Trainer] Training from " << layout.training_data_path() << std::endl;
+    std::cout << "[Workflow native-memory-train] ingesting " << layout.training_data_path() << std::endl;
     trained_examples_ = 0;
     visual_examples_ = 0;
     average_output_length_ = 0.0;
@@ -211,10 +251,68 @@ bool NativeTrainer::train_system1(std::size_t max_examples) {
         return false;
     }
 
-    std::cout << "[Trainer] Training finished. Examples=" << dataset_.size()
+    std::cout << "[Workflow native-memory-train] finished. Examples=" << dataset_.size()
               << ", avg_output_length=" << std::fixed << std::setprecision(1) << average_output_length_
               << ", visuals=" << visual_examples_ << std::endl;
     return true;
+}
+
+NativeTrainer::AdapterTrainingReport NativeTrainer::run_adapter_training() const {
+    return run_adapter_training(AdapterTrainingRequest{});
+}
+
+NativeTrainer::AdapterTrainingReport NativeTrainer::run_adapter_training(
+    const AdapterTrainingRequest& request) const {
+    AdapterTrainingReport report;
+    const StorageLayout layout = discover_storage_layout();
+    layout.ensure_directories();
+
+    const fs::path dataset_path = request.dataset_path.empty() ? layout.sft_dataset_path() : request.dataset_path;
+    const fs::path output_dir = request.output_dir.empty()
+        ? (layout.adapters_dir() / "qwen2_5_3b_instruct_cognos")
+        : request.output_dir;
+    report.dataset_path = dataset_path;
+    report.output_dir = output_dir;
+
+    const fs::path script = layout.repo_root / "tools" / "train_local_adapter.py";
+    if (!fs::exists(script)) {
+        report.status_message = "adapter training script missing at " + script.string();
+        return report;
+    }
+
+    std::ostringstream command;
+    command << shell_escape(std::string(build_config::python_executable))
+            << ' ' << shell_escape(script.string())
+            << " --storage-root " << shell_escape(layout.storage_root.string())
+            << " --output-dir " << shell_escape(output_dir.string())
+            << " --sft-output " << shell_escape(dataset_path.string())
+            << " --base-model-id " << shell_escape(request.base_model_id)
+            << " --runtime-model-repo " << shell_escape(request.runtime_model_repo)
+            << " --runtime-quant " << shell_escape(request.runtime_quantization)
+            << " --iters " << request.iterations
+            << " --batch-size " << request.batch_size
+            << " --max-seq-length " << request.max_seq_length;
+    if (request.dry_run) {
+        command << " --dry-run";
+    }
+    command << " 2>&1";
+
+    std::cout << "[Workflow adapter-train] starting MLX adapter pipeline" << std::endl;
+    FILE* pipe = open_pipe(command.str());
+    const std::string output = read_pipe_output(pipe);
+    report.exit_code = close_pipe(pipe);
+    report.ok = report.exit_code == 0;
+    report.status_message = trim(output);
+
+    if (!report.status_message.empty()) {
+        std::cout << report.status_message << std::endl;
+    }
+    if (report.ok) {
+        std::cout << "[Workflow adapter-train] completed" << std::endl;
+    } else {
+        std::cout << "[Workflow adapter-train] failed with exit code " << report.exit_code << std::endl;
+    }
+    return report;
 }
 
 bool NativeTrainer::save_weights(const fs::path& path) const {
@@ -270,14 +368,18 @@ bool NativeTrainer::load_weights(const fs::path& path) {
     return true;
 }
 
-std::string NativeTrainer::generate_response(const std::string& instruction) const {
+std::string NativeTrainer::generate_response(const std::string& instruction,
+                                            ResponseMode mode) const {
     const auto visual_features = extract_visual_features(instruction);
     const auto matches = kb_->retrieve_relevant_detailed(instruction, visual_features, 3);
     const auto corpus_matches = corpus_store_ != nullptr
         ? corpus_store_->search_chunks(instruction, 3)
         : std::vector<CorpusSearchResult>{};
 
-    if (local_model_ != nullptr && (!matches.empty() || !corpus_matches.empty())) {
+    const bool allow_local = mode != ResponseMode::NativeOnly;
+    const bool allow_native = mode != ResponseMode::LocalModelOnly;
+
+    if (allow_local && local_model_ != nullptr && (!matches.empty() || !corpus_matches.empty())) {
         std::ostringstream evidence;
         for (std::size_t index = 0; index < matches.size(); ++index) {
             evidence << "[graph evidence " << (index + 1) << "] "
@@ -300,7 +402,15 @@ std::string NativeTrainer::generate_response(const std::string& instruction) con
         }
     }
 
-    if (!matches.empty()) {
+    if (!allow_native && allow_local) {
+        const RuntimeHealth health = local_model_ != nullptr ? local_model_->health() : RuntimeHealth{};
+        if (!health.ok) {
+            return "Local model runtime unavailable: " + health.detail;
+        }
+        return "Local model is available, but grounded evidence is too sparse for a reliable answer.";
+    }
+
+    if (allow_native && !matches.empty()) {
         std::vector<std::string> touched_ids;
         for (const auto& match : matches) {
             touched_ids.push_back(match.node.id);
@@ -324,7 +434,7 @@ std::string NativeTrainer::generate_response(const std::string& instruction) con
         return oss.str();
     }
 
-    if (!corpus_matches.empty()) {
+    if (allow_native && !corpus_matches.empty()) {
         std::ostringstream oss;
         const auto& primary = corpus_matches.front();
         oss << primary.chunk.content;
@@ -343,7 +453,7 @@ std::string NativeTrainer::generate_response(const std::string& instruction) con
         return oss.str();
     }
 
-    if (!response_token_histogram_.empty()) {
+    if (allow_native && !response_token_histogram_.empty()) {
         const auto it = std::max_element(
             response_token_histogram_.begin(), response_token_histogram_.end(),
             [](const auto& lhs, const auto& rhs) { return lhs.second < rhs.second; });
@@ -355,16 +465,29 @@ std::string NativeTrainer::generate_response(const std::string& instruction) con
 }
 
 void NativeTrainer::run_comprehensive_tests() const {
-    std::cout << "\n--- Cognos native evaluation ---\n";
+    std::cout << "\n--- Workflow hybrid-eval ---\n";
     EvalRunner eval_runner;
-    const EvaluationSummary summary = eval_runner.run_native_suite(*this);
-    std::cout << "Native evaluation score: " << summary.passed << '/' << summary.total << '\n';
-    if (!summary.failing_prompts.empty()) {
-        std::cout << "Failing prompts:";
-        for (const auto& prompt : summary.failing_prompts) {
-            std::cout << ' ' << prompt;
+    const EvaluationMatrix matrix = eval_runner.run_workflow_matrix(*this);
+    auto print_summary = [](const std::string& label, const EvaluationSummary& summary) {
+        std::cout << label << ": " << summary.passed << '/' << summary.total;
+        if (summary.skipped > 0) {
+            std::cout << " (skipped " << summary.skipped << ")";
         }
         std::cout << '\n';
+        if (!summary.failing_prompts.empty()) {
+            std::cout << "  failing:";
+            for (const auto& prompt : summary.failing_prompts) {
+                std::cout << ' ' << prompt;
+            }
+            std::cout << '\n';
+        }
+    };
+
+    print_summary("native-only", matrix.native_only);
+    print_summary("local-model-only", matrix.local_model_only);
+    print_summary("hybrid", matrix.hybrid);
+    if (!matrix.local_model_available) {
+        std::cout << "local-model-only skipped because no GGUF runtime is active\n";
     }
 }
 
@@ -383,6 +506,7 @@ std::size_t NativeTrainer::visual_example_count() const { return visual_examples
 double NativeTrainer::average_output_length() const { return average_output_length_; }
 std::shared_ptr<CorpusStore> NativeTrainer::corpus_store() const { return corpus_store_; }
 std::shared_ptr<LocalModelRuntime> NativeTrainer::local_model() const { return local_model_; }
+std::shared_ptr<AdapterManager> NativeTrainer::adapter_manager() const { return adapter_manager_; }
 
 std::vector<float> NativeTrainer::extract_visual_features(const std::string& instruction) {
     std::vector<float> features;
@@ -461,6 +585,32 @@ std::vector<std::string> NativeTrainer::tokenize(const std::string& text) {
         }
     }
     return tokens;
+}
+
+std::string NativeTrainer::shell_escape(const std::string& value) {
+#if defined(_WIN32)
+    std::string escaped = "\"";
+    for (const char ch : value) {
+        if (ch == '"') {
+            escaped += "\\\"";
+        } else {
+            escaped.push_back(ch);
+        }
+    }
+    escaped += "\"";
+    return escaped;
+#else
+    std::string escaped = "'";
+    for (const char ch : value) {
+        if (ch == '\'') {
+            escaped += "'\\''";
+        } else {
+            escaped.push_back(ch);
+        }
+    }
+    escaped += "'";
+    return escaped;
+#endif
 }
 
 } // namespace cognos

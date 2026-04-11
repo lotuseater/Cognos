@@ -1,0 +1,60 @@
+# Cognos Local LLM Workflows
+
+## Summary
+
+Cognos now exposes three explicit workflows instead of treating all training as one thing:
+
+- `native-memory-train`: ingest `training_data.jsonl`, refresh `corpus.sqlite`, and distill memory into `cognos_v1.bin` plus `system1_weights.bin`
+- `adapter-train`: build chat-format SFT data, run MLX LoRA training on Apple Silicon, fuse/export a GGUF runtime model, and activate that model for local inference
+- `hybrid-eval`: compare native-only, local-model-only, and hybrid response paths side by side
+
+This separation matters because native memory training is not transformer fine-tuning. It updates Cognos's graph memory and corpus artifacts, while adapter training updates a local LLM specialization path.
+
+## Artifact Layout
+
+`Cognos_Storage/models/`
+
+- `cognos_v1.bin`: distilled Cognos-native memory graph
+- `system1_weights.bin`: lightweight native training summary
+- `gguf/`: runtime GGUF models used by `llama.cpp`
+- `gguf/active_model.txt`: explicit pointer to the active runtime GGUF
+- `base/`: MLX-converted base checkpoints used for LoRA training
+- `adapters/`: LoRA adapter artifacts and manifests
+
+`Cognos_Storage/data/`
+
+- `training_data.jsonl`: native memory training corpus
+- `training_data_sft.jsonl`: combined chat-format SFT dataset for MLX
+- `sft_dataset/{train,valid,test}.jsonl`: split files consumed by `mlx_lm lora`
+- `corpus.sqlite`: searchable corpus store
+- `mission_traces.jsonl`: optional future source of task-specific fine-tuning traces
+
+## Commands
+
+Interactive or CLI:
+
+- `./build/cognos native-memory-train`
+- `./build/cognos adapter-train`
+- `./build/cognos adapter-train --dry-run`
+- `./build/cognos hybrid-eval`
+- `./build/cognos model-status`
+
+Python tooling:
+
+- `tools/build_sft_dataset.py`
+- `tools/train_local_adapter.py`
+
+## Why Not Train From Scratch
+
+On this 16 GB M1 Pro, Cognos is designed around adapter-based specialization, not from-scratch pretraining:
+
+- the local corpus is large enough to improve retrieval and fine-tuning, but far too small for useful large-scale pretraining
+- GGUF is a runtime format for local inference, not the usual starting point for weight training
+- full-parameter LLM training needs far more memory and sustained compute than this machine can provide comfortably
+
+The practical local path is:
+
+1. keep strengthening the corpus and native memory system
+2. adapt a solid base model with MLX LoRA/QLoRA
+3. export a GGUF runtime artifact for `llama.cpp`
+4. let Cognos's analytic layer constrain and validate what the local model proposes

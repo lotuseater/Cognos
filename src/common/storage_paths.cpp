@@ -42,6 +42,18 @@ fs::path StorageLayout::training_data_path() const {
     return data_dir / "training_data.jsonl";
 }
 
+fs::path StorageLayout::sft_dataset_path() const {
+    return data_dir / "training_data_sft.jsonl";
+}
+
+fs::path StorageLayout::sft_dataset_dir() const {
+    return data_dir / "sft_dataset";
+}
+
+fs::path StorageLayout::mission_traces_path() const {
+    return data_dir / "mission_traces.jsonl";
+}
+
 fs::path StorageLayout::model_path() const {
     return models_dir / "cognos_v1.bin";
 }
@@ -70,12 +82,31 @@ fs::path StorageLayout::local_models_dir() const {
     return models_dir / "gguf";
 }
 
+fs::path StorageLayout::active_runtime_model_path() const {
+    return local_models_dir() / "active_model.txt";
+}
+
+fs::path StorageLayout::base_models_dir() const {
+    return models_dir / "base";
+}
+
+fs::path StorageLayout::adapters_dir() const {
+    return models_dir / "adapters";
+}
+
+fs::path StorageLayout::active_adapter_path() const {
+    return adapters_dir() / "active_adapter.txt";
+}
+
 void StorageLayout::ensure_directories() const {
     std::error_code ec;
     fs::create_directories(data_dir, ec);
     fs::create_directories(models_dir, ec);
     fs::create_directories(ocr_cache_dir(), ec);
+    fs::create_directories(sft_dataset_dir(), ec);
     fs::create_directories(local_models_dir(), ec);
+    fs::create_directories(base_models_dir(), ec);
+    fs::create_directories(adapters_dir(), ec);
 }
 
 StorageLayout discover_storage_layout(const fs::path& start) {
@@ -100,8 +131,11 @@ std::string storage_summary(const StorageLayout& layout) {
     oss << "repo=" << layout.repo_root.string()
         << ", storage=" << layout.storage_root.string()
         << ", data=" << layout.training_data_path().string()
+        << ", sft=" << layout.sft_dataset_path().string()
         << ", model=" << layout.model_path().string()
-        << ", corpus=" << layout.corpus_db_path().string();
+        << ", corpus=" << layout.corpus_db_path().string()
+        << ", gguf=" << layout.local_models_dir().string()
+        << ", adapters=" << layout.adapters_dir().string();
     return oss.str();
 }
 

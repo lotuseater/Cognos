@@ -1,6 +1,8 @@
 #include "common/storage_paths.h"
 #include "memory/knowledge_base.h"
 #include "orchestration/consciousness.h"
+#include "runtime/local_model_runtime.h"
+#include "training/adapter_manager.h"
 #include "training/trainer.h"
 #include "vision/visual_processor.h"
 
@@ -10,6 +12,7 @@
 #include <iostream>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -85,7 +88,10 @@ void seed_core_facts(const std::shared_ptr<cognos::KnowledgeBase>& kb) {
 void print_help() {
     std::cout << "Commands:\n"
               << "  help                      — this message\n"
-              << "  train                     — ingest the dataset into memory\n"
+              << "  native-memory-train       — ingest the dataset into native memory\n"
+              << "  adapter-train             — build SFT data and run the MLX LoRA pipeline\n"
+              << "  hybrid-eval               — compare native-only, local-only, and hybrid responses\n"
+              << "  model-status              — show runtime GGUF and adapter status\n"
               << "  look                      — capture & analyse the current screen\n"
               << "  stats                     — memory counts and training summary\n"
               << "  memory [N]                — show top-N (default 5) most salient memories\n"
@@ -113,9 +119,51 @@ bool starts_with(const std::string& value, const std::string& prefix) {
     return value.size() >= prefix.size() && value.compare(0, prefix.size(), prefix) == 0;
 }
 
+int run_named_workflow(const std::string& workflow,
+                       const std::vector<std::string>& args,
+                       cognos::NativeTrainer& trainer) {
+    using namespace cognos;
+
+    const std::string command = lowercase(workflow);
+    if (command == "native-memory-train" || command == "train") {
+        return trainer.run_native_memory_train() ? 0 : 1;
+    }
+    if (command == "adapter-train") {
+        NativeTrainer::AdapterTrainingRequest request;
+        request.dry_run = std::find(args.begin(), args.end(), "--dry-run") != args.end();
+        const auto report = trainer.run_adapter_training(request);
+        return report.ok ? 0 : 1;
+    }
+    if (command == "hybrid-eval") {
+        trainer.run_comprehensive_tests();
+        return 0;
+    }
+    if (command == "model-status") {
+        trainer.init_model();
+        if (const auto runtime = trainer.local_model(); runtime != nullptr) {
+            const RuntimeHealth health = runtime->health();
+            std::cout << "[Workflow model-status] backend=" << health.backend
+                      << " status=" << health.status
+                      << " model=" << (health.model_id.empty() ? "<unknown>" : health.model_id);
+            if (!health.quantization.empty()) {
+                std::cout << " (" << health.quantization << ")";
+            }
+            if (!health.adapter_name.empty()) {
+                std::cout << " adapter=" << health.adapter_name;
+            }
+            std::cout << "\n" << health.detail << '\n';
+        }
+        if (const auto adapters = trainer.adapter_manager(); adapters != nullptr) {
+            std::cout << "[Workflow model-status] " << adapters->status_summary() << '\n';
+        }
+        return 0;
+    }
+    return -1;
+}
+
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
     using namespace cognos;
 
     std::cout << "=======================================================\n";
@@ -131,6 +179,14 @@ int main() {
 
     NativeTrainer engine(kb, 0.01, 1);
     engine.init_model();
+
+    if (argc > 1) {
+        std::vector<std::string> args(argv + 1, argv + argc);
+        if (const int workflow_status = run_named_workflow(args.front(), args, engine);
+            workflow_status >= 0) {
+            return workflow_status;
+        }
+    }
 
     if (std::filesystem::exists(layout.model_path())) {
         if (kb->load_model(layout.model_path())) {
@@ -167,8 +223,35 @@ int main() {
             print_help();
             continue;
         }
-        if (command == "train") {
-            engine.train_system1();
+        if (command == "train" || command == "native-memory-train") {
+            engine.run_native_memory_train();
+            continue;
+        }
+        if (command == "adapter-train") {
+            (void)engine.run_adapter_training();
+            continue;
+        }
+        if (command == "hybrid-eval") {
+            engine.run_comprehensive_tests();
+            continue;
+        }
+        if (command == "model-status") {
+            if (const auto runtime = engine.local_model(); runtime != nullptr) {
+                const RuntimeHealth health = runtime->health();
+                std::cout << "[Cognos] backend=" << health.backend
+                          << " status=" << health.status
+                          << " model=" << (health.model_id.empty() ? "<unknown>" : health.model_id);
+                if (!health.quantization.empty()) {
+                    std::cout << " (" << health.quantization << ")";
+                }
+                if (!health.adapter_name.empty()) {
+                    std::cout << " adapter=" << health.adapter_name;
+                }
+                std::cout << '\n' << "[Cognos] " << health.detail << '\n';
+            }
+            if (const auto adapters = engine.adapter_manager(); adapters != nullptr) {
+                std::cout << "[Cognos] " << adapters->status_summary() << '\n';
+            }
             continue;
         }
         if (command == "stats") {

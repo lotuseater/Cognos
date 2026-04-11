@@ -1,6 +1,7 @@
 #include "runtime/local_model_runtime.h"
 
 #include "common/text_utils.h"
+#include "training/adapter_manager.h"
 
 #include <algorithm>
 #include <array>
@@ -55,12 +56,41 @@ bool looks_like_valid_output(const std::string& text) {
     return cleaned.size() >= 16;
 }
 
+std::string read_text_file(const fs::path& path) {
+    std::ifstream in(path);
+    if (!in.is_open()) {
+        return {};
+    }
+    return trim(std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()));
+}
+
 } // namespace
 
 LlamaCppRuntime::LlamaCppRuntime(const StorageLayout& layout)
     : llama_cli_path_(find_executable("COGNOS_LLAMA_CLI", "llama-cli")),
       llama_embedding_path_(find_executable("COGNOS_LLAMA_EMBEDDING", "llama-embedding")),
-      model_path_(find_model_path(layout)) {}
+      model_path_(find_model_path(layout)) {
+    AdapterManager adapters(layout);
+    const AdapterState state = adapters.resolve_state();
+    if (state.runtime_model.exists()) {
+        model_path_ = state.runtime_model.path;
+        model_id_ = state.runtime_model.model_id;
+        quantization_ = state.runtime_model.quantization;
+    } else if (!model_path_.empty()) {
+        model_id_ = AdapterManager::infer_model_id(model_path_);
+        quantization_ = AdapterManager::infer_quantization(model_path_);
+    }
+
+    if (state.active_adapter.has_value()) {
+        if (state.active_adapter->runtime_compatible) {
+            adapter_path_ = state.active_adapter->path;
+            adapter_name_ = state.active_adapter->name;
+        } else {
+            adapter_warning_ = "active adapter " + state.active_adapter->name +
+                               " is not runtime-compatible yet";
+        }
+    }
+}
 
 ChatResponse LlamaCppRuntime::chat(const std::vector<ChatMessage>& messages,
                                    const ChatOptions& options) const {
@@ -89,7 +119,11 @@ ChatResponse LlamaCppRuntime::chat(const std::vector<ChatMessage>& messages,
             << " -f " << shell_escape(prompt_file.string())
             << " -n " << std::max(32, options.max_tokens)
             << " -c " << std::max(1024, options.context_size)
-            << " --temp " << std::max(0.0F, options.temperature)
+            << " --temp " << std::max(0.0F, options.temperature);
+    if (!adapter_path_.empty()) {
+        command << " --lora " << shell_escape(adapter_path_.string());
+    }
+    command
             << " --no-display-prompt 2>/dev/null";
 
     FILE* pipe = open_pipe(command.str());
@@ -125,6 +159,10 @@ RuntimeHealth LlamaCppRuntime::health() const {
     RuntimeHealth status;
     status.backend = "llama.cpp";
     status.model_path = model_path_;
+    status.model_id = model_id_;
+    status.quantization = quantization_;
+    status.adapter_path = adapter_path_;
+    status.adapter_name = adapter_name_;
 
     if (llama_cli_path_.empty()) {
         status.status = "missing_cli";
@@ -137,7 +175,17 @@ RuntimeHealth LlamaCppRuntime::health() const {
         return status;
     }
     status.ok = true;
-    status.status = "ready";
+    if (!adapter_path_.empty()) {
+        status.status = "ready_with_adapter";
+        status.detail = "local llama.cpp runtime ready with adapter " + adapter_name_;
+        return status;
+    }
+    if (!adapter_warning_.empty()) {
+        status.status = "ready_base_model_only";
+        status.detail = "local llama.cpp runtime ready; " + adapter_warning_;
+        return status;
+    }
+    status.status = "ready_base_model_only";
     status.detail = "local llama.cpp runtime ready";
     return status;
 }
@@ -174,6 +222,16 @@ fs::path LlamaCppRuntime::find_model_path(const StorageLayout& layout) {
             if (fs::exists(resolved)) {
                 return resolved;
             }
+        }
+    }
+
+    const std::string configured = read_text_file(layout.active_runtime_model_path());
+    if (!configured.empty()) {
+        const fs::path configured_path = fs::path(configured).is_absolute()
+            ? fs::path(configured)
+            : (layout.local_models_dir() / configured);
+        if (fs::exists(configured_path)) {
+            return configured_path;
         }
     }
 

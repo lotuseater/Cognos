@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdint>
 #include <fstream>
+#include <iostream>
 #include <numeric>
 #include <sstream>
 
@@ -59,6 +60,14 @@ bool bind_double(sqlite3_stmt* stmt, int index, double value) {
 std::string column_text(sqlite3_stmt* stmt, int index) {
     const unsigned char* value = sqlite3_column_text(stmt, index);
     return value == nullptr ? std::string{} : std::string(reinterpret_cast<const char*>(value));
+}
+
+std::string last_error(sqlite3* db) {
+    if (db == nullptr) {
+        return "sqlite db handle is null";
+    }
+    const char* message = sqlite3_errmsg(db);
+    return message == nullptr ? "unknown sqlite error" : std::string(message);
 }
 
 double cosine_similarity(const std::vector<float>& lhs, const std::vector<float>& rhs) {
@@ -152,12 +161,16 @@ bool CorpusStore::open(const fs::path& path) {
     }
 
     if (sqlite3_open(db_path_.string().c_str(), &impl_->db) != SQLITE_OK) {
+        std::cerr << "[CorpusStore] sqlite3_open failed for " << db_path_
+                  << ": " << last_error(impl_->db) << '\n';
         if (impl_->db != nullptr) {
             sqlite3_close(impl_->db);
             impl_->db = nullptr;
         }
         return false;
     }
+
+    sqlite3_busy_timeout(impl_->db, 15000);
 
     return ensure_schema();
 }
@@ -173,6 +186,9 @@ const fs::path& CorpusStore::path() const {
 bool CorpusStore::ensure_schema() {
     return exec(
         "PRAGMA foreign_keys = ON;"
+        "PRAGMA busy_timeout = 15000;"
+        "PRAGMA journal_mode = WAL;"
+        "PRAGMA synchronous = NORMAL;"
         "CREATE TABLE IF NOT EXISTS documents ("
         "  source_id TEXT PRIMARY KEY,"
         "  source_path TEXT NOT NULL,"
@@ -244,6 +260,8 @@ bool CorpusStore::upsert_document(const CorpusDocument& document) {
         "  quality_score=excluded.quality_score,"
         "  summary=excluded.summary;");
     if (!statement.valid()) {
+        std::cerr << "[CorpusStore] failed to prepare upsert_document statement: "
+                  << last_error(impl_->db) << '\n';
         return false;
     }
 
@@ -263,10 +281,17 @@ bool CorpusStore::upsert_document(const CorpusDocument& document) {
         bind_double(statement.get(), 13, document.quality_score) &&
         bind_text(statement.get(), 14, document.summary);
     if (!bound) {
+        std::cerr << "[CorpusStore] failed to bind upsert_document values for source_id="
+                  << document.source_id << ": " << last_error(impl_->db) << '\n';
         return false;
     }
 
-    return sqlite3_step(statement.get()) == SQLITE_DONE;
+    if (sqlite3_step(statement.get()) != SQLITE_DONE) {
+        std::cerr << "[CorpusStore] upsert_document failed for source_id=" << document.source_id
+                  << ": " << last_error(impl_->db) << '\n';
+        return false;
+    }
+    return true;
 }
 
 bool CorpusStore::upsert_chunk(const CorpusChunk& chunk) {
@@ -288,6 +313,8 @@ bool CorpusStore::upsert_chunk(const CorpusChunk& chunk) {
         "  keywords=excluded.keywords,"
         "  confidence=excluded.confidence;");
     if (!chunk_statement.valid()) {
+        std::cerr << "[CorpusStore] failed to prepare upsert_chunk statement: "
+                  << last_error(impl_->db) << '\n';
         return false;
     }
 
@@ -302,6 +329,9 @@ bool CorpusStore::upsert_chunk(const CorpusChunk& chunk) {
         bind_text(chunk_statement.get(), 8, chunk.keywords) &&
         bind_double(chunk_statement.get(), 9, chunk.confidence);
     if (!bound_chunk || sqlite3_step(chunk_statement.get()) != SQLITE_DONE) {
+        std::cerr << "[CorpusStore] upsert_chunk failed for chunk_id=" << chunk.id
+                  << " source_id=" << chunk.source_id
+                  << ": " << last_error(impl_->db) << '\n';
         return false;
     }
 
@@ -312,11 +342,15 @@ bool CorpusStore::upsert_chunk(const CorpusChunk& chunk) {
         "SELECT ?, d.source_id, d.title, d.author, d.topic, ?, ? "
         "FROM documents d WHERE d.source_id = ?;");
     if (!delete_statement.valid() || !insert_statement.valid()) {
+        std::cerr << "[CorpusStore] failed to prepare FTS statements for chunk_id=" << chunk.id
+                  << ": " << last_error(impl_->db) << '\n';
         return false;
     }
 
     if (!bind_text(delete_statement.get(), 1, chunk.id) ||
         sqlite3_step(delete_statement.get()) != SQLITE_DONE) {
+        std::cerr << "[CorpusStore] failed to delete FTS row for chunk_id=" << chunk.id
+                  << ": " << last_error(impl_->db) << '\n';
         return false;
     }
 
@@ -324,17 +358,30 @@ bool CorpusStore::upsert_chunk(const CorpusChunk& chunk) {
         !bind_text(insert_statement.get(), 2, chunk.content) ||
         !bind_text(insert_statement.get(), 3, chunk.keywords) ||
         !bind_text(insert_statement.get(), 4, chunk.source_id)) {
+        std::cerr << "[CorpusStore] failed to bind FTS insert for chunk_id=" << chunk.id
+                  << ": " << last_error(impl_->db) << '\n';
         return false;
     }
 
-    return sqlite3_step(insert_statement.get()) == SQLITE_DONE;
+    if (sqlite3_step(insert_statement.get()) != SQLITE_DONE) {
+        std::cerr << "[CorpusStore] failed to insert FTS row for chunk_id=" << chunk.id
+                  << " source_id=" << chunk.source_id
+                  << ": " << last_error(impl_->db) << '\n';
+        return false;
+    }
+    return true;
 }
 
 bool CorpusStore::finalize_document_statistics() {
-    return exec(
+    if (!exec(
         "UPDATE documents "
         "SET chunk_count = COALESCE((SELECT COUNT(*) FROM chunks c WHERE c.source_id = documents.source_id), 0),"
-        "    page_count = COALESCE((SELECT MAX(c.page_end) FROM chunks c WHERE c.source_id = documents.source_id), page_count);");
+        "    page_count = COALESCE((SELECT MAX(c.page_end) FROM chunks c WHERE c.source_id = documents.source_id), page_count);")) {
+        std::cerr << "[CorpusStore] finalize_document_statistics failed: "
+                  << last_error(impl_->db) << '\n';
+        return false;
+    }
+    return true;
 }
 
 std::size_t CorpusStore::document_count() const {
@@ -624,6 +671,7 @@ bool CorpusStore::exec(const std::string& sql) const {
     char* error = nullptr;
     const int rc = sqlite3_exec(impl_->db, sql.c_str(), nullptr, nullptr, &error);
     if (error != nullptr) {
+        std::cerr << "[CorpusStore] sqlite exec failed: " << error << '\n';
         sqlite3_free(error);
     }
     return rc == SQLITE_OK;

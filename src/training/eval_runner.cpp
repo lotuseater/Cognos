@@ -1,5 +1,6 @@
 #include "training/eval_runner.h"
 
+#include "runtime/local_model_runtime.h"
 #include "training/trainer.h"
 
 #include <algorithm>
@@ -7,7 +8,20 @@
 
 namespace cognos {
 
+std::string to_string(EvalMode mode) {
+    switch (mode) {
+        case EvalMode::NativeOnly: return "native-only";
+        case EvalMode::LocalModelOnly: return "local-model-only";
+        case EvalMode::Hybrid: return "hybrid";
+    }
+    return "hybrid";
+}
+
 EvaluationSummary EvalRunner::run_native_suite(const NativeTrainer& trainer) const {
+    return run_suite(trainer, EvalMode::NativeOnly);
+}
+
+EvaluationSummary EvalRunner::run_suite(const NativeTrainer& trainer, EvalMode mode) const {
     const std::vector<EvalCase> cases = {
         {"who are you?", "cognos"},
         {"analyze_visual_features: R:0.10 G:0.10 B:0.90 E:0.90", "blue"},
@@ -17,8 +31,24 @@ EvaluationSummary EvalRunner::run_native_suite(const NativeTrainer& trainer) con
 
     EvaluationSummary summary;
     summary.total = static_cast<int>(cases.size());
+
+    if (mode == EvalMode::LocalModelOnly) {
+        const auto runtime = trainer.local_model();
+        const RuntimeHealth health = runtime != nullptr ? runtime->health() : RuntimeHealth{};
+        if (!health.ok) {
+            summary.skipped = summary.total;
+            return summary;
+        }
+    }
+
     for (const auto& test_case : cases) {
-        std::string answer = trainer.generate_response(test_case.prompt);
+        std::string answer = trainer.generate_response(
+            test_case.prompt,
+            mode == EvalMode::NativeOnly
+                ? NativeTrainer::ResponseMode::NativeOnly
+                : mode == EvalMode::LocalModelOnly
+                    ? NativeTrainer::ResponseMode::LocalModelOnly
+                    : NativeTrainer::ResponseMode::Hybrid);
         std::transform(answer.begin(), answer.end(), answer.begin(), [](unsigned char ch) {
             return static_cast<char>(std::tolower(ch));
         });
@@ -29,6 +59,18 @@ EvaluationSummary EvalRunner::run_native_suite(const NativeTrainer& trainer) con
         }
     }
     return summary;
+}
+
+EvaluationMatrix EvalRunner::run_workflow_matrix(const NativeTrainer& trainer) const {
+    EvaluationMatrix matrix;
+    matrix.native_only = run_suite(trainer, EvalMode::NativeOnly);
+    matrix.hybrid = run_suite(trainer, EvalMode::Hybrid);
+
+    const auto runtime = trainer.local_model();
+    const RuntimeHealth health = runtime != nullptr ? runtime->health() : RuntimeHealth{};
+    matrix.local_model_available = health.ok;
+    matrix.local_model_only = run_suite(trainer, EvalMode::LocalModelOnly);
+    return matrix;
 }
 
 } // namespace cognos

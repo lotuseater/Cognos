@@ -6,6 +6,7 @@
 #include "memory/knowledge_base.h"
 #include "orchestration/team_orchestrator.h"
 #include "runtime/local_model_runtime.h"
+#include "training/adapter_manager.h"
 #include "vision/visual_processor.h"
 
 #include <chrono>
@@ -74,6 +75,12 @@ void test_storage_layout_extended_paths() {
            "expected default storage root next to the repo");
     expect(layout.corpus_db_path() == layout.data_dir / "corpus.sqlite",
            "expected corpus DB path inside the data dir");
+    expect(layout.sft_dataset_path() == layout.data_dir / "training_data_sft.jsonl",
+           "expected SFT dataset path inside the data dir");
+    expect(layout.sft_dataset_dir() == layout.data_dir / "sft_dataset",
+           "expected SFT dataset dir inside the data dir");
+    expect(layout.mission_traces_path() == layout.data_dir / "mission_traces.jsonl",
+           "expected mission traces path inside the data dir");
     expect(layout.dense_index_path() == layout.data_dir / "corpus_dense.bin",
            "expected dense index path inside the data dir");
     expect(layout.coverage_report_path() == layout.data_dir / "corpus_coverage.json",
@@ -82,12 +89,23 @@ void test_storage_layout_extended_paths() {
            "expected OCR cache dir inside the data dir");
     expect(layout.local_models_dir() == layout.models_dir / "gguf",
            "expected local model dir inside the models dir");
+    expect(layout.active_runtime_model_path() == layout.local_models_dir() / "active_model.txt",
+           "expected active runtime pointer inside the local model dir");
+    expect(layout.base_models_dir() == layout.models_dir / "base",
+           "expected base model dir inside the models dir");
+    expect(layout.adapters_dir() == layout.models_dir / "adapters",
+           "expected adapter dir inside the models dir");
+    expect(layout.active_adapter_path() == layout.adapters_dir() / "active_adapter.txt",
+           "expected active adapter pointer inside the adapter dir");
 
     layout.ensure_directories();
     expect(fs::is_directory(layout.data_dir), "expected ensure_directories to create the data dir");
     expect(fs::is_directory(layout.models_dir), "expected ensure_directories to create the models dir");
     expect(fs::is_directory(layout.ocr_cache_dir()), "expected ensure_directories to create the OCR cache dir");
+    expect(fs::is_directory(layout.sft_dataset_dir()), "expected ensure_directories to create the SFT dataset dir");
     expect(fs::is_directory(layout.local_models_dir()), "expected ensure_directories to create the local models dir");
+    expect(fs::is_directory(layout.base_models_dir()), "expected ensure_directories to create the base model dir");
+    expect(fs::is_directory(layout.adapters_dir()), "expected ensure_directories to create the adapter dir");
 
     const std::string summary = storage_summary(layout);
     expect(summary.find(layout.corpus_db_path().string()) != std::string::npos,
@@ -430,6 +448,56 @@ void test_local_runtime_health_surface() {
     const RuntimeHealth health = runtime->health();
     expect(!health.backend.empty(), "runtime health should name a backend");
     expect(!health.status.empty(), "runtime health should expose a status");
+    fs::remove_all(sandbox);
+}
+
+void test_adapter_manager_and_runtime_metadata() {
+    const fs::path sandbox = unique_temp_path("cognos_runtime_adapter", "");
+    const StorageLayout layout{
+        sandbox / "repo",
+        sandbox / "storage",
+        sandbox / "storage" / "data",
+        sandbox / "storage" / "models",
+    };
+    layout.ensure_directories();
+
+    std::ofstream(layout.local_models_dir() / "Qwen2.5-3B-Instruct-Q4_K_M.gguf") << "stub";
+    fs::create_directories(layout.base_models_dir() / "Qwen2.5-3B-Instruct-mlx-q4");
+
+    const fs::path adapter_dir = layout.adapters_dir() / "cognos-lora";
+    fs::create_directories(adapter_dir);
+    std::ofstream(adapter_dir / "ggml-adapter-model.gguf") << "stub";
+    {
+        std::ofstream manifest(adapter_dir / "adapter_manifest.json");
+        manifest << "{\n"
+                 << "  \"base_model_id\": \"Qwen2.5-3B-Instruct\",\n"
+                 << "  \"runtime_model_id\": \"Qwen2.5-3B-Instruct\"\n"
+                 << "}\n";
+    }
+    {
+        std::ofstream active(layout.active_adapter_path());
+        active << "cognos-lora\n";
+    }
+
+    AdapterManager manager(layout);
+    const AdapterState state = manager.resolve_state();
+    expect(state.runtime_model.model_id == "Qwen2.5-3B-Instruct",
+           "expected runtime model id to be inferred from GGUF filename");
+    expect(state.runtime_model.quantization == "Q4_K_M",
+           "expected runtime quantization to be inferred from GGUF filename");
+    expect(state.active_adapter.has_value(), "expected active adapter to resolve");
+    expect(state.active_adapter->runtime_compatible, "expected active adapter to be runtime-compatible");
+
+    const auto runtime = make_default_local_model_runtime(layout);
+    const RuntimeHealth health = runtime->health();
+    expect(health.ok, "expected runtime health to be ready with a fake GGUF artifact present");
+    expect(health.model_id == "Qwen2.5-3B-Instruct",
+           "expected runtime health to expose the model id");
+    expect(health.quantization == "Q4_K_M",
+           "expected runtime health to expose quantization");
+    expect(health.adapter_name == "cognos-lora",
+           "expected runtime health to expose the active adapter name");
+
     fs::remove_all(sandbox);
 }
 
@@ -817,6 +885,7 @@ int main() {
     run_test("trainer_jsonl_parsing", test_trainer_jsonl_parsing);
     run_test("corpus_store_roundtrip", test_corpus_store_roundtrip);
     run_test("local_runtime_health_surface", test_local_runtime_health_surface);
+    run_test("adapter_manager_and_runtime_metadata", test_adapter_manager_and_runtime_metadata);
     run_test("has_fact_ignores_superseded", test_has_fact_ignores_superseded);
     run_test("retrieval_weight_sum", test_retrieval_weight_sum);
     run_test("decay_non_compounding", test_decay_non_compounding);

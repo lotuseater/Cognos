@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+"""
+Build an instruction-tuning dataset for Cognos's local model workflows.
+
+This tool consumes the grounded corpus store and optional mission traces, then emits
+chat-format JSONL records suitable for MLX LoRA/QLoRA fine-tuning.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sqlite3
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+
+
+SYSTEM_PROMPT = (
+    "You are Cognos, a local-first neuro-symbolic assistant. "
+    "Stay grounded in the supplied evidence, mention provenance, and do not overstate confidence."
+)
+
+
+@dataclass(frozen=True)
+class CorpusDocument:
+    source_id: str
+    title: str
+    author: str
+    topic: str
+    language: str
+
+
+@dataclass(frozen=True)
+class CorpusChunk:
+    source_id: str
+    chunk_index: int
+    content: str
+
+
+def default_storage_root() -> Path:
+    return (Path(__file__).resolve().parents[1] / ".." / "Cognos_Storage").resolve()
+
+
+def default_corpus_db() -> Path:
+    return default_storage_root() / "data" / "corpus.sqlite"
+
+
+def default_output() -> Path:
+    return default_storage_root() / "data" / "training_data_sft.jsonl"
+
+
+def default_split_dir() -> Path:
+    return default_storage_root() / "data" / "sft_dataset"
+
+
+def default_mission_traces() -> Path:
+    return default_storage_root() / "data" / "mission_traces.jsonl"
+
+
+def clean_excerpt(text: str, max_chars: int) -> str:
+    compact = " ".join(text.split())
+    if len(compact) <= max_chars:
+        return compact
+    return compact[: max_chars - 3].rstrip() + "..."
+
+
+def summarize_excerpt(text: str, max_chars: int = 360) -> str:
+    compact = clean_excerpt(text, max_chars * 2)
+    sentences = [segment.strip() for segment in compact.replace("?", ".").replace("!", ".").split(".")]
+    selected = [segment for segment in sentences if len(segment.split()) >= 6][:2]
+    if not selected:
+        selected = [compact[:max_chars].strip()]
+    summary = ". ".join(selected).strip()
+    if summary and not summary.endswith("."):
+        summary += "."
+    return summary[:max_chars].strip()
+
+
+def source_label(document: CorpusDocument) -> str:
+    pieces = []
+    if document.title:
+        pieces.append(document.title)
+    if document.author:
+        pieces.append(f"by {document.author}")
+    label = " ".join(pieces).strip()
+    return label or document.source_id or "the source"
+
+
+def make_record(user: str, assistant: str, metadata: Dict[str, object]) -> Dict[str, object]:
+    return {
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user},
+            {"role": "assistant", "content": assistant},
+        ],
+        "metadata": metadata,
+    }
+
+
+def synthetic_records() -> List[Dict[str, object]]:
+    return [
+        make_record(
+            "Question: What can you conclude when no supporting evidence was retrieved?",
+            "I should not overstate this. I do not have enough grounded evidence to answer confidently yet.",
+            {"kind": "abstention"},
+        ),
+        make_record(
+            "Evidence A: The source says the experiment succeeded.\n"
+            "Evidence B: A later note says the same experiment failed.\n"
+            "Answer cautiously and mention the conflict.",
+            "The evidence is conflicting: one source says the experiment succeeded, while a later note says it failed. "
+            "I should present that contradiction explicitly rather than claim certainty.",
+            {"kind": "contradiction"},
+        ),
+        make_record(
+            "Evidence: A fragmentary excerpt mentions a river estuary but gives little context.\n"
+            "Draft: An estuary is definitely the only place where a river meets the sea.\n"
+            "Revise the draft to be grounded and appropriately cautious.",
+            "Based on the fragment, the passage appears to describe an estuary as a place where river water meets the sea, "
+            "but the excerpt is too limited to justify stronger claims.",
+            {"kind": "analytic_revision"},
+        ),
+        make_record(
+            "Answer using only the evidence and cite the source title.",
+            "According to the supplied source, the answer should stay tied to the excerpt and explicitly name the source title.",
+            {"kind": "provenance"},
+        ),
+    ]
+
+
+def corpus_records(conn: sqlite3.Connection,
+                   chunks_per_document: int,
+                   excerpt_chars: int) -> List[Dict[str, object]]:
+    query = """
+        SELECT d.source_id, d.title, d.author, d.topic, d.language,
+               c.chunk_index, c.content
+        FROM documents d
+        JOIN chunks c ON c.source_id = d.source_id
+        ORDER BY d.source_id, c.chunk_index
+    """
+    rows = conn.execute(query).fetchall()
+
+    per_doc_counts: Dict[str, int] = {}
+    records: List[Dict[str, object]] = []
+    for source_id, title, author, topic, language, chunk_index, content in rows:
+        count = per_doc_counts.get(source_id, 0)
+        if count >= chunks_per_document:
+            continue
+        per_doc_counts[source_id] = count + 1
+
+        document = CorpusDocument(
+            source_id=source_id,
+            title=title or "",
+            author=author or "",
+            topic=topic or "",
+            language=language or "",
+        )
+        chunk = CorpusChunk(source_id=source_id, chunk_index=chunk_index, content=content or "")
+        excerpt = clean_excerpt(chunk.content, excerpt_chars)
+        summary = summarize_excerpt(chunk.content)
+        label = source_label(document)
+        topic_label = document.topic or "the passage"
+
+        records.append(
+            make_record(
+                f"Using only this excerpt from {label}, what does it say about {topic_label}?\n\nExcerpt:\n{excerpt}",
+                f"According to {label}, {summary}\n[source] {label}",
+                {
+                    "kind": "corpus_summary",
+                    "source_id": document.source_id,
+                    "chunk_index": chunk.chunk_index,
+                    "topic": document.topic,
+                    "language": document.language,
+                },
+            )
+        )
+        records.append(
+            make_record(
+                f"Answer cautiously and mention the source. What can be grounded from this excerpt?\n\nExcerpt:\n{excerpt}",
+                f"Grounded only in {label}, the excerpt indicates: {summary}\n"
+                f"If more detail is needed, I should retrieve more evidence rather than guess.\n[source] {label}",
+                {
+                    "kind": "grounded_answer",
+                    "source_id": document.source_id,
+                    "chunk_index": chunk.chunk_index,
+                    "topic": document.topic,
+                },
+            )
+        )
+    return records
+
+
+def mission_trace_records(path: Path) -> List[Dict[str, object]]:
+    if not path.exists():
+        return []
+
+    records: List[Dict[str, object]] = []
+    with path.open("r", encoding="utf-8", errors="ignore") as handle:
+        for line in handle:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                payload = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+
+            objective = payload.get("objective") or payload.get("prompt")
+            response = payload.get("visible_response") or payload.get("response")
+            recommendation = payload.get("final_recommendation", "")
+            if not objective or not response:
+                continue
+
+            records.append(
+                make_record(
+                    objective,
+                    response,
+                    {
+                        "kind": "mission_trace",
+                        "recommendation": recommendation,
+                    },
+                )
+            )
+    return records
+
+
+def dedupe_records(records: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
+    seen = set()
+    deduped = []
+    for record in records:
+        digest = hashlib.sha1(
+            json.dumps(record["messages"], sort_keys=True, ensure_ascii=False).encode("utf-8")
+        ).hexdigest()
+        if digest in seen:
+            continue
+        seen.add(digest)
+        deduped.append(record)
+    return deduped
+
+
+def write_jsonl(path: Path, records: Iterable[Dict[str, object]]) -> int:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    count = 0
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        for record in records:
+            handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+            count += 1
+    return count
+
+
+def split_records(records: Sequence[Dict[str, object]]) -> Tuple[List[Dict[str, object]], List[Dict[str, object]], List[Dict[str, object]]]:
+    train: List[Dict[str, object]] = []
+    valid: List[Dict[str, object]] = []
+    test: List[Dict[str, object]] = []
+    for record in records:
+        digest = hashlib.sha1(
+            json.dumps(record["messages"], sort_keys=True, ensure_ascii=False).encode("utf-8")
+        ).hexdigest()
+        bucket = int(digest[:2], 16) % 20
+        if bucket == 0:
+            test.append(record)
+        elif bucket in {1, 2}:
+            valid.append(record)
+        else:
+            train.append(record)
+    return train, valid, test
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Build a chat-format SFT dataset from Cognos corpus storage.")
+    parser.add_argument("--corpus-db", type=Path, default=default_corpus_db(), help="Path to corpus.sqlite")
+    parser.add_argument("--mission-traces", type=Path, default=default_mission_traces(), help="Optional mission trace JSONL")
+    parser.add_argument("--output", type=Path, default=default_output(), help="Combined output JSONL path")
+    parser.add_argument("--split-dir", type=Path, default=default_split_dir(), help="Directory for train/valid/test JSONL files")
+    parser.add_argument("--chunks-per-document", type=int, default=10, help="Maximum chunks per source document")
+    parser.add_argument("--excerpt-chars", type=int, default=900, help="Maximum excerpt size included in prompts")
+    parser.add_argument("--skip-mission-traces", action="store_true", help="Do not include mission trace records")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    corpus_db = args.corpus_db.expanduser().resolve()
+    if not corpus_db.exists():
+        raise SystemExit(f"Corpus database not found: {corpus_db}")
+
+    conn = sqlite3.connect(str(corpus_db))
+    try:
+        records = corpus_records(conn, args.chunks_per_document, args.excerpt_chars)
+    finally:
+        conn.close()
+
+    records.extend(synthetic_records())
+    if not args.skip_mission_traces:
+        records.extend(mission_trace_records(args.mission_traces.expanduser().resolve()))
+    records = dedupe_records(records)
+
+    output = args.output.expanduser().resolve()
+    split_dir = args.split_dir.expanduser().resolve()
+    train, valid, test = split_records(records)
+
+    total = write_jsonl(output, records)
+    split_dir.mkdir(parents=True, exist_ok=True)
+    train_count = write_jsonl(split_dir / "train.jsonl", train)
+    valid_count = write_jsonl(split_dir / "valid.jsonl", valid)
+    test_count = write_jsonl(split_dir / "test.jsonl", test)
+
+    print(f"Combined records: {total}")
+    print(f"Train records:    {train_count}")
+    print(f"Valid records:    {valid_count}")
+    print(f"Test records:     {test_count}")
+    print(f"Output JSONL:     {output}")
+    print(f"Split directory:  {split_dir}")
+    return 0 if total > 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

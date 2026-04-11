@@ -1314,6 +1314,68 @@ void test_non_llm_comparison_synthesizes_two_memories() {
            "non-LLM comparison should contrast the two retrieved memories");
 }
 
+void test_non_llm_corroboration_rewards_reinforced_claim() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata textbook_meta;
+    textbook_meta.source_id = "recursion_textbook";
+    textbook_meta.source_type = "test";
+    textbook_meta.topic = "computer_science";
+    textbook_meta.source_trust = 0.90;
+    textbook_meta.salience = 0.84;
+    kb->assert_structured_fact("recursion_textbook",
+                               "Recursion solves a problem by calling the same function on smaller inputs until a base case stops the process.",
+                               MemoryKind::Semantic,
+                               textbook_meta,
+                               {},
+                               24.0);
+
+    MemoryMetadata lecture_meta;
+    lecture_meta.source_id = "recursion_lecture";
+    lecture_meta.source_type = "test";
+    lecture_meta.topic = "computer_science";
+    lecture_meta.source_trust = 0.88;
+    lecture_meta.salience = 0.80;
+    kb->assert_structured_fact("recursion_lecture",
+                               "A recursive algorithm calls itself on a reduced version of the problem and terminates at a base case.",
+                               MemoryKind::Semantic,
+                               lecture_meta,
+                               {},
+                               24.0);
+
+    MemoryMetadata noise_meta;
+    noise_meta.source_id = "mars_noise";
+    noise_meta.source_type = "test";
+    noise_meta.topic = "fiction";
+    noise_meta.source_trust = 0.70;
+    noise_meta.salience = 0.72;
+    kb->assert_structured_fact("mars_noise",
+                               "Mars emperors organize floating cities into crimson dynasties.",
+                               MemoryKind::Semantic,
+                               noise_meta,
+                               {},
+                               20.0);
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report = orchestrator.run_mission("what is recursion?");
+    expect(report.visible_response.find("base case") != std::string::npos ||
+               report.visible_response.find("calls itself") != std::string::npos,
+           "corroborated non-LLM synthesis should surface the reinforced recursion claim");
+    expect(report.visible_response.find("Mars") == std::string::npos,
+           "corroborated non-LLM synthesis should avoid unrelated noise");
+
+    const auto reading_it = std::find_if(report.confidence_trace.sensor_readings.begin(),
+                                         report.confidence_trace.sensor_readings.end(),
+                                         [](const SensorReading& reading) {
+                                             return reading.channel == "evidence_agreement" &&
+                                                    reading.hypothesis == "grounded_answer";
+                                         });
+    expect(reading_it != report.confidence_trace.sensor_readings.end(),
+           "fusion trace should record corroborated evidence support");
+    expect(reading_it->value >= 0.65,
+           "corroborated evidence support should materially boost grounded confidence");
+}
+
 void test_hybrid_prefers_chunk_author_over_noisy_summary_author() {
     const fs::path tmp = unique_temp_path("cognos_noisy_author", ".sqlite");
     CorpusStore store;
@@ -2080,6 +2142,8 @@ int main() {
              test_non_llm_synthesis_prefers_focus_covering_memory);
     run_test("non_llm_comparison_synthesizes_two_memories",
              test_non_llm_comparison_synthesizes_two_memories);
+    run_test("non_llm_corroboration_rewards_reinforced_claim",
+             test_non_llm_corroboration_rewards_reinforced_claim);
     run_test("hybrid_prefers_chunk_author_over_noisy_summary_author",
              test_hybrid_prefers_chunk_author_over_noisy_summary_author);
     run_test("hybrid_uses_shared_source_identity_for_noisy_titles",

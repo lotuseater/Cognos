@@ -70,6 +70,38 @@ std::optional<std::string> match_self_knowledge_query(const std::string& objecti
     return std::nullopt;
 }
 
+bool objective_requests_strict_grounding(const std::string& objective,
+                                         const std::optional<CommandCatalogMatch>& command_match,
+                                         const std::optional<std::string>& self_knowledge_answer) {
+    if (command_match.has_value() || self_knowledge_answer.has_value()) {
+        return true;
+    }
+
+    const std::string normalized = normalize_text(objective);
+    const std::array<std::string_view, 15> explicit_grounding_markers = {
+        "what can be grounded",
+        "grounded",
+        "according to",
+        "from the corpus",
+        "from corpus",
+        "from memory",
+        "from the book",
+        "from the books",
+        "who wrote",
+        "author of",
+        "what file",
+        "which file",
+        "stored in",
+        "where are gguf",
+        "show runtime gguf"
+    };
+    return std::any_of(explicit_grounding_markers.begin(),
+                       explicit_grounding_markers.end(),
+                       [&](const std::string_view marker) {
+                           return normalized.find(marker) != std::string::npos;
+                       });
+}
+
 bool is_stopword(const std::string& token) {
     static const std::unordered_set<std::string> stopwords = {
         "a",        "about",   "according", "also",     "an",       "and",
@@ -213,6 +245,14 @@ double retrieval_strength(const Blackboard& blackboard) {
     return count == 0 ? 0.0 : clamp_unit(total / static_cast<double>(count));
 }
 
+bool should_include_context_for_general_reasoning(const Blackboard& blackboard) {
+    return false;
+}
+
+bool retrieval_preferred_for_objective(const Blackboard& blackboard) {
+    return blackboard.strict_grounding_requested || blackboard.local_model_backend.empty();
+}
+
 bool execution_history_contains(const Blackboard& blackboard,
                                 std::string_view action,
                                 std::string_view status = {}) {
@@ -317,12 +357,21 @@ std::vector<SensorReading> build_sensor_readings(const Blackboard& blackboard,
                         blackboard.draft_response.empty() ? "no intuitive draft yet" : "intuitive draft exists"});
 
     if (missing_evidence) {
-        readings.push_back({"missing_evidence", "grounded_answer", 0.10, 0.08,
-                            "retrieval", "no grounded evidence is present"});
-        readings.push_back({"missing_evidence", "needs_replan", 0.92, 0.06,
-                            "retrieval", "no grounded evidence is present"});
-        readings.push_back({"missing_evidence", "stop_or_abstain", 0.74, 0.08,
-                            "retrieval", "weak evidence requires abstention language"});
+        if (blackboard.general_reasoning_allowed) {
+            readings.push_back({"general_reasoning_mode", "grounded_answer", 0.72, 0.18,
+                                "objective", "general reasoning is allowed without corpus grounding"});
+            readings.push_back({"general_reasoning_mode", "needs_replan", 0.22, 0.22,
+                                "objective", "missing corpus evidence is not itself a blocker"});
+            readings.push_back({"general_reasoning_mode", "stop_or_abstain", 0.16, 0.20,
+                                "objective", "broad assistant mode lowers abstention pressure"});
+        } else {
+            readings.push_back({"missing_evidence", "grounded_answer", 0.10, 0.08,
+                                "retrieval", "no grounded evidence is present"});
+            readings.push_back({"missing_evidence", "needs_replan", 0.92, 0.06,
+                                "retrieval", "no grounded evidence is present"});
+            readings.push_back({"missing_evidence", "stop_or_abstain", 0.74, 0.08,
+                                "retrieval", "weak evidence requires abstention language"});
+        }
     }
 
     if (blackboard.command_match.has_value()) {
@@ -432,7 +481,17 @@ std::vector<SensorReading> build_sensor_readings(const Blackboard& blackboard,
                             "response", "response already reflects abstention language"});
         readings.push_back({"abstention_signal", "grounded_answer", 0.18, 0.08,
                             "response", "abstention means no confident grounded answer is ready"});
-    } else if (!blackboard.visible_response.empty() && !blackboard.stopped && retrieval >= 0.20) {
+    } else if (blackboard.general_reasoning_allowed &&
+               !retrieval_preferred_for_objective(blackboard) &&
+               !blackboard.visible_response.empty()) {
+        readings.push_back({"general_response", "grounded_answer", 0.78, 0.16,
+                            "response", "general-purpose response exists without abstention language"});
+        readings.push_back({"general_response", "stop_or_abstain", 0.12, 0.18,
+                            "response", "helpful general response lowers abstention pressure"});
+    } else if (!blackboard.visible_response.empty() &&
+               !blackboard.stopped &&
+               (retrieval >= 0.20 ||
+                (retrieval_preferred_for_objective(blackboard) && has_grounded_evidence(blackboard)))) {
         readings.push_back({"visible_grounded_response", "grounded_answer", 0.90, 0.08,
                             "response", "visible response exists without abstention language"});
         readings.push_back({"visible_grounded_response", "stop_or_abstain", 0.08, 0.12,
@@ -674,6 +733,28 @@ bool can_attempt_grounded_recovery(const Blackboard& blackboard) {
            evidence_consensus_score(blackboard) >= 0.70;
 }
 
+bool draft_addresses_general_objective(const Blackboard& blackboard) {
+    if (!blackboard.general_reasoning_allowed || blackboard.draft_response.empty()) {
+        return true;
+    }
+
+    std::vector<std::string> focus_terms;
+    for (const auto& token : significant_terms(blackboard.objective)) {
+        if (token == "difference" || token == "between" || token == "briefly" ||
+            token == "explain" || token == "about" || token == "tell") {
+            continue;
+        }
+        focus_terms.push_back(token);
+    }
+    if (focus_terms.empty()) {
+        return true;
+    }
+
+    return std::any_of(focus_terms.begin(), focus_terms.end(), [&](const std::string& token) {
+        return contains_token(blackboard.draft_response, token);
+    });
+}
+
 std::string format_evidence_for_prompt(const Blackboard& blackboard,
                                        std::size_t limit = 5) {
     std::ostringstream evidence;
@@ -692,6 +773,9 @@ std::string format_evidence_for_prompt(const Blackboard& blackboard,
 std::vector<std::string> unsupported_draft_terms(const std::string& draft,
                                                  const Blackboard& blackboard) {
     if (draft.empty()) {
+        return {};
+    }
+    if (!blackboard.strict_grounding_requested) {
         return {};
     }
 
@@ -722,6 +806,9 @@ std::vector<std::string> unsupported_draft_terms(const std::string& draft,
 }
 
 std::string grounded_fallback_response(const Blackboard& blackboard) {
+    if (blackboard.general_reasoning_allowed) {
+        return "I do not have enough reliable context to ground that well yet, but I can still try a broader general explanation if you want.";
+    }
     if (blackboard.self_knowledge_answer.has_value()) {
         return *blackboard.self_knowledge_answer;
     }
@@ -1099,8 +1186,10 @@ PlanDraft IntuitiveRole::create_plan(const std::string& objective,
     }
 
     int step_index = 1;
-    plan.steps.push_back(make_step(step_index++, "retrieve_relevant_memory", {"knowledge_base_ready"},
-                                   "refresh graph and corpus evidence"));
+    if (retrieval_preferred_for_objective(blackboard)) {
+        plan.steps.push_back(make_step(step_index++, "retrieve_relevant_memory", {"knowledge_base_ready"},
+                                       "refresh graph and corpus evidence"));
+    }
     plan.steps.push_back(make_step(step_index++, "reason_with_prolog", {"knowledge_base_ready"},
                                    "check symbolic constraints and contradictions"));
     if (wants_visual) {
@@ -1119,7 +1208,7 @@ PlanDraft IntuitiveRole::create_plan(const std::string& objective,
     if (wants_visual) {
         plan.risk_notes.push_back("visual evidence may be necessary to avoid UI hallucination");
     }
-    if (retrieval_strength(blackboard) < 0.30) {
+    if (retrieval_preferred_for_objective(blackboard) && retrieval_strength(blackboard) < 0.30) {
         plan.risk_notes.push_back("memory is weak; answer may need abstention language");
     }
     plan.confidence = clamp_confidence(0.46 + 0.10 * iteration + 0.18 * retrieval_strength(blackboard));
@@ -1136,7 +1225,33 @@ std::string IntuitiveRole::draft_response(const Blackboard& blackboard) const {
 
     if (runtime_ != nullptr) {
         const RuntimeHealth health = runtime_->health();
-        if (health.ok && (!blackboard.retrieved_evidence.empty() || !blackboard.corpus_evidence.empty())) {
+        if (health.ok && blackboard.general_reasoning_allowed) {
+            std::ostringstream prompt;
+            prompt << "Objective:\n" << blackboard.objective;
+            if (should_include_context_for_general_reasoning(blackboard)) {
+                prompt << "\n\nOptional context:\n" << format_evidence_for_prompt(blackboard, 4);
+            }
+            if (!blackboard.analytic_critique.empty()) {
+                prompt << "\nAnalytic critique so far:\n" << blackboard.analytic_critique << '\n';
+            }
+            const ChatResponse response = runtime_->chat({
+                {"system",
+                 "You are the intuitive role inside Cognos. "
+                 "Be broadly useful and answer the user's question directly. "
+                 "Use any supplied context when it helps, but do not pretend Cognos-specific commands, files, or project facts are known unless they are explicitly present in the context. "
+                 "If the question asks for a very specific factual identification and you are unsure, say you are unsure instead of inventing a name, office-holder, or title. "
+                 "If the question is general, you may answer from general knowledge. "
+                 "Reply with exactly one final answer prefixed by 'FINAL:'."},
+                {"user",
+                 prompt.str() +
+                     "\nDraft a concise helpful answer in one Cognos voice."}},
+                {.max_tokens = eval_mode_enabled() ? 96 : 220,
+                 .context_size = 4096,
+                 .temperature = 0.10F});
+            if (response.ok && !response.text.empty()) {
+                return response.text;
+            }
+        } else if (health.ok && (!blackboard.retrieved_evidence.empty() || !blackboard.corpus_evidence.empty())) {
             std::ostringstream prompt;
             prompt << "Objective:\n" << blackboard.objective
                    << "\n\nEvidence:\n" << format_evidence_for_prompt(blackboard, 6);
@@ -1169,7 +1284,13 @@ std::string IntuitiveRole::draft_response(const Blackboard& blackboard) const {
 }
 
 std::string IntuitiveRole::finalize_response(const Blackboard& blackboard) const {
-    if (runtime_ == nullptr || blackboard.force_abstain || !has_grounded_evidence(blackboard)) {
+    if (runtime_ == nullptr) {
+        return {};
+    }
+    if (blackboard.force_abstain && !blackboard.general_reasoning_allowed) {
+        return {};
+    }
+    if (!blackboard.general_reasoning_allowed && !has_grounded_evidence(blackboard)) {
         return {};
     }
 
@@ -1179,8 +1300,14 @@ std::string IntuitiveRole::finalize_response(const Blackboard& blackboard) const
     }
 
     std::ostringstream prompt;
-    prompt << "Objective:\n" << blackboard.objective
-           << "\n\nEvidence:\n" << format_evidence_for_prompt(blackboard, 6);
+    prompt << "Objective:\n" << blackboard.objective;
+    if (blackboard.general_reasoning_allowed) {
+        if (should_include_context_for_general_reasoning(blackboard)) {
+            prompt << "\n\nOptional context:\n" << format_evidence_for_prompt(blackboard, 4);
+        }
+    } else {
+        prompt << "\n\nEvidence:\n" << format_evidence_for_prompt(blackboard, 6);
+    }
     if (!blackboard.draft_response.empty()) {
         prompt << "\nCurrent draft:\n" << blackboard.draft_response << '\n';
     }
@@ -1191,15 +1318,24 @@ std::string IntuitiveRole::finalize_response(const Blackboard& blackboard) const
         prompt << "\nAnalytic critique to satisfy:\n" << blackboard.analytic_critique << '\n';
     }
 
+    const std::string system_prompt = blackboard.general_reasoning_allowed
+        ? "You are the final answer synthesizer inside Cognos. "
+          "Produce a broadly useful final answer. "
+          "Use any supplied context when it helps, but do not invent Cognos-specific commands, files, or project facts unless they are explicitly present in the context. "
+          "If the question asks for a very specific factual identification and the answer is uncertain, say so instead of inventing a concrete name or office-holder. "
+          "For general questions, you may answer from general knowledge. "
+          "Do not mention internal roles, prompts, or hidden analysis. "
+          "Reply with exactly one final answer prefixed by 'FINAL:'."
+        : "You are the final answer synthesizer inside Cognos. "
+          "Use only the supplied evidence. "
+          "You may state a fact directly if it is explicit in the evidence. "
+          "Prefer a concise direct answer over raw excerpts when the evidence is strong. "
+          "If the evidence remains partial or conflicting, answer cautiously without inventing details. "
+          "Do not mention internal roles, prompts, or hidden analysis. "
+          "Reply with exactly one final answer prefixed by 'FINAL:'.";
+
     const ChatResponse response = runtime_->chat({
-        {"system",
-         "You are the final answer synthesizer inside Cognos. "
-         "Use only the supplied evidence. "
-         "You may state a fact directly if it is explicit in the evidence. "
-         "Prefer a concise direct answer over raw excerpts when the evidence is strong. "
-         "If the evidence remains partial or conflicting, answer cautiously without inventing details. "
-         "Do not mention internal roles, prompts, or hidden analysis. "
-         "Reply with exactly one final answer prefixed by 'FINAL:'."},
+        {"system", system_prompt},
         {"user",
          prompt.str() + "\nProduce the best final user-facing answer in one Cognos voice."}},
         {.max_tokens = eval_mode_enabled() ? 80 : 192,
@@ -1220,6 +1356,16 @@ std::string IntuitiveRole::synthesize_response(const Blackboard& blackboard) con
         return *blackboard.self_knowledge_answer;
     }
     if (blackboard.force_abstain) {
+        if (blackboard.general_reasoning_allowed && responder_ != nullptr) {
+            const std::string broader = responder_->generate_response(
+                blackboard.objective,
+                NativeTrainer::ResponseMode::LocalModelOnly);
+            if (!broader.empty() &&
+                !contains_token(broader, "runtime unavailable") &&
+                !contains_token(broader, "could not produce a reliable answer")) {
+                return broader;
+            }
+        }
         return grounded_fallback_response(blackboard);
     }
     if (const std::string finalized = finalize_response(blackboard); !finalized.empty()) {
@@ -1282,7 +1428,7 @@ AnalyticRole::AnalyticRole(std::shared_ptr<KnowledgeBase> kb,
 std::string AnalyticRole::process(const std::string& input) { return input; }
 
 std::string AnalyticRole::critique_with_local_model(const Blackboard& blackboard) const {
-    if (runtime_ == nullptr || blackboard.draft_response.empty() || blackboard.evidence_cards.empty()) {
+    if (runtime_ == nullptr || blackboard.draft_response.empty()) {
         return {};
     }
     const RuntimeHealth health = runtime_->health();
@@ -1290,17 +1436,37 @@ std::string AnalyticRole::critique_with_local_model(const Blackboard& blackboard
         return {};
     }
 
+    std::string system_prompt;
+    std::string user_prompt = "Objective:\n" + blackboard.objective;
+    if (blackboard.general_reasoning_allowed) {
+        system_prompt =
+            "You are the analytic role inside Cognos. Review the draft for usefulness, coherence, and safety. "
+            "Allow broad general answers, but do not allow invented Cognos-specific commands, files, or project facts unless they appear in the supplied context. "
+            "If the draft invents a specific named person, organization, file, command, or office-holder that is not present in the question or supplied context, STOP it. "
+            "Reply in exactly this format:\n"
+            "VERDICT: APPROVE|MODIFY|STOP\n"
+            "REASON: one short sentence\n"
+            "REVISION: one short sentence";
+        if (should_include_context_for_general_reasoning(blackboard)) {
+            user_prompt += "\n\nOptional context:\n" + format_evidence_for_prompt(blackboard, 4);
+        }
+    } else {
+        if (blackboard.evidence_cards.empty()) {
+            return {};
+        }
+        system_prompt =
+            "You are the analytic role inside Cognos. Review the draft against the evidence. "
+            "Use only the supplied evidence. Reply in exactly this format:\n"
+            "VERDICT: APPROVE|MODIFY|STOP\n"
+            "REASON: one short sentence\n"
+            "REVISION: one short sentence";
+        user_prompt += "\n\nEvidence:\n" + format_evidence_for_prompt(blackboard, 6);
+    }
+    user_prompt += "\nDraft:\n" + blackboard.draft_response;
+
     const ChatResponse response = runtime_->chat({
-        {"system",
-         "You are the analytic role inside Cognos. Review the draft against the evidence. "
-         "Use only the supplied evidence. Reply in exactly this format:\n"
-         "VERDICT: APPROVE|MODIFY|STOP\n"
-         "REASON: one short sentence\n"
-         "REVISION: one short sentence"},
-        {"user",
-         "Objective:\n" + blackboard.objective +
-             "\n\nEvidence:\n" + format_evidence_for_prompt(blackboard, 6) +
-             "\nDraft:\n" + blackboard.draft_response}},
+        {"system", system_prompt},
+        {"user", user_prompt}},
         {.max_tokens = eval_mode_enabled() ? 56 : 140,
          .context_size = 4096,
          .temperature = 0.0F});
@@ -1356,7 +1522,7 @@ ReviewDecision AnalyticRole::review_draft(const PlanDraft& draft,
             return card.contradictory;
         });
 
-    if (!has_any_evidence && evidence_strength < 0.18) {
+    if (!blackboard.general_reasoning_allowed && !has_any_evidence && evidence_strength < 0.18) {
         if (iteration >= 2) {
             decision.status = ReviewStatus::Stop;
             decision.hard_stops.push_back("memory evidence is too weak; the answer should not overstate certainty");
@@ -1366,10 +1532,14 @@ ReviewDecision AnalyticRole::review_draft(const PlanDraft& draft,
         decision.status = ReviewStatus::Modify;
         decision.issues.push_back("retrieval evidence is too weak for a confident answer");
         decision.suggested_changes.push_back("revise the draft to include uncertainty and cite the evidence gap");
-    } else if (has_any_evidence && evidence_strength < 0.10) {
+    } else if (!blackboard.general_reasoning_allowed && has_any_evidence && evidence_strength < 0.10) {
         decision.status = ReviewStatus::Modify;
         decision.issues.push_back("retrieval evidence exists but remains thin");
         decision.suggested_changes.push_back("keep the answer concise and explicitly grounded in the retrieved evidence");
+    } else if (blackboard.general_reasoning_allowed && blackboard.draft_response.empty()) {
+        decision.status = ReviewStatus::Modify;
+        decision.issues.push_back("general reasoning draft is empty");
+        decision.suggested_changes.push_back("answer directly and use broad knowledge when no project-specific context is required");
     }
 
     if (contradiction_count > 0) {
@@ -1378,7 +1548,14 @@ ReviewDecision AnalyticRole::review_draft(const PlanDraft& draft,
         decision.suggested_changes.push_back("acknowledge the contradiction and prefer the latest active evidence");
     }
 
-    if (draft_sounds_overconfident(blackboard.draft_response) && evidence_strength < 0.35) {
+    if (blackboard.general_reasoning_allowed && !draft_addresses_general_objective(blackboard)) {
+        decision.status = ReviewStatus::Modify;
+        decision.issues.push_back("draft does not stay focused on the user's actual question");
+        decision.suggested_changes.push_back("answer the user's exact topic directly and keep the key topic terms visible");
+    }
+
+    if (!blackboard.general_reasoning_allowed &&
+        draft_sounds_overconfident(blackboard.draft_response) && evidence_strength < 0.35) {
         decision.status = ReviewStatus::Modify;
         decision.issues.push_back("draft sounds more certain than the supporting evidence warrants");
         decision.suggested_changes.push_back("soften certainty language and explain what remains uncertain");
@@ -1420,7 +1597,7 @@ ReviewDecision AnalyticRole::review_draft(const PlanDraft& draft,
         }
     }
 
-    if (!has_any_evidence) {
+    if (retrieval_preferred_for_objective(blackboard) && !has_any_evidence) {
         decision.status = ReviewStatus::Modify;
         decision.issues.push_back("there is no grounded evidence on the blackboard yet");
         decision.suggested_changes.push_back("retrieve more support before presenting a final answer");
@@ -1511,6 +1688,7 @@ ReviewDecision AnalyticRole::review_step(const PlanStep& step, const Blackboard&
     }
 
     if (step.action == "answer_user" &&
+        retrieval_preferred_for_objective(blackboard) &&
         blackboard.retrieved_evidence.empty() &&
         blackboard.corpus_evidence.empty() &&
         !blackboard.command_match.has_value()) {
@@ -1698,17 +1876,31 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
     const auto command_catalog = load_command_catalog();
     blackboard.command_match = match_command_catalog_query(objective, command_catalog);
     blackboard.self_knowledge_answer = match_self_knowledge_query(objective);
+    blackboard.strict_grounding_requested =
+        objective_requests_strict_grounding(objective,
+                                            blackboard.command_match,
+                                            blackboard.self_knowledge_answer);
+    blackboard.general_reasoning_allowed = !blackboard.strict_grounding_requested;
 
     if (local_model_ != nullptr) {
         const RuntimeHealth health = local_model_->health();
         blackboard.local_model_backend = health.backend + ":" + health.status;
         blackboard.working_notes.push_back("local_model=" + blackboard.local_model_backend);
     }
-    if (corpus_store_ != nullptr && corpus_store_->is_open()) {
+    if (corpus_store_ != nullptr && corpus_store_->is_open() && blackboard.strict_grounding_requested) {
         blackboard.corpus_evidence = corpus_store_->search_chunks(objective, 3);
         blackboard.working_notes.push_back("corpus_hits=" + std::to_string(blackboard.corpus_evidence.size()));
+    } else if (blackboard.general_reasoning_allowed) {
+        blackboard.working_notes.push_back("corpus_lookup=skipped_for_general_reasoning");
     }
-    blackboard.retrieved_evidence = prune_retrieved_evidence(kb_->retrieve_relevant_detailed(objective, {}, 5));
+    if (retrieval_preferred_for_objective(blackboard)) {
+        blackboard.retrieved_evidence =
+            prune_retrieved_evidence(kb_->retrieve_relevant_detailed(objective, {}, 5));
+        blackboard.working_notes.push_back(
+            "graph_hits=" + std::to_string(blackboard.retrieved_evidence.size()));
+    } else {
+        blackboard.working_notes.push_back("graph_lookup=skipped_for_general_reasoning");
+    }
     populate_evidence_cards(blackboard);
     if (blackboard.command_match.has_value()) {
         blackboard.working_notes.push_back("command_match=" + blackboard.command_match->entry.command +
@@ -1838,11 +2030,14 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
                                                     step_review.suggested_changes.empty() ? "analytic role requested a safer variant"
                                                                                          : step_review.suggested_changes.front()});
             if (step.action == "answer_user" &&
+                retrieval_preferred_for_objective(blackboard) &&
                 blackboard.retrieved_evidence.empty() &&
                 blackboard.corpus_evidence.empty()) {
                 blackboard.retrieved_evidence =
                     prune_retrieved_evidence(kb_->retrieve_relevant_detailed(blackboard.objective, {}, 5));
-                if (corpus_store_ != nullptr && corpus_store_->is_open()) {
+                if (corpus_store_ != nullptr &&
+                    corpus_store_->is_open() &&
+                    blackboard.strict_grounding_requested) {
                     blackboard.corpus_evidence = corpus_store_->search_chunks(blackboard.objective, 3);
                 }
                 populate_evidence_cards(blackboard);

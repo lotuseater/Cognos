@@ -1,5 +1,6 @@
 #include "common/command_catalog.h"
 #include "common/storage_paths.h"
+#include "common/text_utils.h"
 #include "memory/knowledge_base.h"
 #include "orchestration/consciousness.h"
 #include "runtime/local_model_runtime.h"
@@ -8,6 +9,7 @@
 #include "training/trainer.h"
 #include "vision/visual_processor.h"
 
+#include <array>
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
@@ -150,6 +152,48 @@ std::string strip_command_prefix(const std::string& line, const std::string& pre
 
 bool starts_with(const std::string& value, const std::string& prefix) {
     return value.size() >= prefix.size() && value.compare(0, prefix.size(), prefix) == 0;
+}
+
+bool starts_with_command_token(const std::string& raw, const std::string& command) {
+    const std::string lowered = lowercase(raw);
+    if (!starts_with(lowered, command)) {
+        return false;
+    }
+    return lowered.size() == command.size() ||
+           std::isspace(static_cast<unsigned char>(lowered[command.size()]));
+}
+
+bool shell_memory_command(const std::string& raw) {
+    if (!starts_with_command_token(raw, "memory")) {
+        return false;
+    }
+    const std::string tail = strip_command_prefix(raw, "memory");
+    return tail.empty() ||
+           std::all_of(tail.begin(), tail.end(), [](unsigned char ch) {
+               return std::isdigit(ch);
+           });
+}
+
+bool shell_explain_command(const std::string& raw) {
+    if (!starts_with_command_token(raw, "explain")) {
+        return false;
+    }
+    const std::string tail = cognos::normalize_text(strip_command_prefix(raw, "explain"));
+    if (tail.empty()) {
+        return true;
+    }
+    const std::array<const char*, 7> debug_markers = {
+        "retrieval",
+        "score",
+        "scoring",
+        "memory",
+        "match",
+        "matched",
+        "mem_"
+    };
+    return std::any_of(debug_markers.begin(), debug_markers.end(), [&](const char* marker) {
+        return tail.find(marker) != std::string::npos;
+    });
 }
 
 std::optional<cognos::EvalMode> parse_eval_mode(const std::string& value) {
@@ -432,7 +476,7 @@ int main(int argc, char** argv) {
             std::cout << "[Cognos] Decay pass complete. Nodes=" << kb->node_count() << '\n';
             continue;
         }
-        if (starts_with(command, "memory")) {
+        if (shell_memory_command(user_input)) {
             std::size_t limit = 5;
             const std::string tail = strip_command_prefix(user_input, "memory");
             if (!tail.empty()) {
@@ -456,7 +500,7 @@ int main(int argc, char** argv) {
             }
             continue;
         }
-        if (starts_with(command, "recall")) {
+        if (starts_with_command_token(user_input, "recall")) {
             const std::string query = strip_command_prefix(user_input, "recall");
             if (query.empty()) {
                 std::cout << "[Cognos] Usage: recall <query>\n";
@@ -475,7 +519,7 @@ int main(int argc, char** argv) {
             }
             continue;
         }
-        if (starts_with(command, "explain")) {
+        if (shell_explain_command(user_input)) {
             const std::string query = strip_command_prefix(user_input, "explain");
             if (query.empty()) {
                 std::cout << "[Cognos] Usage: explain <query>\n";
@@ -504,7 +548,7 @@ int main(int argc, char** argv) {
             }
             continue;
         }
-        if (starts_with(command, "forget")) {
+        if (starts_with_command_token(user_input, "forget")) {
             const std::string target = strip_command_prefix(user_input, "forget");
             if (target.empty()) {
                 std::cout << "[Cognos] Usage: forget <mem_id>\n";

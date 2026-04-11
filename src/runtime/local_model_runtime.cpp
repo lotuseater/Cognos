@@ -5,7 +5,9 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cctype>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -19,6 +21,7 @@ namespace fs = std::filesystem;
 namespace {
 
 constexpr std::size_t kFallbackEmbeddingDim = 128;
+std::atomic<std::uint64_t> g_prompt_file_counter{0};
 
 std::string lowercase(std::string value) {
     std::transform(value.begin(), value.end(), value.begin(), [](unsigned char ch) {
@@ -71,15 +74,14 @@ std::string read_text_file(const fs::path& path) {
     return trim(std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()));
 }
 
-std::string sanitize_llama_output(const std::string& text) {
-    const std::string lowered = lowercase(text);
-    if (const std::size_t final_pos = lowered.rfind("final:"); final_pos != std::string::npos) {
-        return trim(text.substr(final_pos + 6));
-    }
-    if (const std::size_t verdict_pos = lowered.find("verdict:"); verdict_pos != std::string::npos) {
-        return trim(text.substr(verdict_pos));
-    }
+std::string unique_temp_suffix() {
+    const auto tick = static_cast<std::uint64_t>(
+        std::chrono::steady_clock::now().time_since_epoch().count());
+    const auto counter = g_prompt_file_counter.fetch_add(1, std::memory_order_relaxed);
+    return std::to_string(tick) + "_" + std::to_string(counter);
+}
 
+std::string sanitize_llama_output(const std::string& text) {
     std::istringstream iss(text);
     std::ostringstream cleaned;
     std::string line;
@@ -128,7 +130,21 @@ std::string sanitize_llama_output(const std::string& text) {
         saw_content = true;
     }
 
-    return trim(cleaned.str());
+    const std::string normalized = trim(cleaned.str());
+    const std::string lowered = lowercase(normalized);
+
+    if (const std::size_t verdict_pos = lowered.find("verdict:"); verdict_pos != std::string::npos) {
+        return trim(normalized.substr(verdict_pos));
+    }
+    if (const std::size_t final_pos = lowered.rfind("final:"); final_pos != std::string::npos) {
+        const std::string suffix = trim(normalized.substr(final_pos + 6));
+        if (!suffix.empty()) {
+            return suffix;
+        }
+        return trim(normalized.substr(0, final_pos));
+    }
+
+    return normalized;
 }
 
 } // namespace
@@ -172,7 +188,8 @@ ChatResponse LlamaCppRuntime::chat(const std::vector<ChatMessage>& messages,
 
     std::string system_prompt =
         "You are Cognos, a local-first neuro-symbolic assistant.\n"
-        "Stay grounded in the supplied evidence. If evidence is weak or conflicting, say so.\n";
+        "Be truthful, useful, and concise.\n"
+        "Respect any project-specific context the caller supplies, and do not invent missing project facts.\n";
     std::ostringstream user_prompt;
     for (const auto& message : messages) {
         if (message.content.empty()) {
@@ -194,8 +211,11 @@ ChatResponse LlamaCppRuntime::chat(const std::vector<ChatMessage>& messages,
         }
     }
 
-    const fs::path prompt_file = fs::temp_directory_path() / "cognos_llama_prompt.txt";
-    const fs::path system_file = fs::temp_directory_path() / "cognos_llama_system.txt";
+    const std::string temp_suffix = unique_temp_suffix();
+    const fs::path prompt_file =
+        fs::temp_directory_path() / ("cognos_llama_prompt_" + temp_suffix + ".txt");
+    const fs::path system_file =
+        fs::temp_directory_path() / ("cognos_llama_system_" + temp_suffix + ".txt");
     std::ofstream prompt_out(prompt_file, std::ios::binary | std::ios::trunc);
     std::ofstream system_out(system_file, std::ios::binary | std::ios::trunc);
     if (!prompt_out.is_open() || !system_out.is_open()) {
@@ -349,7 +369,8 @@ fs::path LlamaCppRuntime::find_model_path(const StorageLayout& layout) {
 std::string LlamaCppRuntime::render_prompt(const std::vector<ChatMessage>& messages) {
     std::ostringstream oss;
     oss << "You are Cognos, a local-first neuro-symbolic assistant.\n"
-           "Stay grounded in the supplied evidence. If evidence is weak or conflicting, say so.\n\n";
+           "Be truthful, useful, and concise.\n"
+           "Respect any project-specific context the caller supplies, and do not invent missing project facts.\n\n";
     for (const auto& message : messages) {
         oss << "[" << message.role << "]\n" << message.content << "\n\n";
     }

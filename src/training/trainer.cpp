@@ -83,6 +83,32 @@ bool eval_mode_enabled() {
     return false;
 }
 
+bool instruction_requests_strict_grounding(const std::string& instruction) {
+    const std::string normalized = normalize_text(instruction);
+    const std::array<std::string_view, 15> explicit_grounding_markers = {
+        "what can be grounded",
+        "grounded",
+        "according to",
+        "from the corpus",
+        "from corpus",
+        "from memory",
+        "from the book",
+        "from the books",
+        "who wrote",
+        "author of",
+        "what file",
+        "which file",
+        "stored in",
+        "where are gguf",
+        "show runtime gguf"
+    };
+    return std::any_of(explicit_grounding_markers.begin(),
+                       explicit_grounding_markers.end(),
+                       [&](const std::string_view marker) {
+                           return normalized.find(marker) != std::string::npos;
+                       });
+}
+
 std::string command_match_response(const CommandCatalogMatch& match) {
     std::ostringstream out;
     out << "Use `" << match.entry.command << "` to " << match.entry.summary;
@@ -464,38 +490,59 @@ std::string NativeTrainer::generate_response(const std::string& instruction,
         return command_match_response(*match);
     }
 
+    const bool allow_local = mode != ResponseMode::NativeOnly;
+    const bool allow_native = mode != ResponseMode::LocalModelOnly;
+    const bool strict_grounding = instruction_requests_strict_grounding(instruction);
+    const bool retrieval_preferred = strict_grounding || local_model_ == nullptr || !allow_local;
     const auto visual_features = extract_visual_features(instruction);
-    const auto matches = kb_->retrieve_relevant_detailed(instruction, visual_features, 3);
-    const auto corpus_matches = corpus_store_ != nullptr
+    const auto matches = retrieval_preferred
+        ? kb_->retrieve_relevant_detailed(instruction, visual_features, 3)
+        : std::vector<RetrievedMemory>{};
+    const auto corpus_matches = (retrieval_preferred && corpus_store_ != nullptr)
         ? corpus_store_->search_chunks(instruction, 3)
         : std::vector<CorpusSearchResult>{};
 
-    const bool allow_local = mode != ResponseMode::NativeOnly;
-    const bool allow_native = mode != ResponseMode::LocalModelOnly;
+    if (allow_local && local_model_ != nullptr) {
+        ChatResponse response;
+        if (strict_grounding && (!matches.empty() || !corpus_matches.empty())) {
+            std::ostringstream evidence;
+            for (std::size_t index = 0; index < matches.size(); ++index) {
+                evidence << "[graph evidence " << (index + 1) << "] "
+                         << matches[index].node.content << '\n';
+            }
+            for (std::size_t index = 0; index < corpus_matches.size(); ++index) {
+                evidence << "[corpus evidence " << (index + 1) << "] "
+                         << corpus_matches[index].document.title << ": "
+                         << corpus_matches[index].chunk.content.substr(0, 420) << '\n';
+            }
 
-    if (allow_local && local_model_ != nullptr && (!matches.empty() || !corpus_matches.empty())) {
-        std::ostringstream evidence;
-        for (std::size_t index = 0; index < matches.size(); ++index) {
-            evidence << "[graph evidence " << (index + 1) << "] "
-                     << matches[index].node.content << '\n';
+            response = local_model_->chat({
+                {"system",
+                 "You are Cognos. Answer only from the supplied evidence. "
+                 "If evidence is weak, say so. Reply with exactly one final answer prefixed by 'FINAL:'."},
+                {"user",
+                 "Objective:\n" + instruction +
+                     "\n\nEvidence:\n" + evidence.str() +
+                     "\nAnswer in one grounded voice. Mention uncertainty if evidence is weak."}},
+                {.max_tokens = eval_mode_enabled() ? 80 : 192,
+                 .context_size = 4096,
+                 .temperature = 0.05F});
+        } else {
+            response = local_model_->chat({
+                {"system",
+                 "You are Cognos, a broadly useful local assistant. "
+                 "Answer the user's question directly and helpfully. "
+                 "Do not invent Cognos-specific commands, file paths, or project facts unless they are explicitly provided. "
+                 "If the question asks for a very specific factual identification and you are unsure, say you are unsure instead of inventing a name, office-holder, or title. "
+                 "For general questions, you may answer from general knowledge. "
+                 "Reply with exactly one final answer prefixed by 'FINAL:'."},
+                {"user",
+                 "Objective:\n" + instruction +
+                     "\nProvide a concise helpful answer in one Cognos voice."}},
+                {.max_tokens = eval_mode_enabled() ? 80 : 192,
+                 .context_size = 4096,
+                 .temperature = 0.10F});
         }
-        for (std::size_t index = 0; index < corpus_matches.size(); ++index) {
-            evidence << "[corpus evidence " << (index + 1) << "] "
-                     << corpus_matches[index].document.title << ": "
-                     << corpus_matches[index].chunk.content.substr(0, 420) << '\n';
-        }
-
-        const ChatResponse response = local_model_->chat({
-            {"system",
-             "You are Cognos. Answer only from the supplied evidence. "
-             "If evidence is weak, say so. Reply with exactly one final answer prefixed by 'FINAL:'."},
-            {"user",
-             "Objective:\n" + instruction +
-                 "\n\nEvidence:\n" + evidence.str() +
-                 "\nAnswer in one grounded voice. Mention uncertainty if evidence is weak."}},
-            {.max_tokens = eval_mode_enabled() ? 80 : 192,
-             .context_size = 4096,
-             .temperature = 0.05F});
         if (response.ok && !response.text.empty()) {
             return response.text;
         }
@@ -506,7 +553,7 @@ std::string NativeTrainer::generate_response(const std::string& instruction,
         if (!health.ok) {
             return "Local model runtime unavailable: " + health.detail;
         }
-        return "Local model is available, but grounded evidence is too sparse for a reliable answer.";
+        return "Local model is available, but I could not produce a reliable answer this time.";
     }
 
     if (allow_native && !matches.empty()) {

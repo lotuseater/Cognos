@@ -97,6 +97,8 @@ struct CognitiveBlackboard {
     std::string local_model_backend;
     std::optional<CommandCatalogMatch> command_match;
     std::optional<std::string> self_knowledge_answer;
+    bool strict_grounding_requested = false;
+    bool general_reasoning_allowed = false;
     FusionTrace fusion_trace;
     bool stopped = false;
     bool force_abstain = false;

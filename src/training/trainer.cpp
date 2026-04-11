@@ -198,7 +198,7 @@ bool NativeTrainer::load_and_extract_memories(const fs::path& filepath, std::siz
         std::cerr << "[Trainer] Dataset ingest failed for " << filepath << '\n';
         return false;
     }
-    seed_self_knowledge();
+    seed_self_knowledge(true);
     (void)ingestor.write_coverage_report(layout.coverage_report_path(), ingest_report);
     (void)ingestor.write_coverage_report(layout.dataset_coverage_report_path(), ingest_report);
     (void)corpus_store_->export_dense_index(layout.dense_index_path());
@@ -263,7 +263,7 @@ void NativeTrainer::init_model() {
     if (adapter_manager_ == nullptr) {
         adapter_manager_ = std::make_shared<AdapterManager>(layout);
     }
-    seed_self_knowledge();
+    seed_self_knowledge(false);
 
     if (load_weights(layout.weights_path())) {
         std::cout << "[Trainer] Loaded native model summary from " << layout.weights_path() << std::endl;
@@ -280,7 +280,7 @@ void NativeTrainer::init_model() {
 }
 
 void NativeTrainer::refresh_self_knowledge() const {
-    seed_self_knowledge();
+    seed_self_knowledge(false);
 }
 
 bool NativeTrainer::train_system1(std::size_t max_examples) {
@@ -655,13 +655,13 @@ std::shared_ptr<CorpusStore> NativeTrainer::corpus_store() const { return corpus
 std::shared_ptr<LocalModelRuntime> NativeTrainer::local_model() const { return local_model_; }
 std::shared_ptr<AdapterManager> NativeTrainer::adapter_manager() const { return adapter_manager_; }
 
-void NativeTrainer::seed_self_knowledge() const {
+void NativeTrainer::seed_self_knowledge(bool update_corpus_store) const {
     if (kb_ == nullptr) {
         return;
     }
     const StorageLayout layout = discover_storage_layout();
     SelfKnowledgeSeeder seeder(layout);
-    (void)seeder.seed(*kb_, corpus_store_);
+    (void)seeder.seed(*kb_, update_corpus_store ? corpus_store_ : nullptr);
 }
 
 std::vector<float> NativeTrainer::extract_visual_features(const std::string& instruction) {

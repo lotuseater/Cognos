@@ -72,16 +72,21 @@ std::optional<std::string> match_self_knowledge_query(const std::string& objecti
 
 bool is_stopword(const std::string& token) {
     static const std::unordered_set<std::string> stopwords = {
-        "a",       "about",   "also",      "an",       "and",      "answer",   "are",
-        "as",      "at",      "be",        "by",       "can",      "could",
-        "did",     "do",      "does",      "for",      "from",     "given",
-        "grounded","how",     "i",         "if",       "in",       "into",
-        "is",      "it",      "its",       "me",       "my",       "of",
-        "on",      "or",      "our",       "say",      "should",   "tell",
-        "that",    "the",     "their",     "them",     "there",    "these",
-        "this",    "those",   "to",        "us",       "was",      "we",
-        "what",    "when",    "where",     "which",    "who",      "why",
-        "with",    "would",   "wrote",     "your"
+        "a",        "about",   "according", "also",     "an",       "and",
+        "answer",   "answering","answers",  "are",      "as",       "at",
+        "available","based",   "be",        "brief",    "by",       "can",
+        "card",     "cards",   "clearly",   "concise",  "confident","could",
+        "current",  "currently","did",      "direct",   "directly", "do",
+        "does",     "evidence","explicit",  "explicitly","final",    "for",
+        "from",     "given",   "grounded",  "how",      "i",        "if",
+        "in",       "indicates","into",     "is",       "it",       "its",
+        "me",       "my",      "of",        "on",       "only",     "or",
+        "our",      "provided","question",  "reply",    "response", "say",
+        "short",    "should",  "supports",  "supplied", "tell",     "that",
+        "the",      "their",   "them",      "there",    "these",    "thin",
+        "this",     "those",   "to",        "us",       "was",      "we",
+        "what",     "when",    "where",     "which",    "who",      "why",
+        "with",     "would",   "wrote",     "your"
     };
     return stopwords.contains(token);
 }
@@ -239,6 +244,8 @@ std::string latest_mission_issue(const Blackboard& blackboard) {
 std::string join_lines(const std::vector<std::string>& values, std::size_t limit = 3);
 std::vector<std::string> unsupported_draft_terms(const std::string& draft,
                                                  const Blackboard& blackboard);
+double evidence_consensus_score(const Blackboard& blackboard);
+bool can_attempt_grounded_recovery(const Blackboard& blackboard);
 
 std::string command_help_response(const CommandCatalogMatch& match) {
     std::ostringstream out;
@@ -287,6 +294,7 @@ std::vector<SensorReading> build_sensor_readings(const Blackboard& blackboard,
         blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(), [](const EvidenceCard& card) {
             return card.source_type == "corpus_summary";
         });
+    const double consensus = evidence_consensus_score(blackboard);
     const auto unsupported = unsupported_draft_terms(blackboard.draft_response, blackboard);
     const bool missing_evidence = blackboard.retrieved_evidence.empty() &&
                                   blackboard.corpus_evidence.empty() &&
@@ -339,6 +347,19 @@ std::vector<SensorReading> build_sensor_readings(const Blackboard& blackboard,
                             clamp_unit(0.18 - 0.10 * corpus_support), 0.16,
                             "corpus_summary", "summary evidence reduces replanning pressure"});
     }
+    if (consensus > 0.0) {
+        readings.push_back({"evidence_consensus", "grounded_answer",
+                            clamp_unit(0.58 + 0.34 * consensus), 0.10,
+                            "evidence_cards", "top evidence cards converge on the same source"});
+        readings.push_back({"evidence_consensus", "needs_replan",
+                            clamp_unit(0.24 - 0.18 * consensus), 0.16,
+                            "evidence_cards", "consistent evidence reduces replanning pressure"});
+        if (consensus >= 0.72 && contradiction_count == 0) {
+            readings.push_back({"evidence_consensus", "stop_or_abstain",
+                                0.12, 0.14,
+                                "evidence_cards", "consistent evidence lowers abstention pressure"});
+        }
+    }
 
     if (contradiction_count > 0) {
         readings.push_back({"contradiction_check", "needs_replan",
@@ -350,11 +371,13 @@ std::vector<SensorReading> build_sensor_readings(const Blackboard& blackboard,
     }
 
     if (!unsupported.empty()) {
+        const double unsupported_scale =
+            (consensus >= 0.72 && strongest_support >= 0.75 && contradiction_count == 0) ? 0.42 : 1.0;
         readings.push_back({"unsupported_terms", "needs_replan",
-                            clamp_unit(0.50 + 0.08 * unsupported.size()), 0.08,
+                            clamp_unit((0.50 + 0.08 * unsupported.size()) * unsupported_scale), 0.08,
                             "draft", "draft contains unsupported terms"});
         readings.push_back({"unsupported_terms", "stop_or_abstain",
-                            clamp_unit(0.24 + 0.05 * unsupported.size()), 0.12,
+                            clamp_unit((0.24 + 0.05 * unsupported.size()) * unsupported_scale), 0.12,
                             "draft", "unsupported claims raise abstention pressure"});
     } else if (!blackboard.draft_response.empty() && !missing_evidence) {
         readings.push_back({"supported_draft", "grounded_answer",
@@ -604,6 +627,51 @@ std::vector<EvidenceCard> prioritized_evidence_cards(const Blackboard& blackboar
         cards.resize(limit);
     }
     return cards;
+}
+
+double evidence_consensus_score(const Blackboard& blackboard) {
+    const auto cards = prioritized_evidence_cards(blackboard, 3);
+    if (cards.empty()) {
+        return 0.0;
+    }
+
+    std::string anchor;
+    std::size_t aligned = 0;
+    for (const auto& card : cards) {
+        std::string key = !card.source_id.empty() ? sanitize_atom(card.source_id)
+                                                  : sanitize_atom(card.provenance);
+        if (key == "unnamed_atom") {
+            continue;
+        }
+        if (anchor.empty()) {
+            anchor = key;
+        }
+        if (key == anchor && !card.contradictory) {
+            ++aligned;
+        }
+    }
+    if (aligned == 0) {
+        return 0.0;
+    }
+
+    const double retrieval = retrieval_strength(blackboard);
+    const double alignment = static_cast<double>(aligned) / static_cast<double>(cards.size());
+    return clamp_unit(0.45 * alignment + 0.55 * retrieval);
+}
+
+bool can_attempt_grounded_recovery(const Blackboard& blackboard) {
+    if (blackboard.command_match.has_value() || blackboard.self_knowledge_answer.has_value()) {
+        return false;
+    }
+    const bool has_contradictions = std::any_of(
+        blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(), [](const EvidenceCard& card) {
+            return card.contradictory;
+        });
+    return !has_contradictions &&
+           has_grounded_evidence(blackboard) &&
+           !blackboard.draft_response.empty() &&
+           retrieval_strength(blackboard) >= 0.55 &&
+           evidence_consensus_score(blackboard) >= 0.70;
 }
 
 std::string format_evidence_for_prompt(const Blackboard& blackboard,
@@ -1281,6 +1349,7 @@ ReviewDecision AnalyticRole::review_draft(const PlanDraft& draft,
     }
 
     const double evidence_strength = retrieval_strength(blackboard);
+    const double consensus = evidence_consensus_score(blackboard);
     const bool has_any_evidence = has_grounded_evidence(blackboard);
     const std::size_t contradiction_count = std::count_if(
         blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(), [](const EvidenceCard& card) {
@@ -1320,7 +1389,13 @@ ReviewDecision AnalyticRole::review_draft(const PlanDraft& draft,
         decision.status = ReviewStatus::Modify;
         decision.issues.push_back("draft introduces terms that are not grounded in the current evidence: " +
                                   join_lines(unsupported));
-        decision.suggested_changes.push_back("remove unsupported claims and stay closer to the supplied evidence");
+        if (consensus >= 0.72 && evidence_strength >= 0.60 && contradiction_count == 0) {
+            decision.suggested_changes.push_back(
+                "rewrite the answer directly from the strongest evidence card and avoid extra framing");
+        } else {
+            decision.suggested_changes.push_back(
+                "remove unsupported claims and stay closer to the supplied evidence");
+        }
     }
 
     if (const std::string critique = critique_with_local_model(blackboard); !critique.empty()) {
@@ -1680,6 +1755,17 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
                 blackboard.working_notes.push_back(suggestion);
             }
             if (iteration == 3) {
+                if (can_attempt_grounded_recovery(blackboard)) {
+                    blackboard.working_notes.push_back(
+                        "strong evidence allows one final grounded recovery pass");
+                    if (const std::string recovered = intuitive_->synthesize_response(blackboard);
+                        !recovered.empty() && !contains_token(recovered, "should not overstate")) {
+                        blackboard.draft_response = recovered;
+                        blackboard.visible_response = recovered;
+                    }
+                    accepted_plan = draft;
+                    break;
+                }
                 blackboard.force_abstain = true;
                 accepted_plan = draft;
                 break;

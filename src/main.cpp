@@ -535,6 +535,7 @@ int main(int argc, char** argv) {
                           << "    lex=" << item.score.lexical
                           << " dense=" << item.score.dense
                           << " focus=" << item.score.focus_coverage
+                          << " neighbor=" << item.score.neighbor_support
                           << " phrase=" << item.score.phrase
                           << " recency=" << item.score.recency << '\n'
                           << "    trust=" << item.score.source_trust

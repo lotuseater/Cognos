@@ -596,6 +596,7 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
         breakdown.source_trust = source_trust_score;
         breakdown.graph_proximity = graph_score;
         breakdown.focus_coverage = focus_score;
+        breakdown.neighbor_support = 0.0F;
         breakdown.usage = usage_score;
         breakdown.confidence = confidence_score;
         breakdown.visual = visual_score;
@@ -605,6 +606,27 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
 
         const std::string reason = explain_retrieval({node, breakdown, {}});
         scored.push_back({node, breakdown, reason});
+    }
+
+    std::sort(scored.begin(), scored.end(), [](const RetrievedMemory& lhs, const RetrievedMemory& rhs) {
+        if (lhs.score.total == rhs.score.total) {
+            return lhs.node.content.size() < rhs.node.content.size();
+        }
+        return lhs.score.total > rhs.score.total;
+    });
+
+    const std::size_t refinement_count =
+        std::min(scored.size(), std::max<std::size_t>(static_cast<std::size_t>(limit) * 4, 20));
+    for (std::size_t index = 0; index < refinement_count; ++index) {
+        auto& item = scored[index];
+        const float neighbor_support = neighbor_focus_support_score(item.node, focus_tokens, 2);
+        item.score.neighbor_support = neighbor_support;
+        item.score.total += 0.08F * neighbor_support;
+        if (item.score.focus_coverage < 0.55F &&
+            item.score.graph_proximity > 0.18F &&
+            neighbor_support > 0.45F) {
+            item.score.total += 0.04F;
+        }
     }
 
     std::sort(scored.begin(), scored.end(), [](const RetrievedMemory& lhs, const RetrievedMemory& rhs) {
@@ -626,6 +648,7 @@ std::string KnowledgeBase::explain_retrieval(const RetrievedMemory& item) const 
     reasons.push_back({item.score.dense, "semantic similarity"});
     reasons.push_back({item.score.focus_coverage, "focus coverage"});
     reasons.push_back({item.score.phrase, "phrase match"});
+    reasons.push_back({item.score.neighbor_support, "neighbor support"});
     reasons.push_back({item.score.recency, "recent access"});
     reasons.push_back({item.score.source_trust, "trusted source"});
     reasons.push_back({item.score.graph_proximity, "graph proximity"});
@@ -1208,6 +1231,106 @@ float KnowledgeBase::graph_proximity_score(const MemoryNode& node,
     const float degree_score = clamp_unit(static_cast<float>(incident) / 6.0F);
     const float neighbor_score = matched_neighbors > 0 ? clamp_unit(neighbor_overlap / static_cast<float>(matched_neighbors)) : 0.0F;
     return clamp_unit(0.45F * degree_score + 0.55F * neighbor_score);
+}
+
+float KnowledgeBase::neighbor_focus_support_score(const MemoryNode& node,
+                                                  const std::vector<std::string>& query_tokens,
+                                                  int max_depth) const {
+    if (query_tokens.empty() || max_depth <= 0) {
+        return 0.0F;
+    }
+
+    const auto adj_it = adjacency_.find(node.id);
+    if (adj_it == adjacency_.end()) {
+        return 0.0F;
+    }
+
+    struct FrontierItem {
+        std::string node_id;
+        int depth = 1;
+        float path_weight = 1.0F;
+    };
+
+    std::unordered_set<std::string> seen;
+    seen.insert(node.id);
+    std::vector<FrontierItem> frontier;
+    for (const std::size_t edge_idx : adj_it->second) {
+        const auto& edge = edges_[edge_idx];
+        const std::string& neighbor_id = edge.source_id == node.id ? edge.target_id : edge.source_id;
+        if (!seen.insert(neighbor_id).second) {
+            continue;
+        }
+        frontier.push_back({neighbor_id, 1, clamp_unit(static_cast<float>(edge.weight))});
+    }
+
+    std::unordered_map<std::string, float> token_best_support;
+    float strongest_neighbor = 0.0F;
+
+    for (std::size_t index = 0; index < frontier.size(); ++index) {
+        const FrontierItem current = frontier[index];
+        const auto node_it = nodes_.find(current.node_id);
+        if (node_it == nodes_.end()) {
+            continue;
+        }
+        const MemoryNode& neighbor = node_it->second;
+        if (neighbor.truth_status == "superseded" || neighbor.truth_status == "contradicted") {
+            continue;
+        }
+
+        const auto neighbor_tokens = tokenize(indexable_text(neighbor));
+        const std::unordered_set<std::string> neighbor_token_set(neighbor_tokens.begin(), neighbor_tokens.end());
+        const float depth_decay = std::pow(0.68F, static_cast<float>(current.depth - 1));
+        const float support_scale = clamp_unit(current.path_weight * depth_decay);
+
+        std::size_t matched = 0;
+        for (const auto& token : query_tokens) {
+            if (neighbor_token_set.contains(token)) {
+                ++matched;
+                auto it = token_best_support.find(token);
+                if (it == token_best_support.end()) {
+                    token_best_support.emplace(token, support_scale);
+                } else {
+                    it->second = std::max(it->second, support_scale);
+                }
+            }
+        }
+        if (!query_tokens.empty() && matched > 0) {
+            strongest_neighbor = std::max(
+                strongest_neighbor,
+                clamp_unit(static_cast<float>(matched) / static_cast<float>(query_tokens.size()) * support_scale));
+        }
+
+        if (current.depth >= max_depth) {
+            continue;
+        }
+        const auto next_adj_it = adjacency_.find(current.node_id);
+        if (next_adj_it == adjacency_.end()) {
+            continue;
+        }
+        for (const std::size_t edge_idx : next_adj_it->second) {
+            const auto& edge = edges_[edge_idx];
+            const std::string& next_id = edge.source_id == current.node_id ? edge.target_id : edge.source_id;
+            if (!seen.insert(next_id).second) {
+                continue;
+            }
+            const float next_weight =
+                clamp_unit(current.path_weight * clamp_unit(static_cast<float>(edge.weight)));
+            frontier.push_back({next_id, current.depth + 1, next_weight});
+        }
+    }
+
+    if (token_best_support.empty()) {
+        return 0.0F;
+    }
+
+    float coverage = 0.0F;
+    for (const auto& token : query_tokens) {
+        if (const auto it = token_best_support.find(token); it != token_best_support.end()) {
+            coverage += it->second;
+        }
+    }
+    coverage = clamp_unit(coverage / static_cast<float>(query_tokens.size()));
+    return clamp_unit(0.62F * coverage + 0.38F * strongest_neighbor);
 }
 
 void KnowledgeBase::rebuild_indexes() {

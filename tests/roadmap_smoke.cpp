@@ -1282,6 +1282,38 @@ void test_non_llm_synthesis_prefers_focus_covering_memory() {
            "non-LLM synthesis should avoid off-topic noisy evidence");
 }
 
+void test_non_llm_comparison_synthesizes_two_memories() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "data_structures";
+    meta.source_trust = 0.9;
+    meta.salience = 0.82;
+    kb->assert_structured_fact("stack_definition",
+                               "A stack follows the Last In, First Out ordering.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("queue_definition",
+                               "A queue follows the First In, First Out ordering.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report =
+        orchestrator.run_mission("what is the difference between a stack and a queue?");
+    expect(report.visible_response.find("Last In, First Out") != std::string::npos,
+           "non-LLM comparison should surface the stack memory");
+    expect(report.visible_response.find("First In, First Out") != std::string::npos,
+           "non-LLM comparison should surface the queue memory");
+    expect(report.visible_response.find("In contrast") != std::string::npos,
+           "non-LLM comparison should contrast the two retrieved memories");
+}
+
 void test_hybrid_prefers_chunk_author_over_noisy_summary_author() {
     const fs::path tmp = unique_temp_path("cognos_noisy_author", ".sqlite");
     CorpusStore store;
@@ -2046,6 +2078,8 @@ int main() {
              test_general_question_uses_broad_runtime_without_corpus_noise);
     run_test("non_llm_synthesis_prefers_focus_covering_memory",
              test_non_llm_synthesis_prefers_focus_covering_memory);
+    run_test("non_llm_comparison_synthesizes_two_memories",
+             test_non_llm_comparison_synthesizes_two_memories);
     run_test("hybrid_prefers_chunk_author_over_noisy_summary_author",
              test_hybrid_prefers_chunk_author_over_noisy_summary_author);
     run_test("hybrid_uses_shared_source_identity_for_noisy_titles",

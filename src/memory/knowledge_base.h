@@ -92,6 +92,7 @@ struct RetrievalScoreBreakdown {
     float source_trust = 0.0F;
     float graph_proximity = 0.0F;
     float focus_coverage = 0.0F;
+    float neighbor_support = 0.0F;
     float usage = 0.0F;
     float confidence = 0.0F;
     float visual = 0.0F;
@@ -201,6 +202,9 @@ private:
     [[nodiscard]] static bool matches_filters(const MemoryNode& node, const RetrievalFilters& filters);
     [[nodiscard]] float graph_proximity_score(const MemoryNode& node,
                                               const std::vector<std::string>& query_tokens) const;
+    [[nodiscard]] float neighbor_focus_support_score(const MemoryNode& node,
+                                                     const std::vector<std::string>& query_tokens,
+                                                     int max_depth = 2) const;
     [[nodiscard]] float idf(const std::string& term) const;
     [[nodiscard]] std::string indexable_text(const MemoryNode& node) const;
     void update_document_frequency(const MemoryNode& node, int delta);

@@ -19,6 +19,7 @@ namespace {
 std::string strip_source_banner(const std::string& text);
 std::string collapse_whitespace(const std::string& text);
 std::string first_sentence_or_excerpt(const std::string& text, std::size_t max_chars = 220);
+std::string synthesize_evidence_only_comparison(const Blackboard& blackboard);
 
 std::string lowercase(std::string value) {
     std::transform(value.begin(), value.end(), value.begin(), [](unsigned char ch) {
@@ -828,6 +829,11 @@ std::vector<std::string> sentence_candidates(const std::string& text) {
 }
 
 std::string synthesize_evidence_only_answer(const Blackboard& blackboard) {
+    if (const std::string comparison = synthesize_evidence_only_comparison(blackboard);
+        !comparison.empty()) {
+        return comparison;
+    }
+
     const auto cards = prioritized_evidence_cards(blackboard, 4);
     if (cards.empty()) {
         return {};
@@ -890,6 +896,86 @@ bool response_is_raw_evidence_echo(const Blackboard& blackboard) {
         return true;
     }
     return false;
+}
+
+bool objective_requests_comparison(const Blackboard& blackboard) {
+    const std::string normalized = normalize_text(blackboard.objective);
+    return normalized.find("difference") != std::string::npos ||
+           normalized.find("compare") != std::string::npos ||
+           normalized.find("versus") != std::string::npos ||
+           normalized.find(" vs ") != std::string::npos;
+}
+
+std::string decapitalize_leading_alpha(std::string text) {
+    for (char& ch : text) {
+        if (std::isalpha(static_cast<unsigned char>(ch))) {
+            ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+            break;
+        }
+        if (!std::isspace(static_cast<unsigned char>(ch)) && ch != '"' && ch != '\'') {
+            break;
+        }
+    }
+    return text;
+}
+
+std::string synthesize_evidence_only_comparison(const Blackboard& blackboard) {
+    if (!objective_requests_comparison(blackboard)) {
+        return {};
+    }
+
+    const auto cards = prioritized_evidence_cards(blackboard, 5);
+    if (cards.size() < 2) {
+        return {};
+    }
+
+    struct ComparisonCandidate {
+        std::string sentence;
+        std::string signature;
+        double score = 0.0;
+    };
+
+    std::vector<ComparisonCandidate> candidates;
+    std::unordered_set<std::string> seen_signatures;
+    for (const auto& card : cards) {
+        const double card_priority =
+            evidence_card_priority(card) + 0.34 * evidence_focus_coverage(card, blackboard);
+        for (const auto& sentence : sentence_candidates(card.content)) {
+            const std::string signature = normalize_text(sentence);
+            if (signature.empty() || !seen_signatures.insert(signature).second) {
+                continue;
+            }
+            const double focus = text_focus_coverage(sentence, focus_terms_for_text(blackboard.objective));
+            candidates.push_back({sentence, signature, clamp_unit(0.58 * focus + 0.24 * card_priority + 0.18)});
+        }
+    }
+
+    if (candidates.size() < 2) {
+        return {};
+    }
+
+    std::sort(candidates.begin(), candidates.end(), [](const ComparisonCandidate& lhs,
+                                                       const ComparisonCandidate& rhs) {
+        if (lhs.score == rhs.score) {
+            return lhs.sentence.size() < rhs.sentence.size();
+        }
+        return lhs.score > rhs.score;
+    });
+
+    const ComparisonCandidate& first = candidates.front();
+    const ComparisonCandidate* second = nullptr;
+    for (std::size_t index = 1; index < candidates.size(); ++index) {
+        if (candidates[index].signature != first.signature) {
+            second = &candidates[index];
+            break;
+        }
+    }
+    if (second == nullptr) {
+        return {};
+    }
+
+    return collapse_whitespace(first.sentence + " In contrast, " +
+                               decapitalize_leading_alpha(second->sentence));
 }
 
 bool draft_addresses_general_objective(const Blackboard& blackboard) {

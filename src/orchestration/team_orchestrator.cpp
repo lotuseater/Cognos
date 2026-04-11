@@ -1,9 +1,11 @@
 #include "orchestration/team_orchestrator.h"
 
+#include "common/source_identity.h"
 #include "common/text_utils.h"
 
 #include <algorithm>
 #include <cctype>
+#include <cstdlib>
 #include <fstream>
 #include <numeric>
 #include <optional>
@@ -36,6 +38,34 @@ std::optional<std::string> match_self_knowledge_query(const std::string& objecti
         return "I am Cognos, a local-first hybrid cognitive assistant written in C++23. "
                "I combine a native memory graph, a grounded corpus store, dual-role orchestration, "
                "and a local llama.cpp runtime.";
+    }
+    if (normalized.find("how does cognos work") != std::string::npos ||
+        normalized.find("how cognos works") != std::string::npos) {
+        return "Cognos works as a local-first hybrid system: books and other sources become training_data.jsonl, "
+               "native-memory-train ingests that data into corpus.sqlite, distilled native memory artifacts such as "
+               "cognos_v1.bin and system1_weights.bin, and a local llama.cpp runtime helps with grounded synthesis.";
+    }
+    if ((normalized.find("file") != std::string::npos || normalized.find("stores") != std::string::npos) &&
+        normalized.find("corpus") != std::string::npos) {
+        return "The corpus is stored in `corpus.sqlite`.";
+    }
+    if ((normalized.find("file") != std::string::npos || normalized.find("stores") != std::string::npos) &&
+        (normalized.find("knowledge base") != std::string::npos ||
+         normalized.find("native knowledge base") != std::string::npos ||
+         normalized.find("native model") != std::string::npos)) {
+        return "The native knowledge base is stored in `cognos_v1.bin`.";
+    }
+    if ((normalized.find("file") != std::string::npos || normalized.find("stores") != std::string::npos) &&
+        normalized.find("system1") != std::string::npos) {
+        return "System1 weights are stored in `system1_weights.bin`.";
+    }
+    if (normalized.find("gguf") != std::string::npos &&
+        (normalized.find("where") != std::string::npos || normalized.find("stored") != std::string::npos)) {
+        return "Local GGUF models are stored under `models/gguf`.";
+    }
+    if (normalized.find("runtime backend") != std::string::npos ||
+        (normalized.find("backend") != std::string::npos && normalized.find("local") != std::string::npos)) {
+        return "Cognos uses `llama.cpp` as its local runtime backend.";
     }
     return std::nullopt;
 }
@@ -78,6 +108,13 @@ double clamp_confidence(double value) {
 
 double clamp_unit(double value) {
     return std::max(0.0, std::min(0.99, value));
+}
+
+bool eval_mode_enabled() {
+    if (const char* value = std::getenv("COGNOS_EVAL_MODE")) {
+        return std::string(value) == "1";
+    }
+    return false;
 }
 
 bool has_grounded_evidence(const Blackboard& blackboard) {
@@ -742,6 +779,9 @@ bool looks_like_name_token(const std::string& token) {
 
 std::string sanitize_author_candidate(std::string candidate) {
     candidate = collapse_whitespace(trim(candidate));
+    if (candidate.empty()) {
+        return {};
+    }
     const std::string lower_candidate = lowercase(candidate);
     const std::array<std::string, 8> stop_markers = {
         " with ",
@@ -753,7 +793,7 @@ std::string sanitize_author_candidate(std::string candidate) {
         "\n",
         " by ",
     };
-    std::size_t stop = candidate.find_first_of(".,;:!?(");
+    std::size_t stop = candidate.find_first_of(".,;:!?(|]");
     for (const auto& marker : stop_markers) {
         if (const std::size_t marker_pos = lower_candidate.find(marker); marker_pos != std::string::npos) {
             stop = stop == std::string::npos ? marker_pos : std::min(stop, marker_pos);
@@ -762,64 +802,64 @@ std::string sanitize_author_candidate(std::string candidate) {
     if (stop != std::string::npos) {
         candidate = trim(candidate.substr(0, stop));
     }
-    return collapse_whitespace(candidate);
+    candidate = collapse_whitespace(candidate);
+    const auto tokens = path_tokens_without_numeric_prefix(candidate);
+    if (tokens.empty() || tokens.size() > 4) {
+        return {};
+    }
+    const std::string first_lower = lowercase(tokens.front());
+    if (first_lower == "the" || first_lower == "a" || first_lower == "an") {
+        return {};
+    }
+    const std::size_t capitalized_tokens = static_cast<std::size_t>(std::count_if(
+        tokens.begin(), tokens.end(), [](const std::string& token) {
+            return looks_like_name_token(token);
+        }));
+    if (capitalized_tokens < 2) {
+        return {};
+    }
+    return candidate;
 }
 
 std::string infer_author_from_summary(const std::string& summary) {
     const std::string cleaned_summary = strip_source_banner(summary);
-    const std::string lower_summary = lowercase(cleaned_summary);
+    const std::string head_summary = cleaned_summary.substr(0, std::min<std::size_t>(cleaned_summary.size(), 220));
+    const std::string lower_summary = lowercase(head_summary);
     if (const std::size_t by_pos = lower_summary.find(" by "); by_pos != std::string::npos) {
-        return sanitize_author_candidate(cleaned_summary.substr(by_pos + 4));
+        return sanitize_author_candidate(head_summary.substr(by_pos + 4));
+    }
+    if (const std::size_t author_pos = lower_summary.find("author:"); author_pos != std::string::npos) {
+        return sanitize_author_candidate(head_summary.substr(author_pos + 7));
     }
     return {};
 }
 
-std::string inferred_document_author(const CorpusDocument& document) {
-    if (const std::string summary_author = infer_author_from_summary(document.summary); !summary_author.empty()) {
-        return summary_author;
-    }
-
-    const std::string author = sanitize_author_candidate(document.author);
-    if (!author.empty() && lowercase(author) != "unknown") {
-        return author;
-    }
-
-    const auto title_tokens = path_tokens_without_numeric_prefix(document.title);
-    if (title_tokens.size() >= 3 &&
-        looks_like_name_token(title_tokens[0]) &&
-        looks_like_name_token(title_tokens[1])) {
-        return title_tokens[0] + " " + title_tokens[1];
-    }
-
-    const auto path_tokens =
-        path_tokens_without_numeric_prefix(std::filesystem::path(document.source_path).stem().string());
-    if (path_tokens.size() >= 3 &&
-        looks_like_name_token(path_tokens[0]) &&
-        looks_like_name_token(path_tokens[1])) {
-        return path_tokens[0] + " " + path_tokens[1];
-    }
-
-    return {};
-}
-
-std::string display_document_title(const CorpusDocument& document) {
-    std::string title = trim(document.title);
-    if (title.empty()) {
-        title = trim(std::filesystem::path(document.source_path).stem().string());
-    }
-    const auto tokens = path_tokens_without_numeric_prefix(title);
-    if (!tokens.empty()) {
-        std::ostringstream cleaned;
-        for (std::size_t index = 0; index < tokens.size(); ++index) {
-            if (index > 0) {
-                cleaned << ' ';
-            }
-            cleaned << tokens[index];
+std::string inferred_document_author(const CorpusDocument& document,
+                                     const std::string& content_hint = {}) {
+    std::string text_hint = content_hint;
+    if (!document.summary.empty()) {
+        if (!text_hint.empty()) {
+            text_hint += '\n';
         }
-        title = cleaned.str();
+        text_hint += document.summary;
     }
+    return infer_source_author(document.author, document.title, document.source_path, text_hint);
+}
 
-    const std::string author = inferred_document_author(document);
+std::string display_document_title(const CorpusDocument& document,
+                                   const std::string& content_hint = {}) {
+    std::string text_hint = content_hint;
+    if (!document.summary.empty()) {
+        if (!text_hint.empty()) {
+            text_hint += '\n';
+        }
+        text_hint += document.summary;
+    }
+    std::string title = infer_source_title(document.title, document.source_path, text_hint);
+    if (title.empty()) {
+        title = trim(document.title);
+    }
+    const std::string author = inferred_document_author(document, content_hint);
     const std::string lower_title = lowercase(title);
     const std::string lower_author = lowercase(author);
     if (!author.empty() && lower_title.rfind(lower_author + " ", 0) == 0) {
@@ -830,9 +870,9 @@ std::string display_document_title(const CorpusDocument& document) {
 
 std::string corpus_evidence_provenance(const CorpusSearchResult& result) {
     std::ostringstream provenance;
-    const std::string title = display_document_title(result.document);
+    const std::string title = display_document_title(result.document, result.chunk.content);
     provenance << (title.empty() ? result.document.source_path : title);
-    const std::string author = inferred_document_author(result.document);
+    const std::string author = inferred_document_author(result.document, result.chunk.content);
     if (!author.empty()) {
         provenance << " by " << author;
     }
@@ -848,8 +888,8 @@ std::string corpus_evidence_provenance(const CorpusSearchResult& result) {
 
 std::string corpus_evidence_content(const CorpusSearchResult& result) {
     std::ostringstream content;
-    const std::string title = display_document_title(result.document);
-    const std::string author = inferred_document_author(result.document);
+    const std::string title = display_document_title(result.document, result.chunk.content);
+    const std::string author = inferred_document_author(result.document, result.chunk.content);
     const std::string topic = trim(result.document.topic);
     const std::string summary = first_sentence_or_excerpt(result.document.summary, 180);
     const std::string instruction = first_sentence_or_excerpt(result.chunk.instruction, 140);
@@ -895,7 +935,7 @@ std::string corpus_evidence_content(const CorpusSearchResult& result) {
 std::string corpus_summary_content(const CorpusDocument& document) {
     std::ostringstream content;
     const std::string title = display_document_title(document);
-    const std::string author = inferred_document_author(document);
+    const std::string author = inferred_document_author(document, document.summary);
     const std::string topic = trim(document.topic);
     const std::string summary = first_sentence_or_excerpt(document.summary, 220);
 
@@ -970,10 +1010,14 @@ PlanDraft IntuitiveRole::create_plan(const std::string& objective,
     }
 
     const std::string lower = lowercase(objective);
-    const bool wants_visual = contains_token(lower, "look") || contains_token(lower, "screen") ||
-                              contains_token(lower, "visual") || contains_token(lower, "image");
-    const bool wants_learning = contains_token(lower, "train") || contains_token(lower, "learn") ||
-                                contains_token(lower, "remember") || contains_token(lower, "memory");
+    const bool help_or_self_knowledge =
+        blackboard.command_match.has_value() || blackboard.self_knowledge_answer.has_value();
+    const bool wants_visual = !help_or_self_knowledge &&
+                              (contains_token(lower, "look") || contains_token(lower, "screen") ||
+                               contains_token(lower, "visual") || contains_token(lower, "image"));
+    const bool wants_learning = !help_or_self_knowledge &&
+                                (contains_token(lower, "train") || contains_token(lower, "learn") ||
+                                 contains_token(lower, "remember") || contains_token(lower, "memory"));
 
     PlanDraft plan;
     plan.version = iteration;
@@ -1041,7 +1085,9 @@ std::string IntuitiveRole::draft_response(const Blackboard& blackboard) const {
                 {"user",
                  prompt.str() +
                      "\nDraft a concise grounded answer in one Cognos voice."}},
-                {.max_tokens = 180, .context_size = 4096, .temperature = 0.05F});
+                {.max_tokens = eval_mode_enabled() ? 72 : 180,
+                 .context_size = 4096,
+                 .temperature = 0.05F});
             if (response.ok && !response.text.empty()) {
                 return response.text;
             }
@@ -1088,7 +1134,9 @@ std::string IntuitiveRole::finalize_response(const Blackboard& blackboard) const
          "Reply with exactly one final answer prefixed by 'FINAL:'."},
         {"user",
          prompt.str() + "\nProduce the best final user-facing answer in one Cognos voice."}},
-        {.max_tokens = 192, .context_size = 4096, .temperature = 0.03F});
+        {.max_tokens = eval_mode_enabled() ? 80 : 192,
+         .context_size = 4096,
+         .temperature = 0.03F});
     if (response.ok && !response.text.empty()) {
         return response.text;
     }
@@ -1185,7 +1233,9 @@ std::string AnalyticRole::critique_with_local_model(const Blackboard& blackboard
          "Objective:\n" + blackboard.objective +
              "\n\nEvidence:\n" + format_evidence_for_prompt(blackboard, 6) +
              "\nDraft:\n" + blackboard.draft_response}},
-        {.max_tokens = 140, .context_size = 4096, .temperature = 0.0F});
+        {.max_tokens = eval_mode_enabled() ? 56 : 140,
+         .context_size = 4096,
+         .temperature = 0.0F});
     if (!response.ok) {
         return {};
     }

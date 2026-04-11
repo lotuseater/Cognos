@@ -38,6 +38,12 @@ std::string collapse_whitespace(std::string value) {
     return trim(collapsed);
 }
 
+bool contains_digit(const std::string& value) {
+    return std::any_of(value.begin(), value.end(), [](unsigned char ch) {
+        return std::isdigit(ch);
+    });
+}
+
 std::vector<std::string> split_tokens(const std::string& value) {
     std::vector<std::string> tokens;
     std::string current;
@@ -147,11 +153,33 @@ std::string sanitize_author_candidate(std::string candidate) {
     if (stop != std::string::npos) {
         candidate = trim(candidate.substr(0, stop));
     }
-    return collapse_whitespace(candidate);
+    candidate = collapse_whitespace(candidate);
+    auto tokens = split_tokens(candidate);
+    while (!tokens.empty() && !looks_like_name_token(tokens.back())) {
+        tokens.pop_back();
+    }
+    if (tokens.empty() || tokens.size() > 4) {
+        return {};
+    }
+    const std::string first_lower = lowercase(tokens.front());
+    if (first_lower == "the" || first_lower == "a" || first_lower == "an") {
+        return {};
+    }
+    const std::size_t capitalized_tokens = static_cast<std::size_t>(std::count_if(
+        tokens.begin(), tokens.end(), [](const std::string& token) {
+            return looks_like_name_token(token);
+        }));
+    if (capitalized_tokens < 2) {
+        return {};
+    }
+    return collapse_whitespace(join_tokens(tokens));
 }
 
 std::string strip_source_banner(const std::string& text) {
     std::string cleaned = trim(text);
+    if (const std::size_t banner = cleaned.find("[Source:"); banner != std::string::npos) {
+        cleaned = cleaned.substr(banner);
+    }
     if (cleaned.rfind("[Source:", 0) != 0) {
         return cleaned;
     }
@@ -170,13 +198,13 @@ std::string extract_author_from_text_hint(const std::string& text_hint) {
     const std::string compact = collapse_whitespace(strip_source_banner(text_hint));
     const std::string lower_compact = lowercase(compact);
     for (const std::string marker : {"author: ", "by "}) {
-        const std::size_t pos = lower_compact.find(marker);
-        if (pos == std::string::npos) {
-            continue;
-        }
-        const std::string candidate = sanitize_author_candidate(compact.substr(pos + marker.size()));
-        if (!candidate.empty() && lowercase(candidate) != "unknown") {
-            return candidate;
+        std::size_t pos = lower_compact.find(marker);
+        while (pos != std::string::npos) {
+            const std::string candidate = sanitize_author_candidate(compact.substr(pos + marker.size()));
+            if (!candidate.empty() && lowercase(candidate) != "unknown") {
+                return candidate;
+            }
+            pos = lower_compact.find(marker, pos + marker.size());
         }
     }
     return {};
@@ -229,6 +257,145 @@ std::string title_from_candidate(const std::string& candidate_value) {
     return collapse_whitespace(join_tokens(tokens));
 }
 
+bool looks_like_noisy_title(const std::string& candidate) {
+    const std::string cleaned = collapse_whitespace(trim(candidate));
+    if (cleaned.empty()) {
+        return true;
+    }
+    if (contains_digit(cleaned)) {
+        return true;
+    }
+    const auto tokens = split_tokens(cleaned);
+    if (tokens.empty()) {
+        return true;
+    }
+    const std::size_t capitalized_tokens = static_cast<std::size_t>(std::count_if(
+        tokens.begin(), tokens.end(), [](const std::string& token) {
+            return !token.empty() && std::isupper(static_cast<unsigned char>(token.front()));
+        }));
+    return capitalized_tokens == 0;
+}
+
+bool is_title_stop_line(const std::string& normalized) {
+    static const std::array<std::string, 14> markers = {
+        "about ",
+        "author:",
+        "by ",
+        "categories",
+        "copyright",
+        "feedbooks",
+        "first ",
+        "notes",
+        "published",
+        "source:",
+        "synopsis",
+        "this book",
+        "a modern library giant",
+        "complete and unexpurgated",
+    };
+    return std::any_of(markers.begin(), markers.end(), [&](const std::string& marker) {
+        return normalized.rfind(marker, 0) == 0;
+    });
+}
+
+bool looks_like_title_line(const std::string& line) {
+    const std::string compact = collapse_whitespace(trim(line));
+    if (compact.empty() || compact.size() < 3 || compact.size() > 80 || contains_digit(compact)) {
+        return false;
+    }
+    const auto tokens = split_tokens(compact);
+    if (tokens.empty() || tokens.size() > 8) {
+        return false;
+    }
+    const std::string normalized = lowercase(normalize_text(compact));
+    if (normalized.find("copyright") != std::string::npos ||
+        normalized.find("edition") != std::string::npos ||
+        normalized.find("ltd") != std::string::npos ||
+        normalized.find("modern library") != std::string::npos ||
+        normalized.find("press") != std::string::npos ||
+        normalized.find("published") != std::string::npos ||
+        normalized.find("unexpurgated") != std::string::npos ||
+        normalized.find("synopsis") != std::string::npos ||
+        normalized.find("source") != std::string::npos) {
+        return false;
+    }
+    const std::size_t capitalized_tokens = static_cast<std::size_t>(std::count_if(
+        tokens.begin(), tokens.end(), [](const std::string& token) {
+            return !token.empty() && std::isupper(static_cast<unsigned char>(token.front()));
+        }));
+    return capitalized_tokens >= std::max<std::size_t>(1, (tokens.size() + 1) / 2);
+}
+
+std::string title_from_text_hint(const std::string& text_hint) {
+    if (trim(text_hint).empty()) {
+        return {};
+    }
+
+    const std::string cleaned = strip_source_banner(text_hint);
+    std::istringstream iss(cleaned);
+    std::vector<std::string> title_lines;
+    std::string line;
+    std::size_t inspected = 0;
+    while (std::getline(iss, line) && inspected < 10) {
+        ++inspected;
+        line = collapse_whitespace(trim(line));
+        if (line.empty()) {
+            if (!title_lines.empty()) {
+                break;
+            }
+            continue;
+        }
+        const std::string normalized = lowercase(normalize_text(line));
+        if (is_title_stop_line(normalized)) {
+            if (!title_lines.empty()) {
+                break;
+            }
+            continue;
+        }
+        if (!looks_like_title_line(line)) {
+            if (!title_lines.empty()) {
+                break;
+            }
+            continue;
+        }
+        title_lines.push_back(line);
+        if (title_lines.size() >= 2) {
+            break;
+        }
+    }
+
+    if (title_lines.empty()) {
+        return {};
+    }
+    return collapse_whitespace(join_tokens(title_lines));
+}
+
+std::string author_from_title_page_layout(const std::string& text_hint) {
+    if (trim(text_hint).empty()) {
+        return {};
+    }
+
+    const std::string cleaned = strip_source_banner(text_hint);
+    std::istringstream iss(cleaned);
+    std::string line;
+    bool previous_was_title = false;
+    std::size_t inspected = 0;
+    while (std::getline(iss, line) && inspected < 10) {
+        ++inspected;
+        line = collapse_whitespace(trim(line));
+        if (line.empty()) {
+            continue;
+        }
+        if (previous_was_title) {
+            if (const std::string candidate = sanitize_author_candidate(line); !candidate.empty()) {
+                return candidate;
+            }
+        }
+        previous_was_title = looks_like_title_line(line);
+    }
+    return {};
+}
+
 } // namespace
 
 std::string normalize_source_id(const std::string& source_id,
@@ -247,12 +414,19 @@ std::string normalize_source_id(const std::string& source_id,
 }
 
 std::string infer_source_title(const std::string& title,
-                               const std::string& source_path) {
+                               const std::string& source_path,
+                               const std::string& text_hint) {
     const std::string inferred = title_from_candidate(trim(title));
-    if (!inferred.empty()) {
+    if (!inferred.empty() && !looks_like_noisy_title(inferred)) {
         return inferred;
     }
-    return title_from_candidate(trim(source_path));
+    if (const std::string hint_title = title_from_text_hint(text_hint); !hint_title.empty()) {
+        return hint_title;
+    }
+    if (const std::string path_title = title_from_candidate(trim(source_path)); !path_title.empty()) {
+        return path_title;
+    }
+    return inferred;
 }
 
 std::string infer_source_author(const std::string& author,
@@ -266,6 +440,9 @@ std::string infer_source_author(const std::string& author,
 
     if (const std::string text_author = extract_author_from_text_hint(text_hint); !text_author.empty()) {
         return text_author;
+    }
+    if (const std::string layout_author = author_from_title_page_layout(text_hint); !layout_author.empty()) {
+        return layout_author;
     }
 
     if (const std::string title_author = infer_author_from_source_tokens(title); !title_author.empty()) {

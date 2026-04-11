@@ -9,7 +9,8 @@ namespace cognos {
                                               const std::string& title);
 
 [[nodiscard]] std::string infer_source_title(const std::string& title,
-                                             const std::string& source_path);
+                                             const std::string& source_path,
+                                             const std::string& text_hint = {});
 
 [[nodiscard]] std::string infer_source_author(const std::string& author,
                                               const std::string& title,

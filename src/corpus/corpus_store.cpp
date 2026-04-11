@@ -170,6 +170,79 @@ std::vector<std::string> extract_query_terms(const std::string& query) {
     return terms;
 }
 
+std::string join_with_spaces(const std::vector<std::string>& tokens) {
+    std::ostringstream oss;
+    for (std::size_t index = 0; index < tokens.size(); ++index) {
+        if (index > 0) {
+            oss << ' ';
+        }
+        oss << tokens[index];
+    }
+    return oss.str();
+}
+
+bool query_looks_help_or_self_knowledge(const std::string& query) {
+    const std::string normalized = normalize_text(query);
+    return normalized.find("command") != std::string::npos ||
+           normalized.find("commands") != std::string::npos ||
+           normalized.find("help") != std::string::npos ||
+           normalized.find("model status") != std::string::npos ||
+           normalized.find("runtime backend") != std::string::npos ||
+           normalized.find("how do i") != std::string::npos;
+}
+
+std::string trim_focus_phrase(std::string phrase) {
+    phrase = trim(sanitize_fts_query(phrase));
+    if (phrase.empty()) {
+        return {};
+    }
+
+    std::istringstream iss(phrase);
+    std::vector<std::string> tokens;
+    std::string token;
+    while (iss >> token) {
+        if (!token.empty()) {
+            tokens.push_back(token);
+        }
+    }
+    while (!tokens.empty() && is_query_stopword(tokens.front())) {
+        tokens.erase(tokens.begin());
+    }
+    while (!tokens.empty() && is_query_stopword(tokens.back())) {
+        tokens.pop_back();
+    }
+    return join_with_spaces(tokens);
+}
+
+std::string extract_focus_phrase(const std::string& query) {
+    if (query_looks_help_or_self_knowledge(query)) {
+        return {};
+    }
+
+    const std::string normalized = normalize_text(query);
+    const std::array<std::string, 5> markers = {
+        "who wrote ",
+        "written by ",
+        "about ",
+        "from ",
+        "regarding ",
+    };
+    std::size_t best_pos = std::string::npos;
+    std::size_t best_marker_size = 0;
+    for (const auto& marker : markers) {
+        if (const std::size_t pos = normalized.rfind(marker); pos != std::string::npos) {
+            if (best_pos == std::string::npos || pos > best_pos) {
+                best_pos = pos;
+                best_marker_size = marker.size();
+            }
+        }
+    }
+    if (best_pos == std::string::npos) {
+        return {};
+    }
+    return trim_focus_phrase(normalized.substr(best_pos + best_marker_size));
+}
+
 std::string build_fts_query(const std::vector<std::string>& terms,
                             const std::string& fallback) {
     if (terms.empty()) {
@@ -210,6 +283,57 @@ double token_overlap_score(const std::vector<std::string>& query_terms,
     return query_terms.empty() ? 0.0 : static_cast<double>(matches) / static_cast<double>(query_terms.size());
 }
 
+bool document_is_command_like(const CorpusDocument& document) {
+    const std::string normalized_topic = normalize_text(document.topic + " " + document.subtopic);
+    return normalized_topic.find("command") != std::string::npos ||
+           normalized_topic.find("self knowledge") != std::string::npos ||
+           normalized_topic.find("self_knowledge") != std::string::npos;
+}
+
+bool query_targets_author_lookup(const std::string& query) {
+    const std::string normalized = normalize_text(query);
+    return normalized.find("who wrote") != std::string::npos ||
+           normalized.find("author") != std::string::npos ||
+           normalized.find("written by") != std::string::npos;
+}
+
+double author_signal_score(const CorpusChunk& chunk) {
+    const std::string chunk_author = infer_source_author({}, {}, {}, chunk.content.substr(0, 320));
+    double score = 0.0;
+    if (!chunk_author.empty()) {
+        score += 0.85;
+    }
+    if (chunk.chunk_index <= 2) {
+        score += 0.25;
+    }
+    if (chunk.page_start >= 0 && chunk.page_start <= 3) {
+        score += 0.20;
+    }
+    return std::clamp(score, 0.0, 1.0);
+}
+
+double focus_match_score(const std::vector<std::string>& focus_terms,
+                         const std::string& focus_phrase,
+                         const CorpusDocument& document,
+                         const CorpusChunk& chunk) {
+    if (focus_terms.empty()) {
+        return 0.0;
+    }
+    const double title_rank = token_overlap_score(focus_terms, document.title);
+    const double source_rank = token_overlap_score(focus_terms, document.source_path);
+    const double summary_rank = token_overlap_score(focus_terms, document.summary);
+    const double content_rank = token_overlap_score(focus_terms, chunk.content.substr(0, 320));
+    const bool exact_title = !focus_phrase.empty() &&
+                             normalize_text(document.title) == normalize_text(focus_phrase);
+    const bool exact_source = !focus_phrase.empty() &&
+                              sanitize_atom(document.source_id) == sanitize_atom(focus_phrase);
+    double score = std::max({title_rank, source_rank, summary_rank, content_rank});
+    if (exact_title || exact_source) {
+        score = std::max(score, 1.0);
+    }
+    return score;
+}
+
 double noisy_text_penalty(const std::string& text) {
     const std::string normalized = normalize_text(text);
     if (normalized.empty()) {
@@ -236,8 +360,8 @@ double noisy_text_penalty(const std::string& text) {
 void enrich_document_metadata(CorpusDocument& document,
                               const CorpusChunk& chunk) {
     const std::string original_title = document.title;
-    const std::string text_hint = document.summary + "\n" + chunk.content;
-    if (const std::string inferred_title = infer_source_title(document.title, document.source_path);
+    const std::string text_hint = chunk.content + "\n" + document.summary;
+    if (const std::string inferred_title = infer_source_title(document.title, document.source_path, text_hint);
         !inferred_title.empty()) {
         document.title = inferred_title;
     }
@@ -653,14 +777,24 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
         return results;
     }
 
-    const std::string cleaned_query = sanitize_fts_query(query);
     const std::vector<std::string> query_terms = extract_query_terms(query);
-    const std::string fts_query = build_fts_query(query_terms, cleaned_query);
+    const std::string focus_phrase = extract_focus_phrase(query);
+    const std::vector<std::string> focus_terms = extract_query_terms(focus_phrase);
+    const bool focus_lookup = !focus_terms.empty();
+    const std::vector<std::string>& retrieval_terms = focus_lookup ? focus_terms : query_terms;
+    const std::string retrieval_query = focus_lookup ? focus_phrase : query;
+    const std::string cleaned_query = sanitize_fts_query(query);
+    const std::string cleaned_retrieval_query = sanitize_fts_query(retrieval_query);
+    const std::string fts_query = build_fts_query(retrieval_terms,
+                                                  cleaned_retrieval_query.empty() ? cleaned_query
+                                                                                  : cleaned_retrieval_query);
     const std::string trimmed_query = trim(query);
-    const std::string normalized_identity = sanitize_atom(query);
-    std::vector<float> query_embedding = hash_embedding(query + "\n" + cleaned_query);
+    const std::string exact_lookup_text = focus_lookup ? focus_phrase : trimmed_query;
+    const std::string normalized_identity = sanitize_atom(focus_lookup ? focus_phrase : query);
+    const bool author_lookup = query_targets_author_lookup(query);
+    std::vector<float> query_embedding = hash_embedding(retrieval_query + "\n" + cleaned_retrieval_query);
 
-    if (!trimmed_query.empty() && normalized_identity != "unnamed_atom") {
+    if (!exact_lookup_text.empty() && normalized_identity != "unnamed_atom") {
         Statement statement(
             impl_->db,
             "SELECT c.id, c.source_id, c.chunk_index, c.page_start, c.page_end, c.instruction, c.content, "
@@ -678,10 +812,10 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
             "LIMIT ?;");
         if (statement.valid() &&
             bind_text(statement.get(), 1, normalized_identity) &&
-            bind_text(statement.get(), 2, trimmed_query) &&
-            bind_text(statement.get(), 3, trimmed_query) &&
+            bind_text(statement.get(), 2, exact_lookup_text) &&
+            bind_text(statement.get(), 3, exact_lookup_text) &&
             bind_text(statement.get(), 4, normalized_identity) &&
-            bind_text(statement.get(), 5, trimmed_query) &&
+            bind_text(statement.get(), 5, exact_lookup_text) &&
             bind_int(statement.get(), 6, static_cast<int>(limit))) {
             while (sqlite3_step(statement.get()) == SQLITE_ROW) {
                 CorpusSearchResult result;
@@ -711,9 +845,79 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
                 enrich_document_metadata(result.document, result.chunk);
 
                 const bool source_id_match = result.document.source_id == normalized_identity;
-                const bool title_match = normalize_text(result.document.title) == normalize_text(trimmed_query);
+                const bool title_match =
+                    normalize_text(result.document.title) == normalize_text(exact_lookup_text);
+                const double focus_rank =
+                    focus_match_score(focus_terms, focus_phrase, result.document, result.chunk);
                 result.score = (source_id_match ? 1.0 : (title_match ? 0.98 : 0.96)) +
                                0.05 * metadata_quality_rank(result.document, result.chunk);
+                if (focus_lookup) {
+                    result.score += 0.28 * focus_rank;
+                    if (document_is_command_like(result.document)) {
+                        result.score -= 0.24;
+                    }
+                }
+                if (author_lookup) {
+                    result.score += 0.12 * author_signal_score(result.chunk);
+                }
+                result.snippet = result.chunk.content.substr(0, 220);
+                results.push_back(std::move(result));
+            }
+        }
+    }
+
+    if (results.empty() && focus_lookup && !exact_lookup_text.empty()) {
+        Statement statement(
+            impl_->db,
+            "SELECT c.id, c.source_id, c.chunk_index, c.page_start, c.page_end, c.instruction, c.content, "
+            "       c.keywords, c.confidence, d.source_path, d.title, d.author, d.topic, d.subtopic, "
+            "       d.language, d.source_type, d.extraction_method, d.ocr_used, d.page_count, d.chunk_count, "
+            "       d.quality_score, d.summary "
+            "FROM chunks c "
+            "JOIN documents d ON d.source_id = c.source_id "
+            "WHERE lower(d.title) LIKE lower(?) OR lower(d.source_path) LIKE lower(?) OR lower(d.source_id) LIKE lower(?) "
+            "ORDER BY c.chunk_index "
+            "LIMIT ?;");
+        const std::string like_focus = "%" + exact_lookup_text + "%";
+        if (statement.valid() &&
+            bind_text(statement.get(), 1, like_focus) &&
+            bind_text(statement.get(), 2, like_focus) &&
+            bind_text(statement.get(), 3, like_focus) &&
+            bind_int(statement.get(), 4, static_cast<int>(limit * 3))) {
+            while (sqlite3_step(statement.get()) == SQLITE_ROW) {
+                CorpusSearchResult result;
+                result.chunk.id = column_text(statement.get(), 0);
+                result.chunk.source_id = column_text(statement.get(), 1);
+                result.chunk.chunk_index = sqlite3_column_int(statement.get(), 2);
+                result.chunk.page_start = sqlite3_column_int(statement.get(), 3);
+                result.chunk.page_end = sqlite3_column_int(statement.get(), 4);
+                result.chunk.instruction = column_text(statement.get(), 5);
+                result.chunk.content = column_text(statement.get(), 6);
+                result.chunk.keywords = column_text(statement.get(), 7);
+                result.chunk.confidence = sqlite3_column_double(statement.get(), 8);
+                result.document.source_path = column_text(statement.get(), 9);
+                result.document.title = column_text(statement.get(), 10);
+                result.document.author = column_text(statement.get(), 11);
+                result.document.topic = column_text(statement.get(), 12);
+                result.document.subtopic = column_text(statement.get(), 13);
+                result.document.language = column_text(statement.get(), 14);
+                result.document.source_type = column_text(statement.get(), 15);
+                result.document.extraction_method = column_text(statement.get(), 16);
+                result.document.ocr_used = sqlite3_column_int(statement.get(), 17) != 0;
+                result.document.page_count = sqlite3_column_int(statement.get(), 18);
+                result.document.chunk_count = sqlite3_column_int(statement.get(), 19);
+                result.document.quality_score = sqlite3_column_double(statement.get(), 20);
+                result.document.summary = column_text(statement.get(), 21);
+                result.document.source_id = result.chunk.source_id;
+                enrich_document_metadata(result.document, result.chunk);
+
+                const double focus_rank =
+                    focus_match_score(focus_terms, focus_phrase, result.document, result.chunk);
+                result.score = 0.92 + 0.30 * focus_rank +
+                               0.08 * metadata_quality_rank(result.document, result.chunk);
+                if (document_is_command_like(result.document)) {
+                    result.score -= 0.24;
+                }
                 result.snippet = result.chunk.content.substr(0, 220);
                 results.push_back(std::move(result));
             }
@@ -769,18 +973,29 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
                     hash_embedding(result.document.title + "\n" + result.document.author + "\n" +
                                    result.document.topic + "\n" + result.document.summary + "\n" +
                                    result.chunk.content));
-                const double title_rank = token_overlap_score(query_terms, result.document.title);
-                const double author_rank = token_overlap_score(query_terms, result.document.author);
-                const double topic_rank = token_overlap_score(query_terms, result.document.topic + " " + result.document.subtopic);
-                const double summary_rank = token_overlap_score(query_terms, result.document.summary);
+                const double title_rank = token_overlap_score(retrieval_terms, result.document.title);
+                const double author_rank = token_overlap_score(retrieval_terms, result.document.author);
+                const double topic_rank =
+                    token_overlap_score(retrieval_terms, result.document.topic + " " + result.document.subtopic);
+                const double summary_rank = token_overlap_score(retrieval_terms, result.document.summary);
                 const double metadata_rank = metadata_quality_rank(result.document, result.chunk);
+                const double author_signal = author_lookup ? author_signal_score(result.chunk) : 0.0;
+                const double focus_rank =
+                    focus_match_score(focus_terms, focus_phrase, result.document, result.chunk);
                 result.score = 0.44 * lexical_rank +
                                0.22 * dense_rank +
                                0.16 * title_rank +
                                0.08 * author_rank +
                                0.05 * topic_rank +
                                0.05 * summary_rank +
-                               0.06 * metadata_rank;
+                               0.06 * metadata_rank +
+                               0.18 * author_signal;
+                if (focus_lookup) {
+                    result.score += 0.22 * focus_rank;
+                    if (document_is_command_like(result.document)) {
+                        result.score -= 0.24;
+                    }
+                }
                 result.snippet = result.chunk.content.substr(0, 220);
                 results.push_back(std::move(result));
             }
@@ -799,7 +1014,7 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
             "WHERE c.content LIKE ? OR c.instruction LIKE ? OR d.title LIKE ? OR d.author LIKE ? OR "
             "      d.topic LIKE ? OR d.summary LIKE ? OR d.source_path LIKE ? "
             "LIMIT ?;");
-        const std::string fallback_term = !query_terms.empty() ? query_terms.front() : query;
+        const std::string fallback_term = !retrieval_terms.empty() ? retrieval_terms.front() : retrieval_query;
         const std::string like_query = "%" + fallback_term + "%";
         if (statement.valid() &&
             bind_text(statement.get(), 1, like_query) &&
@@ -836,16 +1051,26 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
                 result.document.summary = column_text(statement.get(), 21);
                 result.document.source_id = result.chunk.source_id;
                 enrich_document_metadata(result.document, result.chunk);
-                const double source_path_rank = token_overlap_score(query_terms, result.document.source_path);
+                const double source_path_rank = token_overlap_score(retrieval_terms, result.document.source_path);
                 const double metadata_rank = metadata_quality_rank(result.document, result.chunk);
+                const double author_signal = author_lookup ? author_signal_score(result.chunk) : 0.0;
+                const double focus_rank =
+                    focus_match_score(focus_terms, focus_phrase, result.document, result.chunk);
                 result.score = 0.55 * cosine_similarity(
                                    query_embedding,
                                    hash_embedding(result.document.title + "\n" + result.document.author + "\n" +
                                                   result.document.source_path + "\n" +
                                                   result.document.summary + "\n" + result.chunk.content)) +
-                               0.35 * token_overlap_score(query_terms, result.document.title + " " + result.document.summary) +
+                               0.35 * token_overlap_score(retrieval_terms, result.document.title + " " + result.document.summary) +
                                0.10 * source_path_rank +
-                               0.06 * metadata_rank;
+                               0.06 * metadata_rank +
+                               0.18 * author_signal;
+                if (focus_lookup) {
+                    result.score += 0.22 * focus_rank;
+                    if (document_is_command_like(result.document)) {
+                        result.score -= 0.24;
+                    }
+                }
                 result.snippet = result.chunk.content.substr(0, 220);
                 results.push_back(std::move(result));
             }
@@ -872,6 +1097,17 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
     std::vector<CorpusSearchResult> filtered;
     filtered.reserve(std::min(limit, results.size()));
     for (auto& result : results) {
+        if (focus_lookup) {
+            const double focus_rank =
+                focus_match_score(focus_terms, focus_phrase, result.document, result.chunk);
+            const bool exact_focus_match =
+                normalize_text(result.document.title) == normalize_text(focus_phrase) ||
+                sanitize_atom(result.document.source_id) == sanitize_atom(focus_phrase);
+            const double min_focus_rank = focus_terms.size() <= 1 ? 0.55 : 0.40;
+            if (!exact_focus_match && focus_rank < min_focus_rank) {
+                continue;
+            }
+        }
         const std::string work_key = canonical_work_key(result.document.title, result.document.source_path);
         const auto it = preferred_source_by_work.find(work_key);
         if (it != preferred_source_by_work.end() && it->second.first != result.document.source_id) {

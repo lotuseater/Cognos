@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <string>
 #include <vector>
 
@@ -17,16 +18,32 @@ enum class EvalMode {
 [[nodiscard]] std::string to_string(EvalMode mode);
 
 struct EvalCase {
+    std::string category;
     std::string prompt;
-    std::string expected_keyword;
+    std::vector<std::string> expected_keywords;
+    bool require_all_keywords = true;
+    bool expect_abstention = false;
+};
+
+struct EvalFailure {
+    std::string category;
+    std::string prompt;
+    std::vector<std::string> expected_keywords;
+    std::string answer;
+    bool require_all_keywords = true;
+    bool expect_abstention = false;
+    bool abstained = false;
 };
 
 struct EvaluationSummary {
     int passed = 0;
     int total = 0;
     int skipped = 0;
+    int abstained = 0;
     std::vector<std::string> failing_prompts;
     std::vector<std::string> abstained_prompts;
+    std::map<std::string, std::pair<int, int>> category_scores;
+    std::vector<EvalFailure> failures;
 };
 
 struct EvaluationMatrix {
@@ -38,6 +55,7 @@ struct EvaluationMatrix {
 
 class EvalRunner {
 public:
+    [[nodiscard]] std::vector<EvalCase> build_default_suite() const;
     [[nodiscard]] EvaluationSummary run_native_suite(const NativeTrainer& trainer) const;
     [[nodiscard]] EvaluationSummary run_suite(const NativeTrainer& trainer, EvalMode mode) const;
     [[nodiscard]] EvaluationMatrix run_workflow_matrix(const NativeTrainer& trainer) const;

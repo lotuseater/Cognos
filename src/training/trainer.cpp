@@ -20,11 +20,13 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <optional>
 #include <regex>
 #include <sstream>
 
@@ -35,6 +37,51 @@ namespace {
 constexpr std::uint32_t kWeightsMagic = 0x43574754; // CWGT
 constexpr std::uint32_t kWeightsVersion = 1;
 constexpr std::size_t kTrainingProgressReportEvery = 1000;
+
+class ScopedEnvVar final {
+public:
+    ScopedEnvVar(const char* name, const char* value)
+        : name_(name) {
+        if (const char* existing = std::getenv(name_)) {
+            previous_value_ = existing;
+        }
+#if defined(_WIN32)
+        _putenv_s(name_, value);
+#else
+        setenv(name_, value, 1);
+#endif
+    }
+
+    ~ScopedEnvVar() {
+        if (previous_value_.has_value()) {
+#if defined(_WIN32)
+            _putenv_s(name_, previous_value_->c_str());
+#else
+            setenv(name_, previous_value_->c_str(), 1);
+#endif
+        } else {
+#if defined(_WIN32)
+            _putenv_s(name_, "");
+#else
+            unsetenv(name_);
+#endif
+        }
+    }
+
+    ScopedEnvVar(const ScopedEnvVar&) = delete;
+    ScopedEnvVar& operator=(const ScopedEnvVar&) = delete;
+
+private:
+    const char* name_;
+    std::optional<std::string> previous_value_;
+};
+
+bool eval_mode_enabled() {
+    if (const char* value = std::getenv("COGNOS_EVAL_MODE")) {
+        return std::string(value) == "1";
+    }
+    return false;
+}
 
 std::string command_match_response(const CommandCatalogMatch& match) {
     std::ostringstream out;
@@ -446,7 +493,9 @@ std::string NativeTrainer::generate_response(const std::string& instruction,
              "Objective:\n" + instruction +
                  "\n\nEvidence:\n" + evidence.str() +
                  "\nAnswer in one grounded voice. Mention uncertainty if evidence is weak."}},
-            {.max_tokens = 192, .context_size = 4096, .temperature = 0.05F});
+            {.max_tokens = eval_mode_enabled() ? 80 : 192,
+             .context_size = 4096,
+             .temperature = 0.05F});
         if (response.ok && !response.text.empty()) {
             return response.text;
         }
@@ -516,27 +565,67 @@ std::string NativeTrainer::generate_response(const std::string& instruction,
 
 void NativeTrainer::run_comprehensive_tests() const {
     std::cout << "\n--- Workflow hybrid-eval ---\n";
+    const ScopedEnvVar eval_mode("COGNOS_EVAL_MODE", "1");
     EvalRunner eval_runner;
+    const auto suite = eval_runner.build_default_suite();
+    std::cout << "suite-size: " << suite.size() << '\n';
     const EvaluationMatrix matrix = eval_runner.run_workflow_matrix(*this);
     auto print_summary = [](const std::string& label, const EvaluationSummary& summary) {
         std::cout << label << ": " << summary.passed << '/' << summary.total;
         if (summary.skipped > 0) {
             std::cout << " (skipped " << summary.skipped << ")";
         }
+        if (summary.abstained > 0) {
+            std::cout << " abstained=" << summary.abstained;
+        }
         std::cout << '\n';
+        if (!summary.category_scores.empty()) {
+            std::cout << "  by-category:\n";
+            for (const auto& [category, score] : summary.category_scores) {
+                std::cout << "    " << category << ": " << score.first << '/' << score.second << '\n';
+            }
+        }
         if (!summary.failing_prompts.empty()) {
-            std::cout << "  failing:";
-            for (const auto& prompt : summary.failing_prompts) {
-                std::cout << ' ' << prompt;
+            std::cout << "  failing-prompts (" << summary.failing_prompts.size() << "):";
+            for (std::size_t index = 0; index < std::min<std::size_t>(summary.failing_prompts.size(), 12); ++index) {
+                std::cout << ' ' << summary.failing_prompts[index];
+            }
+            if (summary.failing_prompts.size() > 12) {
+                std::cout << " ...";
             }
             std::cout << '\n';
         }
         if (!summary.abstained_prompts.empty()) {
-            std::cout << "  abstained:";
-            for (const auto& prompt : summary.abstained_prompts) {
-                std::cout << ' ' << prompt;
+            std::cout << "  abstained-prompts (" << summary.abstained_prompts.size() << "):";
+            for (std::size_t index = 0; index < std::min<std::size_t>(summary.abstained_prompts.size(), 12); ++index) {
+                std::cout << ' ' << summary.abstained_prompts[index];
+            }
+            if (summary.abstained_prompts.size() > 12) {
+                std::cout << " ...";
             }
             std::cout << '\n';
+        }
+        if (!summary.failures.empty()) {
+            std::cout << "  sample-failures:\n";
+            for (std::size_t index = 0; index < std::min<std::size_t>(summary.failures.size(), 6); ++index) {
+                const auto& failure = summary.failures[index];
+                std::cout << "    [" << failure.category << "] " << failure.prompt << '\n';
+                if (failure.expect_abstention) {
+                    std::cout << "      expected: abstention\n";
+                } else if (!failure.expected_keywords.empty()) {
+                    std::cout << "      expected:";
+                    for (const auto& keyword : failure.expected_keywords) {
+                        std::cout << ' ' << keyword;
+                    }
+                    std::cout << (failure.require_all_keywords ? " (all)\n" : " (any)\n");
+                }
+                std::string compact_answer = failure.answer;
+                std::replace(compact_answer.begin(), compact_answer.end(), '\n', ' ');
+                if (compact_answer.size() > 180) {
+                    compact_answer = compact_answer.substr(0, 180) + "...";
+                }
+                std::cout << "      got: " << compact_answer << '\n';
+            }
         }
     };
 

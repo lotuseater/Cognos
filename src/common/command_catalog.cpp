@@ -105,6 +105,27 @@ bool looks_like_help_intent(const std::vector<std::string>& query_tokens) {
     });
 }
 
+bool query_mentions_exact_token(const std::vector<std::string>& query_tokens,
+                                const std::string& candidate_text) {
+    const auto candidate_tokens = tokenize_catalog_text(candidate_text);
+    if (candidate_tokens.empty() || candidate_tokens.size() > query_tokens.size()) {
+        return false;
+    }
+    for (std::size_t start = 0; start + candidate_tokens.size() <= query_tokens.size(); ++start) {
+        bool matches = true;
+        for (std::size_t offset = 0; offset < candidate_tokens.size(); ++offset) {
+            if (query_tokens[start + offset] != candidate_tokens[offset]) {
+                matches = false;
+                break;
+            }
+        }
+        if (matches) {
+            return true;
+        }
+    }
+    return false;
+}
+
 std::vector<CommandCatalogEntry> builtin_catalog() {
     return {
         {"help", "?", "workflow", "Show the available commands.", "Print the interactive command list and workflow summary.", "./build/cognos help", "show help|what commands are available|how do i use cognos"},
@@ -219,10 +240,38 @@ std::optional<CommandCatalogMatch> match_command_catalog_query(
                                                             entry.summary + " " + entry.details + " " +
                                                             entry.prompts);
             const double overlap = overlap_score(query_tokens, entry_tokens);
-            const bool mentions_command = normalize_text(query).find(normalize_text(entry.command)) != std::string::npos;
-            score = std::max(score, 0.72 * overlap + (mentions_command ? 0.20 : 0.0));
+            const std::string normalized_command_text = trim(normalize_text(entry.command));
+            const bool mentions_command =
+                (!normalized_command_text.empty() &&
+                 normalize_text(query).find(normalized_command_text) != std::string::npos) ||
+                query_mentions_exact_token(query_tokens, entry.command);
+            bool mentions_alias = false;
+            for (const auto& alias : split_catalog_field(entry.aliases)) {
+                const std::string normalized_alias = trim(normalize_text(alias));
+                if (query_mentions_exact_token(query_tokens, alias) ||
+                    (!normalized_alias.empty() &&
+                     normalize_text(query).find(normalized_alias) != std::string::npos)) {
+                    mentions_alias = true;
+                    break;
+                }
+            }
+            if (mentions_command) {
+                score = std::max(score, 0.94);
+            } else if (mentions_alias) {
+                score = std::max(score, 0.90);
+            }
+            score = std::max(score,
+                             0.72 * overlap +
+                                 (mentions_command ? 0.26 : 0.0) +
+                                 (mentions_alias ? 0.18 : 0.0));
             if (score > 0.0 && rationale.empty()) {
-                rationale = mentions_command ? "query mentions the command name" : "prompt overlap with command catalog";
+                if (mentions_command) {
+                    rationale = "query mentions the command name";
+                } else if (mentions_alias) {
+                    rationale = "query mentions a command alias";
+                } else {
+                    rationale = "prompt overlap with command catalog";
+                }
             }
         }
 

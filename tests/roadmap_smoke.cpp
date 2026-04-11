@@ -1,5 +1,6 @@
 #include "common/command_catalog.h"
 #include "common/storage_paths.h"
+#include "common/text_utils.h"
 #include "corpus/corpus_store.h"
 #include "core/probability.h"
 #include "logic/problog_bridge.h"
@@ -10,6 +11,7 @@
 #include "training/adapter_manager.h"
 #include "training/corpus_audit.h"
 #include "training/corpus_ingestor.h"
+#include "training/eval_runner.h"
 #include "vision/visual_processor.h"
 
 #include <chrono>
@@ -707,6 +709,110 @@ void test_corpus_search_handles_exact_short_title_queries() {
     fs::remove(tmp);
 }
 
+void test_corpus_search_prefers_title_focus_over_generic_grounded_tokens() {
+    const fs::path tmp = unique_temp_path("cognos_corpus_focus_title", ".sqlite");
+    CorpusStore store;
+    expect(store.open(tmp), "corpus store should open for focus-title retrieval");
+
+    CorpusDocument command_document;
+    command_document.source_id = "command_recall";
+    command_document.source_path = "commands/recall.txt";
+    command_document.title = "Command recall";
+    command_document.author = "";
+    command_document.topic = "commands";
+    command_document.language = "english";
+    command_document.source_type = "generated";
+    command_document.extraction_method = "seeded";
+    command_document.summary = "Use recall to retrieve grounded evidence for a free-form query.";
+    expect(store.upsert_document(command_document), "should upsert command document");
+
+    CorpusChunk command_chunk;
+    command_chunk.id = "command_recall#1";
+    command_chunk.source_id = "command_recall";
+    command_chunk.chunk_index = 1;
+    command_chunk.page_start = 1;
+    command_chunk.page_end = 1;
+    command_chunk.instruction = "retrieve memory for a query";
+    command_chunk.content = "Use recall to retrieve grounded evidence for a free-form query.";
+    command_chunk.keywords = "recall, grounded, evidence";
+    command_chunk.confidence = 0.9;
+    expect(store.upsert_chunk(command_chunk), "should upsert command chunk");
+
+    CorpusDocument ulysses_document;
+    ulysses_document.source_id = "ulysses_doc";
+    ulysses_document.source_path = "ulysses0000jame_a4m5.pdf";
+    ulysses_document.title = "Ulysses0000Jame A4M5";
+    ulysses_document.author = "";
+    ulysses_document.topic = "books";
+    ulysses_document.language = "english";
+    ulysses_document.source_type = "dataset";
+    ulysses_document.extraction_method = "pdftotext";
+    ulysses_document.summary = "A modernist novel.";
+    expect(store.upsert_document(ulysses_document), "should upsert ulysses document");
+
+    CorpusChunk ulysses_chunk;
+    ulysses_chunk.id = "ulysses_doc#1";
+    ulysses_chunk.source_id = "ulysses_doc";
+    ulysses_chunk.chunk_index = 1;
+    ulysses_chunk.page_start = 1;
+    ulysses_chunk.page_end = 1;
+    ulysses_chunk.instruction = "What can be grounded from Ulysses?";
+    ulysses_chunk.content =
+        "[Source: Ulysses]\n\nULYSSES\nBy James Joyce\nThe complete and unabridged text of James Joyce's famous modern classic.";
+    ulysses_chunk.keywords = "ulysses, james, joyce";
+    ulysses_chunk.confidence = 0.94;
+    expect(store.upsert_chunk(ulysses_chunk), "should upsert ulysses chunk");
+    expect(store.finalize_document_statistics(), "should finalize focus-title documents");
+
+    const auto results = store.search_chunks("what can be grounded from ulysses?", 3);
+    expect(!results.empty(), "focus-title query should return at least one result");
+    expect(results.front().document.source_id == "ulysses_doc",
+           "focus-title query should prefer the Ulysses document over generic grounded command docs");
+    expect(normalize_text(results.front().document.title).find("ulysses") != std::string::npos,
+           "focus-title query should recover a title that still centers on Ulysses");
+    expect(results.front().document.title.find("0000") == std::string::npos,
+           "focus-title query should clean archive-style numeric noise from the title");
+
+    fs::remove(tmp);
+}
+
+void test_corpus_search_focus_lookup_filters_irrelevant_matches() {
+    const fs::path tmp = unique_temp_path("cognos_corpus_focus_filter", ".sqlite");
+    CorpusStore store;
+    expect(store.open(tmp), "corpus store should open for focus filtering");
+
+    CorpusDocument document;
+    document.source_id = "empire_doc";
+    document.source_path = "history/empire-overview.txt";
+    document.title = "Empire Overview";
+    document.author = "";
+    document.topic = "history";
+    document.language = "english";
+    document.source_type = "dataset";
+    document.extraction_method = "plaintext";
+    document.summary = "A short overview of empires in world history.";
+    expect(store.upsert_document(document), "should upsert empire overview document");
+
+    CorpusChunk chunk;
+    chunk.id = "empire_doc#1";
+    chunk.source_id = "empire_doc";
+    chunk.chunk_index = 1;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.instruction = "overview of empires";
+    chunk.content = "This overview surveys several historical empires.";
+    chunk.keywords = "empire, history";
+    chunk.confidence = 0.8;
+    expect(store.upsert_chunk(chunk), "should upsert empire overview chunk");
+    expect(store.finalize_document_statistics(), "should finalize focus-filter documents");
+
+    const auto results = store.search_chunks("what can be grounded about the silent empire of qorl?", 3);
+    expect(results.empty(),
+           "focus lookup should drop weak partial matches instead of surfacing unrelated empire content");
+
+    fs::remove(tmp);
+}
+
 void test_corpus_search_prefers_cleaner_duplicate_sources() {
     const fs::path tmp = unique_temp_path("cognos_corpus_duplicate_quality", ".sqlite");
     CorpusStore store;
@@ -816,6 +922,31 @@ void test_command_catalog_match_and_help() {
            "expected rendered help to include corpus-audit");
 }
 
+void test_eval_runner_suite_has_expected_breadth() {
+    EvalRunner runner;
+    const auto suite = runner.build_default_suite();
+    expect(suite.size() == 111, "expected the default eval suite to contain 111 prompts");
+
+    int command_cases = 0;
+    int abstention_cases = 0;
+    int grounded_book_cases = 0;
+    for (const auto& test_case : suite) {
+        if (test_case.category.rfind("command/", 0) == 0) {
+            ++command_cases;
+        }
+        if (test_case.expect_abstention) {
+            ++abstention_cases;
+        }
+        if (test_case.category == "grounded-books") {
+            ++grounded_book_cases;
+        }
+    }
+
+    expect(command_cases == 84, "expected 84 command-oriented prompts in the eval suite");
+    expect(abstention_cases == 6, "expected 6 abstention prompts in the eval suite");
+    expect(grounded_book_cases == 12, "expected 12 grounded book prompts in the eval suite");
+}
+
 void test_corpus_audit_detects_missing_and_placeholder_sources() {
     const fs::path sqlite_path = unique_temp_path("cognos_audit", ".sqlite");
     const fs::path dataset_path = unique_temp_path("cognos_audit_dataset", ".jsonl");
@@ -900,6 +1031,28 @@ void test_command_help_mission_uses_catalog_evidence() {
            "expected strong command-help certainty for command mission");
 }
 
+void test_command_help_prefers_exact_command_mention() {
+    const auto entries = load_command_catalog();
+    const auto match = match_command_catalog_query("how do i use look?", entries);
+    expect(match.has_value(), "expected command query to resolve");
+    expect(match->entry.command == "look",
+           "expected exact command mention to prefer look rather than generic help");
+}
+
+void test_self_knowledge_answers_storage_questions() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+
+    const MissionReport corpus_report = orchestrator.run_mission("what file stores the corpus?");
+    expect(corpus_report.visible_response.find("corpus.sqlite") != std::string::npos,
+           "expected storage self-knowledge to answer corpus file question");
+
+    const MissionReport backend_report =
+        orchestrator.run_mission("what local runtime backend do you use for local llm inference?");
+    expect(backend_report.visible_response.find("llama.cpp") != std::string::npos,
+           "expected storage self-knowledge to answer runtime backend question");
+}
+
 void test_hybrid_grounds_author_question_from_corpus() {
     const fs::path tmp = unique_temp_path("cognos_author_grounding", ".sqlite");
     auto kb = std::make_shared<KnowledgeBase>();
@@ -976,6 +1129,88 @@ void test_hybrid_grounds_book_query_from_corpus() {
            "expected grounded response to mention Vurt");
     expect(report.visible_response.find("Jeff Noon") != std::string::npos,
            "expected grounded response to mention Jeff Noon");
+
+    fs::remove(tmp);
+}
+
+void test_hybrid_prefers_chunk_author_over_noisy_summary_author() {
+    const fs::path tmp = unique_temp_path("cognos_noisy_author", ".sqlite");
+    CorpusStore store;
+    expect(store.open(tmp), "corpus store should open for noisy-author grounding");
+
+    CorpusDocument document;
+    document.source_id = "alice_noisy_doc";
+    document.source_path = "alice-in-wonderland.pdf";
+    document.title = "Alice In Wonderland";
+    document.author = "";
+    document.topic = "books";
+    document.language = "english";
+    document.source_type = "dataset";
+    document.extraction_method = "pdftotext";
+    document.summary =
+        "the frightened Mouse splashed his way through the neighbouring pool by the March Hare and his friends.";
+    expect(store.upsert_document(document), "should upsert noisy alice document");
+
+    CorpusChunk chunk;
+    chunk.id = "alice_noisy_doc#1";
+    chunk.source_id = "alice_noisy_doc";
+    chunk.chunk_index = 1;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.instruction = "Who wrote Alice in Wonderland?";
+    chunk.content = "[Source: Alice In Wonderland]\n\nAlice's Adventures in Wonderland\nby Lewis Carroll\nwith illustrations by John Tenniel.";
+    chunk.keywords = "alice, lewis, carroll";
+    chunk.confidence = 0.95;
+    expect(store.upsert_chunk(chunk), "should upsert noisy alice chunk");
+    expect(store.finalize_document_statistics(), "should finalize noisy-author document");
+
+    const auto results = store.search_chunks("Who wrote Alice in Wonderland?", 1);
+    expect(!results.empty(), "expected noisy-author retrieval to return a result");
+    expect(results.front().document.author == "Lewis Carroll",
+           "expected chunk author grounding to override noisy summary author text");
+
+    fs::remove(tmp);
+}
+
+void test_hybrid_uses_shared_source_identity_for_noisy_titles() {
+    const fs::path tmp = unique_temp_path("cognos_shared_source_identity", ".sqlite");
+    auto kb = std::make_shared<KnowledgeBase>();
+    auto store = std::make_shared<CorpusStore>();
+    expect(store->open(tmp), "corpus store should open for shared source identity");
+
+    CorpusDocument document;
+    document.source_id = "alice_shared_doc";
+    document.source_path = "alice-in-wonderland.pdf";
+    document.title = "Alice In Wonderland";
+    document.author = "";
+    document.topic = "books";
+    document.language = "english";
+    document.source_type = "dataset";
+    document.extraction_method = "pdftotext";
+    document.summary =
+        "the frightened Mouse splashed his way through the neighbouring pool by the March Hare and his friends.";
+    expect(store->upsert_document(document), "should upsert shared-identity document");
+
+    CorpusChunk chunk;
+    chunk.id = "alice_shared_doc#1";
+    chunk.source_id = "alice_shared_doc";
+    chunk.chunk_index = 1;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.instruction = "Who wrote Alice in Wonderland?";
+    chunk.content =
+        "[Source: Alice In Wonderland]\n\nAlice's Adventures in Wonderland\nby Lewis Carroll\nwith illustrations by John Tenniel.";
+    chunk.keywords = "alice, lewis, carroll";
+    chunk.confidence = 0.95;
+    expect(store->upsert_chunk(chunk), "should upsert shared-identity chunk");
+    expect(store->finalize_document_statistics(), "should finalize shared-identity document");
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr, nullptr, store);
+    const MissionReport report = orchestrator.run_mission("Who wrote Alice in Wonderland?");
+    expect(report.visible_response.find("Lewis Carroll") != std::string::npos,
+           "expected the mission answer to carry the chunk-grounded author");
+    expect(report.visible_response.find("by Alice In") == std::string::npos,
+           "expected the mission answer to avoid treating the title as the author");
 
     fs::remove(tmp);
 }
@@ -1656,13 +1891,24 @@ int main() {
     run_test("corpus_store_roundtrip", test_corpus_store_roundtrip);
     run_test("corpus_search_handles_question_style_title_queries", test_corpus_search_handles_question_style_title_queries);
     run_test("corpus_search_handles_exact_short_title_queries", test_corpus_search_handles_exact_short_title_queries);
+    run_test("corpus_search_prefers_title_focus_over_generic_grounded_tokens",
+             test_corpus_search_prefers_title_focus_over_generic_grounded_tokens);
+    run_test("corpus_search_focus_lookup_filters_irrelevant_matches",
+             test_corpus_search_focus_lookup_filters_irrelevant_matches);
     run_test("corpus_search_prefers_cleaner_duplicate_sources", test_corpus_search_prefers_cleaner_duplicate_sources);
     run_test("corpus_ingestor_enriches_missing_metadata", test_corpus_ingestor_enriches_missing_metadata);
     run_test("command_catalog_match_and_help", test_command_catalog_match_and_help);
+    run_test("eval_runner_suite_has_expected_breadth", test_eval_runner_suite_has_expected_breadth);
     run_test("corpus_audit_detects_missing_and_placeholder_sources", test_corpus_audit_detects_missing_and_placeholder_sources);
     run_test("command_help_mission_uses_catalog_evidence", test_command_help_mission_uses_catalog_evidence);
+    run_test("command_help_prefers_exact_command_mention", test_command_help_prefers_exact_command_mention);
+    run_test("self_knowledge_answers_storage_questions", test_self_knowledge_answers_storage_questions);
     run_test("hybrid_grounds_author_question_from_corpus", test_hybrid_grounds_author_question_from_corpus);
     run_test("hybrid_grounds_book_query_from_corpus", test_hybrid_grounds_book_query_from_corpus);
+    run_test("hybrid_prefers_chunk_author_over_noisy_summary_author",
+             test_hybrid_prefers_chunk_author_over_noisy_summary_author);
+    run_test("hybrid_uses_shared_source_identity_for_noisy_titles",
+             test_hybrid_uses_shared_source_identity_for_noisy_titles);
     run_test("populate_evidence_cards_adds_corpus_summary_card",
              test_populate_evidence_cards_adds_corpus_summary_card);
     run_test("hybrid_final_synthesis_revises_to_direct_grounded_answer",

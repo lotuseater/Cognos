@@ -20,7 +20,8 @@ std::string strip_source_banner(const std::string& text);
 std::string collapse_whitespace(const std::string& text);
 std::string first_sentence_or_excerpt(const std::string& text, std::size_t max_chars = 220);
 std::string synthesize_evidence_only_comparison(const Blackboard& blackboard);
-std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboard);
+std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboard,
+                                                     const KnowledgeBase* kb);
 double corroborated_evidence_score(const Blackboard& blackboard);
 bool objective_requests_comparison(const Blackboard& blackboard);
 bool objective_requests_explanation(const Blackboard& blackboard);
@@ -1038,12 +1039,13 @@ double corroborated_evidence_score(const Blackboard& blackboard) {
                       0.12 * supporter_density);
 }
 
-std::string synthesize_evidence_only_answer(const Blackboard& blackboard) {
+std::string synthesize_evidence_only_answer(const Blackboard& blackboard,
+                                            const KnowledgeBase* kb = nullptr) {
     if (const std::string comparison = synthesize_evidence_only_comparison(blackboard);
         !comparison.empty()) {
         return comparison;
     }
-    if (const std::string relation = synthesize_evidence_only_relation_answer(blackboard);
+    if (const std::string relation = synthesize_evidence_only_relation_answer(blackboard, kb);
         !relation.empty()) {
         return relation;
     }
@@ -1357,7 +1359,8 @@ std::string synthesize_evidence_only_comparison(const Blackboard& blackboard) {
                                decapitalize_leading_alpha(second->sentence));
 }
 
-std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboard) {
+std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboard,
+                                                     const KnowledgeBase* kb) {
     if (!objective_requests_explanation(blackboard) &&
         !objective_requests_dependency_reasoning(blackboard)) {
         return {};
@@ -1375,46 +1378,90 @@ std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboar
     };
 
     const EvidenceCard* anchor = nullptr;
-    const EvidenceCard* support = nullptr;
-    const EvidenceCard* deeper_support = nullptr;
+    std::vector<RelatedMemory> best_chain;
     double anchor_score = -1.0;
     for (const auto& card : cards) {
-        if (card.source_type != "graph_relation") {
-            const EvidenceCard* candidate_support =
+        if (card.source_type == "graph_relation") {
+            continue;
+        }
+
+        std::vector<RelatedMemory> candidate_chain;
+        if (kb != nullptr) {
+            candidate_chain = kb->best_relation_chain(card.memory_id, blackboard.objective, 2, 4);
+        }
+
+        const EvidenceCard* candidate_support = nullptr;
+        const EvidenceCard* candidate_deeper = nullptr;
+        if (candidate_chain.empty()) {
+            candidate_support =
                 best_relation_support_for_anchor(blackboard, card, 1, 1, card.memory_id);
             if (candidate_support == nullptr) {
                 continue;
             }
-            const EvidenceCard* candidate_deeper =
+            candidate_deeper =
                 best_relation_support_for_anchor(blackboard,
                                                  card,
                                                  2,
                                                  2,
                                                  candidate_support->linked_memory_id,
                                                  candidate_support->relation);
-            double score = card_score(card) + 0.28 * card_score(*candidate_support);
+        }
+
+        double score = card_score(card);
+        if (!candidate_chain.empty()) {
+            score += 0.28 * static_cast<double>(candidate_chain.front().support);
+            if (candidate_chain.size() > 1) {
+                score += 0.18 * static_cast<double>(candidate_chain[1].support);
+            }
+        } else {
+            score += 0.28 * card_score(*candidate_support);
             if (candidate_deeper != nullptr) {
                 score += 0.18 * card_score(*candidate_deeper);
             }
-            if (score > anchor_score) {
-                anchor = &card;
-                support = candidate_support;
-                deeper_support = candidate_deeper;
-                anchor_score = score;
-            }
+        }
+
+        if (score > anchor_score) {
+            anchor = &card;
+            best_chain = std::move(candidate_chain);
+            anchor_score = score;
         }
     }
-    if (anchor == nullptr || support == nullptr) {
+    if (anchor == nullptr) {
         return {};
     }
 
     const std::string anchor_sentence = first_sentence_or_excerpt(anchor->content, 180);
-    const std::string support_sentence = first_sentence_or_excerpt(support->content, 180);
+    std::string support_sentence;
+    std::string deeper_sentence;
+    std::string support_relation;
+    if (!best_chain.empty()) {
+        support_sentence = first_sentence_or_excerpt(best_chain.front().node.content, 180);
+        support_relation = best_chain.front().edge.relation;
+        if (best_chain.size() > 1) {
+            deeper_sentence = first_sentence_or_excerpt(best_chain[1].node.content, 170);
+        }
+    } else {
+        const EvidenceCard* support =
+            best_relation_support_for_anchor(blackboard, *anchor, 1, 1, anchor->memory_id);
+        if (support == nullptr) {
+            return {};
+        }
+        support_sentence = first_sentence_or_excerpt(support->content, 180);
+        support_relation = support->relation;
+        const EvidenceCard* deeper_support =
+            best_relation_support_for_anchor(blackboard,
+                                             *anchor,
+                                             2,
+                                             2,
+                                             support->linked_memory_id,
+                                             support->relation);
+        deeper_sentence =
+            deeper_support == nullptr ? std::string{} : first_sentence_or_excerpt(deeper_support->content, 170);
+    }
+
     if (anchor_sentence.empty() || support_sentence.empty()) {
         return {};
     }
-    std::string deeper_sentence =
-        deeper_support == nullptr ? std::string{} : first_sentence_or_excerpt(deeper_support->content, 170);
     if (deeper_sentence.empty()) {
         const auto candidates = ranked_supported_sentence_candidates(blackboard, 6);
         for (const auto& candidate : candidates) {
@@ -1431,7 +1478,7 @@ std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboar
             break;
         }
     }
-    if (objective_requests_dependency_reasoning(blackboard) || support->relation == "depends_on") {
+    if (objective_requests_dependency_reasoning(blackboard) || support_relation == "depends_on") {
         std::string answer = collapse_whitespace(anchor_sentence + " It depends on " +
                                                  decapitalize_leading_alpha(support_sentence));
         if (!deeper_sentence.empty() &&
@@ -1440,7 +1487,7 @@ std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboar
         }
         return collapse_whitespace(answer);
     }
-    if (support->relation == "procedural_support") {
+    if (support_relation == "procedural_support") {
         std::string answer = collapse_whitespace(anchor_sentence + " It works by " +
                                                  decapitalize_leading_alpha(support_sentence));
         if (!deeper_sentence.empty() &&
@@ -2089,7 +2136,7 @@ std::string IntuitiveRole::synthesize_response(const Blackboard& blackboard) con
     if (const std::string finalized = finalize_response(blackboard); !finalized.empty()) {
         return finalized;
     }
-    if (const std::string evidence_only = synthesize_evidence_only_answer(blackboard);
+    if (const std::string evidence_only = synthesize_evidence_only_answer(blackboard, shared_kb_.get());
         !evidence_only.empty() &&
         (blackboard.visible_response.empty() || response_is_raw_evidence_echo(blackboard))) {
         return evidence_only;

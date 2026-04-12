@@ -681,6 +681,95 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
 std::vector<RelatedMemory> KnowledgeBase::related_memories(const std::string& node_id,
                                                            const std::string& query,
                                                            int limit) const {
+    return related_memories_filtered(node_id, query, limit, {});
+}
+
+std::vector<RelatedMemory> KnowledgeBase::best_relation_chain(const std::string& node_id,
+                                                              const std::string& query,
+                                                              int max_depth,
+                                                              int beam_width) const {
+    if (max_depth <= 0 || beam_width <= 0) {
+        return {};
+    }
+
+    const auto first_hops = related_memories_filtered(node_id, query, beam_width, {});
+    if (first_hops.empty()) {
+        return {};
+    }
+
+    auto chain_compatibility_bonus = [&](std::string_view parent_relation, std::string_view child_relation) {
+        const std::string normalized_query = normalize(query);
+        const bool wants_dependency = normalized_query.find("depend") != std::string::npos ||
+                                      normalized_query.find("requires") != std::string::npos ||
+                                      normalized_query.find("relies") != std::string::npos;
+        const bool wants_how =
+            (normalized_query.find("how") != std::string::npos &&
+             normalized_query.find("how many") == std::string::npos &&
+             normalized_query.find("how much") == std::string::npos &&
+             normalized_query.find("how long") == std::string::npos) ||
+            normalized_query.find("works") != std::string::npos ||
+            normalized_query.find("process") != std::string::npos ||
+            normalized_query.find("mechanism") != std::string::npos;
+        const bool wants_why = normalized_query.find("why") != std::string::npos ||
+                               normalized_query.find("because") != std::string::npos ||
+                               normalized_query.find("cause") != std::string::npos ||
+                               normalized_query.find("reason") != std::string::npos;
+
+        if (parent_relation == child_relation) {
+            return 0.22F;
+        }
+        if (parent_relation == "depends_on" &&
+            (child_relation == "explains" || child_relation == "procedural_support")) {
+            return wants_dependency ? 0.18F : 0.08F;
+        }
+        if (parent_relation == "procedural_support" &&
+            (child_relation == "explains" || child_relation == "depends_on")) {
+            return wants_how ? 0.16F : 0.08F;
+        }
+        if (parent_relation == "explains" &&
+            (child_relation == "depends_on" || child_relation == "procedural_support")) {
+            return wants_why ? 0.14F : 0.06F;
+        }
+        return 0.04F;
+    };
+
+    std::vector<RelatedMemory> best_chain;
+    float best_score = -1.0F;
+    for (const auto& first_hop : first_hops) {
+        std::vector<RelatedMemory> candidate_chain{first_hop};
+        float candidate_score = first_hop.support;
+
+        if (max_depth > 1) {
+            std::unordered_set<std::string> excluded_ids = {node_id, first_hop.node.id};
+            const auto next_hops =
+                related_memories_filtered(first_hop.node.id,
+                                          query,
+                                          beam_width,
+                                          excluded_ids,
+                                          first_hop.edge.relation);
+            if (!next_hops.empty()) {
+                const auto& second_hop = next_hops.front();
+                candidate_chain.push_back(second_hop);
+                candidate_score += 0.82F * second_hop.support +
+                                   chain_compatibility_bonus(first_hop.edge.relation,
+                                                             second_hop.edge.relation);
+            }
+        }
+
+        if (candidate_score > best_score) {
+            best_chain = std::move(candidate_chain);
+            best_score = candidate_score;
+        }
+    }
+    return best_chain;
+}
+
+std::vector<RelatedMemory> KnowledgeBase::related_memories_filtered(
+    const std::string& node_id,
+    const std::string& query,
+    int limit,
+    const std::unordered_set<std::string>& excluded_ids,
+    std::string_view preferred_relation) const {
     if (limit <= 0) {
         return {};
     }
@@ -715,6 +804,9 @@ std::vector<RelatedMemory> KnowledgeBase::related_memories(const std::string& no
     for (const std::size_t edge_idx : adj_it->second) {
         const auto& edge = edges_[edge_idx];
         const std::string& neighbor_id = edge.source_id == node_id ? edge.target_id : edge.source_id;
+        if (excluded_ids.contains(neighbor_id)) {
+            continue;
+        }
         const auto node_it = nodes_.find(neighbor_id);
         if (node_it == nodes_.end()) {
             continue;
@@ -757,6 +849,18 @@ std::vector<RelatedMemory> KnowledgeBase::related_memories(const std::string& no
         }
         if (wants_comparison && edge.relation == "contrasts_with") {
             relation_bonus += 0.22F;
+        }
+        if (!preferred_relation.empty()) {
+            if (edge.relation == preferred_relation) {
+                relation_bonus += 0.10F;
+            } else if ((preferred_relation == "depends_on" &&
+                        (edge.relation == "explains" || edge.relation == "procedural_support")) ||
+                       (preferred_relation == "explains" &&
+                        (edge.relation == "depends_on" || edge.relation == "procedural_support")) ||
+                       (preferred_relation == "procedural_support" &&
+                        (edge.relation == "explains" || edge.relation == "depends_on"))) {
+                relation_bonus += 0.05F;
+            }
         }
         if (edge.relation == "related_to") {
             relation_bonus *= 0.4F;

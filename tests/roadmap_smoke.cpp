@@ -1535,8 +1535,50 @@ void test_non_llm_why_answer_can_use_relation_chain_evidence() {
         orchestrator.run_mission("why does a queue preserve insertion order?");
     expect(report.visible_response.find("oldest enqueued item first") != std::string::npos,
            "relation chain answer should include the first explanatory hop");
+    expect(report.visible_response.find("FIFO") != std::string::npos ||
+               report.visible_response.find("earliest enqueued item") != std::string::npos ||
+               report.visible_response.find("In turn") != std::string::npos,
+           "relation chain answer should include the deeper explanatory hop when the graph supports it");
     expect(report.visible_response.find("I should not overstate") == std::string::npos,
            "relation chain should avoid abstaining on a supported why-question");
+}
+
+void test_best_relation_chain_surfaces_two_hops() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "data_structures";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("queue_rule",
+                               "A queue preserves insertion order.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("queue_reason",
+                               "Because a queue dequeues the oldest enqueued item first, earlier items leave before later ones.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("fifo_reason",
+                               "FIFO means the earliest enqueued item is removed before newer items.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "explains", 0.92});
+    kb->add_edge({"mem_2", "mem_3", "explains", 0.90});
+
+    const auto chain = kb->best_relation_chain("mem_1", "why does a queue preserve insertion order?", 2, 4);
+    expect(chain.size() >= 2, "best_relation_chain should return a second hop when one is strongly supported");
+    expect(chain.front().node.content.find("oldest enqueued item first") != std::string::npos,
+           "best_relation_chain should keep the strongest first explanatory hop");
+    expect(chain[1].node.content.find("FIFO") != std::string::npos ||
+               chain[1].node.content.find("earliest enqueued item") != std::string::npos,
+           "best_relation_chain should surface the deeper explanatory memory");
 }
 
 void test_related_memories_prefers_dependency_relation_for_dependency_questions() {
@@ -1624,6 +1666,10 @@ void test_non_llm_dependency_answer_prefers_dependency_chain() {
         orchestrator.run_mission("what does recursion depend on?");
     expect(report.visible_response.find("base case") != std::string::npos,
            "dependency answer should stay on the dependency branch");
+    expect(report.visible_response.find("recursive call") != std::string::npos ||
+               report.visible_response.find("another recursive call") != std::string::npos ||
+               report.visible_response.find("More specifically") != std::string::npos,
+           "dependency answer should include the deeper support behind the dependency branch");
     expect(report.visible_response.find("I should not overstate") == std::string::npos,
            "supported dependency reasoning should not collapse into abstention");
 }
@@ -2425,6 +2471,8 @@ int main() {
              test_non_llm_why_answer_uses_graph_relation_evidence);
     run_test("non_llm_why_answer_can_use_relation_chain_evidence",
              test_non_llm_why_answer_can_use_relation_chain_evidence);
+    run_test("best_relation_chain_surfaces_two_hops",
+             test_best_relation_chain_surfaces_two_hops);
     run_test("related_memories_prefers_dependency_relation_for_dependency_questions",
              test_related_memories_prefers_dependency_relation_for_dependency_questions);
     run_test("non_llm_dependency_answer_prefers_dependency_chain",

@@ -9,7 +9,8 @@
 #include "orchestration/evidence_fusion.h"
 #include "runtime/local_model_runtime.h"
 #include "training/trainer.h"
-#include "vision/visual_processor.h"
+#include "vision/scene_bridge.h"
+#include "vision/vision_backend.h"
 
 #include <memory>
 #include <optional>
@@ -96,6 +97,11 @@ struct CognitiveBlackboard {
     std::vector<ReviewDecision> review_history;
     std::vector<StepOutcome> execution_history;
     std::vector<VisualFact> active_visual_facts;
+    VisualScene active_visual_scene;
+    std::vector<SceneFact> active_scene_facts;
+    std::vector<std::string> visual_mission_states;
+    std::optional<AffordanceAssessment> visual_affordance_assessment;
+    std::optional<ProbLogVisualAssessment> visual_probabilistic_assessment;
     std::string draft_response;
     std::string analytic_critique;
     std::string visible_response;
@@ -204,16 +210,18 @@ class ActionExecutor : public Agent {
 public:
     ActionExecutor(std::shared_ptr<KnowledgeBase> kb,
                    NativeTrainer* responder,
-                   ScreenAnalyzer* vision,
-                   LogicSolverBridge* solver);
+                   std::shared_ptr<VisionBackendRegistry> vision_registry,
+                   LogicSolverBridge* solver,
+                   ProbLogBridge* problog_bridge);
     std::string process(const std::string& input) override;
     [[nodiscard]] StepOutcome execute_step(const PlanStep& step,
                                            Blackboard& blackboard);
 
 private:
     NativeTrainer* responder_;
-    ScreenAnalyzer* vision_;
+    std::shared_ptr<VisionBackendRegistry> vision_registry_;
     LogicSolverBridge* solver_;
+    ProbLogBridge* problog_bridge_;
 };
 
 class TeamOrchestrator {
@@ -232,6 +240,7 @@ private:
     std::shared_ptr<KnowledgeBase> kb_;
     std::shared_ptr<LocalModelRuntime> local_model_;
     std::shared_ptr<CorpusStore> corpus_store_;
+    std::shared_ptr<VisionBackendRegistry> vision_registry_;
     std::unique_ptr<IntuitiveRole> intuitive_;
     std::unique_ptr<AnalyticRole> analytic_;
     std::unique_ptr<ActionExecutor> executor_;

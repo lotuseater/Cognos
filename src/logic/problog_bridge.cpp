@@ -302,9 +302,19 @@ ProbLogActionAssessment ProbLogBridge::assess_action(const std::string& action,
     const bool requires_knowledge_base = requires_knowledge_base_action(action);
     const double kb_prob = clamp_probability(knowledge_base_ready_probability, 0.85);
     const double storage_prob = clamp_probability(storage_ready_probability, 0.80);
-    const double safe_prob = clamp_probability(safe_probability,
+    double calibrated_safe_probability = safe_probability;
+    if (std::fabs(calibrated_safe_probability - 0.5) < 1e-6) {
+        calibrated_safe_probability =
+            destructive ? 0.18 : (read_only ? 0.90 : (requires_storage ? 0.54 : 0.62));
+    }
+    double calibrated_risky_probability = risky_probability;
+    if (std::fabs(calibrated_risky_probability - 0.5) < 1e-6) {
+        calibrated_risky_probability =
+            destructive ? 0.90 : (read_only ? 0.05 : (requires_storage ? 0.34 : 0.24));
+    }
+    const double safe_prob = clamp_probability(calibrated_safe_probability,
                                                destructive ? 0.18 : (read_only ? 0.90 : (requires_storage ? 0.54 : 0.62)));
-    const double risk_prob = clamp_probability(risky_probability,
+    const double risk_prob = clamp_probability(calibrated_risky_probability,
                                                destructive ? 0.90 : (read_only ? 0.05 : (requires_storage ? 0.34 : 0.24)));
     const double confirmation_prob = destructive ? 0.08 : 0.98;
 
@@ -411,6 +421,61 @@ ProbLogActionAssessment ProbLogBridge::assess_action(const std::string& action,
               << ", read_only=" << (read_only ? "yes" : "no")
               << ", requires_storage=" << (requires_storage ? "yes" : "no")
               << ", requires_kb=" << (requires_knowledge_base ? "yes" : "no");
+    assessment.ok = true;
+    assessment.rationale = rationale.str();
+    return assessment;
+}
+
+ProbLogVisualAssessment ProbLogBridge::assess_visual_scene(bool warning_present,
+                                                           bool primary_action_visible,
+                                                           bool disabled_present,
+                                                           double ocr_coverage) const {
+    ProbLogVisualAssessment assessment;
+
+    const double warning_prob = clamp_probability(warning_present ? 0.94 : 0.05, 0.50);
+    const double primary_prob = clamp_probability(primary_action_visible ? 0.92 : 0.08, 0.50);
+    const double disabled_prob = clamp_probability(disabled_present ? 0.93 : 0.05, 0.50);
+    const double ocr_strong_prob = clamp_probability(
+        std::clamp(0.18 + ocr_coverage * 8.0, 0.05, 0.95),
+        ocr_coverage >= 0.015 ? 0.78 : 0.16);
+
+    std::ostringstream model;
+    model << warning_prob << "::warning_present_fact.\n";
+    model << primary_prob << "::primary_action_visible_fact.\n";
+    model << disabled_prob << "::disabled_present_fact.\n";
+    model << ocr_strong_prob << "::ocr_strong.\n";
+    model << "visual_grounding_ready :- ocr_strong.\n";
+    model << "visual_grounding_ready :- primary_action_visible_fact.\n";
+    model << "blocked_by_visual_evidence :- warning_present_fact.\n";
+    model << "blocked_by_visual_evidence :- disabled_present_fact.\n";
+    model << "ready_to_proceed :- primary_action_visible_fact, visual_grounding_ready, \\+ blocked_by_visual_evidence.\n";
+    model << "query(ready_to_proceed).\n";
+    model << "query(blocked_by_visual_evidence).\n";
+
+    assessment.model_text = model.str();
+    const auto inference = evaluate_model(assessment.model_text);
+    if (!inference.ok) {
+        assessment.ok = false;
+        assessment.rationale = inference.error_message;
+        return assessment;
+    }
+
+    if (const auto it = inference.query_probabilities.find("ready_to_proceed");
+        it != inference.query_probabilities.end()) {
+        assessment.ready_probability = it->second;
+    }
+    if (const auto it = inference.query_probabilities.find("blocked_by_visual_evidence");
+        it != inference.query_probabilities.end()) {
+        assessment.blocked_probability = it->second;
+    }
+
+    std::ostringstream rationale;
+    rationale << "ProbLog visual ready=" << assessment.ready_probability
+              << ", blocked=" << assessment.blocked_probability
+              << ", warning=" << (warning_present ? "yes" : "no")
+              << ", primary_action=" << (primary_action_visible ? "yes" : "no")
+              << ", disabled=" << (disabled_present ? "yes" : "no")
+              << ", ocr_coverage=" << ocr_coverage;
     assessment.ok = true;
     assessment.rationale = rationale.str();
     return assessment;

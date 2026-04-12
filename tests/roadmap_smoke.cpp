@@ -16,6 +16,7 @@
 #include "training/reliable_knowledge.h"
 #include "training/trainer.h"
 #include "vision/perception_replay.h"
+#include "vision/scene_bridge.h"
 #include "vision/vision_backend.h"
 #include "vision/visual_processor.h"
 
@@ -714,6 +715,106 @@ void test_perception_replay_store_round_trip() {
 
     std::error_code ec;
     fs::remove_all(sandbox, ec);
+}
+
+void test_scene_fact_emitter_emits_structured_predicates() {
+    ImageBuffer screen(1920, 1080);
+    screen.simulate_screen_capture();
+    ScreenAnalyzer analyzer;
+    VisionBackendRegistry registry(discover_storage_layout(), &analyzer);
+    const VisualScene scene = registry.analyze(screen, {}, VisionBackendSelectionPolicy::NativeOnly);
+
+    SceneFactEmitter emitter;
+    const auto facts = emitter.emit_prolog_facts(scene);
+    expect(!facts.empty(), "expected structured scene predicates");
+    expect(std::any_of(facts.begin(), facts.end(), [](const std::string& predicate) {
+               return predicate.find("visible(") == 0;
+           }),
+           "expected a visible/1 predicate from the visual scene");
+    expect(std::any_of(facts.begin(), facts.end(), [](const std::string& predicate) {
+               return predicate.find("primary_action(") == 0;
+           }),
+           "expected a primary_action/1 predicate from the visual scene");
+    expect(std::any_of(facts.begin(), facts.end(), [](const std::string& predicate) {
+               return predicate.find("warning_present(") == 0 ||
+                      predicate == "visual_warning_present(alert_region)";
+           }),
+           "expected warning predicates from the visual scene");
+}
+
+void test_scene_belief_projector_persists_visual_scene_facts() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    ImageBuffer screen(1920, 1080);
+    screen.simulate_screen_capture();
+    ScreenAnalyzer analyzer;
+    VisionBackendRegistry registry(discover_storage_layout(), &analyzer);
+    const VisualScene scene = registry.analyze(screen, {}, VisionBackendSelectionPolicy::NativeOnly);
+
+    SceneFactEmitter emitter;
+    SceneBeliefProjector projector;
+    MemoryMetadata meta;
+    meta.source_type = "test_visual_scene";
+    meta.topic = "visual_state";
+    meta.source_trust = 0.85;
+    meta.salience = 0.75;
+
+    const auto scene_facts = emitter.emit(scene);
+    const int committed = projector.project(scene_facts, *kb, meta);
+    expect(committed > 0, "expected projected visual beliefs to be committed");
+    expect(kb->find_node_id_by_fact_key("visible(action_save_button)").has_value() ||
+               kb->find_node_id_by_fact_key("primary_action(action_save_button)").has_value(),
+           "expected a projected save-button fact in visual memory");
+}
+
+void test_scene_facts_reach_prolog_queries() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    LogicSolverBridge solver(kb.get());
+    ImageBuffer screen(1920, 1080);
+    screen.simulate_screen_capture();
+    ScreenAnalyzer analyzer;
+    VisionBackendRegistry registry(discover_storage_layout(), &analyzer);
+    const VisualScene scene = registry.analyze(screen, {}, VisionBackendSelectionPolicy::NativeOnly);
+
+    SceneFactEmitter emitter;
+    for (const auto& predicate : emitter.emit_prolog_facts(scene)) {
+        expect(solver.assert_fact(predicate + "."), "expected scene predicate to assert into Prolog");
+    }
+
+    expect(solver.query("visible(action_save_button)"),
+           "expected structured visual predicates to be queryable through Prolog");
+    expect(solver.query("primary_action(action_save_button)"),
+           "expected primary action predicate to survive Prolog projection");
+}
+
+void test_affordance_gate_detects_warning_and_primary_action() {
+    ImageBuffer screen(1920, 1080);
+    screen.simulate_screen_capture();
+    ScreenAnalyzer analyzer;
+    VisionBackendRegistry registry(discover_storage_layout(), &analyzer);
+    const VisualScene scene = registry.analyze(screen, {}, VisionBackendSelectionPolicy::NativeOnly);
+
+    AffordanceGate gate;
+    const AffordanceAssessment assessment = gate.assess(scene);
+    expect(assessment.visual_grounding_ready, "expected the simulated screen to be visually grounded");
+    expect(assessment.warning_present, "expected warning affordance from the alert region");
+    expect(assessment.primary_action_visible, "expected primary action affordance from the save button");
+    expect(assessment.affordance_conflict,
+           "expected warning + primary action to produce an affordance conflict");
+    expect(assessment.action_blocked_by_visual_evidence,
+           "expected warning presence to block action readiness");
+}
+
+void test_problog_visual_assessment_distinguishes_safe_and_blocked_visual_states() {
+    ProbLogBridge bridge;
+    const auto blocked = bridge.assess_visual_scene(true, true, false, 0.20);
+    expect(blocked.ok, "expected blocked visual assessment to succeed");
+    expect(blocked.blocked_probability > blocked.ready_probability,
+           "expected warning-heavy visual scene to look more blocked than ready");
+
+    const auto safe = bridge.assess_visual_scene(false, true, false, 0.20);
+    expect(safe.ok, "expected safe visual assessment to succeed");
+    expect(safe.ready_probability > safe.blocked_probability,
+           "expected primary-action visual scene to look more ready than blocked");
 }
 
 void test_visual_intent_detection_accepts_ui_language() {
@@ -3069,7 +3170,7 @@ void test_hybrid_final_synthesis_revises_to_direct_grounded_answer() {
 
 void test_answer_user_respects_force_abstain() {
     auto kb = std::make_shared<KnowledgeBase>();
-    ActionExecutor executor(kb, nullptr, nullptr, nullptr);
+    ActionExecutor executor(kb, nullptr, std::shared_ptr<VisionBackendRegistry>{}, nullptr, nullptr);
 
     Blackboard blackboard;
     blackboard.objective = "What can be grounded about The Second Ring of Power?";
@@ -3679,6 +3780,16 @@ int main() {
     run_test("image_buffer_loads_real_file", test_image_buffer_loads_real_file);
     run_test("vision_registry_fuses_ocr_text", test_vision_registry_fuses_ocr_text);
     run_test("perception_replay_store_round_trip", test_perception_replay_store_round_trip);
+    run_test("scene_fact_emitter_emits_structured_predicates",
+             test_scene_fact_emitter_emits_structured_predicates);
+    run_test("scene_belief_projector_persists_visual_scene_facts",
+             test_scene_belief_projector_persists_visual_scene_facts);
+    run_test("scene_facts_reach_prolog_queries",
+             test_scene_facts_reach_prolog_queries);
+    run_test("affordance_gate_detects_warning_and_primary_action",
+             test_affordance_gate_detects_warning_and_primary_action);
+    run_test("problog_visual_assessment_distinguishes_safe_and_blocked_visual_states",
+             test_problog_visual_assessment_distinguishes_safe_and_blocked_visual_states);
     run_test("visual_intent_detection_accepts_ui_language",
              test_visual_intent_detection_accepts_ui_language);
     run_test("visual_query_prefers_grounded_screen_summary",

@@ -31,6 +31,7 @@ bool objective_requests_how_reasoning(const Blackboard& blackboard);
 bool objective_requests_why_reasoning(const Blackboard& blackboard);
 bool objective_requests_causal_reasoning(const Blackboard& blackboard);
 bool objective_requests_dependency_reasoning(const Blackboard& blackboard);
+bool objective_requests_visual_action(const Blackboard& blackboard);
 void append_relation_evidence_cards(Blackboard& blackboard, const KnowledgeBase& kb);
 const EvidenceCard* best_relation_support_for_anchor(const Blackboard& blackboard,
                                                      const EvidenceCard& anchor,
@@ -792,6 +793,75 @@ std::vector<SensorReading> build_sensor_readings(const Blackboard& blackboard,
         readings.push_back({"self_knowledge", "grounded_answer", 0.94, 0.06,
                             "identity", "explicit self-knowledge match"});
     }
+    if (blackboard.active_visual_scene.width > 0 && blackboard.active_visual_scene.height > 0) {
+        const bool visual_objective = TeamOrchestrator::objective_needs_visual(blackboard.objective);
+        const double scene_support = clamp_unit(
+            std::max(blackboard.active_visual_scene.confidence,
+                     0.40 +
+                         0.06 * static_cast<double>(std::min<std::size_t>(
+                             blackboard.active_visual_scene.objects.size(), 4)) +
+                         0.05 * static_cast<double>(std::min<std::size_t>(
+                             blackboard.active_visual_scene.text_blocks.size(), 3))));
+        readings.push_back({"visual_scene", "grounded_answer",
+                            visual_objective ? scene_support
+                                             : clamp_unit(0.22 + scene_support * 0.28),
+                            visual_objective ? 0.12 : 0.22,
+                            blackboard.active_visual_scene.backend,
+                            "structured visual scene is available"});
+        if (!blackboard.active_scene_facts.empty()) {
+            readings.push_back({"scene_facts", "grounded_answer",
+                                clamp_unit(0.48 + 0.03 * static_cast<double>(std::min<std::size_t>(
+                                                     blackboard.active_scene_facts.size(), 8))),
+                                0.14,
+                                "scene_bridge",
+                                "scene facts were projected from visual analysis"});
+        }
+        if (blackboard.active_visual_scene.ocr_coverage > 0.0) {
+            readings.push_back({"visual_ocr", "grounded_answer",
+                                clamp_unit(0.30 + blackboard.active_visual_scene.ocr_coverage * 6.0),
+                                0.16,
+                                blackboard.active_visual_scene.backend,
+                                "OCR contributes directly to visual grounding"});
+        }
+    }
+    if (blackboard.visual_affordance_assessment.has_value()) {
+        const auto& visual = *blackboard.visual_affordance_assessment;
+        if (visual.visual_grounding_ready) {
+            readings.push_back({"visual_affordance", "grounded_answer",
+                                clamp_unit(std::max(visual.readiness_probability, 0.72)),
+                                0.14,
+                                "vision", "visual affordance gate marked the scene as grounded"});
+        }
+        if (visual.ocr_coverage_weak) {
+            readings.push_back({"visual_affordance", "needs_replan", 0.78, 0.12,
+                                "vision", "OCR coverage is weak for the current visual scene"});
+        }
+        if (visual.affordance_conflict) {
+            readings.push_back({"visual_affordance", "needs_replan", 0.70, 0.12,
+                                "vision", "warning and primary-action affordances conflict"});
+        }
+        if (visual.action_blocked_by_visual_evidence) {
+            const bool visual_action_objective = objective_requests_visual_action(blackboard);
+            readings.push_back({"visual_affordance", visual_action_objective ? "stop_or_abstain" : "needs_replan",
+                                clamp_unit(std::max(visual.risk_probability, visual_action_objective ? 0.84 : 0.62)),
+                                0.10,
+                                "vision",
+                                "visual evidence blocks or cautions the requested action"});
+        }
+    }
+    if (blackboard.visual_probabilistic_assessment.has_value() &&
+        blackboard.visual_probabilistic_assessment->ok) {
+        readings.push_back({"visual_problog", "grounded_answer",
+                            clamp_unit(blackboard.visual_probabilistic_assessment->ready_probability),
+                            0.14,
+                            "problog",
+                            blackboard.visual_probabilistic_assessment->rationale});
+        readings.push_back({"visual_problog", "stop_or_abstain",
+                            clamp_unit(blackboard.visual_probabilistic_assessment->blocked_probability),
+                            0.12,
+                            "problog",
+                            blackboard.visual_probabilistic_assessment->rationale});
+    }
     if (has_corpus_summary_card) {
         readings.push_back({"corpus_summary", "grounded_answer",
                             clamp_unit(0.78 + 0.16 * corpus_support), 0.10,
@@ -1379,7 +1449,9 @@ bool source_type_prefers_exact_grounded_preservation(std::string_view source_typ
 }
 
 std::string preferred_visual_grounded_answer(const Blackboard& blackboard) {
-    if (blackboard.active_visual_facts.empty()) {
+    if (blackboard.active_visual_facts.empty() &&
+        blackboard.active_visual_scene.summary.empty() &&
+        blackboard.active_visual_scene.text_blocks.empty()) {
         return {};
     }
 
@@ -1405,6 +1477,34 @@ std::string preferred_visual_grounded_answer(const Blackboard& blackboard) {
         } else if (highlights.size() < 3) {
             push_unique(fact.text);
         }
+    }
+
+    if (highlights.size() < 4 && !blackboard.active_visual_scene.text_blocks.empty()) {
+        std::vector<std::string> text_samples;
+        for (const auto& block : blackboard.active_visual_scene.text_blocks) {
+            if (block.text.empty()) {
+                continue;
+            }
+            text_samples.push_back("\"" + block.text + "\"");
+            if (text_samples.size() >= 3) {
+                break;
+            }
+        }
+        if (!text_samples.empty()) {
+            std::ostringstream text_summary;
+            text_summary << "visible text including ";
+            for (std::size_t index = 0; index < text_samples.size(); ++index) {
+                if (index > 0) {
+                    text_summary << (index + 1 == text_samples.size() ? " and " : ", ");
+                }
+                text_summary << text_samples[index];
+            }
+            push_unique(text_summary.str());
+        }
+    }
+
+    if (highlights.empty() && !blackboard.active_visual_scene.summary.empty()) {
+        push_unique(first_sentence_or_excerpt(blackboard.active_visual_scene.summary));
     }
 
     if (highlights.empty()) {
@@ -1502,6 +1602,23 @@ bool objective_requests_how_reasoning(const Blackboard& blackboard) {
            normalized.find("works by") != std::string::npos ||
            normalized.find("process") != std::string::npos ||
            normalized.find("mechanism") != std::string::npos;
+}
+
+bool objective_requests_visual_action(const Blackboard& blackboard) {
+    if (!TeamOrchestrator::objective_needs_visual(blackboard.objective)) {
+        return false;
+    }
+    const std::string normalized = normalize_text(blackboard.objective);
+    return normalized.find("click") != std::string::npos ||
+           normalized.find("press") != std::string::npos ||
+           normalized.find("tap") != std::string::npos ||
+           normalized.find("open") != std::string::npos ||
+           normalized.find("close") != std::string::npos ||
+           normalized.find("save") != std::string::npos ||
+           normalized.find("submit") != std::string::npos ||
+           normalized.find("delete") != std::string::npos ||
+           normalized.find("confirm") != std::string::npos ||
+           normalized.find("use the button") != std::string::npos;
 }
 
 bool objective_requests_why_reasoning(const Blackboard& blackboard) {
@@ -3465,9 +3582,14 @@ std::vector<BeliefCard> AnalyticRole::snapshot_beliefs() const {
 
 ActionExecutor::ActionExecutor(std::shared_ptr<KnowledgeBase> kb,
                                NativeTrainer* responder,
-                               ScreenAnalyzer* vision,
-                               LogicSolverBridge* solver)
-    : Agent("Executor", std::move(kb)), responder_(responder), vision_(vision), solver_(solver) {}
+                               std::shared_ptr<VisionBackendRegistry> vision_registry,
+                               LogicSolverBridge* solver,
+                               ProbLogBridge* problog_bridge)
+    : Agent("Executor", std::move(kb)),
+      responder_(responder),
+      vision_registry_(std::move(vision_registry)),
+      solver_(solver),
+      problog_bridge_(problog_bridge) {}
 
 std::string ActionExecutor::process(const std::string& input) {
     shared_kb_->remember_episode("executor processed: " + input);
@@ -3492,32 +3614,87 @@ StepOutcome ActionExecutor::execute_step(const PlanStep& step, Blackboard& black
         return {step.id, step.action, "DONE", oss.str()};
     }
     if (step.action == "inspect_screen") {
-        if (vision_ == nullptr) {
+        if (vision_registry_ == nullptr) {
             return {step.id, step.action, "SKIPPED", "visual system not available"};
         }
         ImageBuffer screen(1920, 1080);
         screen.simulate_screen_capture();
-        vision_->analyze_screen(screen);
-        blackboard.active_visual_facts = vision_->infer_facts();
+        const VisualScene scene = vision_registry_->analyze(
+            screen,
+            {},
+            VisionBackendSelectionPolicy::Fused);
+        blackboard.active_visual_scene = scene;
+        blackboard.active_visual_facts = scene.facts;
+        SceneFactEmitter emitter;
+        SceneBeliefProjector projector;
+        AffordanceGate affordance_gate;
+        blackboard.active_scene_facts = emitter.emit(scene);
         MemoryMetadata metadata;
-        metadata.source_type = "vision";
-        metadata.source_trust = 0.82;
-        metadata.salience = 0.72;
+        metadata.source_type = "vision_scene";
+        metadata.source_trust = 0.84;
+        metadata.salience = 0.74;
         metadata.topic = "visual_state";
-        for (const auto& fact : blackboard.active_visual_facts) {
-            shared_kb_->assert_structured_fact(fact.predicate, fact.text, MemoryKind::Visual, metadata, {}, 22.0 + fact.confidence * 4.0);
-            if (solver_ != nullptr) {
-                solver_->assert_fact(fact.predicate + ".");
+        metadata.source_path = scene.source_path.string();
+        const int projected = projector.project(blackboard.active_scene_facts,
+                                                *shared_kb_,
+                                                metadata);
+
+        if (solver_ != nullptr) {
+            solver_->assert_fact("visual_system_ready.");
+            for (const auto& predicate : emitter.emit_prolog_facts(scene)) {
+                solver_->assert_fact(predicate + ".");
             }
         }
-        return {step.id, step.action, "DONE", "grounded " + std::to_string(blackboard.active_visual_facts.size()) + " visual facts"};
+
+        blackboard.visual_affordance_assessment = affordance_gate.assess(scene);
+        blackboard.visual_probabilistic_assessment =
+            affordance_gate.probabilistic_assessment(scene, problog_bridge_);
+        blackboard.visual_mission_states.clear();
+        if (blackboard.visual_affordance_assessment.has_value()) {
+            blackboard.visual_mission_states = blackboard.visual_affordance_assessment->notes;
+        }
+        if (blackboard.visual_probabilistic_assessment.has_value() &&
+            blackboard.visual_probabilistic_assessment->ok) {
+            if (blackboard.visual_probabilistic_assessment->ready_probability >= 0.65 &&
+                std::find(blackboard.visual_mission_states.begin(),
+                          blackboard.visual_mission_states.end(),
+                          "visual_grounding_ready") == blackboard.visual_mission_states.end()) {
+                blackboard.visual_mission_states.push_back("visual_grounding_ready");
+            }
+            if (blackboard.visual_probabilistic_assessment->blocked_probability >= 0.60 &&
+                std::find(blackboard.visual_mission_states.begin(),
+                          blackboard.visual_mission_states.end(),
+                          "action_blocked_by_visual_evidence") == blackboard.visual_mission_states.end()) {
+                blackboard.visual_mission_states.push_back("action_blocked_by_visual_evidence");
+            }
+        }
+        return {step.id,
+                step.action,
+                "DONE",
+                "grounded " + std::to_string(projected) + " scene facts from " +
+                    std::to_string(scene.objects.size()) + " objects and " +
+                    std::to_string(scene.text_blocks.size()) + " text blocks"};
     }
     if (step.action == "reason_with_prolog") {
         const bool kb_ready = solver_ != nullptr && solver_->query("knowledge_base_ready");
-        const bool warning_present = solver_ != nullptr && solver_->query("visual_warning_present(alert_region)");
+        const bool warning_present =
+            solver_ != nullptr &&
+            (solver_->query("visual_warning_present(alert_region)") ||
+             solver_->query("warning_present(_)"));
+        const bool primary_action_visible =
+            solver_ != nullptr &&
+            (solver_->query("primary_action_visible(action_save_button)") ||
+             solver_->query("primary_action(_)"));
+        const bool visual_object_visible =
+            solver_ != nullptr &&
+            (solver_->query("document_region_visible(document_text_area)") ||
+             solver_->query("destructive_control_visible(alert_close_button)") ||
+             solver_->query("primary_action_visible(action_save_button)"));
         std::ostringstream oss;
         oss << "symbolic check kb_ready=" << (kb_ready ? "true" : "false")
-            << ", visual_warning=" << (warning_present ? "true" : "false");
+            << ", visual_warning=" << (warning_present ? "true" : "false")
+            << ", primary_action=" << (primary_action_visible ? "true" : "false")
+            << ", visual_object=" << (visual_object_visible ? "true" : "false");
         return {step.id, step.action, "DONE", oss.str()};
     }
     if (step.action == "answer_user") {
@@ -3580,6 +3757,7 @@ TeamOrchestrator::TeamOrchestrator(std::shared_ptr<KnowledgeBase> kb,
     : kb_(kb ? std::move(kb) : std::make_shared<KnowledgeBase>()),
       local_model_(std::move(runtime)),
       corpus_store_(std::move(corpus_store)),
+      vision_registry_(std::make_shared<VisionBackendRegistry>(discover_storage_layout(), vision)),
       solver_(kb_.get()) {
     if (local_model_ == nullptr && responder != nullptr) {
         local_model_ = responder->local_model();
@@ -3590,13 +3768,13 @@ TeamOrchestrator::TeamOrchestrator(std::shared_ptr<KnowledgeBase> kb,
 
     intuitive_ = std::make_unique<IntuitiveRole>(kb_, responder, local_model_, &prefix_cache_);
     analytic_ = std::make_unique<AnalyticRole>(kb_, &solver_, &belief_engine_, &problog_bridge_, local_model_, &prefix_cache_);
-    executor_ = std::make_unique<ActionExecutor>(kb_, responder, vision, &solver_);
+    executor_ = std::make_unique<ActionExecutor>(kb_, responder, vision_registry_, &solver_, &problog_bridge_);
 
     solver_.assert_fact("knowledge_base_ready.");
     solver_.assert_fact("storage_ready.");
     solver_.assert_fact("intuitive_role_active.");
     solver_.assert_fact("analytic_role_active.");
-    if (vision != nullptr) {
+    if (vision_registry_ != nullptr) {
         solver_.assert_fact("visual_system_ready.");
     }
     solver_.assert_fact("requires_confirmation(delete_everything).");

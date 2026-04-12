@@ -34,10 +34,10 @@ Status markers:
 
 ### Lane 2: Hybrid Reasoning
 
-- [next] Convert `VisualScene` output into symbolic scene facts
-- [next] Project scene facts into Prolog and ProbLog
-- [next] Add affordance-aware gating for warnings, disabled actions, and readiness
-- [next] Prefer visual/scene-backed answers for UI questions
+- [done] Convert `VisualScene` output into symbolic scene facts
+- [done] Project scene facts into Prolog and ProbLog
+- [done] Add affordance-aware gating for warnings, disabled actions, and readiness
+- [done] Prefer visual/scene-backed answers for UI questions
 - [deferred] Add richer action-policy chaining from scene facts to execution plans
 
 ### Lane 3: Model Runtime
@@ -71,15 +71,15 @@ Status markers:
 
 ### Stage D: Scene Graph and Logic Bridge
 
-- [in_progress] Emit structured scene predicates from visual state
-- [next] Project scene facts into Prolog and ProbLog
-- [next] Preserve provenance and confidence for visual facts
+- [done] Emit structured scene predicates from visual state
+- [done] Project scene facts into Prolog and ProbLog
+- [done] Preserve provenance and confidence for visual facts
 
 ### Stage E: Visual Hybrid Reasoning
 
-- [next] Use visual scene confidence and OCR quality in fusion
-- [next] Prefer grounded scene-backed answers on visual questions
-- [next] Surface abstention when vision is weak or contradictory
+- [done] Use visual scene confidence and OCR quality in fusion
+- [done] Prefer grounded scene-backed answers on visual questions
+- [done] Surface caution/replan signals when vision is weak or contradictory
 
 ### Stage F: Optional VLM Backend
 

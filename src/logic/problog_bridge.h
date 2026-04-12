@@ -21,6 +21,14 @@ struct ProbLogActionAssessment {
     std::string model_text;
 };
 
+struct ProbLogVisualAssessment {
+    bool ok = false;
+    double ready_probability = 0.5;
+    double blocked_probability = 0.5;
+    std::string rationale;
+    std::string model_text;
+};
+
 class ProbLogBridge {
 public:
     ProbLogBridge();
@@ -39,6 +47,10 @@ public:
                                                         double storage_ready_probability,
                                                         double safe_probability,
                                                         double risky_probability) const;
+    [[nodiscard]] ProbLogVisualAssessment assess_visual_scene(bool warning_present,
+                                                              bool primary_action_visible,
+                                                              bool disabled_present,
+                                                              double ocr_coverage) const;
 
 private:
     std::string python_executable_;

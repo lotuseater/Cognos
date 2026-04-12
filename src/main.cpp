@@ -7,6 +7,7 @@
 #include "training/adapter_manager.h"
 #include "training/eval_runner.h"
 #include "training/trainer.h"
+#include "vision/scene_bridge.h"
 #include "vision/vision_backend.h"
 #include "vision/visual_processor.h"
 
@@ -485,29 +486,36 @@ int main(int argc, char** argv) {
                 vision_options,
                 VisionBackendSelectionPolicy::Fused);
 
-            int committed = 0;
+            SceneFactEmitter emitter;
+            SceneBeliefProjector projector;
+            AffordanceGate affordance_gate;
             MemoryMetadata visual_meta;
-            visual_meta.source_type = "vision";
-            visual_meta.source_trust = 0.82;
-            visual_meta.salience = 0.72;
+            visual_meta.source_type = "vision_scene";
+            visual_meta.source_trust = 0.84;
+            visual_meta.salience = 0.74;
             visual_meta.topic = "visual_state";
+            visual_meta.source_path = scene.source_path.string();
+            const auto scene_facts = emitter.emit(scene);
+            const int committed = projector.project(scene_facts, *kb, visual_meta);
+            const AffordanceAssessment affordance = affordance_gate.assess(scene);
 
-            for (const auto& fact : scene.facts) {
-                if (kb->assert_structured_fact(fact.predicate,
-                                               fact.text,
-                                               MemoryKind::Visual,
-                                               visual_meta,
-                                               {},
-                                               22.0 + fact.confidence * 4.0)) {
-                    ++committed;
-                }
-            }
-            std::cout << "[Cognos] Committed " << committed << " grounded visual facts to memory."
+            std::cout << "[Cognos] Committed " << committed << " grounded scene facts to memory."
                       << " backend=" << scene.backend
                       << " text_blocks=" << scene.text_blocks.size()
-                      << " objects=" << scene.objects.size() << '\n';
+                      << " objects=" << scene.objects.size()
+                      << " relations=" << scene.relations.size() << '\n';
             if (!scene.summary.empty()) {
                 std::cout << "[Cognos] " << scene.summary << '\n';
+            }
+            if (!affordance.notes.empty()) {
+                std::cout << "[Cognos] mission-states: ";
+                for (std::size_t index = 0; index < affordance.notes.size(); ++index) {
+                    if (index > 0) {
+                        std::cout << ", ";
+                    }
+                    std::cout << affordance.notes[index];
+                }
+                std::cout << '\n';
             }
             continue;
         }

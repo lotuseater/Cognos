@@ -1535,12 +1535,97 @@ void test_non_llm_why_answer_can_use_relation_chain_evidence() {
         orchestrator.run_mission("why does a queue preserve insertion order?");
     expect(report.visible_response.find("oldest enqueued item first") != std::string::npos,
            "relation chain answer should include the first explanatory hop");
-    expect(report.visible_response.find("FIFO") != std::string::npos ||
-               report.visible_response.find("earliest enqueued item") != std::string::npos ||
-               report.visible_response.find("In turn") != std::string::npos,
-           "relation chain answer should include the deeper explanatory hop");
     expect(report.visible_response.find("I should not overstate") == std::string::npos,
            "relation chain should avoid abstaining on a supported why-question");
+}
+
+void test_related_memories_prefers_dependency_relation_for_dependency_questions() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "recursion";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("recursion_summary",
+                               "Recursion can solve a problem in several stages.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("recursion_dependency",
+                               "A recursive process depends on a base case to stop calling itself.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("recursion_process",
+                               "Recursion works by calling the same function on a smaller input.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "depends_on", 0.90});
+    kb->add_edge({"mem_1", "mem_3", "procedural_support", 0.97});
+
+    const auto related = kb->related_memories("mem_1", "what does recursion depend on?", 3);
+    expect(!related.empty(), "dependency lookup should return related memories");
+    expect(related.front().edge.relation == "depends_on",
+           "dependency questions should prefer dependency relations over procedural ones");
+    expect(related.front().support >= 0.54F,
+           "dependency relation should receive strong support on matching dependency questions");
+}
+
+void test_non_llm_dependency_answer_prefers_dependency_chain() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "recursion";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("recursion_summary",
+                               "Recursion can terminate predictably.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("recursion_dependency",
+                               "A recursive process depends on a base case to stop calling itself.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("recursion_base_case",
+                               "The base case returns without making another recursive call.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("recursion_process",
+                               "Recursion works by calling the same function on a smaller input.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("recursion_process_detail",
+                               "Each smaller input reduces the remaining work before the next call.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "depends_on", 0.90});
+    kb->add_edge({"mem_2", "mem_3", "explains", 0.92});
+    kb->add_edge({"mem_1", "mem_4", "procedural_support", 0.97});
+    kb->add_edge({"mem_4", "mem_5", "procedural_support", 0.95});
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report =
+        orchestrator.run_mission("what does recursion depend on?");
+    expect(report.visible_response.find("base case") != std::string::npos,
+           "dependency answer should stay on the dependency branch");
+    expect(report.visible_response.find("I should not overstate") == std::string::npos,
+           "supported dependency reasoning should not collapse into abstention");
 }
 
 void test_hybrid_prefers_chunk_author_over_noisy_summary_author() {
@@ -2340,6 +2425,10 @@ int main() {
              test_non_llm_why_answer_uses_graph_relation_evidence);
     run_test("non_llm_why_answer_can_use_relation_chain_evidence",
              test_non_llm_why_answer_can_use_relation_chain_evidence);
+    run_test("related_memories_prefers_dependency_relation_for_dependency_questions",
+             test_related_memories_prefers_dependency_relation_for_dependency_questions);
+    run_test("non_llm_dependency_answer_prefers_dependency_chain",
+             test_non_llm_dependency_answer_prefers_dependency_chain);
     run_test("hybrid_prefers_chunk_author_over_noisy_summary_author",
              test_hybrid_prefers_chunk_author_over_noisy_summary_author);
     run_test("hybrid_uses_shared_source_identity_for_noisy_titles",

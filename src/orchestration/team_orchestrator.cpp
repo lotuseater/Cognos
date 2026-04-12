@@ -24,12 +24,20 @@ std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboar
 double corroborated_evidence_score(const Blackboard& blackboard);
 bool objective_requests_comparison(const Blackboard& blackboard);
 bool objective_requests_explanation(const Blackboard& blackboard);
+bool objective_requests_how_reasoning(const Blackboard& blackboard);
+bool objective_requests_why_reasoning(const Blackboard& blackboard);
 bool objective_requests_dependency_reasoning(const Blackboard& blackboard);
 void append_relation_evidence_cards(Blackboard& blackboard, const KnowledgeBase& kb);
 const EvidenceCard* best_relation_support_for_anchor(const Blackboard& blackboard,
                                                      const EvidenceCard& anchor,
                                                      int min_depth,
-                                                     int max_depth);
+                                                     int max_depth,
+                                                     std::string_view parent_linked_memory_id = {},
+                                                     std::string_view preferred_relation = {});
+double relation_alignment_score(const EvidenceCard& card, const Blackboard& blackboard);
+double relation_chain_compatibility(std::string_view parent_relation,
+                                    std::string_view child_relation,
+                                    const Blackboard& blackboard);
 
 struct SupportedSentenceCandidate {
     std::string sentence;
@@ -809,9 +817,13 @@ std::vector<EvidenceCard> prioritized_evidence_cards(const Blackboard& blackboar
     std::vector<EvidenceCard> cards = blackboard.evidence_cards;
     std::sort(cards.begin(), cards.end(), [&](const EvidenceCard& lhs, const EvidenceCard& rhs) {
         const double lhs_priority =
-            evidence_card_priority(lhs) + 0.34 * evidence_focus_coverage(lhs, blackboard);
+            evidence_card_priority(lhs) +
+            0.34 * evidence_focus_coverage(lhs, blackboard) +
+            0.20 * relation_alignment_score(lhs, blackboard);
         const double rhs_priority =
-            evidence_card_priority(rhs) + 0.34 * evidence_focus_coverage(rhs, blackboard);
+            evidence_card_priority(rhs) +
+            0.34 * evidence_focus_coverage(rhs, blackboard) +
+            0.20 * relation_alignment_score(rhs, blackboard);
         if (lhs_priority == rhs_priority) {
             return lhs.provenance < rhs.provenance;
         }
@@ -1078,20 +1090,40 @@ bool objective_requests_comparison(const Blackboard& blackboard) {
     const std::string normalized = normalize_text(blackboard.objective);
     return normalized.find("difference") != std::string::npos ||
            normalized.find("compare") != std::string::npos ||
+           normalized.find("contrast") != std::string::npos ||
+           normalized.find("different") != std::string::npos ||
            normalized.find("versus") != std::string::npos ||
            normalized.find(" vs ") != std::string::npos;
 }
 
-bool objective_requests_explanation(const Blackboard& blackboard) {
+bool objective_requests_how_reasoning(const Blackboard& blackboard) {
+    const std::string normalized = normalize_text(blackboard.objective);
+    const bool generic_how = (normalized.find("how ") != std::string::npos ||
+                              normalized.find("how does") != std::string::npos ||
+                              normalized.find("how do") != std::string::npos ||
+                              normalized.find("how can") != std::string::npos ||
+                              normalized.find("how is") != std::string::npos ||
+                              normalized.find("how does it work") != std::string::npos) &&
+                             normalized.find("how many") == std::string::npos &&
+                             normalized.find("how much") == std::string::npos &&
+                             normalized.find("how long") == std::string::npos;
+    return generic_how ||
+           normalized.find("works by") != std::string::npos ||
+           normalized.find("process") != std::string::npos ||
+           normalized.find("mechanism") != std::string::npos;
+}
+
+bool objective_requests_why_reasoning(const Blackboard& blackboard) {
     const std::string normalized = normalize_text(blackboard.objective);
     return normalized.find("why") != std::string::npos ||
            normalized.find("cause") != std::string::npos ||
            normalized.find("because") != std::string::npos ||
-           normalized.find("how does") != std::string::npos ||
-           normalized.find("how do") != std::string::npos ||
-           normalized.find("how can") != std::string::npos ||
-           normalized.find("how is") != std::string::npos ||
-           normalized.find("how does it work") != std::string::npos;
+           normalized.find("reason") != std::string::npos;
+}
+
+bool objective_requests_explanation(const Blackboard& blackboard) {
+    return objective_requests_why_reasoning(blackboard) ||
+           objective_requests_how_reasoning(blackboard);
 }
 
 bool objective_requests_dependency_reasoning(const Blackboard& blackboard) {
@@ -1100,6 +1132,88 @@ bool objective_requests_dependency_reasoning(const Blackboard& blackboard) {
            normalized.find("depends on") != std::string::npos ||
            normalized.find("requires") != std::string::npos ||
            normalized.find("relies on") != std::string::npos;
+}
+
+double relation_alignment_score(const EvidenceCard& card, const Blackboard& blackboard) {
+    if (card.source_type != "graph_relation") {
+        return 0.0;
+    }
+    if (objective_requests_comparison(blackboard)) {
+        if (card.relation == "contrasts_with") {
+            return 0.98;
+        }
+        if (card.relation == "explains") {
+            return 0.28;
+        }
+        return 0.12;
+    }
+    if (objective_requests_dependency_reasoning(blackboard)) {
+        if (card.relation == "depends_on") {
+            return 0.98;
+        }
+        if (card.relation == "procedural_support") {
+            return 0.66;
+        }
+        if (card.relation == "explains") {
+            return 0.54;
+        }
+        return 0.18;
+    }
+    if (objective_requests_how_reasoning(blackboard)) {
+        if (card.relation == "procedural_support") {
+            return 0.98;
+        }
+        if (card.relation == "explains") {
+            return 0.72;
+        }
+        if (card.relation == "depends_on") {
+            return 0.46;
+        }
+        return 0.14;
+    }
+    if (objective_requests_why_reasoning(blackboard)) {
+        if (card.relation == "explains" || card.relation == "causal_support") {
+            return 0.98;
+        }
+        if (card.relation == "depends_on") {
+            return 0.60;
+        }
+        if (card.relation == "procedural_support") {
+            return 0.52;
+        }
+        return 0.16;
+    }
+    return 0.0;
+}
+
+double relation_chain_compatibility(std::string_view parent_relation,
+                                    std::string_view child_relation,
+                                    const Blackboard& blackboard) {
+    if (parent_relation.empty() || child_relation.empty()) {
+        return 0.0;
+    }
+    if (parent_relation == child_relation) {
+        return 0.96;
+    }
+    if (parent_relation == "depends_on") {
+        if (child_relation == "explains" || child_relation == "procedural_support") {
+            return objective_requests_dependency_reasoning(blackboard) ? 0.84 : 0.58;
+        }
+    }
+    if (parent_relation == "procedural_support") {
+        if (child_relation == "explains" || child_relation == "depends_on") {
+            return objective_requests_how_reasoning(blackboard) ? 0.80 : 0.52;
+        }
+    }
+    if (parent_relation == "explains") {
+        if (child_relation == "depends_on" || child_relation == "procedural_support") {
+            return objective_requests_why_reasoning(blackboard) ? 0.76 : 0.54;
+        }
+    }
+    if (parent_relation == "contrasts_with" && child_relation == "explains") {
+        return objective_requests_comparison(blackboard) ? 0.64 : 0.26;
+    }
+    return 0.12;
 }
 
 std::string decapitalize_leading_alpha(std::string text) {
@@ -1118,7 +1232,26 @@ std::string decapitalize_leading_alpha(std::string text) {
 const EvidenceCard* best_relation_support_for_anchor(const Blackboard& blackboard,
                                                      const EvidenceCard& anchor,
                                                      int min_depth,
-                                                     int max_depth) {
+                                                     int max_depth,
+                                                     std::string_view parent_linked_memory_id,
+                                                     std::string_view preferred_relation) {
+    const auto score_card = [&](const EvidenceCard& card) {
+        double score = evidence_card_priority(card) +
+                       0.34 * evidence_focus_coverage(card, blackboard) +
+                       0.24 * relation_alignment_score(card, blackboard);
+        if (!parent_linked_memory_id.empty() &&
+            card.parent_linked_memory_id == parent_linked_memory_id) {
+            score += 0.20;
+        }
+        if (!preferred_relation.empty()) {
+            score += 0.16 * relation_chain_compatibility(preferred_relation, card.relation, blackboard);
+        }
+        if (card.linked_memory_id == anchor.memory_id) {
+            score -= 0.18;
+        }
+        return score;
+    };
+
     const EvidenceCard* best = nullptr;
     double best_score = -1.0;
     for (const auto& card : blackboard.evidence_cards) {
@@ -1131,7 +1264,11 @@ const EvidenceCard* best_relation_support_for_anchor(const Blackboard& blackboar
         if (card.relation_depth < min_depth || card.relation_depth > max_depth) {
             continue;
         }
-        const double score = evidence_card_priority(card) + 0.34 * evidence_focus_coverage(card, blackboard);
+        if (!parent_linked_memory_id.empty() &&
+            card.parent_linked_memory_id != parent_linked_memory_id) {
+            continue;
+        }
+        const double score = score_card(card);
         if (score > best_score) {
             best = &card;
             best_score = score;
@@ -1145,10 +1282,13 @@ const EvidenceCard* best_relation_support_for_anchor(const Blackboard& blackboar
         if (card.source_type != "graph_relation") {
             continue;
         }
+        if (card.anchor_memory_id != anchor.memory_id) {
+            continue;
+        }
         if (card.relation_depth < min_depth || card.relation_depth > max_depth) {
             continue;
         }
-        const double score = evidence_card_priority(card) + 0.34 * evidence_focus_coverage(card, blackboard);
+        const double score = score_card(card);
         if (score > best_score) {
             best = &card;
             best_score = score;
@@ -1162,7 +1302,8 @@ std::string synthesize_evidence_only_comparison(const Blackboard& blackboard) {
         return {};
     }
 
-    const auto cards = prioritized_evidence_cards(blackboard, 5);
+    const auto cards = prioritized_evidence_cards(
+        blackboard, std::max<std::size_t>(blackboard.evidence_cards.size(), 6));
     if (cards.size() < 2) {
         return {};
     }
@@ -1227,18 +1368,42 @@ std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboar
         return {};
     }
 
+    const auto card_score = [&](const EvidenceCard& card) {
+        return evidence_card_priority(card) +
+               0.34 * evidence_focus_coverage(card, blackboard) +
+               0.20 * relation_alignment_score(card, blackboard);
+    };
+
     const EvidenceCard* anchor = nullptr;
+    const EvidenceCard* support = nullptr;
+    const EvidenceCard* deeper_support = nullptr;
+    double anchor_score = -1.0;
     for (const auto& card : cards) {
         if (card.source_type != "graph_relation") {
-            anchor = &card;
-            break;
+            const EvidenceCard* candidate_support =
+                best_relation_support_for_anchor(blackboard, card, 1, 1, card.memory_id);
+            if (candidate_support == nullptr) {
+                continue;
+            }
+            const EvidenceCard* candidate_deeper =
+                best_relation_support_for_anchor(blackboard,
+                                                 card,
+                                                 2,
+                                                 2,
+                                                 candidate_support->linked_memory_id,
+                                                 candidate_support->relation);
+            double score = card_score(card) + 0.28 * card_score(*candidate_support);
+            if (candidate_deeper != nullptr) {
+                score += 0.18 * card_score(*candidate_deeper);
+            }
+            if (score > anchor_score) {
+                anchor = &card;
+                support = candidate_support;
+                deeper_support = candidate_deeper;
+                anchor_score = score;
+            }
         }
     }
-    if (anchor == nullptr) {
-        return {};
-    }
-
-    const EvidenceCard* support = best_relation_support_for_anchor(blackboard, *anchor, 1, 1);
     if (anchor == nullptr || support == nullptr) {
         return {};
     }
@@ -1248,11 +1413,24 @@ std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboar
     if (anchor_sentence.empty() || support_sentence.empty()) {
         return {};
     }
-
-    const EvidenceCard* deeper_support = best_relation_support_for_anchor(blackboard, *anchor, 2, 2);
-    const std::string deeper_sentence =
+    std::string deeper_sentence =
         deeper_support == nullptr ? std::string{} : first_sentence_or_excerpt(deeper_support->content, 170);
-
+    if (deeper_sentence.empty()) {
+        const auto candidates = ranked_supported_sentence_candidates(blackboard, 6);
+        for (const auto& candidate : candidates) {
+            const std::string normalized_candidate = normalize_text(candidate.sentence);
+            if (normalized_candidate.empty() ||
+                normalized_candidate == normalize_text(anchor_sentence) ||
+                normalized_candidate == normalize_text(support_sentence)) {
+                continue;
+            }
+            if (candidate.score < 0.34) {
+                continue;
+            }
+            deeper_sentence = candidate.sentence;
+            break;
+        }
+    }
     if (objective_requests_dependency_reasoning(blackboard) || support->relation == "depends_on") {
         std::string answer = collapse_whitespace(anchor_sentence + " It depends on " +
                                                  decapitalize_leading_alpha(support_sentence));
@@ -2668,9 +2846,13 @@ void sort_evidence_cards(Blackboard& blackboard) {
     std::sort(blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(),
               [&](const EvidenceCard& lhs, const EvidenceCard& rhs) {
                   const double lhs_priority =
-                      evidence_card_priority(lhs) + 0.34 * evidence_focus_coverage(lhs, blackboard);
+                      evidence_card_priority(lhs) +
+                      0.34 * evidence_focus_coverage(lhs, blackboard) +
+                      0.20 * relation_alignment_score(lhs, blackboard);
                   const double rhs_priority =
-                      evidence_card_priority(rhs) + 0.34 * evidence_focus_coverage(rhs, blackboard);
+                      evidence_card_priority(rhs) +
+                      0.34 * evidence_focus_coverage(rhs, blackboard) +
+                      0.20 * relation_alignment_score(rhs, blackboard);
                   if (lhs_priority == rhs_priority) {
                       return lhs.provenance < rhs.provenance;
                   }
@@ -2692,11 +2874,42 @@ void append_relation_evidence_cards(Blackboard& blackboard, const KnowledgeBase&
         }
     }
 
-    const std::size_t seed_count = std::min<std::size_t>(blackboard.retrieved_evidence.size(), 2);
+    auto is_low_signal_relation_seed = [](const RetrievedMemory& item) {
+        return item.node.source_type == "bootstrap" ||
+               item.node.source_type == "bootstrap_visual" ||
+               item.node.source_type == "inline_fact" ||
+               item.node.source_type == "mission_impasse" ||
+               item.node.source_type == "working_memory";
+    };
+    auto is_low_signal_relation_neighbor = [](const RelatedMemory& item) {
+        return item.node.source_type == "bootstrap" ||
+               item.node.source_type == "bootstrap_visual" ||
+               item.node.source_type == "inline_fact" ||
+               item.node.source_type == "mission_impasse" ||
+               item.node.source_type == "working_memory";
+    };
+
+    std::vector<const RetrievedMemory*> seed_candidates;
+    seed_candidates.reserve(blackboard.retrieved_evidence.size());
+    for (const auto& item : blackboard.retrieved_evidence) {
+        if (!is_low_signal_relation_seed(item)) {
+            seed_candidates.push_back(&item);
+        }
+    }
+    if (seed_candidates.empty()) {
+        for (const auto& item : blackboard.retrieved_evidence) {
+            seed_candidates.push_back(&item);
+        }
+    }
+
+    const std::size_t seed_count = std::min<std::size_t>(seed_candidates.size(), 4);
     for (std::size_t index = 0; index < seed_count; ++index) {
-        const auto& seed = blackboard.retrieved_evidence[index];
-        const auto related = kb.related_memories(seed.node.id, blackboard.objective, 2);
+        const auto& seed = *seed_candidates[index];
+        const auto related = kb.related_memories(seed.node.id, blackboard.objective, 3);
         for (const auto& neighbor : related) {
+            if (is_low_signal_relation_neighbor(neighbor)) {
+                continue;
+            }
             if (neighbor.support < 0.34F) {
                 continue;
             }
@@ -2721,14 +2934,19 @@ void append_relation_evidence_cards(Blackboard& blackboard, const KnowledgeBase&
                 neighbor.node.truth_status == "superseded" || !neighbor.node.supersedes_id.empty(),
                 seed.node.id,
                 1,
+                neighbor.node.id,
+                seed.node.id,
             });
 
-            if (neighbor.support < 0.48F) {
+            if (neighbor.support < 0.34F) {
                 continue;
             }
-            const auto second_hop = kb.related_memories(neighbor.node.id, blackboard.objective, 1);
+            const auto second_hop = kb.related_memories(neighbor.node.id, blackboard.objective, 6);
             for (const auto& chain_neighbor : second_hop) {
                 if (chain_neighbor.node.id == seed.node.id) {
+                    continue;
+                }
+                if (is_low_signal_relation_neighbor(chain_neighbor)) {
                     continue;
                 }
                 if (chain_neighbor.support < 0.34F) {
@@ -2741,7 +2959,10 @@ void append_relation_evidence_cards(Blackboard& blackboard, const KnowledgeBase&
                     continue;
                 }
                 const double chain_support =
-                    clamp_unit(0.62 * neighbor.support + 0.38 * chain_neighbor.support);
+                    clamp_unit(0.56 * neighbor.support +
+                               0.32 * chain_neighbor.support +
+                               0.12 * relation_chain_compatibility(
+                                   neighbor.edge.relation, chain_neighbor.edge.relation, blackboard));
                 blackboard.evidence_cards.push_back({
                     chain_card_id,
                     chain_neighbor.node.source_id,
@@ -2758,6 +2979,8 @@ void append_relation_evidence_cards(Blackboard& blackboard, const KnowledgeBase&
                     chain_neighbor.node.truth_status == "superseded" || !chain_neighbor.node.supersedes_id.empty(),
                     seed.node.id,
                     2,
+                    chain_neighbor.node.id,
+                    neighbor.node.id,
                 });
             }
         }

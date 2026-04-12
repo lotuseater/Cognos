@@ -74,6 +74,8 @@ struct EvidenceCard {
     bool contradictory = false;
     std::string anchor_memory_id;
     int relation_depth = 0;
+    std::string linked_memory_id;
+    std::string parent_linked_memory_id;
 };
 
 struct BeliefCard {

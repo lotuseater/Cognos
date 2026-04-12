@@ -693,15 +693,21 @@ std::vector<RelatedMemory> KnowledgeBase::related_memories(const std::string& no
     const std::vector<std::string> query_tokens = tokenize(query);
     const bool wants_why = normalized_query.find("why") != std::string::npos ||
                            normalized_query.find("because") != std::string::npos ||
-                           normalized_query.find("cause") != std::string::npos;
-    const bool wants_how = normalized_query.find("how") != std::string::npos ||
+                           normalized_query.find("cause") != std::string::npos ||
+                           normalized_query.find("reason") != std::string::npos;
+    const bool wants_how = (normalized_query.find("how") != std::string::npos &&
+                            normalized_query.find("how many") == std::string::npos &&
+                            normalized_query.find("how much") == std::string::npos &&
+                            normalized_query.find("how long") == std::string::npos) ||
                            normalized_query.find("works") != std::string::npos ||
-                           normalized_query.find("process") != std::string::npos;
+                           normalized_query.find("process") != std::string::npos ||
+                           normalized_query.find("mechanism") != std::string::npos;
     const bool wants_dependency = normalized_query.find("depend") != std::string::npos ||
                                   normalized_query.find("requires") != std::string::npos ||
                                   normalized_query.find("relies") != std::string::npos;
     const bool wants_comparison = normalized_query.find("difference") != std::string::npos ||
                                   normalized_query.find("compare") != std::string::npos ||
+                                  normalized_query.find("contrast") != std::string::npos ||
                                   normalized_query.find("versus") != std::string::npos ||
                                   normalized_query.find(" vs ") != std::string::npos;
 
@@ -734,11 +740,20 @@ std::vector<RelatedMemory> KnowledgeBase::related_memories(const std::string& no
         if (wants_why && (edge.relation == "explains" || edge.relation == "causal_support")) {
             relation_bonus += 0.22F;
         }
+        if (wants_why && edge.relation == "depends_on") {
+            relation_bonus += 0.10F;
+        }
         if (wants_how && (edge.relation == "procedural_support" || edge.relation == "explains")) {
             relation_bonus += 0.20F;
         }
+        if (wants_how && edge.relation == "depends_on") {
+            relation_bonus += 0.08F;
+        }
         if (wants_dependency && edge.relation == "depends_on") {
             relation_bonus += 0.24F;
+        }
+        if (wants_dependency && edge.relation == "explains") {
+            relation_bonus += 0.10F;
         }
         if (wants_comparison && edge.relation == "contrasts_with") {
             relation_bonus += 0.22F;

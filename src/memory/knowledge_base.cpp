@@ -212,6 +212,21 @@ bool KnowledgeBase::bulk_ingest_mode() const {
 }
 
 void KnowledgeBase::add_edge(const MemoryEdge& edge) {
+    if (edge.source_id.empty() || edge.target_id.empty() || edge.source_id == edge.target_id) {
+        return;
+    }
+    if (const auto adj_it = adjacency_.find(edge.source_id); adj_it != adjacency_.end()) {
+        for (const std::size_t edge_idx : adj_it->second) {
+            auto& existing = edges_[edge_idx];
+            const bool same_pair =
+                (existing.source_id == edge.source_id && existing.target_id == edge.target_id) ||
+                (existing.source_id == edge.target_id && existing.target_id == edge.source_id);
+            if (same_pair && existing.relation == edge.relation) {
+                existing.weight = std::max(existing.weight, edge.weight);
+                return;
+            }
+        }
+    }
     const std::size_t idx = edges_.size();
     edges_.push_back(edge);
     adjacency_[edge.source_id].push_back(idx);
@@ -415,6 +430,19 @@ bool KnowledgeBase::has_fact(const std::string& fact) const {
         }
     }
     return false;
+}
+
+std::optional<std::string> KnowledgeBase::find_node_id_by_fact_key(const std::string& fact_key) const {
+    const std::string needle = normalize(fact_key);
+    if (needle.empty()) {
+        return std::nullopt;
+    }
+    for (const auto& [id, node] : nodes_) {
+        if (node.fact_key == needle) {
+            return id;
+        }
+    }
+    return std::nullopt;
 }
 
 std::vector<MemoryNode> KnowledgeBase::retrieve_relevant(

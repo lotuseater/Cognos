@@ -12,10 +12,12 @@
 #include "training/corpus_audit.h"
 #include "training/corpus_ingestor.h"
 #include "training/eval_runner.h"
+#include "training/memory_consolidator.h"
 #include "training/trainer.h"
 #include "vision/visual_processor.h"
 
 #include <chrono>
+#include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <cstdlib>
@@ -679,6 +681,66 @@ void test_corpus_store_roundtrip() {
     expect(!results.empty(), "corpus search should return the inserted chunk");
     expect(results.front().chunk.content.find("H2O") != std::string::npos,
            "corpus search should surface the inserted content");
+
+    fs::remove(tmp);
+}
+
+void test_memory_consolidator_extracts_relation_memories_and_edges() {
+    const fs::path tmp = unique_temp_path("cognos_relation_consolidation", ".sqlite");
+    auto store = std::make_shared<CorpusStore>();
+    expect(store->open(tmp), "corpus store should open for relation consolidation");
+
+    CorpusDocument document;
+    document.source_id = "queue_doc";
+    document.source_path = "books/queue_notes.txt";
+    document.title = "Queue Notes";
+    document.author = "Tester";
+    document.topic = "data_structures";
+    document.language = "english";
+    document.source_type = "dataset";
+    document.extraction_method = "plaintext";
+    document.summary = "Queues preserve insertion order in FIFO systems.";
+    expect(store->upsert_document(document), "should upsert queue document");
+
+    CorpusChunk chunk;
+    chunk.id = "queue_doc#1";
+    chunk.source_id = "queue_doc";
+    chunk.chunk_index = 1;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.instruction = "Why does a queue preserve insertion order?";
+    chunk.content =
+        "[Source: Queue Notes]\n"
+        "A queue preserves insertion order. "
+        "Because a queue dequeues the oldest enqueued item first, earlier items leave before later ones. "
+        "A queue requires both an enqueue side and a dequeue side.";
+    chunk.keywords = "queue, fifo, order";
+    chunk.confidence = 0.92;
+    expect(store->upsert_chunk(chunk), "should upsert queue chunk");
+    expect(store->finalize_document_statistics(), "should finalize queue document statistics");
+
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryConsolidator consolidator;
+    const ConsolidationReport report = consolidator.consolidate(store, *kb, 1);
+    expect(report.documents_processed == 1, "consolidator should process the queue document");
+    expect(report.relation_memories >= 2, "consolidator should distill relation memories from chunk sentences");
+    expect(report.relation_edges >= 2, "consolidator should wire explicit relation edges into the graph");
+
+    const auto summary_id = kb->find_node_id_by_fact_key("document/queue_doc");
+    expect(summary_id.has_value(), "document summary memory should exist after consolidation");
+
+    const auto why_related = kb->related_memories(*summary_id, "why does a queue preserve insertion order?", 4);
+    expect(!why_related.empty(), "summary memory should have related explanatory memories");
+    expect(std::any_of(why_related.begin(), why_related.end(), [](const RelatedMemory& item) {
+               return item.edge.relation == "explains";
+           }),
+           "consolidator should attach an explanatory relation memory");
+
+    const auto require_related = kb->related_memories(*summary_id, "what does a queue require?", 4);
+    expect(std::any_of(require_related.begin(), require_related.end(), [](const RelatedMemory& item) {
+               return item.edge.relation == "depends_on";
+           }),
+           "consolidator should attach a dependency relation memory");
 
     fs::remove(tmp);
 }
@@ -2204,6 +2266,8 @@ int main() {
     run_test("trainer_jsonl_parsing", test_trainer_jsonl_parsing);
     run_test("trainer_init_model_keeps_corpus_read_only", test_trainer_init_model_keeps_corpus_read_only);
     run_test("corpus_store_roundtrip", test_corpus_store_roundtrip);
+    run_test("memory_consolidator_extracts_relation_memories_and_edges",
+             test_memory_consolidator_extracts_relation_memories_and_edges);
     run_test("corpus_search_handles_question_style_title_queries", test_corpus_search_handles_question_style_title_queries);
     run_test("corpus_search_handles_exact_short_title_queries", test_corpus_search_handles_exact_short_title_queries);
     run_test("corpus_search_prefers_title_focus_over_generic_grounded_tokens",

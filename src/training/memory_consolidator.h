@@ -12,6 +12,8 @@ struct ConsolidationReport {
     std::size_t semantic_memories = 0;
     std::size_t procedural_memories = 0;
     std::size_t working_memories = 0;
+    std::size_t relation_memories = 0;
+    std::size_t relation_edges = 0;
 };
 
 class MemoryConsolidator {

@@ -155,6 +155,7 @@ public:
                           double confidence_db = 16.0);
 
     [[nodiscard]] bool has_fact(const std::string& fact) const;
+    [[nodiscard]] std::optional<std::string> find_node_id_by_fact_key(const std::string& fact_key) const;
     [[nodiscard]] std::vector<MemoryNode> retrieve_relevant(
         const std::string& query,
         const std::vector<float>& query_visual = {},

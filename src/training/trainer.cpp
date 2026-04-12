@@ -122,6 +122,83 @@ std::string command_match_response(const CommandCatalogMatch& match) {
     return out.str();
 }
 
+void seed_training_bootstrap_facts(KnowledgeBase& kb) {
+    MemoryMetadata semantic_meta;
+    semantic_meta.source_type = "bootstrap";
+    semantic_meta.source_trust = 0.9;
+    semantic_meta.salience = 0.8;
+    semantic_meta.topic = "identity";
+
+    kb.assert_structured_fact("assistant_identity",
+                              "You are Cognos, a native C++23 neuro-symbolic assistant.",
+                              MemoryKind::Semantic,
+                              semantic_meta,
+                              {},
+                              28.0);
+    kb.remember_example("who are you?",
+                        "You are Cognos, a native C++23 neuro-symbolic assistant.",
+                        {},
+                        28.0,
+                        semantic_meta);
+
+    MemoryMetadata procedural_meta;
+    procedural_meta.source_type = "bootstrap";
+    procedural_meta.source_trust = 0.88;
+    procedural_meta.salience = 0.76;
+    procedural_meta.topic = "procedure";
+
+    kb.assert_structured_fact("click_procedure",
+                              "To click a button, move the mouse to the button coordinates and issue a click event.",
+                              MemoryKind::Procedural,
+                              procedural_meta,
+                              {},
+                              24.0);
+    MemoryMetadata planner_meta = procedural_meta;
+    planner_meta.topic = "planning";
+    kb.remember_example("what is an HTN planner?",
+                        "A Hierarchical Task Network planner decomposes a task into smaller actionable steps.",
+                        {},
+                        26.0,
+                        planner_meta);
+
+    MemoryMetadata visual_meta = semantic_meta;
+    visual_meta.source_type = "bootstrap_visual";
+    visual_meta.topic = "visual_reasoning";
+    kb.remember_example("analyze_visual_features: R:0.10 G:0.10 B:0.90 E:0.90 L:0.37 C:0.80 A:0.02 X:0.90 Y:0.70",
+                        "This looks like a mostly blue interface element with strong edge density.",
+                        {0.10F, 0.10F, 0.90F, 0.90F, 0.37F, 0.80F, 0.02F, 0.90F, 0.70F},
+                        24.0,
+                        visual_meta);
+    kb.remember_example("analyze_visual_features: R:0.95 G:0.20 B:0.20 E:0.78 L:0.45 C:0.75 A:0.01 X:0.94 Y:0.12",
+                        "This looks like a compact red alert or close control near the upper-right corner.",
+                        {0.95F, 0.20F, 0.20F, 0.78F, 0.45F, 0.75F, 0.01F, 0.94F, 0.12F},
+                        24.0,
+                        visual_meta);
+    kb.remember_example("analyze_visual_features: R:0.88 G:0.92 B:0.99 E:0.22 L:0.93 C:0.11 A:0.18 X:0.50 Y:0.40",
+                        "This looks like a large bright document area with dense text.",
+                        {0.88F, 0.92F, 0.99F, 0.22F, 0.93F, 0.11F, 0.18F, 0.50F, 0.40F},
+                        23.0,
+                        visual_meta);
+    kb.assert_structured_fact("warning_color_red",
+                              "Red zones usually indicate alerts or destructive actions.",
+                              MemoryKind::Semantic,
+                              semantic_meta,
+                              {},
+                              23.0);
+    kb.assert_structured_fact("primary_color_blue",
+                              "Blue zones often indicate informational or primary actions.",
+                              MemoryKind::Semantic,
+                              semantic_meta,
+                              {},
+                              23.0);
+    kb.assert_structured_fact("text_dense_region_visual",
+                              "A large bright region with dense dark strokes usually indicates document or reading content.",
+                              MemoryKind::Visual,
+                              visual_meta,
+                              {},
+                              22.0);
+}
+
 std::string read_pipe_output(FILE* pipe) {
     if (pipe == nullptr) {
         return {};
@@ -322,6 +399,10 @@ bool NativeTrainer::run_native_memory_train(std::size_t max_examples) {
     const StorageLayout layout = discover_storage_layout();
     layout.ensure_directories();
     init_model();
+    if (kb_ != nullptr) {
+        kb_->clear();
+        seed_training_bootstrap_facts(*kb_);
+    }
     if (!fs::exists(layout.training_data_path())) {
         std::cerr << "[Trainer] Training data not found at " << layout.training_data_path() << '\n';
         return false;
@@ -727,12 +808,30 @@ void NativeTrainer::seed_reliable_knowledge(bool update_corpus_store) const {
 
 std::vector<float> NativeTrainer::extract_visual_features(const std::string& instruction) {
     std::vector<float> features;
-    const std::regex pattern(R"(R:([0-9]*\.?[0-9]+)\s+G:([0-9]*\.?[0-9]+)\s+B:([0-9]*\.?[0-9]+)\s+E:([0-9]*\.?[0-9]+))");
+    const std::regex rich_pattern(
+        R"(R:([0-9]*\.?[0-9]+)\s+G:([0-9]*\.?[0-9]+)\s+B:([0-9]*\.?[0-9]+)\s+E:([0-9]*\.?[0-9]+)\s+L:([0-9]*\.?[0-9]+)\s+C:([0-9]*\.?[0-9]+)\s+A:([0-9]*\.?[0-9]+)\s+X:([0-9]*\.?[0-9]+)\s+Y:([0-9]*\.?[0-9]+))");
+    const std::regex legacy_pattern(
+        R"(R:([0-9]*\.?[0-9]+)\s+G:([0-9]*\.?[0-9]+)\s+B:([0-9]*\.?[0-9]+)\s+E:([0-9]*\.?[0-9]+))");
     std::smatch match;
-    if (std::regex_search(instruction, match, pattern)) {
+    if (std::regex_search(instruction, match, rich_pattern)) {
+        for (std::size_t index = 1; index <= 9; ++index) {
+            features.push_back(std::stof(match[index].str()));
+        }
+        return features;
+    }
+    if (std::regex_search(instruction, match, legacy_pattern)) {
         for (std::size_t index = 1; index <= 4; ++index) {
             features.push_back(std::stof(match[index].str()));
         }
+        const float brightness = (features[0] + features[1] + features[2]) / 3.0F;
+        const float colorfulness =
+            std::max({features[0], features[1], features[2]}) -
+            std::min({features[0], features[1], features[2]});
+        features.push_back(brightness);
+        features.push_back(colorfulness);
+        features.push_back(0.05F);
+        features.push_back(0.5F);
+        features.push_back(0.5F);
     }
     return features;
 }

@@ -5,7 +5,9 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <regex>
 #include <sstream>
@@ -16,6 +18,8 @@ namespace cognos {
 namespace fs = std::filesystem;
 
 namespace {
+
+constexpr std::size_t kIngestProgressReportEvery = 5000;
 
 int parse_int_field(const std::string& line, const std::string& key) {
     const std::regex pattern("\"" + key + R"(\"\s*:\s*([0-9]+))");
@@ -137,6 +141,7 @@ bool CorpusIngestor::ingest_jsonl(const fs::path& dataset_path,
     std::unordered_map<std::string, int> chunk_index_by_source;
     std::unordered_map<std::string, CorpusDocument> documents;
     std::unordered_set<std::string> seen_fingerprints;
+    const auto started_at = std::chrono::steady_clock::now();
 
     std::string line;
     while (std::getline(file, line)) {
@@ -253,11 +258,26 @@ bool CorpusIngestor::ingest_jsonl(const fs::path& dataset_path,
         ++report.examples_ingested;
         ++report.documents_upserted;
         ++report.chunks_upserted;
+        if (report.examples_ingested % kIngestProgressReportEvery == 0) {
+            const double elapsed_seconds =
+                std::chrono::duration<double>(std::chrono::steady_clock::now() - started_at).count();
+            std::cout << "[CorpusIngestor] ingested " << report.examples_ingested
+                      << " examples, sources=" << documents.size()
+                      << ", chunks=" << report.chunks_upserted;
+            if (elapsed_seconds > 0.0) {
+                std::cout << ", " << std::fixed << std::setprecision(1)
+                          << (static_cast<double>(report.examples_ingested) / elapsed_seconds) << " ex/s"
+                          << std::defaultfloat;
+            }
+            std::cout << '\n';
+        }
         if (max_examples > 0 && report.examples_ingested >= max_examples) {
             break;
         }
     }
 
+    std::cout << "[CorpusIngestor] finalizing document statistics for " << documents.size()
+              << " sources and " << report.chunks_upserted << " chunks\n";
     if (!store_->finalize_document_statistics()) {
         std::cerr << "[CorpusIngestor] finalize_document_statistics failed\n";
         rollback_transaction();

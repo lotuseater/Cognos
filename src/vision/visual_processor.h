@@ -16,6 +16,11 @@ struct VisualZone {
     int width = 0;
     int height = 0;
     float edge_density = 0.0F;
+    float brightness = 0.0F;
+    float colorfulness = 0.0F;
+    float coverage_ratio = 0.0F;
+    float center_x_norm = 0.5F;
+    float center_y_norm = 0.5F;
     std::vector<float> avg_rgb;
 };
 

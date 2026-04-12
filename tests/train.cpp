@@ -51,9 +51,14 @@ void seed_demo_facts(const std::shared_ptr<KnowledgeBase>& kb) {
     MemoryMetadata visual_meta = semantic_meta;
     visual_meta.source_type = "bootstrap_visual";
     visual_meta.topic = "visual_reasoning";
-    kb->remember_example("analyze_visual_features: R:0.10 G:0.10 B:0.90 E:0.90",
+    kb->remember_example("analyze_visual_features: R:0.10 G:0.10 B:0.90 E:0.90 L:0.37 C:0.80 A:0.02 X:0.90 Y:0.70",
                          "This looks like a mostly blue interface element with strong edge density.",
-                         {0.10F, 0.10F, 0.90F, 0.90F},
+                         {0.10F, 0.10F, 0.90F, 0.90F, 0.37F, 0.80F, 0.02F, 0.90F, 0.70F},
+                         24.0,
+                         visual_meta);
+    kb->remember_example("analyze_visual_features: R:0.95 G:0.20 B:0.20 E:0.78 L:0.45 C:0.75 A:0.01 X:0.94 Y:0.12",
+                         "This looks like a compact red alert or close control near the upper-right corner.",
+                         {0.95F, 0.20F, 0.20F, 0.78F, 0.45F, 0.75F, 0.01F, 0.94F, 0.12F},
                          24.0,
                          visual_meta);
 }

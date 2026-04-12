@@ -577,8 +577,46 @@ void test_visual_grounding() {
     screen.simulate_screen_capture();
     ScreenAnalyzer analyzer;
     analyzer.analyze_screen(screen);
+    expect(analyzer.get_zones().size() >= 4, "expected the analyzer to surface the main screen zones");
+    expect(analyzer.encode_zone(analyzer.get_zones().front()).data.size() == 9,
+           "expected richer visual feature vectors for grounded screen zones");
     const auto facts = analyzer.infer_facts();
     expect(!facts.empty(), "expected visual facts to be grounded");
+    expect(std::any_of(facts.begin(), facts.end(), [](const VisualFact& fact) {
+               return fact.predicate == "visual_warning_present(alert_region)";
+           }),
+           "expected alert-region warning fact from the simulated screen");
+    expect(std::any_of(facts.begin(), facts.end(), [](const VisualFact& fact) {
+               return fact.predicate == "primary_action_visible(action_save_button)";
+           }),
+           "expected primary-action fact from the simulated screen");
+    expect(std::any_of(facts.begin(), facts.end(), [](const VisualFact& fact) {
+               return fact.predicate == "document_region_visible(document_text_area)";
+           }),
+           "expected document-region fact from the simulated screen");
+}
+
+void test_visual_intent_detection_accepts_ui_language() {
+    expect(TeamOrchestrator::objective_needs_visual("inspect the ui and tell me what this dialog means"),
+           "ui/dialog wording should trigger visual grounding");
+    expect(TeamOrchestrator::objective_needs_visual("analyze this screenshot layout"),
+           "screenshot/layout wording should trigger visual grounding");
+}
+
+void test_visual_query_prefers_grounded_screen_summary() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    ScreenAnalyzer vision;
+    TeamOrchestrator orchestrator(kb, nullptr, &vision);
+    const MissionReport report = orchestrator.run_mission("analyze this screenshot layout");
+
+    expect(report.visible_response.find("current screen") != std::string::npos,
+           "visual query should be answered from grounded screen evidence");
+    expect(report.visible_response.find("red warning or close control") != std::string::npos ||
+               report.visible_response.find("alert region") != std::string::npos ||
+               report.visible_response.find("warning-like red region") != std::string::npos,
+           "visual summary should mention the alert-like control; got: " + report.visible_response);
+    expect(report.visible_response.find("text-dense document region") != std::string::npos,
+           "visual summary should mention the document region");
 }
 
 void test_save_load_roundtrip() {
@@ -721,6 +759,39 @@ void test_trainer_init_model_keeps_corpus_read_only() {
     expect(trainer.corpus_store() != nullptr, "trainer should open a corpus store during init");
     expect(trainer.corpus_store()->document_count() == 0,
            "ordinary startup should not write self-knowledge documents into the corpus store");
+}
+
+void test_native_memory_train_resets_transient_episode_traces() {
+    const fs::path sandbox_storage = unique_temp_path("cognos_train_reset_storage", "");
+    fs::create_directories(sandbox_storage);
+    ScopedEnvVar storage_override("COGNOS_STORAGE_ROOT", sandbox_storage.string());
+
+    const StorageLayout layout = discover_storage_layout();
+    layout.ensure_directories();
+    {
+        std::ofstream out(layout.training_data_path());
+        out << "{\"instruction\":\"What is water?\",\"output\":\"Water is H2O.\"}\n";
+    }
+
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryMetadata convo_meta;
+    convo_meta.source_type = "conversation";
+    convo_meta.source_trust = 0.86;
+    convo_meta.salience = 0.90;
+    convo_meta.topic = "interaction";
+    kb->remember_episode("Q: stale question | A: stale answer that should not survive retraining.",
+                         convo_meta,
+                         18.0);
+
+    NativeTrainer trainer(kb, 0.01, 1);
+    expect(trainer.run_native_memory_train(1), "native-memory-train should succeed on a tiny dataset");
+
+    const auto all_nodes = kb->top_salient_nodes(kb->node_count());
+    expect(std::none_of(all_nodes.begin(), all_nodes.end(), [](const MemoryNode& node) {
+               return node.source_type == "conversation" &&
+                      node.content.find("stale question") != std::string::npos;
+           }),
+           "native-memory-train should reset transient conversation traces before rebuilding");
 }
 
 void test_corpus_store_roundtrip() {
@@ -2042,6 +2113,72 @@ void test_hybrid_prefers_exact_curated_answer_over_broader_runtime() {
     expect(mission.visible_response.find("request and receives a response") != std::string::npos ||
                mission.visible_response.find("request and receive a response") != std::string::npos,
            "hybrid should preserve the native request-response description");
+}
+
+void test_retrieval_prefers_curated_fact_over_transient_trace() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    ReliableKnowledgeSeeder seeder(discover_storage_layout());
+    const auto report = seeder.seed(*kb, nullptr);
+    expect(report.semantic_memories > 0, "reliable seeder should populate native knowledge");
+
+    MemoryMetadata impasse_meta;
+    impasse_meta.source_type = "mission_impasse";
+    impasse_meta.source_trust = 0.98;
+    impasse_meta.salience = 0.95;
+    impasse_meta.topic = "mission_trace";
+    kb->remember_episode(
+        "mission_impasse | objective=what is http? | outcome=replan_before_answer | response=HTTP stands for Hypertext Transfer Protocol. It is a standardized protocol used for transmitting data over the internet.",
+        impasse_meta,
+        30.0);
+
+    MemoryMetadata convo_meta;
+    convo_meta.source_type = "conversation";
+    convo_meta.source_trust = 0.86;
+    convo_meta.salience = 0.88;
+    convo_meta.topic = "interaction";
+    kb->remember_episode(
+        "Q: what is http? | A: HTTP stands for Hypertext Transfer Protocol. It is a standardized protocol used for transmitting data over the internet.",
+        convo_meta,
+        20.0);
+
+    const auto results = kb->retrieve_relevant_detailed("what is http?", {}, 3);
+    expect(!results.empty(), "expected retrieval results for HTTP");
+    expect(results.front().node.source_type == "reliable_knowledge_fact",
+           "expected trusted curated fact to outrank transient traces, got source_type=" +
+               results.front().node.source_type);
+    expect(results.front().node.content.find("stateless application protocol") != std::string::npos,
+           "expected the stronger curated HTTP fact to surface first");
+}
+
+void test_history_query_can_surface_episode_trace() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata semantic_meta;
+    semantic_meta.source_type = "reliable_knowledge_fact";
+    semantic_meta.source_trust = 0.98;
+    semantic_meta.salience = 0.92;
+    semantic_meta.topic = "networking";
+    kb->remember_semantic("http_fact",
+                          "HTTP is a stateless application protocol in which a client sends a request and receives a response from a server.",
+                          semantic_meta,
+                          24.0);
+
+    MemoryMetadata convo_meta;
+    convo_meta.source_type = "conversation";
+    convo_meta.source_trust = 0.84;
+    convo_meta.salience = 0.90;
+    convo_meta.topic = "interaction";
+    kb->remember_episode(
+        "Q: what is http? | A: We previously answered that HTTP is the protocol browsers use to talk to servers.",
+        convo_meta,
+        19.0);
+
+    const auto results = kb->retrieve_relevant_detailed("what did you answer earlier about http?", {}, 3);
+    expect(!results.empty(), "expected retrieval results for history-style HTTP query");
+    expect(std::any_of(results.begin(), results.end(), [](const RetrievedMemory& item) {
+               return item.node.source_type == "conversation" || item.node.source_type == "episode";
+           }),
+           "history-style query should still surface episodic traces");
 }
 
 void test_non_llm_corroboration_rewards_reinforced_claim() {
@@ -3419,6 +3556,10 @@ int main() {
              test_problog_action_priors_distinguish_read_only_and_destructive);
     run_test("problog_bridge_rejects_unsafe_helper_path", test_problog_bridge_rejects_unsafe_helper_path);
     run_test("visual_grounding", test_visual_grounding);
+    run_test("visual_intent_detection_accepts_ui_language",
+             test_visual_intent_detection_accepts_ui_language);
+    run_test("visual_query_prefers_grounded_screen_summary",
+             test_visual_query_prefers_grounded_screen_summary);
     run_test("save_load_roundtrip", test_save_load_roundtrip);
     run_test("duplicate_detection", test_duplicate_detection);
     run_test("next_id_no_collision", test_next_id_no_collision);
@@ -3427,6 +3568,8 @@ int main() {
     run_test("graph_edge_scoring", test_graph_edge_scoring);
     run_test("trainer_jsonl_parsing", test_trainer_jsonl_parsing);
     run_test("trainer_init_model_keeps_corpus_read_only", test_trainer_init_model_keeps_corpus_read_only);
+    run_test("native_memory_train_resets_transient_episode_traces",
+             test_native_memory_train_resets_transient_episode_traces);
     run_test("corpus_store_roundtrip", test_corpus_store_roundtrip);
     run_test("corpus_store_write_transaction_roundtrip", test_corpus_store_write_transaction_roundtrip);
     run_test("memory_consolidator_extracts_relation_memories_and_edges",
@@ -3457,6 +3600,10 @@ int main() {
              test_reliable_knowledge_seeder_populates_memory_and_corpus);
     run_test("hybrid_prefers_exact_curated_answer_over_broader_runtime",
              test_hybrid_prefers_exact_curated_answer_over_broader_runtime);
+    run_test("retrieval_prefers_curated_fact_over_transient_trace",
+             test_retrieval_prefers_curated_fact_over_transient_trace);
+    run_test("history_query_can_surface_episode_trace",
+             test_history_query_can_surface_episode_trace);
     run_test("hybrid_grounds_author_question_from_corpus", test_hybrid_grounds_author_question_from_corpus);
     run_test("hybrid_grounds_book_query_from_corpus", test_hybrid_grounds_book_query_from_corpus);
     run_test("general_question_uses_broad_runtime_without_corpus_noise",

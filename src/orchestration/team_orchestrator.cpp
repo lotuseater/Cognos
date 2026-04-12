@@ -1378,6 +1378,51 @@ bool source_type_prefers_exact_grounded_preservation(std::string_view source_typ
            source_type == "command_catalog";
 }
 
+std::string preferred_visual_grounded_answer(const Blackboard& blackboard) {
+    if (blackboard.active_visual_facts.empty()) {
+        return {};
+    }
+
+    std::vector<std::string> highlights;
+    auto push_unique = [&](const std::string& value) {
+        if (!value.empty() &&
+            std::find(highlights.begin(), highlights.end(), value) == highlights.end()) {
+            highlights.push_back(value);
+        }
+    };
+
+    for (const auto& fact : blackboard.active_visual_facts) {
+        if (fact.predicate == "destructive_control_visible(alert_close_button)" ||
+            fact.predicate == "visual_warning_present(alert_region)") {
+            push_unique("a red warning or close control near the upper-right area");
+        } else if (fact.predicate == "primary_action_visible(action_save_button)") {
+            push_unique("a blue primary action near the lower-right area");
+        } else if (fact.predicate == "document_region_visible(document_text_area)" ||
+                   fact.predicate == "text_dense_region_visible(document_text_area)") {
+            push_unique("a large text-dense document region");
+        } else if (fact.predicate == "light_interface_visible(background)") {
+            push_unique("an overall bright, light-themed interface");
+        } else if (highlights.size() < 3) {
+            push_unique(fact.text);
+        }
+    }
+
+    if (highlights.empty()) {
+        return {};
+    }
+
+    std::ostringstream out;
+    out << "From the current screen I can ground ";
+    for (std::size_t index = 0; index < highlights.size(); ++index) {
+        if (index > 0) {
+            out << (index + 1 == highlights.size() ? " and " : ", ");
+        }
+        out << highlights[index];
+    }
+    out << '.';
+    return collapse_whitespace(out.str());
+}
+
 std::string preferred_exact_grounded_answer(const Blackboard& blackboard,
                                             const KnowledgeBase* kb = nullptr) {
     if (blackboard.force_abstain) {
@@ -2830,7 +2875,10 @@ PlanDraft IntuitiveRole::create_plan(const std::string& objective,
         blackboard.command_match.has_value() || blackboard.self_knowledge_answer.has_value();
     const bool wants_visual = !help_or_self_knowledge &&
                               (contains_token(lower, "look") || contains_token(lower, "screen") ||
-                               contains_token(lower, "visual") || contains_token(lower, "image"));
+                               contains_token(lower, "visual") || contains_token(lower, "image") ||
+                               contains_token(lower, "screenshot") || contains_token(lower, "ui") ||
+                               contains_token(lower, "button") || contains_token(lower, "dialog") ||
+                               contains_token(lower, "window") || contains_token(lower, "layout"));
     const bool wants_learning = !help_or_self_knowledge &&
                                 (contains_token(lower, "train") || contains_token(lower, "learn") ||
                                  contains_token(lower, "remember") || contains_token(lower, "memory"));
@@ -2882,6 +2930,10 @@ std::string IntuitiveRole::draft_response(const Blackboard& blackboard) const {
     }
     if (blackboard.self_knowledge_answer.has_value()) {
         return *blackboard.self_knowledge_answer;
+    }
+    if (const std::string preferred_visual = preferred_visual_grounded_answer(blackboard);
+        !preferred_visual.empty()) {
+        return preferred_visual;
     }
     if (const std::string preferred = preferred_exact_grounded_answer(blackboard, shared_kb_.get());
         !preferred.empty()) {
@@ -2951,6 +3003,10 @@ std::string IntuitiveRole::draft_response(const Blackboard& blackboard) const {
 std::string IntuitiveRole::finalize_response(const Blackboard& blackboard) const {
     if (runtime_ == nullptr) {
         return {};
+    }
+    if (const std::string preferred_visual = preferred_visual_grounded_answer(blackboard);
+        !preferred_visual.empty()) {
+        return preferred_visual;
     }
     if (const std::string preferred = preferred_exact_grounded_answer(blackboard, shared_kb_.get());
         !preferred.empty()) {
@@ -3023,6 +3079,10 @@ std::string IntuitiveRole::synthesize_response(const Blackboard& blackboard) con
     }
     if (blackboard.self_knowledge_answer.has_value() && !blackboard.force_abstain) {
         return *blackboard.self_knowledge_answer;
+    }
+    if (const std::string preferred_visual = preferred_visual_grounded_answer(blackboard);
+        !preferred_visual.empty()) {
+        return preferred_visual;
     }
     if (blackboard.force_abstain) {
         if (blackboard.general_reasoning_allowed && responder_ != nullptr) {
@@ -3465,6 +3525,9 @@ StepOutcome ActionExecutor::execute_step(const PlanStep& step, Blackboard& black
             blackboard.visible_response = command_help_response(*blackboard.command_match);
         } else if (blackboard.self_knowledge_answer.has_value()) {
             blackboard.visible_response = *blackboard.self_knowledge_answer;
+        } else if (const std::string preferred_visual = preferred_visual_grounded_answer(blackboard);
+                   !preferred_visual.empty()) {
+            blackboard.visible_response = preferred_visual;
         } else if (blackboard.force_abstain) {
             blackboard.visible_response = grounded_fallback_response(blackboard);
         } else if (!blackboard.draft_response.empty()) {
@@ -3819,7 +3882,13 @@ bool TeamOrchestrator::objective_needs_visual(const std::string& objective) {
     return contains_token(objective, "look") ||
            contains_token(objective, "screen") ||
            contains_token(objective, "visual") ||
-           contains_token(objective, "image");
+           contains_token(objective, "image") ||
+           contains_token(objective, "screenshot") ||
+           contains_token(objective, "ui") ||
+           contains_token(objective, "button") ||
+           contains_token(objective, "dialog") ||
+           contains_token(objective, "window") ||
+           contains_token(objective, "layout");
 }
 
 namespace {

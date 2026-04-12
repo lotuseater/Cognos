@@ -120,6 +120,51 @@ bool contains_any_phrase(const std::string& haystack,
     });
 }
 
+bool query_requests_history_context(const std::vector<std::string>& tokens) {
+    static const std::unordered_set<std::string> history_terms = {
+        "answered", "asked", "before", "chat", "conversation", "earlier",
+        "history", "last", "previous", "recent", "recently", "response", "trace"
+    };
+    return std::any_of(tokens.begin(), tokens.end(), [](const std::string& token) {
+        return history_terms.contains(token);
+    });
+}
+
+float transient_trace_multiplier(const MemoryNode& node, bool history_query) {
+    if (history_query) {
+        if (node.source_type == "mission_impasse" ||
+            node.source_type == "mission_success" ||
+            node.source_type == "conversation" ||
+            node.source_type == "episode") {
+            return 1.08F;
+        }
+        if (node.kind == MemoryKind::Episodic) {
+            return 1.04F;
+        }
+        return 1.0F;
+    }
+
+    if (node.source_type == "mission_impasse") {
+        return 0.12F;
+    }
+    if (node.source_type == "mission_success") {
+        return 0.46F;
+    }
+    if (node.source_type == "conversation" || node.source_type == "episode") {
+        return 0.34F;
+    }
+    if (node.source_type == "working_memory") {
+        return 0.18F;
+    }
+    if (node.kind == MemoryKind::Working) {
+        return 0.24F;
+    }
+    if (node.kind == MemoryKind::Episodic) {
+        return 0.42F;
+    }
+    return 1.0F;
+}
+
 } // namespace
 
 std::string to_string(MemoryKind kind) {
@@ -470,6 +515,7 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
     }
 
     const auto query_tokens = tokenize(query);
+    const bool history_query = query_requests_history_context(query_tokens);
     auto focus_tokens = query_tokens;
     focus_tokens.erase(std::remove_if(focus_tokens.begin(),
                                       focus_tokens.end(),
@@ -631,6 +677,7 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
         } else if (node.truth_status == "contradicted") {
             total_score *= 0.50F;
         }
+        total_score *= transient_trace_multiplier(node, history_query);
 
         if (total_score <= 0.05F) {
             continue;

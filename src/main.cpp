@@ -115,10 +115,20 @@ void seed_core_facts(const std::shared_ptr<cognos::KnowledgeBase>& kb) {
     MemoryMetadata visual_meta = semantic_meta;
     visual_meta.source_type = "bootstrap_visual";
     visual_meta.topic = "visual_reasoning";
-    kb->remember_example("analyze_visual_features: R:0.10 G:0.10 B:0.90 E:0.90",
+    kb->remember_example("analyze_visual_features: R:0.10 G:0.10 B:0.90 E:0.90 L:0.37 C:0.80 A:0.02 X:0.90 Y:0.70",
                          "This looks like a mostly blue interface element with strong edge density.",
-                         {0.10F, 0.10F, 0.90F, 0.90F},
+                         {0.10F, 0.10F, 0.90F, 0.90F, 0.37F, 0.80F, 0.02F, 0.90F, 0.70F},
                          24.0,
+                         visual_meta);
+    kb->remember_example("analyze_visual_features: R:0.95 G:0.20 B:0.20 E:0.78 L:0.45 C:0.75 A:0.01 X:0.94 Y:0.12",
+                         "This looks like a compact red alert or close control near the upper-right corner.",
+                         {0.95F, 0.20F, 0.20F, 0.78F, 0.45F, 0.75F, 0.01F, 0.94F, 0.12F},
+                         24.0,
+                         visual_meta);
+    kb->remember_example("analyze_visual_features: R:0.88 G:0.92 B:0.99 E:0.22 L:0.93 C:0.11 A:0.18 X:0.50 Y:0.40",
+                         "This looks like a large bright document area with dense text.",
+                         {0.88F, 0.92F, 0.99F, 0.22F, 0.93F, 0.11F, 0.18F, 0.50F, 0.40F},
+                         23.0,
                          visual_meta);
     kb->assert_structured_fact("warning_color_red",
                                "Red zones usually indicate alerts or destructive actions.",
@@ -132,6 +142,12 @@ void seed_core_facts(const std::shared_ptr<cognos::KnowledgeBase>& kb) {
                                semantic_meta,
                                {},
                                23.0);
+    kb->assert_structured_fact("text_dense_region_visual",
+                               "A large bright region with dense dark strokes usually indicates document or reading content.",
+                               MemoryKind::Visual,
+                               visual_meta,
+                               {},
+                               22.0);
 }
 
 void print_help() {

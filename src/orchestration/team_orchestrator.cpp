@@ -308,6 +308,94 @@ std::string comparison_clause_for_target(const EvidenceCard& card,
     return sentence;
 }
 
+std::string graph_relation_sentence_for_targets(const std::vector<EvidenceCard>& cards,
+                                                const ComparisonTargets& targets,
+                                                const Blackboard& blackboard,
+                                                std::string_view preferred_relation) {
+    const EvidenceCard* best = nullptr;
+    double best_score = -1.0;
+
+    for (const auto& card : cards) {
+        const std::string sentence = first_sentence_or_excerpt(card.content, 220);
+        if (sentence.empty()) {
+            continue;
+        }
+
+        const std::string normalized_sentence = normalize_text(sentence);
+        auto contains_phrase = [&](std::initializer_list<std::string_view> phrases) {
+            for (const std::string_view phrase : phrases) {
+                if (normalized_sentence.find(phrase) != std::string::npos) {
+                    return true;
+                }
+            }
+            return false;
+        };
+        const bool content_matches_preferred_relation =
+            preferred_relation == "contrasts_with"
+                ? contains_phrase({"unlike", "whereas", "in contrast", "however", "rather than",
+                                   "instead of", "by contrast", "compared with"})
+                : preferred_relation == "related_to"
+                      ? contains_phrase({"both", "in common", "similar to", "are similar",
+                                         "share a common", "share the same", "likewise", "just as"})
+                      : false;
+        const bool relation_aligned =
+            (card.relation == preferred_relation) || content_matches_preferred_relation;
+        if (!relation_aligned) {
+            continue;
+        }
+
+        const double left_sentence = text_focus_coverage(sentence, focus_terms_for_text(targets.left));
+        const double right_sentence = text_focus_coverage(sentence, focus_terms_for_text(targets.right));
+        if (left_sentence < 0.22 || right_sentence < 0.22) {
+            continue;
+        }
+
+        const double focus =
+            text_focus_coverage(card.content + " " + card.provenance + " " + card.source_id,
+                                focus_terms_for_text(blackboard.objective));
+        double priority =
+            card.retrieval_score + 0.05 * card.source_trust + 0.02 * (card.confidence_db / 20.0);
+        if (card.source_type == "graph_relation") {
+            priority += 0.14;
+        }
+        if (card.relation == "explains" || card.relation == "causal_support" ||
+            card.relation == "procedural_support") {
+            priority += 0.08;
+        } else if (card.relation == "depends_on" || card.relation == "contrasts_with") {
+            priority += 0.06;
+        }
+        if (card.contradictory) {
+            priority -= 0.25;
+        }
+        if (card.truth_status != "active") {
+            priority -= 0.10;
+        }
+
+        double relation_bonus = 0.0;
+        if (card.relation == preferred_relation) {
+            relation_bonus += 0.16;
+        } else if (content_matches_preferred_relation) {
+            relation_bonus += 0.12;
+        } else if (preferred_relation == "related_to" &&
+                   (card.relation == "explains" || card.relation == "procedural_support")) {
+            relation_bonus += 0.05;
+        }
+
+        const double score =
+            clamp_unit(0.32 * left_sentence +
+                       0.32 * right_sentence +
+                       0.20 * clamp_unit(priority) +
+                       0.10 * focus +
+                       0.06 * relation_bonus);
+        if (score > best_score) {
+            best = &card;
+            best_score = score;
+        }
+    }
+
+    return best == nullptr ? std::string{} : collapse_whitespace(first_sentence_or_excerpt(best->content, 220));
+}
+
 std::optional<ComparisonTargets> extract_similarity_targets(const Blackboard& blackboard) {
     const std::string normalized = normalize_text(blackboard.objective);
 
@@ -1594,6 +1682,12 @@ std::string synthesize_evidence_only_comparison(const Blackboard& blackboard) {
     }
 
     if (const auto targets = extract_comparison_targets(blackboard); targets.has_value()) {
+        if (const std::string direct_relation =
+                graph_relation_sentence_for_targets(cards, *targets, blackboard, "contrasts_with");
+            !direct_relation.empty()) {
+            return direct_relation;
+        }
+
         const EvidenceCard* left_card = nullptr;
         const EvidenceCard* right_card = nullptr;
         double left_score = -1.0;
@@ -1702,6 +1796,12 @@ std::string synthesize_evidence_only_similarity(const Blackboard& blackboard) {
     }
 
     if (const auto targets = extract_similarity_targets(blackboard); targets.has_value()) {
+        if (const std::string direct_relation =
+                graph_relation_sentence_for_targets(cards, *targets, blackboard, "related_to");
+            !direct_relation.empty()) {
+            return direct_relation;
+        }
+
         const EvidenceCard* left_card = nullptr;
         const EvidenceCard* right_card = nullptr;
         double left_score = -1.0;

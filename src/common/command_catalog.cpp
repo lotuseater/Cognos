@@ -96,7 +96,7 @@ double overlap_score(const std::vector<std::string>& lhs,
 
 bool looks_like_help_intent(const std::vector<std::string>& query_tokens) {
     static const std::unordered_set<std::string> help_tokens = {
-        "command", "commands", "help", "how", "use", "usage", "show",
+        "command", "commands", "help", "use", "usage", "show",
         "status", "train", "training", "eval", "evaluate", "workflow",
         "adapter", "model", "memory", "corpus", "setup", "start"
     };

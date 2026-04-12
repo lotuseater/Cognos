@@ -723,19 +723,22 @@ std::vector<RelatedMemory> KnowledgeBase::best_relation_chain(const std::string&
             return 0.22F;
         }
         if (parent_relation == "depends_on" &&
-            (child_relation == "explains" || child_relation == "procedural_support")) {
+            (child_relation == "explains" || child_relation == "causal_support" ||
+             child_relation == "procedural_support")) {
             return wants_dependency ? 0.18F : 0.08F;
         }
         if (parent_relation == "procedural_support" &&
-            (child_relation == "explains" || child_relation == "depends_on")) {
+            (child_relation == "explains" || child_relation == "causal_support" ||
+             child_relation == "depends_on")) {
             return wants_how ? 0.16F : 0.08F;
         }
-        if (parent_relation == "explains" &&
+        if ((parent_relation == "explains" || parent_relation == "causal_support") &&
             (child_relation == "depends_on" || child_relation == "procedural_support")) {
             return wants_why ? 0.14F : 0.06F;
         }
         if (parent_relation == "related_to" &&
-            (child_relation == "explains" || child_relation == "procedural_support")) {
+            (child_relation == "explains" || child_relation == "causal_support" ||
+             child_relation == "procedural_support")) {
             return wants_similarity ? 0.12F : 0.04F;
         }
         return 0.04F;
@@ -856,7 +859,8 @@ std::vector<RelatedMemory> KnowledgeBase::related_memories_filtered(
         if (wants_dependency && edge.relation == "depends_on") {
             relation_bonus += 0.24F;
         }
-        if (wants_dependency && edge.relation == "explains") {
+        if (wants_dependency &&
+            (edge.relation == "explains" || edge.relation == "causal_support")) {
             relation_bonus += 0.10F;
         }
         if (wants_comparison && edge.relation == "contrasts_with") {
@@ -873,11 +877,13 @@ std::vector<RelatedMemory> KnowledgeBase::related_memories_filtered(
             if (edge.relation == preferred_relation) {
                 relation_bonus += 0.10F;
             } else if ((preferred_relation == "depends_on" &&
-                        (edge.relation == "explains" || edge.relation == "procedural_support")) ||
-                       (preferred_relation == "explains" &&
+                        (edge.relation == "explains" || edge.relation == "causal_support" ||
+                         edge.relation == "procedural_support")) ||
+                       ((preferred_relation == "explains" || preferred_relation == "causal_support") &&
                         (edge.relation == "depends_on" || edge.relation == "procedural_support")) ||
                        (preferred_relation == "procedural_support" &&
-                        (edge.relation == "explains" || edge.relation == "depends_on"))) {
+                        (edge.relation == "explains" || edge.relation == "causal_support" ||
+                         edge.relation == "depends_on"))) {
                 relation_bonus += 0.05F;
             }
         }
@@ -1618,14 +1624,26 @@ std::string KnowledgeBase::infer_edge_relation(const MemoryNode& seed,
         return "depends_on";
     }
     if (contains_any_phrase(combined,
-                            {"because", "due to", "causes", "results in", "leads to", "therefore"})) {
+                            {"causes", "caused by", "results in", "leads to", "produces",
+                             "stems from", "driven by", "triggered by"})) {
+        return "causal_support";
+    }
+    if (contains_any_phrase(combined,
+                            {"because", "due to", "therefore", "as a result"})) {
         return "explains";
+    }
+    if (contains_any_phrase(combined,
+                            {"both", "in common", "similar to", "are similar", "share a common",
+                             "share the same", "likewise", "just as"})) {
+        return "related_to";
     }
     if (contains_any_phrase(combined,
                             {"works by", "happens when", "process", "procedure", "steps", "algorithm"})) {
         return "procedural_support";
     }
-    if (contains_any_phrase(combined, {"unlike", "whereas", "in contrast", "however"})) {
+    if (contains_any_phrase(combined,
+                            {"unlike", "whereas", "in contrast", "however", "rather than",
+                             "instead of", "by contrast", "compared with"})) {
         return "contrasts_with";
     }
     if (seed.kind == MemoryKind::Procedural || other.kind == MemoryKind::Procedural) {

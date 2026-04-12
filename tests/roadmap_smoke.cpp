@@ -745,6 +745,67 @@ void test_memory_consolidator_extracts_relation_memories_and_edges() {
     fs::remove(tmp);
 }
 
+void test_memory_consolidator_extracts_causal_and_similarity_relations() {
+    const fs::path tmp = unique_temp_path("cognos_causal_similarity_consolidation", ".sqlite");
+    auto store = std::make_shared<CorpusStore>();
+    expect(store->open(tmp), "corpus store should open for causal/similarity consolidation");
+
+    CorpusDocument document;
+    document.source_id = "mixed_reasoning_doc";
+    document.source_path = "notes/reasoning_notes.txt";
+    document.title = "Reasoning Notes";
+    document.author = "Tester";
+    document.topic = "reasoning";
+    document.language = "english";
+    document.source_type = "dataset";
+    document.extraction_method = "plaintext";
+    document.summary =
+        "Heavy rainfall causes soil erosion in exposed fields. "
+        "Both recursion and iteration repeat a process until a stopping condition is reached.";
+    expect(store->upsert_document(document), "should upsert mixed reasoning document");
+
+    CorpusChunk chunk;
+    chunk.id = "mixed_reasoning_doc#1";
+    chunk.source_id = "mixed_reasoning_doc";
+    chunk.chunk_index = 1;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.instruction = "What causes soil erosion and how are recursion and iteration similar?";
+    chunk.content =
+        "[Source: Reasoning Notes]\n"
+        "Heavy rainfall causes soil erosion by carrying away topsoil. "
+        "Both recursion and iteration repeat a process until a stopping condition is reached.";
+    chunk.keywords = "erosion, rainfall, recursion, iteration";
+    chunk.confidence = 0.93;
+    expect(store->upsert_chunk(chunk), "should upsert mixed reasoning chunk");
+    expect(store->finalize_document_statistics(), "should finalize mixed reasoning statistics");
+
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryConsolidator consolidator;
+    const ConsolidationReport report = consolidator.consolidate(store, *kb, 1);
+    expect(report.documents_processed == 1, "consolidator should process the mixed reasoning document");
+    expect(report.relation_memories >= 2,
+           "consolidator should distill both causal and similarity relation memories");
+
+    const auto summary_id = kb->find_node_id_by_fact_key("document/mixed_reasoning_doc");
+    expect(summary_id.has_value(), "document summary memory should exist after mixed consolidation");
+
+    const auto causal_related = kb->related_memories(*summary_id, "what causes soil erosion?", 4);
+    expect(std::any_of(causal_related.begin(), causal_related.end(), [](const RelatedMemory& item) {
+               return item.edge.relation == "causal_support";
+           }),
+           "consolidator should attach a causal relation memory");
+
+    const auto similarity_related =
+        kb->related_memories(*summary_id, "how are recursion and iteration similar?", 4);
+    expect(std::any_of(similarity_related.begin(), similarity_related.end(), [](const RelatedMemory& item) {
+               return item.edge.relation == "related_to";
+           }),
+           "consolidator should attach a similarity relation memory");
+
+    fs::remove(tmp);
+}
+
 void test_corpus_search_handles_question_style_title_queries() {
     const fs::path tmp = unique_temp_path("cognos_corpus_question", ".sqlite");
     CorpusStore store;
@@ -1449,6 +1510,39 @@ void test_non_llm_comparison_understands_vs_queries() {
            "comparison parsing should understand vs-queries for the right target");
 }
 
+void test_non_llm_comparison_prefers_direct_graph_contrast_sentence() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "data_structures";
+    meta.source_trust = 0.9;
+    meta.salience = 0.82;
+    kb->assert_structured_fact("stack_queue_anchor",
+                               "Stacks and queues are common in textbooks.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("stack_queue_contrast",
+                               "A stack removes the newest item, whereas a queue removes the oldest enqueued item.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "contrasts_with", 0.94});
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report =
+        orchestrator.run_mission("what is the difference between a stack and a queue?");
+    expect(report.visible_response.find("newest item") != std::string::npos,
+           "comparison should surface the direct graph contrast sentence");
+    expect(report.visible_response.find("oldest enqueued item") != std::string::npos,
+           "comparison should preserve both sides of the contrast");
+    expect(report.visible_response.find("textbooks") == std::string::npos,
+           "comparison should prefer the graph contrast over generic anchor text");
+}
+
 void test_non_llm_similarity_aligns_two_targets() {
     auto kb = std::make_shared<KnowledgeBase>();
 
@@ -1483,6 +1577,37 @@ void test_non_llm_similarity_aligns_two_targets() {
            "similarity synthesis should align the two grounded descriptions");
 }
 
+void test_non_llm_similarity_prefers_direct_graph_relation_sentence() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "computer_science";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("recursion_iteration_anchor",
+                               "Recursion and iteration appear in many programming courses.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("recursion_iteration_similarity",
+                               "Both recursion and iteration repeat a process until a stopping condition is reached.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "related_to", 0.93});
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report =
+        orchestrator.run_mission("how are recursion and iteration similar?");
+    expect(report.visible_response.find("repeat a process") != std::string::npos,
+           "similarity reasoning should surface the direct graph relation sentence");
+    expect(report.visible_response.find("programming courses") == std::string::npos,
+           "similarity reasoning should prefer the graph relation over generic anchor text");
+}
+
 void test_related_memories_prefers_related_for_similarity_questions() {
     auto kb = std::make_shared<KnowledgeBase>();
 
@@ -1511,6 +1636,82 @@ void test_related_memories_prefers_related_for_similarity_questions() {
            "similarity questions should prefer related_to links");
     expect(related.front().support >= 0.50F,
            "similarity relation should receive strong support on matching questions");
+}
+
+void test_related_memories_prefers_causal_support_for_causal_questions() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "earth_science";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("erosion_summary",
+                               "Soil erosion can remove fertile ground over time.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("erosion_cause",
+                               "Heavy rainfall causes soil erosion by carrying away topsoil.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "causal_support", 0.92});
+
+    const auto related = kb->related_memories("mem_1", "what causes soil erosion?", 3);
+    expect(!related.empty(), "causal lookup should return related memories");
+    expect(related.front().edge.relation == "causal_support",
+           "causal questions should prefer causal_support links");
+    expect(related.front().support >= 0.50F,
+           "causal support relation should receive strong support on matching questions");
+}
+
+void test_memory_consolidator_extracts_extended_contrast_markers() {
+    const fs::path tmp = unique_temp_path("cognos_contrast_markers", ".sqlite");
+    auto store = std::make_shared<CorpusStore>();
+    expect(store->open(tmp), "corpus store should open for contrastive extraction");
+
+    CorpusDocument document;
+    document.source_id = "contrastive_doc";
+    document.source_path = "books/contrastive.pdf";
+    document.title = "Contrastive structures";
+    document.author = "tester";
+    document.topic = "data_structures";
+    document.language = "english";
+    document.source_type = "dataset";
+    document.extraction_method = "pdftotext";
+    document.summary =
+        "A stack removes the newest item rather than the oldest item as a queue does.";
+    expect(store->upsert_document(document), "should upsert contrastive document");
+
+    CorpusChunk chunk;
+    chunk.id = "contrastive_doc#1";
+    chunk.source_id = "contrastive_doc";
+    chunk.chunk_index = 0;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.content =
+        "A stack removes the newest item rather than the oldest item as a queue does.";
+    expect(store->upsert_chunk(chunk), "should upsert contrastive chunk");
+    expect(store->finalize_document_statistics(), "should finalize contrastive statistics");
+
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryConsolidator consolidator;
+    const ConsolidationReport report = consolidator.consolidate(store, *kb, 1);
+    expect(report.relation_memories >= 1,
+           "extended contrast markers should create at least one relation memory");
+
+    const auto summary_id = kb->find_node_id_by_fact_key("document/contrastive_doc");
+    expect(summary_id.has_value(), "contrastive document summary should exist after consolidation");
+    const auto related = kb->related_memories(*summary_id, "compare stack and queue", 4);
+    expect(std::any_of(related.begin(), related.end(), [](const RelatedMemory& item) {
+               return item.edge.relation == "contrasts_with";
+           }),
+           "extended contrast markers should produce contrasts_with relation memories");
+
+    fs::remove(tmp);
 }
 
 void test_non_llm_corroboration_rewards_reinforced_claim() {
@@ -1665,6 +1866,7 @@ void test_non_llm_why_answer_can_use_relation_chain_evidence() {
                                {},
                                24.0);
     kb->add_edge({"mem_1", "mem_2", "explains", 0.92});
+    kb->add_edge({"mem_1", "mem_2", "causal_support", 0.92});
     kb->add_edge({"mem_2", "mem_3", "explains", 0.90});
 
     TeamOrchestrator orchestrator(kb, nullptr, nullptr);
@@ -1706,7 +1908,7 @@ void test_best_relation_chain_surfaces_two_hops() {
                                meta,
                                {},
                                24.0);
-    kb->add_edge({"mem_1", "mem_2", "explains", 0.92});
+    kb->add_edge({"mem_1", "mem_2", "causal_support", 0.92});
     kb->add_edge({"mem_2", "mem_3", "explains", 0.90});
 
     const auto chain = kb->best_relation_chain("mem_1", "why does a queue preserve insertion order?", 2, 4);
@@ -2622,6 +2824,10 @@ int main() {
     run_test("corpus_store_roundtrip", test_corpus_store_roundtrip);
     run_test("memory_consolidator_extracts_relation_memories_and_edges",
              test_memory_consolidator_extracts_relation_memories_and_edges);
+    run_test("memory_consolidator_extracts_causal_and_similarity_relations",
+             test_memory_consolidator_extracts_causal_and_similarity_relations);
+    run_test("memory_consolidator_extracts_extended_contrast_markers",
+             test_memory_consolidator_extracts_extended_contrast_markers);
     run_test("corpus_search_handles_question_style_title_queries", test_corpus_search_handles_question_style_title_queries);
     run_test("corpus_search_handles_exact_short_title_queries", test_corpus_search_handles_exact_short_title_queries);
     run_test("corpus_search_prefers_title_focus_over_generic_grounded_tokens",
@@ -2648,14 +2854,20 @@ int main() {
              test_non_llm_comparison_prefers_distinct_targets);
     run_test("non_llm_comparison_understands_vs_queries",
              test_non_llm_comparison_understands_vs_queries);
+    run_test("non_llm_comparison_prefers_direct_graph_contrast_sentence",
+             test_non_llm_comparison_prefers_direct_graph_contrast_sentence);
     run_test("non_llm_similarity_aligns_two_targets",
              test_non_llm_similarity_aligns_two_targets);
+    run_test("non_llm_similarity_prefers_direct_graph_relation_sentence",
+             test_non_llm_similarity_prefers_direct_graph_relation_sentence);
     run_test("non_llm_corroboration_rewards_reinforced_claim",
              test_non_llm_corroboration_rewards_reinforced_claim);
     run_test("related_memories_prefers_explanatory_relation",
              test_related_memories_prefers_explanatory_relation);
     run_test("related_memories_prefers_related_for_similarity_questions",
              test_related_memories_prefers_related_for_similarity_questions);
+    run_test("related_memories_prefers_causal_support_for_causal_questions",
+             test_related_memories_prefers_causal_support_for_causal_questions);
     run_test("non_llm_why_answer_uses_graph_relation_evidence",
              test_non_llm_why_answer_uses_graph_relation_evidence);
     run_test("non_llm_why_answer_can_use_relation_chain_evidence",

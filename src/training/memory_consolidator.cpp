@@ -111,7 +111,12 @@ std::optional<ExtractedRelation> extract_relation_from_sentence(const std::strin
     }
 
     if (contains_any_phrase(normalized,
-                            {"because", "due to", "causes", "results in", "leads to", "therefore"})) {
+                            {"causes", "caused by", "results in", "leads to", "produces",
+                             "stems from", "driven by", "triggered by"})) {
+        return ExtractedRelation{"causal_support", sentence, 0.88};
+    }
+    if (contains_any_phrase(normalized,
+                            {"because", "due to", "therefore", "as a result"})) {
         return ExtractedRelation{"explains", sentence, 0.86};
     }
     if (contains_any_phrase(normalized,
@@ -119,11 +124,17 @@ std::optional<ExtractedRelation> extract_relation_from_sentence(const std::strin
         return ExtractedRelation{"depends_on", sentence, 0.88};
     }
     if (contains_any_phrase(normalized,
+                            {"both", "in common", "similar to", "are similar", "share a common",
+                             "share the same", "likewise", "just as"})) {
+        return ExtractedRelation{"related_to", sentence, 0.72};
+    }
+    if (contains_any_phrase(normalized,
                             {"works by", "happens when", "process", "procedure", "algorithm", "step by step"})) {
         return ExtractedRelation{"procedural_support", sentence, 0.80};
     }
     if (contains_any_phrase(normalized,
-                            {"unlike", "whereas", "in contrast", "however"})) {
+                            {"unlike", "whereas", "in contrast", "however", "rather than",
+                             "instead of", "by contrast", "compared with"})) {
         return ExtractedRelation{"contrasts_with", sentence, 0.76};
     }
     return std::nullopt;
@@ -274,7 +285,9 @@ ConsolidationReport MemoryConsolidator::consolidate(const std::shared_ptr<Corpus
                 ++report.relation_edges;
             }
             if (procedural_id.has_value() &&
-                (relation.relation == "procedural_support" || relation.relation == "explains")) {
+                (relation.relation == "procedural_support" ||
+                 relation.relation == "explains" ||
+                 relation.relation == "causal_support")) {
                 kb.add_edge({*procedural_id, *relation_id, relation.relation, relation.confidence});
                 ++report.relation_edges;
             }

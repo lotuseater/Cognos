@@ -714,6 +714,17 @@ std::vector<RelatedMemory> KnowledgeBase::best_relation_chain(const std::string&
                                normalized_query.find("because") != std::string::npos ||
                                normalized_query.find("cause") != std::string::npos ||
                                normalized_query.find("reason") != std::string::npos;
+        const bool wants_enablement = normalized_query.find("enable") != std::string::npos ||
+                                      normalized_query.find("allows") != std::string::npos ||
+                                      normalized_query.find("permits") != std::string::npos ||
+                                      normalized_query.find("possible") != std::string::npos;
+        const bool wants_structure = normalized_query.find("part of") != std::string::npos ||
+                                     normalized_query.find("parts of") != std::string::npos ||
+                                     normalized_query.find("component") != std::string::npos ||
+                                     normalized_query.find("composed of") != std::string::npos ||
+                                     normalized_query.find("consists of") != std::string::npos ||
+                                     normalized_query.find("made of") != std::string::npos ||
+                                     normalized_query.find("belongs to") != std::string::npos;
         const bool wants_similarity = normalized_query.find("similar") != std::string::npos ||
                                       normalized_query.find("in common") != std::string::npos ||
                                       normalized_query.find(" alike") != std::string::npos ||
@@ -735,6 +746,16 @@ std::vector<RelatedMemory> KnowledgeBase::best_relation_chain(const std::string&
         if ((parent_relation == "explains" || parent_relation == "causal_support") &&
             (child_relation == "depends_on" || child_relation == "procedural_support")) {
             return wants_why ? 0.14F : 0.06F;
+        }
+        if (parent_relation == "enables" &&
+            (child_relation == "depends_on" || child_relation == "explains" ||
+             child_relation == "procedural_support")) {
+            return wants_enablement ? 0.18F : 0.08F;
+        }
+        if ((parent_relation == "part_of" || parent_relation == "composed_of") &&
+            (child_relation == "explains" || child_relation == "part_of" ||
+             child_relation == "composed_of")) {
+            return wants_structure ? 0.16F : 0.06F;
         }
         if (parent_relation == "related_to" &&
             (child_relation == "explains" || child_relation == "causal_support" ||
@@ -805,6 +826,17 @@ std::vector<RelatedMemory> KnowledgeBase::related_memories_filtered(
     const bool wants_dependency = normalized_query.find("depend") != std::string::npos ||
                                   normalized_query.find("requires") != std::string::npos ||
                                   normalized_query.find("relies") != std::string::npos;
+    const bool wants_enablement = normalized_query.find("enable") != std::string::npos ||
+                                  normalized_query.find("allows") != std::string::npos ||
+                                  normalized_query.find("permits") != std::string::npos ||
+                                  normalized_query.find("possible") != std::string::npos;
+    const bool wants_structure = normalized_query.find("part of") != std::string::npos ||
+                                 normalized_query.find("parts of") != std::string::npos ||
+                                 normalized_query.find("component") != std::string::npos ||
+                                 normalized_query.find("composed of") != std::string::npos ||
+                                 normalized_query.find("consists of") != std::string::npos ||
+                                 normalized_query.find("made of") != std::string::npos ||
+                                 normalized_query.find("belongs to") != std::string::npos;
     const bool wants_similarity = normalized_query.find("similar") != std::string::npos ||
                                   normalized_query.find("in common") != std::string::npos ||
                                   normalized_query.find(" alike") != std::string::npos ||
@@ -863,6 +895,21 @@ std::vector<RelatedMemory> KnowledgeBase::related_memories_filtered(
             (edge.relation == "explains" || edge.relation == "causal_support")) {
             relation_bonus += 0.10F;
         }
+        if (wants_enablement && edge.relation == "enables") {
+            relation_bonus += 0.24F;
+        }
+        if (wants_enablement &&
+            (edge.relation == "explains" || edge.relation == "procedural_support" ||
+             edge.relation == "depends_on")) {
+            relation_bonus += 0.08F;
+        }
+        if (wants_structure &&
+            (edge.relation == "part_of" || edge.relation == "composed_of")) {
+            relation_bonus += 0.22F;
+        }
+        if (wants_structure && edge.relation == "explains") {
+            relation_bonus += 0.08F;
+        }
         if (wants_comparison && edge.relation == "contrasts_with") {
             relation_bonus += 0.22F;
         }
@@ -879,11 +926,18 @@ std::vector<RelatedMemory> KnowledgeBase::related_memories_filtered(
             } else if ((preferred_relation == "depends_on" &&
                         (edge.relation == "explains" || edge.relation == "causal_support" ||
                          edge.relation == "procedural_support")) ||
+                       (preferred_relation == "enables" &&
+                        (edge.relation == "explains" || edge.relation == "depends_on" ||
+                         edge.relation == "procedural_support")) ||
+                       ((preferred_relation == "part_of" || preferred_relation == "composed_of") &&
+                        (edge.relation == "explains" || edge.relation == "part_of" ||
+                         edge.relation == "composed_of")) ||
                        ((preferred_relation == "explains" || preferred_relation == "causal_support") &&
-                        (edge.relation == "depends_on" || edge.relation == "procedural_support")) ||
+                        (edge.relation == "depends_on" || edge.relation == "procedural_support" ||
+                         edge.relation == "enables")) ||
                        (preferred_relation == "procedural_support" &&
                         (edge.relation == "explains" || edge.relation == "causal_support" ||
-                         edge.relation == "depends_on"))) {
+                         edge.relation == "depends_on" || edge.relation == "enables"))) {
                 relation_bonus += 0.05F;
             }
         }
@@ -1622,6 +1676,18 @@ std::string KnowledgeBase::infer_edge_relation(const MemoryNode& seed,
 
     if (contains_any_phrase(combined, {"depends on", "depend on", "requires", "relies on", "needs to"})) {
         return "depends_on";
+    }
+    if (contains_any_phrase(combined,
+                            {"enables", "allows", "permits", "makes possible"})) {
+        return "enables";
+    }
+    if (contains_any_phrase(combined,
+                            {"part of", "component of", "member of", "belongs to"})) {
+        return "part_of";
+    }
+    if (contains_any_phrase(combined,
+                            {"composed of", "consists of", "made of"})) {
+        return "composed_of";
     }
     if (contains_any_phrase(combined,
                             {"causes", "caused by", "results in", "leads to", "produces",

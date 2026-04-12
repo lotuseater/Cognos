@@ -1714,6 +1714,61 @@ void test_memory_consolidator_extracts_extended_contrast_markers() {
     fs::remove(tmp);
 }
 
+void test_memory_consolidator_extracts_enablement_and_structure_relations() {
+    const fs::path tmp = unique_temp_path("cognos_enablement_structure", ".sqlite");
+    auto store = std::make_shared<CorpusStore>();
+    expect(store->open(tmp), "corpus store should open for enablement/structure extraction");
+
+    CorpusDocument document;
+    document.source_id = "enablement_structure_doc";
+    document.source_path = "notes/enablement_structure.txt";
+    document.title = "Enablement And Structure";
+    document.author = "tester";
+    document.topic = "systems";
+    document.language = "english";
+    document.source_type = "dataset";
+    document.extraction_method = "plaintext";
+    document.summary =
+        "A compiler optimization enables tail recursion to reuse stack frames. "
+        "A queue consists of ordered elements awaiting removal from the front.";
+    expect(store->upsert_document(document), "should upsert enablement/structure document");
+
+    CorpusChunk chunk;
+    chunk.id = "enablement_structure_doc#1";
+    chunk.source_id = "enablement_structure_doc";
+    chunk.chunk_index = 0;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.content =
+        "A compiler optimization enables tail recursion to reuse stack frames. "
+        "A queue consists of ordered elements awaiting removal from the front.";
+    expect(store->upsert_chunk(chunk), "should upsert enablement/structure chunk");
+    expect(store->finalize_document_statistics(), "should finalize enablement/structure statistics");
+
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryConsolidator consolidator;
+    const ConsolidationReport report = consolidator.consolidate(store, *kb, 1);
+    expect(report.relation_memories >= 2,
+           "enablement/structure wording should create relation memories");
+
+    const auto summary_id = kb->find_node_id_by_fact_key("document/enablement_structure_doc");
+    expect(summary_id.has_value(), "document summary should exist after enablement/structure consolidation");
+
+    const auto enablement_related = kb->related_memories(*summary_id, "what enables tail recursion?", 4);
+    expect(std::any_of(enablement_related.begin(), enablement_related.end(), [](const RelatedMemory& item) {
+               return item.edge.relation == "enables";
+           }),
+           "consolidator should attach an enables relation memory");
+
+    const auto structure_related = kb->related_memories(*summary_id, "what is a queue composed of?", 4);
+    expect(std::any_of(structure_related.begin(), structure_related.end(), [](const RelatedMemory& item) {
+               return item.edge.relation == "composed_of";
+           }),
+           "consolidator should attach a composed_of relation memory");
+
+    fs::remove(tmp);
+}
+
 void test_non_llm_corroboration_rewards_reinforced_claim() {
     auto kb = std::make_shared<KnowledgeBase>();
 
@@ -1774,6 +1829,80 @@ void test_non_llm_corroboration_rewards_reinforced_claim() {
            "fusion trace should record corroborated evidence support");
     expect(reading_it->value >= 0.65,
            "corroborated evidence support should materially boost grounded confidence");
+}
+
+void test_related_memories_prefers_enables_for_enablement_questions() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "recursion";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("tail_recursion_summary",
+                               "Tail recursion can reuse stack space efficiently.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("tail_recursion_enabler",
+                               "A compiler optimization enables tail recursion to reuse stack frames.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("tail_recursion_process",
+                               "Tail recursion works by passing the next state directly into the final recursive call.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "enables", 0.92});
+    kb->add_edge({"mem_1", "mem_3", "procedural_support", 0.95});
+
+    const auto related = kb->related_memories("mem_1", "what enables tail recursion?", 3);
+    expect(!related.empty(), "enablement lookup should return related memories");
+    expect(related.front().edge.relation == "enables",
+           "enablement questions should prefer enables relations");
+    expect(related.front().support >= 0.52F,
+           "enablement relations should receive strong support on matching questions");
+}
+
+void test_related_memories_prefers_structure_relation_for_structure_questions() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "data_structures";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("queue_summary",
+                               "A queue coordinates pending work items.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("queue_membership",
+                               "A queue is part of many scheduler implementations.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("queue_process",
+                               "A queue works by removing the front item before newer ones.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "part_of", 0.90});
+    kb->add_edge({"mem_1", "mem_3", "procedural_support", 0.94});
+
+    const auto related = kb->related_memories("mem_1", "what is a queue part of?", 3);
+    expect(!related.empty(), "structure lookup should return related memories");
+    expect(related.front().edge.relation == "part_of",
+           "structure questions should prefer part_of relations");
+    expect(related.front().support >= 0.50F,
+           "part_of relations should receive strong support on matching structure questions");
 }
 
 void test_related_memories_prefers_explanatory_relation() {
@@ -2055,6 +2184,86 @@ void test_non_llm_causal_answer_surfaces_cause_chain() {
            "causal synthesis should include deeper causal support when available");
     expect(report.visible_response.find("I should not overstate") == std::string::npos,
            "supported causal reasoning should not abstain");
+}
+
+void test_non_llm_enablement_answer_surfaces_enabler() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "recursion";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("tail_recursion_summary",
+                               "Tail recursion can reuse stack space efficiently.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("tail_recursion_enabler",
+                               "A compiler optimization enables tail recursion to reuse stack frames.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("tail_recursion_detail",
+                               "That optimization removes the need for a new stack frame on each tail call.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "enables", 0.92});
+    kb->add_edge({"mem_2", "mem_3", "explains", 0.90});
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report = orchestrator.run_mission("what enables tail recursion?");
+    expect(report.visible_response.find("compiler optimization") != std::string::npos,
+           "enablement answer should surface the enabler");
+    expect(report.visible_response.find("stack frame") != std::string::npos ||
+               report.visible_response.find("More specifically") != std::string::npos,
+           "enablement answer should include deeper enabling support when available");
+    expect(report.visible_response.find("I should not overstate") == std::string::npos,
+           "supported enablement reasoning should not collapse into abstention");
+}
+
+void test_non_llm_structure_answer_surfaces_composition() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "data_structures";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("queue_summary",
+                               "A queue manages pending work.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("queue_composition",
+                               "A queue consists of ordered elements awaiting removal from the front.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("queue_front_detail",
+                               "The front element leaves before later enqueued elements.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "composed_of", 0.92});
+    kb->add_edge({"mem_2", "mem_3", "explains", 0.90});
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report = orchestrator.run_mission("what is a queue composed of?");
+    expect(report.visible_response.find("ordered elements") != std::string::npos,
+           "structure answer should surface the composition sentence");
+    expect(report.visible_response.find("front element") != std::string::npos ||
+               report.visible_response.find("More specifically") != std::string::npos,
+           "structure answer should include deeper structural support when available");
+    expect(report.visible_response.find("I should not overstate") == std::string::npos,
+           "supported structure reasoning should not collapse into abstention");
 }
 
 void test_hybrid_prefers_chunk_author_over_noisy_summary_author() {
@@ -2828,6 +3037,8 @@ int main() {
              test_memory_consolidator_extracts_causal_and_similarity_relations);
     run_test("memory_consolidator_extracts_extended_contrast_markers",
              test_memory_consolidator_extracts_extended_contrast_markers);
+    run_test("memory_consolidator_extracts_enablement_and_structure_relations",
+             test_memory_consolidator_extracts_enablement_and_structure_relations);
     run_test("corpus_search_handles_question_style_title_queries", test_corpus_search_handles_question_style_title_queries);
     run_test("corpus_search_handles_exact_short_title_queries", test_corpus_search_handles_exact_short_title_queries);
     run_test("corpus_search_prefers_title_focus_over_generic_grounded_tokens",
@@ -2862,6 +3073,10 @@ int main() {
              test_non_llm_similarity_prefers_direct_graph_relation_sentence);
     run_test("non_llm_corroboration_rewards_reinforced_claim",
              test_non_llm_corroboration_rewards_reinforced_claim);
+    run_test("related_memories_prefers_enables_for_enablement_questions",
+             test_related_memories_prefers_enables_for_enablement_questions);
+    run_test("related_memories_prefers_structure_relation_for_structure_questions",
+             test_related_memories_prefers_structure_relation_for_structure_questions);
     run_test("related_memories_prefers_explanatory_relation",
              test_related_memories_prefers_explanatory_relation);
     run_test("related_memories_prefers_related_for_similarity_questions",
@@ -2880,6 +3095,10 @@ int main() {
              test_non_llm_dependency_answer_prefers_dependency_chain);
     run_test("non_llm_causal_answer_surfaces_cause_chain",
              test_non_llm_causal_answer_surfaces_cause_chain);
+    run_test("non_llm_enablement_answer_surfaces_enabler",
+             test_non_llm_enablement_answer_surfaces_enabler);
+    run_test("non_llm_structure_answer_surfaces_composition",
+             test_non_llm_structure_answer_surfaces_composition);
     run_test("hybrid_prefers_chunk_author_over_noisy_summary_author",
              test_hybrid_prefers_chunk_author_over_noisy_summary_author);
     run_test("hybrid_uses_shared_source_identity_for_noisy_titles",

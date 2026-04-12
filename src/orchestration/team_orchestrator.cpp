@@ -1431,6 +1431,25 @@ bool objective_requests_dependency_reasoning(const Blackboard& blackboard) {
            normalized.find("relies on") != std::string::npos;
 }
 
+bool objective_requests_enablement_reasoning(const Blackboard& blackboard) {
+    const std::string normalized = normalize_text(blackboard.objective);
+    return normalized.find("enable") != std::string::npos ||
+           normalized.find("allows") != std::string::npos ||
+           normalized.find("permits") != std::string::npos ||
+           normalized.find("possible") != std::string::npos;
+}
+
+bool objective_requests_structure_reasoning(const Blackboard& blackboard) {
+    const std::string normalized = normalize_text(blackboard.objective);
+    return normalized.find("part of") != std::string::npos ||
+           normalized.find("parts of") != std::string::npos ||
+           normalized.find("component") != std::string::npos ||
+           normalized.find("composed of") != std::string::npos ||
+           normalized.find("consists of") != std::string::npos ||
+           normalized.find("made of") != std::string::npos ||
+           normalized.find("belongs to") != std::string::npos;
+}
+
 double relation_alignment_score(const EvidenceCard& card, const Blackboard& blackboard) {
     if (card.source_type != "graph_relation") {
         return 0.0;
@@ -1467,6 +1486,30 @@ double relation_alignment_score(const EvidenceCard& card, const Blackboard& blac
             return 0.54;
         }
         return 0.18;
+    }
+    if (objective_requests_enablement_reasoning(blackboard)) {
+        if (card.relation == "enables") {
+            return 0.98;
+        }
+        if (card.relation == "procedural_support") {
+            return 0.60;
+        }
+        if (card.relation == "depends_on" || card.relation == "explains") {
+            return 0.52;
+        }
+        return 0.16;
+    }
+    if (objective_requests_structure_reasoning(blackboard)) {
+        if (card.relation == "composed_of") {
+            return 0.98;
+        }
+        if (card.relation == "part_of") {
+            return 0.92;
+        }
+        if (card.relation == "explains") {
+            return 0.46;
+        }
+        return 0.14;
     }
     if (objective_requests_how_reasoning(blackboard)) {
         if (card.relation == "procedural_support") {
@@ -1509,6 +1552,17 @@ double relation_anchor_bias(const EvidenceCard& card, const Blackboard& blackboa
         normalized.find("depends on") != std::string::npos ||
         normalized.find("requires") != std::string::npos ||
         normalized.find("relies on") != std::string::npos;
+    const bool has_enablement_marker =
+        normalized.find("enables") != std::string::npos ||
+        normalized.find("allows") != std::string::npos ||
+        normalized.find("permits") != std::string::npos ||
+        normalized.find("possible") != std::string::npos;
+    const bool has_structure_marker =
+        normalized.find("part of") != std::string::npos ||
+        normalized.find("component of") != std::string::npos ||
+        normalized.find("composed of") != std::string::npos ||
+        normalized.find("consists of") != std::string::npos ||
+        normalized.find("made of") != std::string::npos;
     const bool has_procedural_marker =
         normalized.find("works by") != std::string::npos ||
         normalized.find("process") != std::string::npos ||
@@ -1520,6 +1574,17 @@ double relation_anchor_bias(const EvidenceCard& card, const Blackboard& blackboa
         if (has_procedural_marker) {
             bias -= 0.06;
         }
+        return bias;
+    }
+    if (objective_requests_enablement_reasoning(blackboard)) {
+        bias += has_enablement_marker ? -0.16 : 0.08;
+        if (has_dependency_marker || has_procedural_marker) {
+            bias -= 0.04;
+        }
+        return bias;
+    }
+    if (objective_requests_structure_reasoning(blackboard)) {
+        bias += has_structure_marker ? -0.14 : 0.08;
         return bias;
     }
     if (objective_requests_causal_reasoning(blackboard)) {
@@ -1567,6 +1632,18 @@ double relation_chain_compatibility(std::string_view parent_relation,
     if (parent_relation == "depends_on") {
         if (child_relation == "explains" || child_relation == "procedural_support") {
             return objective_requests_dependency_reasoning(blackboard) ? 0.84 : 0.58;
+        }
+    }
+    if (parent_relation == "enables") {
+        if (child_relation == "explains" || child_relation == "depends_on" ||
+            child_relation == "procedural_support") {
+            return objective_requests_enablement_reasoning(blackboard) ? 0.82 : 0.56;
+        }
+    }
+    if (parent_relation == "part_of" || parent_relation == "composed_of") {
+        if (child_relation == "explains" || child_relation == "part_of" ||
+            child_relation == "composed_of") {
+            return objective_requests_structure_reasoning(blackboard) ? 0.80 : 0.54;
         }
     }
     if (parent_relation == "procedural_support") {
@@ -1860,7 +1937,9 @@ std::string synthesize_evidence_only_similarity(const Blackboard& blackboard) {
 std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboard,
                                                      const KnowledgeBase* kb) {
     if (!objective_requests_explanation(blackboard) &&
-        !objective_requests_dependency_reasoning(blackboard)) {
+        !objective_requests_dependency_reasoning(blackboard) &&
+        !objective_requests_enablement_reasoning(blackboard) &&
+        !objective_requests_structure_reasoning(blackboard)) {
         return {};
     }
 
@@ -1980,6 +2059,26 @@ std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboar
     if (objective_requests_dependency_reasoning(blackboard) || support_relation == "depends_on") {
         std::string answer = collapse_whitespace(anchor_sentence + " It depends on " +
                                                  decapitalize_leading_alpha(support_sentence));
+        if (!deeper_sentence.empty() &&
+            normalize_text(deeper_sentence) != normalize_text(support_sentence)) {
+            answer += " More specifically, " + decapitalize_leading_alpha(deeper_sentence);
+        }
+        return collapse_whitespace(answer);
+    }
+    if (objective_requests_enablement_reasoning(blackboard) || support_relation == "enables") {
+        std::string answer = "A grounded enabling relation is that " +
+                             decapitalize_leading_alpha(support_sentence);
+        if (!deeper_sentence.empty() &&
+            normalize_text(deeper_sentence) != normalize_text(support_sentence)) {
+            answer += " More specifically, " + decapitalize_leading_alpha(deeper_sentence);
+        }
+        return collapse_whitespace(answer);
+    }
+    if (objective_requests_structure_reasoning(blackboard) ||
+        support_relation == "part_of" ||
+        support_relation == "composed_of") {
+        std::string answer = "A grounded structural relation is that " +
+                             decapitalize_leading_alpha(support_sentence);
         if (!deeper_sentence.empty() &&
             normalize_text(deeper_sentence) != normalize_text(support_sentence)) {
             answer += " More specifically, " + decapitalize_leading_alpha(deeper_sentence);
@@ -3426,6 +3525,8 @@ void sort_evidence_cards(Blackboard& blackboard) {
 void append_relation_evidence_cards(Blackboard& blackboard, const KnowledgeBase& kb) {
     if (!objective_requests_explanation(blackboard) &&
         !objective_requests_dependency_reasoning(blackboard) &&
+        !objective_requests_enablement_reasoning(blackboard) &&
+        !objective_requests_structure_reasoning(blackboard) &&
         !objective_requests_similarity_reasoning(blackboard) &&
         !objective_requests_comparison(blackboard)) {
         return;

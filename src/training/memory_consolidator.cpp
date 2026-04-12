@@ -124,6 +124,18 @@ std::optional<ExtractedRelation> extract_relation_from_sentence(const std::strin
         return ExtractedRelation{"depends_on", sentence, 0.88};
     }
     if (contains_any_phrase(normalized,
+                            {"enables", "allows", "permits", "makes possible"})) {
+        return ExtractedRelation{"enables", sentence, 0.84};
+    }
+    if (contains_any_phrase(normalized,
+                            {"part of", "component of", "member of", "belongs to"})) {
+        return ExtractedRelation{"part_of", sentence, 0.78};
+    }
+    if (contains_any_phrase(normalized,
+                            {"composed of", "consists of", "made of"})) {
+        return ExtractedRelation{"composed_of", sentence, 0.80};
+    }
+    if (contains_any_phrase(normalized,
                             {"both", "in common", "similar to", "are similar", "share a common",
                              "share the same", "likewise", "just as"})) {
         return ExtractedRelation{"related_to", sentence, 0.72};
@@ -287,7 +299,8 @@ ConsolidationReport MemoryConsolidator::consolidate(const std::shared_ptr<Corpus
             if (procedural_id.has_value() &&
                 (relation.relation == "procedural_support" ||
                  relation.relation == "explains" ||
-                 relation.relation == "causal_support")) {
+                 relation.relation == "causal_support" ||
+                 relation.relation == "enables")) {
                 kb.add_edge({*procedural_id, *relation_id, relation.relation, relation.confidence});
                 ++report.relation_edges;
             }

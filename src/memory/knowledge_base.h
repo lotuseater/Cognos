@@ -107,6 +107,12 @@ struct RetrievedMemory {
     std::string reason;
 };
 
+struct RelatedMemory {
+    MemoryNode node;
+    MemoryEdge edge;
+    float support = 0.0F;
+};
+
 class KnowledgeBase {
 public:
     KnowledgeBase();
@@ -159,6 +165,9 @@ public:
         const std::vector<float>& query_visual = {},
         int limit = 3,
         const RetrievalFilters& filters = {}) const;
+    [[nodiscard]] std::vector<RelatedMemory> related_memories(const std::string& node_id,
+                                                              const std::string& query = {},
+                                                              int limit = 3) const;
 
     [[nodiscard]] std::string explain_retrieval(const RetrievedMemory& item) const;
 
@@ -205,6 +214,8 @@ private:
     [[nodiscard]] float neighbor_focus_support_score(const MemoryNode& node,
                                                      const std::vector<std::string>& query_tokens,
                                                      int max_depth = 2) const;
+    [[nodiscard]] std::string infer_edge_relation(const MemoryNode& seed,
+                                                  const MemoryNode& other) const;
     [[nodiscard]] float idf(const std::string& term) const;
     [[nodiscard]] std::string indexable_text(const MemoryNode& node) const;
     void update_document_frequency(const MemoryNode& node, int delta);

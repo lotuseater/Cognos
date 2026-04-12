@@ -10,6 +10,7 @@
 #include <limits>
 #include <set>
 #include <sstream>
+#include <string_view>
 
 namespace cognos {
 namespace fs = std::filesystem;
@@ -110,6 +111,13 @@ std::string join_top_reasons(const std::vector<std::pair<float, std::string>>& w
         }
     }
     return oss.str();
+}
+
+bool contains_any_phrase(const std::string& haystack,
+                         std::initializer_list<std::string_view> phrases) {
+    return std::any_of(phrases.begin(), phrases.end(), [&](std::string_view phrase) {
+        return haystack.find(phrase) != std::string::npos;
+    });
 }
 
 } // namespace
@@ -642,6 +650,107 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
     return scored;
 }
 
+std::vector<RelatedMemory> KnowledgeBase::related_memories(const std::string& node_id,
+                                                           const std::string& query,
+                                                           int limit) const {
+    if (limit <= 0) {
+        return {};
+    }
+    const auto adj_it = adjacency_.find(node_id);
+    if (adj_it == adjacency_.end()) {
+        return {};
+    }
+
+    const std::string normalized_query = normalize(query);
+    const std::vector<std::string> query_tokens = tokenize(query);
+    const bool wants_why = normalized_query.find("why") != std::string::npos ||
+                           normalized_query.find("because") != std::string::npos ||
+                           normalized_query.find("cause") != std::string::npos;
+    const bool wants_how = normalized_query.find("how") != std::string::npos ||
+                           normalized_query.find("works") != std::string::npos ||
+                           normalized_query.find("process") != std::string::npos;
+    const bool wants_dependency = normalized_query.find("depend") != std::string::npos ||
+                                  normalized_query.find("requires") != std::string::npos ||
+                                  normalized_query.find("relies") != std::string::npos;
+    const bool wants_comparison = normalized_query.find("difference") != std::string::npos ||
+                                  normalized_query.find("compare") != std::string::npos ||
+                                  normalized_query.find("versus") != std::string::npos ||
+                                  normalized_query.find(" vs ") != std::string::npos;
+
+    std::unordered_map<std::string, RelatedMemory> best_by_neighbor;
+    for (const std::size_t edge_idx : adj_it->second) {
+        const auto& edge = edges_[edge_idx];
+        const std::string& neighbor_id = edge.source_id == node_id ? edge.target_id : edge.source_id;
+        const auto node_it = nodes_.find(neighbor_id);
+        if (node_it == nodes_.end()) {
+            continue;
+        }
+        const MemoryNode& neighbor = node_it->second;
+        if (neighbor.truth_status == "superseded" || neighbor.truth_status == "contradicted") {
+            continue;
+        }
+
+        const auto neighbor_token_vec = tokenize(indexable_text(neighbor));
+        const std::unordered_set<std::string> neighbor_tokens(neighbor_token_vec.begin(),
+                                                              neighbor_token_vec.end());
+        std::size_t matched = 0;
+        for (const auto& token : query_tokens) {
+            if (neighbor_tokens.contains(token)) {
+                ++matched;
+            }
+        }
+        const float focus_support = query_tokens.empty()
+            ? 0.0F
+            : clamp_unit(static_cast<float>(matched) / static_cast<float>(query_tokens.size()));
+        float relation_bonus = 0.0F;
+        if (wants_why && (edge.relation == "explains" || edge.relation == "causal_support")) {
+            relation_bonus += 0.22F;
+        }
+        if (wants_how && (edge.relation == "procedural_support" || edge.relation == "explains")) {
+            relation_bonus += 0.20F;
+        }
+        if (wants_dependency && edge.relation == "depends_on") {
+            relation_bonus += 0.24F;
+        }
+        if (wants_comparison && edge.relation == "contrasts_with") {
+            relation_bonus += 0.22F;
+        }
+        if (edge.relation == "related_to") {
+            relation_bonus *= 0.4F;
+        }
+
+        const float trust = clamp_unit(static_cast<float>(neighbor.source_trust));
+        const float support = clamp_unit(0.52F * clamp_unit(static_cast<float>(edge.weight)) +
+                                         0.28F * focus_support +
+                                         0.10F * trust +
+                                         relation_bonus);
+        if (support <= 0.12F) {
+            continue;
+        }
+        const auto existing = best_by_neighbor.find(neighbor_id);
+        if (existing == best_by_neighbor.end() || existing->second.support < support) {
+            best_by_neighbor[neighbor_id] = {neighbor, edge, support};
+        }
+    }
+
+    std::vector<RelatedMemory> related;
+    related.reserve(best_by_neighbor.size());
+    for (auto& [neighbor_id, item] : best_by_neighbor) {
+        (void)neighbor_id;
+        related.push_back(item);
+    }
+    std::sort(related.begin(), related.end(), [](const RelatedMemory& lhs, const RelatedMemory& rhs) {
+        if (lhs.support == rhs.support) {
+            return lhs.node.content.size() < rhs.node.content.size();
+        }
+        return lhs.support > rhs.support;
+    });
+    if (related.size() > static_cast<std::size_t>(limit)) {
+        related.resize(static_cast<std::size_t>(limit));
+    }
+    return related;
+}
+
 std::string KnowledgeBase::explain_retrieval(const RetrievedMemory& item) const {
     std::vector<std::pair<float, std::string>> reasons;
     reasons.push_back({item.score.lexical, "keyword overlap"});
@@ -1124,7 +1233,7 @@ std::size_t KnowledgeBase::auto_link_related(const std::string& seed_id, std::si
         MemoryEdge edge;
         edge.source_id = seed_id;
         edge.target_id = target_id;
-        edge.relation = "related_to";
+        edge.relation = infer_edge_relation(seed, nodes_.at(target_id));
         edge.weight = static_cast<double>(clamp_unit(score));
         const std::size_t idx = edges_.size();
         edges_.push_back(edge);
@@ -1331,6 +1440,32 @@ float KnowledgeBase::neighbor_focus_support_score(const MemoryNode& node,
     }
     coverage = clamp_unit(coverage / static_cast<float>(query_tokens.size()));
     return clamp_unit(0.62F * coverage + 0.38F * strongest_neighbor);
+}
+
+std::string KnowledgeBase::infer_edge_relation(const MemoryNode& seed,
+                                               const MemoryNode& other) const {
+    const std::string normalized_seed = normalize(seed.prompt + " " + seed.content);
+    const std::string normalized_other = normalize(other.prompt + " " + other.content);
+    const std::string combined = normalized_seed + " " + normalized_other;
+
+    if (contains_any_phrase(combined, {"depends on", "depend on", "requires", "relies on", "needs to"})) {
+        return "depends_on";
+    }
+    if (contains_any_phrase(combined,
+                            {"because", "due to", "causes", "results in", "leads to", "therefore"})) {
+        return "explains";
+    }
+    if (contains_any_phrase(combined,
+                            {"works by", "happens when", "process", "procedure", "steps", "algorithm"})) {
+        return "procedural_support";
+    }
+    if (contains_any_phrase(combined, {"unlike", "whereas", "in contrast", "however"})) {
+        return "contrasts_with";
+    }
+    if (seed.kind == MemoryKind::Procedural || other.kind == MemoryKind::Procedural) {
+        return "procedural_support";
+    }
+    return "related_to";
 }
 
 void KnowledgeBase::rebuild_indexes() {

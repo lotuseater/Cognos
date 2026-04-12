@@ -20,7 +20,12 @@ std::string strip_source_banner(const std::string& text);
 std::string collapse_whitespace(const std::string& text);
 std::string first_sentence_or_excerpt(const std::string& text, std::size_t max_chars = 220);
 std::string synthesize_evidence_only_comparison(const Blackboard& blackboard);
+std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboard);
 double corroborated_evidence_score(const Blackboard& blackboard);
+bool objective_requests_comparison(const Blackboard& blackboard);
+bool objective_requests_explanation(const Blackboard& blackboard);
+bool objective_requests_dependency_reasoning(const Blackboard& blackboard);
+void append_relation_evidence_cards(Blackboard& blackboard, const KnowledgeBase& kb);
 
 struct SupportedSentenceCandidate {
     std::string sentence;
@@ -305,11 +310,21 @@ double retrieval_strength(const Blackboard& blackboard) {
 }
 
 bool should_include_context_for_general_reasoning(const Blackboard& blackboard) {
-    return false;
+    const bool has_relation_context = std::any_of(
+        blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(), [](const EvidenceCard& card) {
+            return card.source_type == "graph_relation";
+        });
+    return has_relation_context || retrieval_strength(blackboard) >= 0.68;
 }
 
 bool retrieval_preferred_for_objective(const Blackboard& blackboard) {
     return blackboard.strict_grounding_requested || blackboard.local_model_backend.empty();
+}
+
+bool objective_benefits_from_grounded_support(const Blackboard& blackboard) {
+    return objective_requests_explanation(blackboard) ||
+           objective_requests_dependency_reasoning(blackboard) ||
+           objective_requests_comparison(blackboard);
 }
 
 bool execution_history_contains(const Blackboard& blackboard,
@@ -393,6 +408,10 @@ std::vector<SensorReading> build_sensor_readings(const Blackboard& blackboard,
         blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(), [](const EvidenceCard& card) {
             return card.source_type == "corpus_summary";
         });
+    const std::size_t graph_relation_count = static_cast<std::size_t>(std::count_if(
+        blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(), [](const EvidenceCard& card) {
+            return card.source_type == "graph_relation";
+        }));
     const double consensus = evidence_consensus_score(blackboard);
     const double corroboration = corroborated_evidence_score(blackboard);
     const double focus_coverage = blackboard.evidence_cards.empty()
@@ -468,6 +487,17 @@ std::vector<SensorReading> build_sensor_readings(const Blackboard& blackboard,
         readings.push_back({"corpus_summary", "needs_replan",
                             clamp_unit(0.18 - 0.10 * corpus_support), 0.16,
                             "corpus_summary", "summary evidence reduces replanning pressure"});
+    }
+    if (graph_relation_count > 0) {
+        const double relation_support =
+            clamp_unit(0.52 + 0.12 * static_cast<double>(std::min<std::size_t>(graph_relation_count, 3)));
+        readings.push_back({"graph_relations", "grounded_answer",
+                            relation_support, 0.12,
+                            "graph_relation", "related memories add explanatory neighborhood support"});
+        readings.push_back({"graph_relations", "needs_replan",
+                            clamp_unit(0.22 - 0.08 * static_cast<double>(std::min<std::size_t>(graph_relation_count, 2))),
+                            0.18,
+                            "graph_relation", "graph-backed relation evidence reduces explanation gaps"});
     }
     if (consensus > 0.0) {
         readings.push_back({"evidence_consensus", "grounded_answer",
@@ -736,12 +766,20 @@ double evidence_card_priority(const EvidenceCard& card) {
         score += 0.26;
     } else if (card.source_type == "corpus_summary") {
         score += 0.16;
+    } else if (card.source_type == "graph_relation") {
+        score += 0.14;
     } else if (card.source_type == "bootstrap" || card.source_type == "bootstrap_visual") {
         score -= 0.18;
     } else if (card.source_type == "inline_fact") {
         score -= 0.08;
     } else if (card.source_type == "mission_impasse") {
         score -= 0.22;
+    }
+    if (card.relation == "explains" || card.relation == "causal_support" ||
+        card.relation == "procedural_support") {
+        score += 0.08;
+    } else if (card.relation == "depends_on" || card.relation == "contrasts_with") {
+        score += 0.06;
     }
     if (card.contradictory) {
         score -= 0.25;
@@ -979,6 +1017,10 @@ std::string synthesize_evidence_only_answer(const Blackboard& blackboard) {
         !comparison.empty()) {
         return comparison;
     }
+    if (const std::string relation = synthesize_evidence_only_relation_answer(blackboard);
+        !relation.empty()) {
+        return relation;
+    }
 
     const auto cards = prioritized_evidence_cards(blackboard, 4);
     if (cards.empty()) {
@@ -1024,6 +1066,26 @@ bool objective_requests_comparison(const Blackboard& blackboard) {
            normalized.find("compare") != std::string::npos ||
            normalized.find("versus") != std::string::npos ||
            normalized.find(" vs ") != std::string::npos;
+}
+
+bool objective_requests_explanation(const Blackboard& blackboard) {
+    const std::string normalized = normalize_text(blackboard.objective);
+    return normalized.find("why") != std::string::npos ||
+           normalized.find("cause") != std::string::npos ||
+           normalized.find("because") != std::string::npos ||
+           normalized.find("how does") != std::string::npos ||
+           normalized.find("how do") != std::string::npos ||
+           normalized.find("how can") != std::string::npos ||
+           normalized.find("how is") != std::string::npos ||
+           normalized.find("how does it work") != std::string::npos;
+}
+
+bool objective_requests_dependency_reasoning(const Blackboard& blackboard) {
+    const std::string normalized = normalize_text(blackboard.objective);
+    return normalized.find("depend") != std::string::npos ||
+           normalized.find("depends on") != std::string::npos ||
+           normalized.find("requires") != std::string::npos ||
+           normalized.find("relies on") != std::string::npos;
 }
 
 std::string decapitalize_leading_alpha(std::string text) {
@@ -1096,6 +1158,53 @@ std::string synthesize_evidence_only_comparison(const Blackboard& blackboard) {
 
     return collapse_whitespace(first.sentence + " In contrast, " +
                                decapitalize_leading_alpha(second->sentence));
+}
+
+std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboard) {
+    if (!objective_requests_explanation(blackboard) &&
+        !objective_requests_dependency_reasoning(blackboard)) {
+        return {};
+    }
+
+    const auto cards = prioritized_evidence_cards(blackboard, 5);
+    if (cards.empty()) {
+        return {};
+    }
+
+    const EvidenceCard* anchor = nullptr;
+    const EvidenceCard* support = nullptr;
+    for (const auto& card : cards) {
+        if (card.source_type != "graph_relation") {
+            anchor = &card;
+            break;
+        }
+    }
+    for (const auto& card : cards) {
+        if (card.source_type == "graph_relation") {
+            support = &card;
+            break;
+        }
+    }
+    if (anchor == nullptr || support == nullptr) {
+        return {};
+    }
+
+    const std::string anchor_sentence = first_sentence_or_excerpt(anchor->content, 180);
+    const std::string support_sentence = first_sentence_or_excerpt(support->content, 180);
+    if (anchor_sentence.empty() || support_sentence.empty()) {
+        return {};
+    }
+
+    if (objective_requests_dependency_reasoning(blackboard) || support->relation == "depends_on") {
+        return collapse_whitespace(anchor_sentence + " It depends on " +
+                                   decapitalize_leading_alpha(support_sentence));
+    }
+    if (support->relation == "procedural_support") {
+        return collapse_whitespace(anchor_sentence + " It works by " +
+                                   decapitalize_leading_alpha(support_sentence));
+    }
+    return collapse_whitespace(anchor_sentence + " This is supported because " +
+                               decapitalize_leading_alpha(support_sentence));
 }
 
 bool draft_addresses_general_objective(const Blackboard& blackboard) {
@@ -2260,10 +2369,23 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
             prune_retrieved_evidence(kb_->retrieve_relevant_detailed(objective, {}, 5));
         blackboard.working_notes.push_back(
             "graph_hits=" + std::to_string(blackboard.retrieved_evidence.size()));
+    } else if (objective_benefits_from_grounded_support(blackboard)) {
+        auto probe = prune_retrieved_evidence(kb_->retrieve_relevant_detailed(objective, {}, 3));
+        if (!probe.empty() &&
+            probe.front().score.total >= 0.60F &&
+            (probe.front().score.focus_coverage >= 0.48F ||
+             probe.front().score.neighbor_support >= 0.42F)) {
+            blackboard.retrieved_evidence = std::move(probe);
+            blackboard.working_notes.push_back(
+                "graph_probe=accepted hits=" + std::to_string(blackboard.retrieved_evidence.size()));
+        } else {
+            blackboard.working_notes.push_back("graph_probe=rejected_for_general_reasoning");
+        }
     } else {
         blackboard.working_notes.push_back("graph_lookup=skipped_for_general_reasoning");
     }
     populate_evidence_cards(blackboard);
+    append_relation_evidence_cards(blackboard, *kb_);
     if (blackboard.command_match.has_value()) {
         blackboard.working_notes.push_back("command_match=" + blackboard.command_match->entry.command +
                                            " score=" + std::to_string(blackboard.command_match->score));
@@ -2403,6 +2525,7 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
                     blackboard.corpus_evidence = corpus_store_->search_chunks(blackboard.objective, 3);
                 }
                 populate_evidence_cards(blackboard);
+                append_relation_evidence_cards(blackboard, *kb_);
             }
             if (step_review.status == ReviewStatus::ReplanStep && step.action != "answer_user") {
                 continue;
@@ -2466,6 +2589,72 @@ bool TeamOrchestrator::objective_needs_visual(const std::string& objective) {
            contains_token(objective, "image");
 }
 
+namespace {
+
+void sort_evidence_cards(Blackboard& blackboard) {
+    std::sort(blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(),
+              [&](const EvidenceCard& lhs, const EvidenceCard& rhs) {
+                  const double lhs_priority =
+                      evidence_card_priority(lhs) + 0.34 * evidence_focus_coverage(lhs, blackboard);
+                  const double rhs_priority =
+                      evidence_card_priority(rhs) + 0.34 * evidence_focus_coverage(rhs, blackboard);
+                  if (lhs_priority == rhs_priority) {
+                      return lhs.provenance < rhs.provenance;
+                  }
+                  return lhs_priority > rhs_priority;
+              });
+}
+
+void append_relation_evidence_cards(Blackboard& blackboard, const KnowledgeBase& kb) {
+    if (!objective_requests_explanation(blackboard) &&
+        !objective_requests_dependency_reasoning(blackboard) &&
+        !objective_requests_comparison(blackboard)) {
+        return;
+    }
+
+    std::unordered_set<std::string> seen_relation_cards;
+    for (const auto& card : blackboard.evidence_cards) {
+        if (card.source_type == "graph_relation") {
+            seen_relation_cards.insert(card.memory_id);
+        }
+    }
+
+    const std::size_t seed_count = std::min<std::size_t>(blackboard.retrieved_evidence.size(), 2);
+    for (std::size_t index = 0; index < seed_count; ++index) {
+        const auto& seed = blackboard.retrieved_evidence[index];
+        const auto related = kb.related_memories(seed.node.id, blackboard.objective, 2);
+        for (const auto& neighbor : related) {
+            if (neighbor.support < 0.34F) {
+                continue;
+            }
+            const std::string relation_card_id =
+                seed.node.id + "->" + neighbor.node.id + ":" + neighbor.edge.relation;
+            if (!seen_relation_cards.insert(relation_card_id).second) {
+                continue;
+            }
+            blackboard.evidence_cards.push_back({
+                relation_card_id,
+                neighbor.node.source_id,
+                (seed.node.title.empty() ? seed.node.source_type : seed.node.title) +
+                    " [" + neighbor.edge.relation + "]",
+                "graph_relation",
+                neighbor.edge.relation,
+                neighbor.node.content,
+                neighbor.node.truth_status,
+                neighbor.node.supersedes_id,
+                neighbor.support,
+                neighbor.node.source_trust,
+                neighbor.node.confidence_db,
+                neighbor.node.truth_status == "superseded" || !neighbor.node.supersedes_id.empty(),
+            });
+        }
+    }
+
+    sort_evidence_cards(blackboard);
+}
+
+} // namespace
+
 void TeamOrchestrator::populate_evidence_cards(Blackboard& blackboard) {
     blackboard.evidence_cards.clear();
     if (blackboard.self_knowledge_answer.has_value()) {
@@ -2474,6 +2663,7 @@ void TeamOrchestrator::populate_evidence_cards(Blackboard& blackboard) {
             "self_knowledge/identity",
             "Cognos Identity",
             "self_knowledge_fact",
+            {},
             *blackboard.self_knowledge_answer,
             "active",
             {},
@@ -2489,6 +2679,7 @@ void TeamOrchestrator::populate_evidence_cards(Blackboard& blackboard) {
             "command/" + blackboard.command_match->entry.command,
             "Command " + blackboard.command_match->entry.command,
             "command_catalog",
+            {},
             command_help_response(*blackboard.command_match),
             "active",
             {},
@@ -2508,6 +2699,7 @@ void TeamOrchestrator::populate_evidence_cards(Blackboard& blackboard) {
             item.node.source_id,
             item.node.title.empty() ? item.node.source_type : item.node.title,
             item.node.source_type,
+            {},
             item.node.content,
             item.node.truth_status,
             item.node.supersedes_id,
@@ -2525,6 +2717,7 @@ void TeamOrchestrator::populate_evidence_cards(Blackboard& blackboard) {
                 item.document.source_id,
                 corpus_evidence_provenance(item) + " [summary]",
                 "corpus_summary",
+                {},
                 corpus_summary_content(item.document),
                 "active",
                 {},
@@ -2539,6 +2732,7 @@ void TeamOrchestrator::populate_evidence_cards(Blackboard& blackboard) {
             item.document.source_id,
             corpus_evidence_provenance(item),
             "corpus",
+            {},
             corpus_evidence_content(item),
             "active",
             {},
@@ -2548,17 +2742,7 @@ void TeamOrchestrator::populate_evidence_cards(Blackboard& blackboard) {
             false,
         });
     }
-    std::sort(blackboard.evidence_cards.begin(), blackboard.evidence_cards.end(),
-              [&](const EvidenceCard& lhs, const EvidenceCard& rhs) {
-                  const double lhs_priority =
-                      evidence_card_priority(lhs) + 0.34 * evidence_focus_coverage(lhs, blackboard);
-                  const double rhs_priority =
-                      evidence_card_priority(rhs) + 0.34 * evidence_focus_coverage(rhs, blackboard);
-                  if (lhs_priority == rhs_priority) {
-                      return lhs.provenance < rhs.provenance;
-                  }
-                  return lhs_priority > rhs_priority;
-              });
+    sort_evidence_cards(blackboard);
 }
 
 } // namespace cognos

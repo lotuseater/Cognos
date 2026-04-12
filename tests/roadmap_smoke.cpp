@@ -1376,6 +1376,69 @@ void test_non_llm_corroboration_rewards_reinforced_claim() {
            "corroborated evidence support should materially boost grounded confidence");
 }
 
+void test_related_memories_prefers_explanatory_relation() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "data_structures";
+    meta.source_trust = 0.9;
+    meta.salience = 0.82;
+    kb->assert_structured_fact("queue_rule",
+                               "A queue preserves insertion order.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("queue_reason",
+                               "Because a queue dequeues the oldest enqueued item first, earlier items leave before later ones.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "explains", 0.92});
+
+    const auto related = kb->related_memories("mem_1", "why does a queue preserve insertion order?", 3);
+    expect(!related.empty(), "related_memories should return the explanatory neighbor");
+    expect(related.front().edge.relation == "explains",
+           "relation-aware neighborhood lookup should preserve explanatory edge labels");
+    expect(related.front().support >= 0.50F,
+           "explanatory relation lookup should give strong support on matching why-questions");
+}
+
+void test_non_llm_why_answer_uses_graph_relation_evidence() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "data_structures";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("queue_rule",
+                               "A queue preserves insertion order.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("queue_reason",
+                               "Because a queue dequeues the oldest enqueued item first, earlier items leave before later ones.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "explains", 0.92});
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report =
+        orchestrator.run_mission("why does a queue preserve insertion order?");
+    expect(report.visible_response.find("Because") != std::string::npos ||
+               report.visible_response.find("because") != std::string::npos ||
+               report.visible_response.find("oldest enqueued item first") != std::string::npos,
+           "non-LLM why-answer synthesis should use graph relation evidence");
+    expect(report.visible_response.find("I should not overstate") == std::string::npos,
+           "graph relation support should avoid a weak abstention on a well-supported why-question");
+}
+
 void test_hybrid_prefers_chunk_author_over_noisy_summary_author() {
     const fs::path tmp = unique_temp_path("cognos_noisy_author", ".sqlite");
     CorpusStore store;
@@ -1842,6 +1905,27 @@ void test_auto_link_related() {
     expect(any_whale_found, "expected retrieval to surface whale facts after auto-linking");
 }
 
+void test_auto_link_related_infers_explanatory_relation() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "data_structures";
+    meta.source_trust = 0.88;
+    meta.salience = 0.78;
+
+    kb->assert_structured_fact("queue_rule",
+                               "A queue preserves insertion order because items leave in the same order they arrived.",
+                               MemoryKind::Semantic, meta, {}, 24.0);
+    kb->assert_structured_fact("queue_reason",
+                               "Because a queue dequeues the oldest enqueued item first, earlier items leave before later ones.",
+                               MemoryKind::Semantic, meta, {}, 24.0);
+
+    const auto related = kb->related_memories("mem_1", "why does a queue preserve insertion order?", 3);
+    expect(!related.empty(), "auto-linking should expose a relation-aware neighbor for the queue rule");
+    expect(related.front().edge.relation == "explains",
+           "auto-linking should infer an explanatory relation from causal wording");
+}
+
 void test_bulk_ingest_skips_auto_linking() {
     auto kb = std::make_shared<KnowledgeBase>();
     MemoryMetadata meta;
@@ -2144,6 +2228,10 @@ int main() {
              test_non_llm_comparison_synthesizes_two_memories);
     run_test("non_llm_corroboration_rewards_reinforced_claim",
              test_non_llm_corroboration_rewards_reinforced_claim);
+    run_test("related_memories_prefers_explanatory_relation",
+             test_related_memories_prefers_explanatory_relation);
+    run_test("non_llm_why_answer_uses_graph_relation_evidence",
+             test_non_llm_why_answer_uses_graph_relation_evidence);
     run_test("hybrid_prefers_chunk_author_over_noisy_summary_author",
              test_hybrid_prefers_chunk_author_over_noisy_summary_author);
     run_test("hybrid_uses_shared_source_identity_for_noisy_titles",
@@ -2162,6 +2250,8 @@ int main() {
     run_test("retrieval_weight_sum", test_retrieval_weight_sum);
     run_test("decay_non_compounding", test_decay_non_compounding);
     run_test("auto_link_related", test_auto_link_related);
+    run_test("auto_link_related_infers_explanatory_relation",
+             test_auto_link_related_infers_explanatory_relation);
     run_test("bulk_ingest_skips_auto_linking", test_bulk_ingest_skips_auto_linking);
     run_test("phrase_bonus_beats_bag_of_words", test_phrase_bonus_beats_bag_of_words);
     run_test("idf_ranking_beats_stopword_flood", test_idf_ranking_beats_stopword_flood);

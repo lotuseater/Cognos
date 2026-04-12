@@ -64,6 +64,7 @@ struct EvidenceCard {
     std::string source_id;
     std::string provenance;
     std::string source_type;
+    std::string relation;
     std::string content;
     std::string truth_status;
     std::string supersedes_id;

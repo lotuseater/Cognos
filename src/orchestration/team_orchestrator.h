@@ -72,6 +72,8 @@ struct EvidenceCard {
     double source_trust = 0.0;
     double confidence_db = 0.0;
     bool contradictory = false;
+    std::string anchor_memory_id;
+    int relation_depth = 0;
 };
 
 struct BeliefCard {

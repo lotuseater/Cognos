@@ -1501,6 +1501,48 @@ void test_non_llm_why_answer_uses_graph_relation_evidence() {
            "graph relation support should avoid a weak abstention on a well-supported why-question");
 }
 
+void test_non_llm_why_answer_can_use_relation_chain_evidence() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "data_structures";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("queue_rule",
+                               "A queue preserves insertion order.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("queue_reason",
+                               "Because a queue dequeues the oldest enqueued item first, earlier items leave before later ones.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("fifo_reason",
+                               "FIFO means the earliest enqueued item is removed before newer items.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "explains", 0.92});
+    kb->add_edge({"mem_2", "mem_3", "explains", 0.90});
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report =
+        orchestrator.run_mission("why does a queue preserve insertion order?");
+    expect(report.visible_response.find("oldest enqueued item first") != std::string::npos,
+           "relation chain answer should include the first explanatory hop");
+    expect(report.visible_response.find("FIFO") != std::string::npos ||
+               report.visible_response.find("earliest enqueued item") != std::string::npos ||
+               report.visible_response.find("In turn") != std::string::npos,
+           "relation chain answer should include the deeper explanatory hop");
+    expect(report.visible_response.find("I should not overstate") == std::string::npos,
+           "relation chain should avoid abstaining on a supported why-question");
+}
+
 void test_hybrid_prefers_chunk_author_over_noisy_summary_author() {
     const fs::path tmp = unique_temp_path("cognos_noisy_author", ".sqlite");
     CorpusStore store;
@@ -2296,6 +2338,8 @@ int main() {
              test_related_memories_prefers_explanatory_relation);
     run_test("non_llm_why_answer_uses_graph_relation_evidence",
              test_non_llm_why_answer_uses_graph_relation_evidence);
+    run_test("non_llm_why_answer_can_use_relation_chain_evidence",
+             test_non_llm_why_answer_can_use_relation_chain_evidence);
     run_test("hybrid_prefers_chunk_author_over_noisy_summary_author",
              test_hybrid_prefers_chunk_author_over_noisy_summary_author);
     run_test("hybrid_uses_shared_source_identity_for_noisy_titles",

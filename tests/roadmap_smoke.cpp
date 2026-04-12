@@ -15,6 +15,8 @@
 #include "training/memory_consolidator.h"
 #include "training/reliable_knowledge.h"
 #include "training/trainer.h"
+#include "vision/perception_replay.h"
+#include "vision/vision_backend.h"
 #include "vision/visual_processor.h"
 
 #include <chrono>
@@ -29,6 +31,8 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <iomanip>
+#include <sstream>
 #include <thread>
 
 using namespace cognos;
@@ -48,6 +52,43 @@ fs::path unique_temp_path(const std::string& stem, const std::string& extension)
     const auto now = std::chrono::steady_clock::now().time_since_epoch().count();
     return fs::temp_directory_path() /
            (stem + "_" + std::to_string(now) + "_" + std::to_string(++g_temp_counter) + extension);
+}
+
+bool run_command(const std::string& command) {
+    return std::system(command.c_str()) == 0;
+}
+
+fs::path create_ocr_test_image(const std::string& text) {
+    const fs::path image_path = unique_temp_path("cognos_visual_ocr", ".png");
+    const fs::path script_path = unique_temp_path("cognos_visual_ocr", ".py");
+    {
+        std::ofstream script(script_path);
+        script << "from PIL import Image, ImageDraw, ImageFont\n"
+               << "from pathlib import Path\n"
+               << "out = Path(r'" << image_path.string() << "')\n"
+               << "img = Image.new('RGB', (900, 240), 'white')\n"
+               << "draw = ImageDraw.Draw(img)\n"
+               << "font = None\n"
+               << "for candidate in [\n"
+               << "    '/System/Library/Fonts/Supplemental/Arial.ttf',\n"
+               << "    '/System/Library/Fonts/Supplemental/Helvetica.ttc',\n"
+               << "    '/Library/Fonts/Arial.ttf']:\n"
+               << "    try:\n"
+               << "        font = ImageFont.truetype(candidate, 96)\n"
+               << "        break\n"
+               << "    except Exception:\n"
+               << "        pass\n"
+               << "if font is None:\n"
+               << "    font = ImageFont.load_default()\n"
+               << "draw.text((60, 70), " << std::quoted(text) << ", fill='black', font=font)\n"
+               << "img.save(out)\n";
+    }
+    std::ostringstream command;
+    command << "python3 " << std::quoted(script_path.string());
+    expect(run_command(command.str()), "expected Python to render OCR test image");
+    std::error_code ec;
+    fs::remove(script_path, ec);
+    return image_path;
 }
 
 class ScopedEnvVar final {
@@ -361,6 +402,8 @@ void test_storage_layout_extended_paths() {
            "expected corpus truth report path inside the data dir");
     expect(layout.ocr_cache_dir() == layout.data_dir / "ocr_cache",
            "expected OCR cache dir inside the data dir");
+    expect(layout.visual_replay_dir() == layout.data_dir / "visual_replay",
+           "expected visual replay dir inside the data dir");
     expect(layout.local_models_dir() == layout.models_dir / "gguf",
            "expected local model dir inside the models dir");
     expect(layout.active_runtime_model_path() == layout.local_models_dir() / "active_model.txt",
@@ -371,15 +414,23 @@ void test_storage_layout_extended_paths() {
            "expected adapter dir inside the models dir");
     expect(layout.active_adapter_path() == layout.adapters_dir() / "active_adapter.txt",
            "expected active adapter pointer inside the adapter dir");
+    expect(layout.vision_models_dir() == layout.models_dir / "vision",
+           "expected vision model dir inside the models dir");
+    expect(layout.active_vision_model_path() == layout.vision_models_dir() / "active_vision_model.txt",
+           "expected active vision model pointer inside the vision model dir");
 
     layout.ensure_directories();
     expect(fs::is_directory(layout.data_dir), "expected ensure_directories to create the data dir");
     expect(fs::is_directory(layout.models_dir), "expected ensure_directories to create the models dir");
     expect(fs::is_directory(layout.ocr_cache_dir()), "expected ensure_directories to create the OCR cache dir");
+    expect(fs::is_directory(layout.visual_replay_dir()),
+           "expected ensure_directories to create the visual replay dir");
     expect(fs::is_directory(layout.sft_dataset_dir()), "expected ensure_directories to create the SFT dataset dir");
     expect(fs::is_directory(layout.local_models_dir()), "expected ensure_directories to create the local models dir");
     expect(fs::is_directory(layout.base_models_dir()), "expected ensure_directories to create the base model dir");
     expect(fs::is_directory(layout.adapters_dir()), "expected ensure_directories to create the adapter dir");
+    expect(fs::is_directory(layout.vision_models_dir()),
+           "expected ensure_directories to create the vision model dir");
 
     const std::string summary = storage_summary(layout);
     expect(summary.find(layout.corpus_db_path().string()) != std::string::npos,
@@ -594,6 +645,75 @@ void test_visual_grounding() {
                return fact.predicate == "document_region_visible(document_text_area)";
            }),
            "expected document-region fact from the simulated screen");
+}
+
+void test_image_buffer_loads_real_file() {
+    const fs::path image_path = create_ocr_test_image("SAVE ALERT");
+    std::string error_message;
+    const auto image = ImageBuffer::load_from_file(image_path, &error_message);
+    expect(image.has_value(), "expected image loader to open a real raster file: " + error_message);
+    expect(image->get_width() > 0 && image->get_height() > 0,
+           "expected loaded image to expose positive dimensions");
+    std::error_code ec;
+    fs::remove(image_path, ec);
+}
+
+void test_vision_registry_fuses_ocr_text() {
+    const fs::path image_path = create_ocr_test_image("SAVE ALERT");
+    std::string error_message;
+    const auto image = ImageBuffer::load_from_file(image_path, &error_message);
+    expect(image.has_value(), "expected OCR sample image to load: " + error_message);
+
+    ScreenAnalyzer analyzer;
+    VisionBackendRegistry registry(discover_storage_layout(), &analyzer);
+    VisionRequestOptions options;
+    options.source_path = image_path;
+    const VisualScene scene = registry.analyze(*image, options, VisionBackendSelectionPolicy::Fused);
+
+    expect(!scene.backend.empty(), "expected fused visual scene to name its backend");
+    expect(!scene.objects.empty(), "expected fused visual scene to include heuristic objects");
+    if (registry.ocr_available()) {
+        expect(!scene.text_blocks.empty(), "expected OCR-enhanced scene to include text blocks");
+        const std::string joined = normalize_text(scene.summary);
+        expect(joined.find("save") != std::string::npos || joined.find("alert") != std::string::npos,
+               "expected OCR-enhanced summary to mention rendered text; got: " + scene.summary);
+    }
+
+    std::error_code ec;
+    fs::remove(image_path, ec);
+}
+
+void test_perception_replay_store_round_trip() {
+    const fs::path sandbox = unique_temp_path("cognos_visual_replay", "");
+    const StorageLayout layout{
+        sandbox / "repo",
+        sandbox / "storage",
+        sandbox / "storage" / "data",
+        sandbox / "storage" / "models",
+    };
+    layout.ensure_directories();
+
+    PerceptionReplayStore store(layout);
+    PerceptionReplayCase replay_case;
+    replay_case.case_id = "warning_dialog";
+    replay_case.image_path = layout.visual_replay_dir() / "warning.png";
+    replay_case.expected_predicates = {"visual_warning_present(alert_region)"};
+    replay_case.expected_text_fragments = {"save"};
+    replay_case.expected_relations = {"contains"};
+    replay_case.answer_constraints = {"mention warning"};
+    replay_case.notes = "synthetic warning dialog";
+
+    expect(store.append_case(replay_case), "expected replay store to append a case");
+    const auto cases = store.load_cases();
+    expect(cases.size() == 1, "expected replay store to reload exactly one case");
+    expect(cases.front().case_id == replay_case.case_id, "expected replay case id to survive round-trip");
+    expect(cases.front().expected_predicates == replay_case.expected_predicates,
+           "expected replay predicates to survive round-trip");
+    expect(cases.front().expected_text_fragments == replay_case.expected_text_fragments,
+           "expected replay text fragments to survive round-trip");
+
+    std::error_code ec;
+    fs::remove_all(sandbox, ec);
 }
 
 void test_visual_intent_detection_accepts_ui_language() {
@@ -3556,6 +3676,9 @@ int main() {
              test_problog_action_priors_distinguish_read_only_and_destructive);
     run_test("problog_bridge_rejects_unsafe_helper_path", test_problog_bridge_rejects_unsafe_helper_path);
     run_test("visual_grounding", test_visual_grounding);
+    run_test("image_buffer_loads_real_file", test_image_buffer_loads_real_file);
+    run_test("vision_registry_fuses_ocr_text", test_vision_registry_fuses_ocr_text);
+    run_test("perception_replay_store_round_trip", test_perception_replay_store_round_trip);
     run_test("visual_intent_detection_accepts_ui_language",
              test_visual_intent_detection_accepts_ui_language);
     run_test("visual_query_prefers_grounded_screen_summary",

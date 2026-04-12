@@ -24,11 +24,11 @@ Status markers:
 
 ### Lane 1: Vision Backbone
 
-- [next] Add a pluggable `VisionBackend` abstraction around the current visual path
-- [next] Add real image-file ingestion instead of simulation-only input
-- [next] Add OCR-backed text extraction with a local-first backend
-- [next] Add scene assembly: regions, objects, relations, affordances
-- [next] Add replayable visual eval cases and isolated visual test artifacts
+- [done] Add a pluggable `VisionBackend` abstraction around the current visual path
+- [done] Add real image-file ingestion instead of simulation-only input
+- [done] Add OCR-backed text extraction with a local-first backend
+- [done] Add first-pass scene assembly: regions, objects, relations, affordances
+- [done] Add replayable visual cases and deterministic smoke coverage
 - [deferred] Add live screen capture backend
 - [deferred] Add richer GUI element detectors beyond OCR + heuristics
 
@@ -51,27 +51,27 @@ Status markers:
 
 ### Stage A: Docs and Research Packaging
 
-- [in_progress] Add the living roadmap
-- [in_progress] Add a broader hybrid architecture survey
-- [in_progress] Add Wizard Erasmus visual takeaways
-- [in_progress] Add a visual backend options note
-- [next] Keep docs updated after each implementation stage
+- [done] Add the living roadmap
+- [done] Add a broader hybrid architecture survey
+- [done] Add Wizard Erasmus visual takeaways
+- [done] Add a visual backend options note
+- [done] Keep docs updated after each implementation stage
 
 ### Stage B: Vision Backend Abstraction
 
-- [next] Introduce `VisionBackend`, `VisualScene`, `OCRResult`, `GroundingResult`
-- [next] Keep the current `ScreenAnalyzer` as the native heuristic backend
-- [next] Add real file-backed image input
+- [done] Introduce `VisionBackend`, `VisualScene`, `OCRResult`, `GroundingResult`
+- [done] Keep the current `ScreenAnalyzer` as the native heuristic backend
+- [done] Add real file-backed image input
 
 ### Stage C: OCR and Replay Harness
 
-- [next] Add a local Tesseract OCR backend
-- [next] Add replay store support for screenshot/image cases
-- [next] Add deterministic visual eval cases
+- [done] Add a local Tesseract OCR backend
+- [done] Add replay store support for screenshot/image cases
+- [done] Add deterministic visual smoke/eval cases
 
 ### Stage D: Scene Graph and Logic Bridge
 
-- [next] Emit structured scene predicates from visual state
+- [in_progress] Emit structured scene predicates from visual state
 - [next] Project scene facts into Prolog and ProbLog
 - [next] Preserve provenance and confidence for visual facts
 

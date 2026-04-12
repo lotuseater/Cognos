@@ -23,11 +23,14 @@ struct StorageLayout {
     [[nodiscard]] std::filesystem::path coverage_report_path() const;
     [[nodiscard]] std::filesystem::path corpus_truth_report_path() const;
     [[nodiscard]] std::filesystem::path ocr_cache_dir() const;
+    [[nodiscard]] std::filesystem::path visual_replay_dir() const;
     [[nodiscard]] std::filesystem::path local_models_dir() const;
     [[nodiscard]] std::filesystem::path active_runtime_model_path() const;
     [[nodiscard]] std::filesystem::path base_models_dir() const;
     [[nodiscard]] std::filesystem::path adapters_dir() const;
     [[nodiscard]] std::filesystem::path active_adapter_path() const;
+    [[nodiscard]] std::filesystem::path vision_models_dir() const;
+    [[nodiscard]] std::filesystem::path active_vision_model_path() const;
     void ensure_directories() const;
 };
 

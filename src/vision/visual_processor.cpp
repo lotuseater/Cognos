@@ -2,10 +2,16 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <optional>
+#include <sstream>
 
 namespace cognos {
+namespace fs = std::filesystem;
+
 namespace {
 int clamp_int(int value, int low, int high) {
     return std::max(low, std::min(value, high));
@@ -29,6 +35,77 @@ float pixel_brightness(float r, float g, float b) {
 
 float pixel_colorfulness(float r, float g, float b) {
     return std::max({r, g, b}) - std::min({r, g, b});
+}
+
+std::string trim_copy(const std::string& text) {
+    auto begin = std::find_if_not(text.begin(), text.end(), [](unsigned char ch) {
+        return std::isspace(ch) != 0;
+    });
+    if (begin == text.end()) {
+        return {};
+    }
+    auto end = std::find_if_not(text.rbegin(), text.rend(), [](unsigned char ch) {
+        return std::isspace(ch) != 0;
+    }).base();
+    return std::string(begin, end);
+}
+
+std::string shell_escape(const std::string& value) {
+    std::string escaped;
+    escaped.reserve(value.size() + 4);
+    escaped.push_back('\'');
+    for (const char ch : value) {
+        if (ch == '\'') {
+            escaped += "'\\''";
+        } else {
+            escaped.push_back(ch);
+        }
+    }
+    escaped.push_back('\'');
+    return escaped;
+}
+
+bool read_ppm_token(std::ifstream& in, std::string& token) {
+    token.clear();
+    char ch = '\0';
+    while (in.get(ch)) {
+        if (std::isspace(static_cast<unsigned char>(ch)) != 0) {
+            continue;
+        }
+        if (ch == '#') {
+            std::string comment;
+            std::getline(in, comment);
+            continue;
+        }
+        token.push_back(ch);
+        break;
+    }
+    while (in.get(ch)) {
+        if (std::isspace(static_cast<unsigned char>(ch)) != 0) {
+            break;
+        }
+        token.push_back(ch);
+    }
+    return !token.empty();
+}
+
+bool convert_image_with_python(const fs::path& source, const fs::path& destination) {
+    const fs::path script_path =
+        fs::temp_directory_path() / ("cognos_visual_convert_" + std::to_string(std::rand()) + ".py");
+    {
+        std::ofstream script(script_path, std::ios::trunc);
+        if (!script.is_open()) {
+            return false;
+        }
+        script << "from PIL import Image\n"
+               << "Image.open(r'" << source.string() << "').convert('RGB').save(r'"
+               << destination.string() << "')\n";
+    }
+    const std::string command = "python3 " + shell_escape(script_path.string()) + " >/dev/null 2>/dev/null";
+    const int status = std::system(command.c_str());
+    std::error_code cleanup_error;
+    fs::remove(script_path, cleanup_error);
+    return status == 0;
 }
 
 template <typename Predicate>
@@ -81,7 +158,115 @@ ZoneBounds expand_bounds(const ZoneBounds& bounds, int padding, int width, int h
 ImageBuffer::ImageBuffer(int w, int h)
     : pixels_(static_cast<std::size_t>(w * h * 3), 255), width_(w), height_(h) {}
 
+std::optional<ImageBuffer> ImageBuffer::load_from_file(const fs::path& path,
+                                                       std::string* error_message) {
+    std::error_code ec;
+    if (!fs::exists(path, ec) || fs::is_directory(path, ec)) {
+        if (error_message != nullptr) {
+            *error_message = "image path does not exist";
+        }
+        return std::nullopt;
+    }
+
+    fs::path ppm_path = path;
+    fs::path temp_ppm;
+    if (path.extension() != ".ppm") {
+        temp_ppm = fs::temp_directory_path() /
+                   ("cognos_visual_import_" + std::to_string(std::rand()) + ".ppm");
+        const std::string command =
+            "/usr/bin/sips -s format ppm " + shell_escape(path.string()) +
+            " --out " + shell_escape(temp_ppm.string()) + " >/dev/null 2>/dev/null";
+        if (std::system(command.c_str()) != 0 && !convert_image_with_python(path, temp_ppm)) {
+            if (error_message != nullptr) {
+                *error_message = "failed to convert image with sips or python fallback";
+            }
+            std::error_code cleanup_error;
+            fs::remove(temp_ppm, cleanup_error);
+            return std::nullopt;
+        }
+        ppm_path = temp_ppm;
+    }
+
+    std::ifstream in(ppm_path, std::ios::binary);
+    if (!in.is_open()) {
+        if (error_message != nullptr) {
+            *error_message = "could not open converted PPM image";
+        }
+        std::error_code cleanup_error;
+        if (!temp_ppm.empty()) {
+            fs::remove(temp_ppm, cleanup_error);
+        }
+        return std::nullopt;
+    }
+
+    std::string magic;
+    std::string width_token;
+    std::string height_token;
+    std::string max_token;
+    if (!read_ppm_token(in, magic) || !read_ppm_token(in, width_token) ||
+        !read_ppm_token(in, height_token) || !read_ppm_token(in, max_token)) {
+        if (error_message != nullptr) {
+            *error_message = "invalid PPM header";
+        }
+        std::error_code cleanup_error;
+        if (!temp_ppm.empty()) {
+            fs::remove(temp_ppm, cleanup_error);
+        }
+        return std::nullopt;
+    }
+
+    int width = 0;
+    int height = 0;
+    int max_value = 0;
+    try {
+        width = std::stoi(trim_copy(width_token));
+        height = std::stoi(trim_copy(height_token));
+        max_value = std::stoi(trim_copy(max_token));
+    } catch (const std::exception&) {
+        if (error_message != nullptr) {
+            *error_message = "invalid numeric PPM header";
+        }
+        std::error_code cleanup_error;
+        if (!temp_ppm.empty()) {
+            fs::remove(temp_ppm, cleanup_error);
+        }
+        return std::nullopt;
+    }
+
+    if (magic != "P6" || width <= 0 || height <= 0 || max_value != 255) {
+        if (error_message != nullptr) {
+            *error_message = "unsupported PPM format";
+        }
+        std::error_code cleanup_error;
+        if (!temp_ppm.empty()) {
+            fs::remove(temp_ppm, cleanup_error);
+        }
+        return std::nullopt;
+    }
+
+    ImageBuffer image(width, height);
+    in.read(reinterpret_cast<char*>(image.pixels_.data()),
+            static_cast<std::streamsize>(image.pixels_.size()));
+    if (in.gcount() != static_cast<std::streamsize>(image.pixels_.size())) {
+        if (error_message != nullptr) {
+            *error_message = "truncated PPM pixel payload";
+        }
+        std::error_code cleanup_error;
+        if (!temp_ppm.empty()) {
+            fs::remove(temp_ppm, cleanup_error);
+        }
+        return std::nullopt;
+    }
+
+    std::error_code cleanup_error;
+    if (!temp_ppm.empty()) {
+        fs::remove(temp_ppm, cleanup_error);
+    }
+    return image;
+}
+
 void ImageBuffer::simulate_screen_capture() {
+    fill(255, 255, 255);
     for (int y = 100; y < 800; ++y) {
         for (int x = 100; x < 1000; ++x) {
             const int idx = (y * width_ + x) * 3;
@@ -116,6 +301,44 @@ void ImageBuffer::simulate_screen_capture() {
             }
         }
     }
+}
+
+bool ImageBuffer::save_to_ppm(const fs::path& path, std::string* error_message) const {
+    std::ofstream out(path, std::ios::binary | std::ios::trunc);
+    if (!out.is_open()) {
+        if (error_message != nullptr) {
+            *error_message = "could not open PPM destination";
+        }
+        return false;
+    }
+    out << "P6\n" << width_ << " " << height_ << "\n255\n";
+    out.write(reinterpret_cast<const char*>(pixels_.data()),
+              static_cast<std::streamsize>(pixels_.size()));
+    if (!out.good()) {
+        if (error_message != nullptr) {
+            *error_message = "failed to write PPM data";
+        }
+        return false;
+    }
+    return true;
+}
+
+void ImageBuffer::fill(std::uint8_t r, std::uint8_t g, std::uint8_t b) {
+    for (int y = 0; y < height_; ++y) {
+        for (int x = 0; x < width_; ++x) {
+            set_pixel(x, y, r, g, b);
+        }
+    }
+}
+
+void ImageBuffer::set_pixel(int x, int y, std::uint8_t r, std::uint8_t g, std::uint8_t b) {
+    if (x < 0 || y < 0 || x >= width_ || y >= height_) {
+        return;
+    }
+    const std::size_t idx = static_cast<std::size_t>((y * width_ + x) * 3);
+    pixels_[idx] = r;
+    pixels_[idx + 1] = g;
+    pixels_[idx + 2] = b;
 }
 
 int ImageBuffer::get_width() const { return width_; }

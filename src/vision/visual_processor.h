@@ -3,6 +3,8 @@
 #include "training/trainer.h"
 
 #include <cstdint>
+#include <filesystem>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -34,7 +36,15 @@ class ImageBuffer {
 public:
     ImageBuffer(int w, int h);
 
+    [[nodiscard]] static std::optional<ImageBuffer> load_from_file(
+        const std::filesystem::path& path,
+        std::string* error_message = nullptr);
+
     void simulate_screen_capture();
+    bool save_to_ppm(const std::filesystem::path& path,
+                     std::string* error_message = nullptr) const;
+    void fill(std::uint8_t r, std::uint8_t g, std::uint8_t b);
+    void set_pixel(int x, int y, std::uint8_t r, std::uint8_t g, std::uint8_t b);
     [[nodiscard]] int get_width() const;
     [[nodiscard]] int get_height() const;
     [[nodiscard]] std::span<const std::uint8_t> get_pixels() const;

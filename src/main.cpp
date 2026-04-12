@@ -7,6 +7,7 @@
 #include "training/adapter_manager.h"
 #include "training/eval_runner.h"
 #include "training/trainer.h"
+#include "vision/vision_backend.h"
 #include "vision/visual_processor.h"
 
 #include <array>
@@ -461,10 +462,28 @@ int main(int argc, char** argv) {
                       << ", avg_output_length=" << engine.average_output_length() << '\n';
             continue;
         }
-        if (command == "look") {
+        if (starts_with_command_token(user_input, "look")) {
+            VisionBackendRegistry vision_registry(layout, &vision);
+            VisionRequestOptions vision_options;
             ImageBuffer screen(1920, 1080);
-            screen.simulate_screen_capture();
-            vision.analyze_screen(screen);
+            const std::string tail = strip_command_prefix(user_input, "look");
+            if (!tail.empty()) {
+                vision_options.source_path = std::filesystem::path(tail);
+                std::string load_error;
+                const auto loaded = ImageBuffer::load_from_file(vision_options.source_path, &load_error);
+                if (!loaded.has_value()) {
+                    std::cout << "[Cognos] Could not load image: " << load_error << '\n';
+                    continue;
+                }
+                screen = *loaded;
+            } else {
+                screen.simulate_screen_capture();
+            }
+
+            const VisualScene scene = vision_registry.analyze(
+                screen,
+                vision_options,
+                VisionBackendSelectionPolicy::Fused);
 
             int committed = 0;
             MemoryMetadata visual_meta;
@@ -473,8 +492,7 @@ int main(int argc, char** argv) {
             visual_meta.salience = 0.72;
             visual_meta.topic = "visual_state";
 
-            const auto facts = vision.infer_facts();
-            for (const auto& fact : facts) {
+            for (const auto& fact : scene.facts) {
                 if (kb->assert_structured_fact(fact.predicate,
                                                fact.text,
                                                MemoryKind::Visual,
@@ -484,7 +502,13 @@ int main(int argc, char** argv) {
                     ++committed;
                 }
             }
-            std::cout << "[Cognos] Committed " << committed << " grounded visual facts to memory.\n";
+            std::cout << "[Cognos] Committed " << committed << " grounded visual facts to memory."
+                      << " backend=" << scene.backend
+                      << " text_blocks=" << scene.text_blocks.size()
+                      << " objects=" << scene.objects.size() << '\n';
+            if (!scene.summary.empty()) {
+                std::cout << "[Cognos] " << scene.summary << '\n';
+            }
             continue;
         }
         if (command == "decay") {

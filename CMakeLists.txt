@@ -137,6 +137,8 @@ add_library(cognos_core
     src/training/reliable_knowledge.cpp
     src/training/self_knowledge.cpp
     src/training/trainer.cpp
+    src/vision/perception_replay.cpp
+    src/vision/vision_backend.cpp
     src/vision/visual_processor.cpp
 )
 

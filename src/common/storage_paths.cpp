@@ -86,6 +86,10 @@ fs::path StorageLayout::ocr_cache_dir() const {
     return data_dir / "ocr_cache";
 }
 
+fs::path StorageLayout::visual_replay_dir() const {
+    return data_dir / "visual_replay";
+}
+
 fs::path StorageLayout::local_models_dir() const {
     return models_dir / "gguf";
 }
@@ -106,15 +110,25 @@ fs::path StorageLayout::active_adapter_path() const {
     return adapters_dir() / "active_adapter.txt";
 }
 
+fs::path StorageLayout::vision_models_dir() const {
+    return models_dir / "vision";
+}
+
+fs::path StorageLayout::active_vision_model_path() const {
+    return vision_models_dir() / "active_vision_model.txt";
+}
+
 void StorageLayout::ensure_directories() const {
     std::error_code ec;
     fs::create_directories(data_dir, ec);
     fs::create_directories(models_dir, ec);
     fs::create_directories(ocr_cache_dir(), ec);
+    fs::create_directories(visual_replay_dir(), ec);
     fs::create_directories(sft_dataset_dir(), ec);
     fs::create_directories(local_models_dir(), ec);
     fs::create_directories(base_models_dir(), ec);
     fs::create_directories(adapters_dir(), ec);
+    fs::create_directories(vision_models_dir(), ec);
 }
 
 StorageLayout discover_storage_layout(const fs::path& start) {
@@ -144,7 +158,9 @@ std::string storage_summary(const StorageLayout& layout) {
         << ", model=" << layout.model_path().string()
         << ", corpus=" << layout.corpus_db_path().string()
         << ", corpus_truth=" << layout.corpus_truth_report_path().string()
+        << ", visual_replay=" << layout.visual_replay_dir().string()
         << ", gguf=" << layout.local_models_dir().string()
+        << ", vision_models=" << layout.vision_models_dir().string()
         << ", adapters=" << layout.adapters_dir().string();
     return oss.str();
 }

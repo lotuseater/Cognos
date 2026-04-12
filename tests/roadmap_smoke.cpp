@@ -1449,6 +1449,70 @@ void test_non_llm_comparison_understands_vs_queries() {
            "comparison parsing should understand vs-queries for the right target");
 }
 
+void test_non_llm_similarity_aligns_two_targets() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "computer_science";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("recursion_definition",
+                               "Recursion solves a problem by calling the same function on smaller inputs until a base case stops the process.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("iteration_definition",
+                               "Iteration solves a problem by repeating a loop until a stopping condition is reached.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report =
+        orchestrator.run_mission("how are recursion and iteration similar?");
+    expect(report.visible_response.find("recursion") != std::string::npos ||
+               report.visible_response.find("Recursion") != std::string::npos,
+           "similarity synthesis should surface the first target");
+    expect(report.visible_response.find("iteration") != std::string::npos ||
+               report.visible_response.find("Iteration") != std::string::npos,
+           "similarity synthesis should surface the second target");
+    expect(report.visible_response.find("Similarly") != std::string::npos,
+           "similarity synthesis should align the two grounded descriptions");
+}
+
+void test_related_memories_prefers_related_for_similarity_questions() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "computer_science";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("recursion_definition",
+                               "Recursion repeatedly reduces a problem until a base case ends the process.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("iteration_definition",
+                               "Iteration repeatedly applies a loop until a stopping condition ends the process.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "related_to", 0.90});
+
+    const auto related = kb->related_memories("mem_1", "how are recursion and iteration similar?", 3);
+    expect(!related.empty(), "similarity lookup should return related memories");
+    expect(related.front().edge.relation == "related_to",
+           "similarity questions should prefer related_to links");
+    expect(related.front().support >= 0.50F,
+           "similarity relation should receive strong support on matching questions");
+}
+
 void test_non_llm_corroboration_rewards_reinforced_claim() {
     auto kb = std::make_shared<KnowledgeBase>();
 
@@ -1745,6 +1809,50 @@ void test_non_llm_dependency_answer_prefers_dependency_chain() {
            "dependency answer should include the deeper support behind the dependency branch");
     expect(report.visible_response.find("I should not overstate") == std::string::npos,
            "supported dependency reasoning should not collapse into abstention");
+}
+
+void test_non_llm_causal_answer_surfaces_cause_chain() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "earth_science";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("erosion_summary",
+                               "Soil erosion can remove fertile ground over time.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("erosion_cause",
+                               "Heavy rainfall causes soil erosion by carrying away topsoil.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("erosion_mechanism",
+                               "Fast moving water dislodges the loose upper layer of soil.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "explains", 0.92});
+    kb->add_edge({"mem_2", "mem_3", "explains", 0.90});
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report = orchestrator.run_mission("what causes soil erosion?");
+    expect(report.visible_response.find("soil erosion") != std::string::npos,
+           "causal synthesis should stay on the requested target");
+    expect(report.visible_response.find("Heavy rainfall") != std::string::npos ||
+               report.visible_response.find("carrying away topsoil") != std::string::npos,
+           "causal synthesis should surface the grounded cause");
+    expect(report.visible_response.find("topsoil") != std::string::npos ||
+               report.visible_response.find("dislodges") != std::string::npos ||
+               report.visible_response.find("More specifically") != std::string::npos,
+           "causal synthesis should include deeper causal support when available");
+    expect(report.visible_response.find("I should not overstate") == std::string::npos,
+           "supported causal reasoning should not abstain");
 }
 
 void test_hybrid_prefers_chunk_author_over_noisy_summary_author() {
@@ -2540,10 +2648,14 @@ int main() {
              test_non_llm_comparison_prefers_distinct_targets);
     run_test("non_llm_comparison_understands_vs_queries",
              test_non_llm_comparison_understands_vs_queries);
+    run_test("non_llm_similarity_aligns_two_targets",
+             test_non_llm_similarity_aligns_two_targets);
     run_test("non_llm_corroboration_rewards_reinforced_claim",
              test_non_llm_corroboration_rewards_reinforced_claim);
     run_test("related_memories_prefers_explanatory_relation",
              test_related_memories_prefers_explanatory_relation);
+    run_test("related_memories_prefers_related_for_similarity_questions",
+             test_related_memories_prefers_related_for_similarity_questions);
     run_test("non_llm_why_answer_uses_graph_relation_evidence",
              test_non_llm_why_answer_uses_graph_relation_evidence);
     run_test("non_llm_why_answer_can_use_relation_chain_evidence",
@@ -2554,6 +2666,8 @@ int main() {
              test_related_memories_prefers_dependency_relation_for_dependency_questions);
     run_test("non_llm_dependency_answer_prefers_dependency_chain",
              test_non_llm_dependency_answer_prefers_dependency_chain);
+    run_test("non_llm_causal_answer_surfaces_cause_chain",
+             test_non_llm_causal_answer_surfaces_cause_chain);
     run_test("hybrid_prefers_chunk_author_over_noisy_summary_author",
              test_hybrid_prefers_chunk_author_over_noisy_summary_author);
     run_test("hybrid_uses_shared_source_identity_for_noisy_titles",

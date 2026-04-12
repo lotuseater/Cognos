@@ -20,13 +20,16 @@ std::string strip_source_banner(const std::string& text);
 std::string collapse_whitespace(const std::string& text);
 std::string first_sentence_or_excerpt(const std::string& text, std::size_t max_chars = 220);
 std::string synthesize_evidence_only_comparison(const Blackboard& blackboard);
+std::string synthesize_evidence_only_similarity(const Blackboard& blackboard);
 std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboard,
                                                      const KnowledgeBase* kb);
 double corroborated_evidence_score(const Blackboard& blackboard);
 bool objective_requests_comparison(const Blackboard& blackboard);
+bool objective_requests_similarity_reasoning(const Blackboard& blackboard);
 bool objective_requests_explanation(const Blackboard& blackboard);
 bool objective_requests_how_reasoning(const Blackboard& blackboard);
 bool objective_requests_why_reasoning(const Blackboard& blackboard);
+bool objective_requests_causal_reasoning(const Blackboard& blackboard);
 bool objective_requests_dependency_reasoning(const Blackboard& blackboard);
 void append_relation_evidence_cards(Blackboard& blackboard, const KnowledgeBase& kb);
 const EvidenceCard* best_relation_support_for_anchor(const Blackboard& blackboard,
@@ -305,6 +308,71 @@ std::string comparison_clause_for_target(const EvidenceCard& card,
     return sentence;
 }
 
+std::optional<ComparisonTargets> extract_similarity_targets(const Blackboard& blackboard) {
+    const std::string normalized = normalize_text(blackboard.objective);
+
+    auto split_pair = [](std::string value, std::string_view separator)
+        -> std::optional<ComparisonTargets> {
+        const std::size_t split = value.find(separator);
+        if (split == std::string::npos) {
+            return std::nullopt;
+        }
+        ComparisonTargets targets{clean_comparison_target(value.substr(0, split)),
+                                  clean_comparison_target(value.substr(split + separator.size()))};
+        if (targets.left.empty() || targets.right.empty() || targets.left == targets.right) {
+            return std::nullopt;
+        }
+        return targets;
+    };
+
+    if (const std::size_t pos = normalized.find("how are "); pos != std::string::npos) {
+        std::string remainder = normalized.substr(pos + 8);
+        if (const std::size_t tail = remainder.rfind(" similar"); tail != std::string::npos) {
+            remainder = remainder.substr(0, tail);
+        }
+        if (const auto pair = split_pair(remainder, " and "); pair.has_value()) {
+            return pair;
+        }
+    }
+    if (const std::size_t pos = normalized.find("what do "); pos != std::string::npos) {
+        std::string remainder = normalized.substr(pos + 8);
+        if (const std::size_t tail = remainder.rfind(" have in common"); tail != std::string::npos) {
+            remainder = remainder.substr(0, tail);
+            if (const auto pair = split_pair(remainder, " and "); pair.has_value()) {
+                return pair;
+            }
+        }
+    }
+    if (const std::size_t pos = normalized.find("how is "); pos != std::string::npos) {
+        if (const auto pair = split_pair(normalized.substr(pos + 7), " like "); pair.has_value()) {
+            return pair;
+        }
+    }
+    return std::nullopt;
+}
+
+std::optional<std::string> extract_causal_target(const Blackboard& blackboard) {
+    const std::string normalized = normalize_text(blackboard.objective);
+    const std::array<std::string_view, 7> prefixes = {
+        "what causes ",
+        "what caused ",
+        "what leads to ",
+        "what led to ",
+        "what makes ",
+        "cause of ",
+        "causes of "
+    };
+    for (const auto prefix : prefixes) {
+        if (normalized.rfind(prefix, 0) == 0) {
+            const std::string target = clean_comparison_target(normalized.substr(prefix.size()));
+            if (!target.empty()) {
+                return target;
+            }
+        }
+    }
+    return std::nullopt;
+}
+
 double text_focus_coverage(const std::string& text,
                            const std::vector<std::string>& focus_terms) {
     if (focus_terms.empty()) {
@@ -452,6 +520,7 @@ bool retrieval_preferred_for_objective(const Blackboard& blackboard) {
 bool objective_benefits_from_grounded_support(const Blackboard& blackboard) {
     return objective_requests_explanation(blackboard) ||
            objective_requests_dependency_reasoning(blackboard) ||
+           objective_requests_similarity_reasoning(blackboard) ||
            objective_requests_comparison(blackboard);
 }
 
@@ -1160,6 +1229,10 @@ std::string synthesize_evidence_only_answer(const Blackboard& blackboard,
         !comparison.empty()) {
         return comparison;
     }
+    if (const std::string similarity = synthesize_evidence_only_similarity(blackboard);
+        !similarity.empty()) {
+        return similarity;
+    }
     if (const std::string relation = synthesize_evidence_only_relation_answer(blackboard, kb);
         !relation.empty()) {
         return relation;
@@ -1213,6 +1286,14 @@ bool objective_requests_comparison(const Blackboard& blackboard) {
            normalized.find(" vs ") != std::string::npos;
 }
 
+bool objective_requests_similarity_reasoning(const Blackboard& blackboard) {
+    const std::string normalized = normalize_text(blackboard.objective);
+    return normalized.find("similar") != std::string::npos ||
+           normalized.find("in common") != std::string::npos ||
+           normalized.find(" alike") != std::string::npos ||
+           normalized.find(" like ") != std::string::npos;
+}
+
 bool objective_requests_how_reasoning(const Blackboard& blackboard) {
     const std::string normalized = normalize_text(blackboard.objective);
     const bool generic_how = (normalized.find("how ") != std::string::npos ||
@@ -1238,9 +1319,20 @@ bool objective_requests_why_reasoning(const Blackboard& blackboard) {
            normalized.find("reason") != std::string::npos;
 }
 
+bool objective_requests_causal_reasoning(const Blackboard& blackboard) {
+    const std::string normalized = normalize_text(blackboard.objective);
+    return normalized.find("what causes") != std::string::npos ||
+           normalized.find("what caused") != std::string::npos ||
+           normalized.find("what leads to") != std::string::npos ||
+           normalized.find("what led to") != std::string::npos ||
+           normalized.find("cause of") != std::string::npos ||
+           normalized.find("causes of") != std::string::npos;
+}
+
 bool objective_requests_explanation(const Blackboard& blackboard) {
     return objective_requests_why_reasoning(blackboard) ||
-           objective_requests_how_reasoning(blackboard);
+           objective_requests_how_reasoning(blackboard) ||
+           objective_requests_causal_reasoning(blackboard);
 }
 
 bool objective_requests_dependency_reasoning(const Blackboard& blackboard) {
@@ -1263,6 +1355,18 @@ double relation_alignment_score(const EvidenceCard& card, const Blackboard& blac
             return 0.28;
         }
         return 0.12;
+    }
+    if (objective_requests_similarity_reasoning(blackboard)) {
+        if (card.relation == "related_to") {
+            return 0.96;
+        }
+        if (card.relation == "explains" || card.relation == "procedural_support") {
+            return 0.56;
+        }
+        if (card.relation == "contrasts_with") {
+            return 0.40;
+        }
+        return 0.18;
     }
     if (objective_requests_dependency_reasoning(blackboard)) {
         if (card.relation == "depends_on") {
@@ -1330,11 +1434,27 @@ double relation_anchor_bias(const EvidenceCard& card, const Blackboard& blackboa
         }
         return bias;
     }
+    if (objective_requests_causal_reasoning(blackboard)) {
+        bias += has_causal_marker ? -0.16 : 0.08;
+        if (has_dependency_marker) {
+            bias -= 0.04;
+        }
+        return bias;
+    }
     if (objective_requests_why_reasoning(blackboard)) {
         bias += has_causal_marker ? -0.18 : 0.10;
         if (has_dependency_marker) {
             bias -= 0.04;
         }
+        return bias;
+    }
+    if (objective_requests_similarity_reasoning(blackboard)) {
+        const bool has_similarity_marker =
+            normalized.find("similar") != std::string::npos ||
+            normalized.find("both") != std::string::npos ||
+            normalized.find("common") != std::string::npos ||
+            normalized.find("like") != std::string::npos;
+        bias += has_similarity_marker ? -0.10 : 0.06;
         return bias;
     }
     if (objective_requests_how_reasoning(blackboard)) {
@@ -1373,6 +1493,10 @@ double relation_chain_compatibility(std::string_view parent_relation,
     }
     if (parent_relation == "contrasts_with" && child_relation == "explains") {
         return objective_requests_comparison(blackboard) ? 0.64 : 0.26;
+    }
+    if (parent_relation == "related_to" &&
+        (child_relation == "explains" || child_relation == "procedural_support")) {
+        return objective_requests_similarity_reasoning(blackboard) ? 0.72 : 0.28;
     }
     return 0.12;
 }
@@ -1566,6 +1690,73 @@ std::string synthesize_evidence_only_comparison(const Blackboard& blackboard) {
                                decapitalize_leading_alpha(second->sentence));
 }
 
+std::string synthesize_evidence_only_similarity(const Blackboard& blackboard) {
+    if (!objective_requests_similarity_reasoning(blackboard)) {
+        return {};
+    }
+
+    const auto cards = prioritized_evidence_cards(
+        blackboard, std::max<std::size_t>(blackboard.evidence_cards.size(), 6));
+    if (cards.size() < 2) {
+        return {};
+    }
+
+    if (const auto targets = extract_similarity_targets(blackboard); targets.has_value()) {
+        const EvidenceCard* left_card = nullptr;
+        const EvidenceCard* right_card = nullptr;
+        double left_score = -1.0;
+        double right_score = -1.0;
+
+        for (const auto& card : cards) {
+            if (card.source_type == "graph_relation") {
+                continue;
+            }
+
+            const double priority =
+                evidence_card_priority(card) + 0.34 * evidence_focus_coverage(card, blackboard);
+            const double left_target = comparison_target_score(card, targets->left);
+            const double right_target = comparison_target_score(card, targets->right);
+
+            const double left_candidate =
+                clamp_unit(0.64 * left_target + 0.26 * priority + 0.10 * std::max(0.0, left_target - right_target));
+            if (left_candidate > left_score) {
+                left_card = &card;
+                left_score = left_candidate;
+            }
+
+            if (left_card != nullptr && card.memory_id == left_card->memory_id) {
+                continue;
+            }
+            const double right_candidate =
+                clamp_unit(0.64 * right_target + 0.26 * priority + 0.10 * std::max(0.0, right_target - left_target));
+            if (right_candidate > right_score) {
+                right_card = &card;
+                right_score = right_candidate;
+            }
+        }
+
+        if (left_card != nullptr && right_card != nullptr &&
+            left_score >= 0.32 && right_score >= 0.32) {
+            const std::string left_clause = comparison_clause_for_target(
+                *left_card, targets->left, best_sentence_for_comparison_target(*left_card, targets->left));
+            const std::string right_clause = comparison_clause_for_target(
+                *right_card, targets->right, best_sentence_for_comparison_target(*right_card, targets->right));
+            if (!left_clause.empty() && !right_clause.empty() &&
+                normalize_text(left_clause) != normalize_text(right_clause)) {
+                return collapse_whitespace(left_clause + " Similarly, " +
+                                           decapitalize_leading_alpha(right_clause));
+            }
+        }
+    }
+
+    const auto candidates = ranked_supported_sentence_candidates(blackboard, 4);
+    if (candidates.size() < 2) {
+        return {};
+    }
+    return collapse_whitespace(candidates.front().sentence + " Similarly, " +
+                               decapitalize_leading_alpha(candidates[1].sentence));
+}
+
 std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboard,
                                                      const KnowledgeBase* kb) {
     if (!objective_requests_explanation(blackboard) &&
@@ -1689,6 +1880,21 @@ std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboar
     if (objective_requests_dependency_reasoning(blackboard) || support_relation == "depends_on") {
         std::string answer = collapse_whitespace(anchor_sentence + " It depends on " +
                                                  decapitalize_leading_alpha(support_sentence));
+        if (!deeper_sentence.empty() &&
+            normalize_text(deeper_sentence) != normalize_text(support_sentence)) {
+            answer += " More specifically, " + decapitalize_leading_alpha(deeper_sentence);
+        }
+        return collapse_whitespace(answer);
+    }
+    if (objective_requests_causal_reasoning(blackboard)) {
+        std::string answer;
+        if (const auto target = extract_causal_target(blackboard); target.has_value()) {
+            answer = "A grounded cause of " + *target + " is that " +
+                     decapitalize_leading_alpha(support_sentence);
+        } else {
+            answer = collapse_whitespace(anchor_sentence + " A grounded cause is that " +
+                                         decapitalize_leading_alpha(support_sentence));
+        }
         if (!deeper_sentence.empty() &&
             normalize_text(deeper_sentence) != normalize_text(support_sentence)) {
             answer += " More specifically, " + decapitalize_leading_alpha(deeper_sentence);
@@ -3120,6 +3326,7 @@ void sort_evidence_cards(Blackboard& blackboard) {
 void append_relation_evidence_cards(Blackboard& blackboard, const KnowledgeBase& kb) {
     if (!objective_requests_explanation(blackboard) &&
         !objective_requests_dependency_reasoning(blackboard) &&
+        !objective_requests_similarity_reasoning(blackboard) &&
         !objective_requests_comparison(blackboard)) {
         return;
     }

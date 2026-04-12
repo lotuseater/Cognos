@@ -714,6 +714,10 @@ std::vector<RelatedMemory> KnowledgeBase::best_relation_chain(const std::string&
                                normalized_query.find("because") != std::string::npos ||
                                normalized_query.find("cause") != std::string::npos ||
                                normalized_query.find("reason") != std::string::npos;
+        const bool wants_similarity = normalized_query.find("similar") != std::string::npos ||
+                                      normalized_query.find("in common") != std::string::npos ||
+                                      normalized_query.find(" alike") != std::string::npos ||
+                                      normalized_query.find(" like ") != std::string::npos;
 
         if (parent_relation == child_relation) {
             return 0.22F;
@@ -729,6 +733,10 @@ std::vector<RelatedMemory> KnowledgeBase::best_relation_chain(const std::string&
         if (parent_relation == "explains" &&
             (child_relation == "depends_on" || child_relation == "procedural_support")) {
             return wants_why ? 0.14F : 0.06F;
+        }
+        if (parent_relation == "related_to" &&
+            (child_relation == "explains" || child_relation == "procedural_support")) {
+            return wants_similarity ? 0.12F : 0.04F;
         }
         return 0.04F;
     };
@@ -794,6 +802,10 @@ std::vector<RelatedMemory> KnowledgeBase::related_memories_filtered(
     const bool wants_dependency = normalized_query.find("depend") != std::string::npos ||
                                   normalized_query.find("requires") != std::string::npos ||
                                   normalized_query.find("relies") != std::string::npos;
+    const bool wants_similarity = normalized_query.find("similar") != std::string::npos ||
+                                  normalized_query.find("in common") != std::string::npos ||
+                                  normalized_query.find(" alike") != std::string::npos ||
+                                  normalized_query.find(" like ") != std::string::npos;
     const bool wants_comparison = normalized_query.find("difference") != std::string::npos ||
                                   normalized_query.find("compare") != std::string::npos ||
                                   normalized_query.find("contrast") != std::string::npos ||
@@ -850,6 +862,13 @@ std::vector<RelatedMemory> KnowledgeBase::related_memories_filtered(
         if (wants_comparison && edge.relation == "contrasts_with") {
             relation_bonus += 0.22F;
         }
+        if (wants_similarity && edge.relation == "related_to") {
+            relation_bonus += 0.20F;
+        }
+        if (wants_similarity &&
+            (edge.relation == "explains" || edge.relation == "procedural_support")) {
+            relation_bonus += 0.08F;
+        }
         if (!preferred_relation.empty()) {
             if (edge.relation == preferred_relation) {
                 relation_bonus += 0.10F;
@@ -863,7 +882,7 @@ std::vector<RelatedMemory> KnowledgeBase::related_memories_filtered(
             }
         }
         if (edge.relation == "related_to") {
-            relation_bonus *= 0.4F;
+            relation_bonus *= wants_similarity ? 0.9F : 0.4F;
         }
 
         const float trust = clamp_unit(static_cast<float>(neighbor.source_trust));

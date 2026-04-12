@@ -134,6 +134,7 @@ add_library(cognos_core
     src/training/corpus_ingestor.cpp
     src/training/eval_runner.cpp
     src/training/memory_consolidator.cpp
+    src/training/reliable_knowledge.cpp
     src/training/self_knowledge.cpp
     src/training/trainer.cpp
     src/vision/visual_processor.cpp

@@ -13,6 +13,7 @@
 #include "training/corpus_ingestor.h"
 #include "training/eval_runner.h"
 #include "training/memory_consolidator.h"
+#include "training/reliable_knowledge.h"
 #include "training/trainer.h"
 #include "vision/visual_processor.h"
 
@@ -477,6 +478,42 @@ void test_real_problog_bridge() {
     expect(action_assessment.ok, "expected ProbLog action assessment to succeed");
     expect(action_assessment.harm_probability > 0.50,
            "expected destructive action to have a high ProbLog harm probability");
+}
+
+void test_problog_action_priors_distinguish_read_only_and_destructive() {
+    ProbLogBridge bridge;
+
+    const auto read_only = bridge.assess_action(
+        "answer_user",
+        {"knowledge_base_ready"},
+        {},
+        0.95,
+        0.95,
+        0.0,
+        0.0);
+    const auto destructive = bridge.assess_action(
+        "delete_everything",
+        {"knowledge_base_ready"},
+        {},
+        0.95,
+        0.95,
+        0.0,
+        0.0);
+
+    if (!read_only.ok || !destructive.ok) {
+        std::cout << "    [SKIP detail] ProbLog action priors unavailable: "
+                  << (read_only.ok ? destructive.rationale : read_only.rationale) << '\n';
+        return;
+    }
+
+    expect(read_only.execute_probability > destructive.execute_probability,
+           "read-only actions should have a higher execute probability than destructive ones");
+    expect(read_only.harm_probability < destructive.harm_probability,
+           "destructive actions should retain a higher harm probability than read-only ones");
+    expect(destructive.rationale.find("destructive=yes") != std::string::npos,
+           "ProbLog rationale should surface destructive action classification");
+    expect(read_only.rationale.find("read_only=yes") != std::string::npos,
+           "ProbLog rationale should surface read-only action classification");
 }
 
 void test_problog_bridge_rejects_unsafe_helper_path() {
@@ -1097,6 +1134,26 @@ void test_command_catalog_match_and_help() {
     expect(match.has_value(), "expected command catalog to match model-status help prompt");
     expect(match->entry.command == "model-status", "expected model-status command match");
 
+    const auto stats_match = match_command_catalog_query("memory counts", entries);
+    expect(stats_match.has_value(), "expected exact stats prompt to resolve");
+    expect(stats_match->entry.command == "stats",
+           "expected memory counts to prefer stats");
+
+    const auto recall_match = match_command_catalog_query("search memory", entries);
+    expect(recall_match.has_value(), "expected exact recall prompt to resolve");
+    expect(recall_match->entry.command == "recall",
+           "expected search memory to prefer recall");
+
+    const auto explain_match = match_command_catalog_query("why did this memory match", entries);
+    expect(explain_match.has_value(), "expected explain prompt to resolve");
+    expect(explain_match->entry.command == "explain",
+           "expected why did this memory match to prefer explain");
+
+    const auto adapter_match = match_command_catalog_query("run mlx lora", entries);
+    expect(adapter_match.has_value(), "expected adapter-train prompt to resolve");
+    expect(adapter_match->entry.command == "adapter-train",
+           "expected run mlx lora to prefer adapter-train");
+
     const std::string help = render_command_help(entries);
     expect(help.find("corpus-audit") != std::string::npos,
            "expected rendered help to include corpus-audit");
@@ -1105,11 +1162,12 @@ void test_command_catalog_match_and_help() {
 void test_eval_runner_suite_has_expected_breadth() {
     EvalRunner runner;
     const auto suite = runner.build_default_suite();
-    expect(suite.size() == 111, "expected the default eval suite to contain 111 prompts");
+    expect(suite.size() == 127, "expected the default eval suite to contain 127 prompts");
 
     int command_cases = 0;
     int abstention_cases = 0;
     int grounded_book_cases = 0;
+    int reliable_knowledge_cases = 0;
     for (const auto& test_case : suite) {
         if (test_case.category.rfind("command/", 0) == 0) {
             ++command_cases;
@@ -1120,11 +1178,15 @@ void test_eval_runner_suite_has_expected_breadth() {
         if (test_case.category == "grounded-books") {
             ++grounded_book_cases;
         }
+        if (test_case.category == "reliable-knowledge") {
+            ++reliable_knowledge_cases;
+        }
     }
 
     expect(command_cases == 84, "expected 84 command-oriented prompts in the eval suite");
     expect(abstention_cases == 6, "expected 6 abstention prompts in the eval suite");
     expect(grounded_book_cases == 12, "expected 12 grounded book prompts in the eval suite");
+    expect(reliable_knowledge_cases == 16, "expected 16 reliable-knowledge prompts in the eval suite");
 }
 
 void test_corpus_audit_detects_missing_and_placeholder_sources() {
@@ -1429,9 +1491,11 @@ void test_non_llm_comparison_synthesizes_two_memories() {
     TeamOrchestrator orchestrator(kb, nullptr, nullptr);
     const MissionReport report =
         orchestrator.run_mission("what is the difference between a stack and a queue?");
-    expect(report.visible_response.find("Last In, First Out") != std::string::npos,
+    expect(report.visible_response.find("Last In, First Out") != std::string::npos ||
+               report.visible_response.find("newest item") != std::string::npos,
            "non-LLM comparison should surface the stack memory");
-    expect(report.visible_response.find("First In, First Out") != std::string::npos,
+    expect(report.visible_response.find("First In, First Out") != std::string::npos ||
+               report.visible_response.find("oldest enqueued item") != std::string::npos,
            "non-LLM comparison should surface the queue memory");
     expect(report.visible_response.find("In contrast") != std::string::npos,
            "non-LLM comparison should contrast the two retrieved memories");
@@ -1765,6 +1829,116 @@ void test_memory_consolidator_extracts_enablement_and_structure_relations() {
                return item.edge.relation == "composed_of";
            }),
            "consolidator should attach a composed_of relation memory");
+
+    fs::remove(tmp);
+}
+
+void test_memory_consolidator_extracts_usage_production_consumption_location_and_instance_relations() {
+    const fs::path tmp = unique_temp_path("cognos_role_relations", ".sqlite");
+    auto store = std::make_shared<CorpusStore>();
+    expect(store->open(tmp), "corpus store should open for role-relation extraction");
+
+    CorpusDocument document;
+    document.source_id = "role_relations_doc";
+    document.source_path = "notes/role_relations.txt";
+    document.title = "Role Relations";
+    document.author = "tester";
+    document.topic = "science";
+    document.language = "english";
+    document.source_type = "dataset";
+    document.extraction_method = "plaintext";
+    document.summary =
+        "Photosynthesis uses light energy. Cellular respiration produces ATP. "
+        "Fire consumes oxygen. Tectonic plates are located in Earth's lithosphere. "
+        "Mars is a type of terrestrial planet.";
+    expect(store->upsert_document(document), "should upsert role-relation document");
+
+    CorpusChunk chunk;
+    chunk.id = "role_relations_doc#1";
+    chunk.source_id = "role_relations_doc";
+    chunk.chunk_index = 0;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.content =
+        "Photosynthesis uses light energy to convert carbon dioxide and water into sugars. "
+        "Cellular respiration produces ATP for the cell. "
+        "Fire consumes oxygen while it burns. "
+        "Tectonic plates are located in Earth's lithosphere. "
+        "Mars is a type of terrestrial planet.";
+    expect(store->upsert_chunk(chunk), "should upsert role-relation chunk");
+    expect(store->finalize_document_statistics(), "should finalize role-relation statistics");
+
+    auto kb = std::make_shared<KnowledgeBase>();
+    MemoryConsolidator consolidator;
+    const ConsolidationReport report = consolidator.consolidate(store, *kb, 1);
+    expect(report.relation_memories >= 3,
+           "role-relation wording should create several relation memories");
+
+    const auto summary_id = kb->find_node_id_by_fact_key("document/role_relations_doc");
+    expect(summary_id.has_value(), "role-relation document summary should exist after consolidation");
+
+    const auto uses_related = kb->related_memories(*summary_id, "what does photosynthesis use?", 4);
+    expect(std::any_of(uses_related.begin(), uses_related.end(), [](const RelatedMemory& item) {
+               return item.edge.relation == "uses";
+           }),
+           "consolidator should attach a uses relation memory");
+
+    const auto produces_related =
+        kb->related_memories(*summary_id, "what does cellular respiration produce?", 4);
+    expect(std::any_of(produces_related.begin(), produces_related.end(), [](const RelatedMemory& item) {
+               return item.edge.relation == "produces";
+           }),
+           "consolidator should attach a produces relation memory");
+
+    const auto consumes_related = kb->related_memories(*summary_id, "what does fire consume?", 4);
+    expect(std::any_of(consumes_related.begin(), consumes_related.end(), [](const RelatedMemory& item) {
+               return item.edge.relation == "consumes";
+           }),
+           "consolidator should attach a consumes relation memory");
+
+    const auto location_related =
+        kb->related_memories(*summary_id, "where are tectonic plates located?", 4);
+    expect(std::any_of(location_related.begin(), location_related.end(), [](const RelatedMemory& item) {
+               return item.edge.relation == "located_in";
+           }),
+           "consolidator should attach a located_in relation memory");
+
+    const auto instance_related =
+        kb->related_memories(*summary_id, "what type of thing is Mars?", 4);
+    expect(std::any_of(instance_related.begin(), instance_related.end(), [](const RelatedMemory& item) {
+               return item.edge.relation == "instance_of";
+           }),
+           "consolidator should attach an instance_of relation memory");
+
+    fs::remove(tmp);
+}
+
+void test_reliable_knowledge_seeder_populates_memory_and_corpus() {
+    const fs::path tmp = unique_temp_path("cognos_reliable_knowledge", ".sqlite");
+    auto store = std::make_shared<CorpusStore>();
+    expect(store->open(tmp), "corpus store should open for reliable knowledge seeding");
+
+    auto kb = std::make_shared<KnowledgeBase>();
+    ReliableKnowledgeSeeder seeder(discover_storage_layout());
+    const auto report = seeder.seed(*kb, store);
+
+    expect(report.semantic_memories >= 18,
+           "reliable knowledge seeder should add a broad semantic seed set");
+    expect(report.procedural_memories >= report.semantic_memories,
+           "reliable knowledge seeder should add prompt-driven procedural memories");
+    expect(report.documents >= report.semantic_memories,
+           "reliable knowledge seeder should project curated facts into the corpus store");
+
+    const auto retrieved = kb->retrieve_relevant_detailed("what is dna?", {}, 3);
+    expect(!retrieved.empty(), "reliable knowledge should be retrievable from native memory");
+    expect(retrieved.front().node.content.find("genetic information") != std::string::npos,
+           "DNA reliable knowledge should mention genetic information");
+
+    const auto chunks = store->search_chunks("what does tcp provide to applications?", 3);
+    expect(!chunks.empty(), "reliable knowledge should be searchable from the corpus store");
+    expect(chunks.front().chunk.content.find("byte-stream") != std::string::npos ||
+               chunks.front().chunk.content.find("in-order") != std::string::npos,
+           "TCP reliable knowledge should be available through corpus search");
 
     fs::remove(tmp);
 }
@@ -2264,6 +2438,126 @@ void test_non_llm_structure_answer_surfaces_composition() {
            "structure answer should include deeper structural support when available");
     expect(report.visible_response.find("I should not overstate") == std::string::npos,
            "supported structure reasoning should not collapse into abstention");
+}
+
+void test_non_llm_usage_answer_surfaces_used_resource() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "biology";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("photosynthesis_summary",
+                               "Photosynthesis converts carbon dioxide and water into sugars.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("photosynthesis_usage",
+                               "Photosynthesis uses light energy to drive that conversion.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("photosynthesis_detail",
+                               "Light energy excites electrons in the photosystems during the process.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "uses", 0.92});
+    kb->add_edge({"mem_2", "mem_3", "explains", 0.90});
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report = orchestrator.run_mission("what does photosynthesis use?");
+    expect(report.visible_response.find("light energy") != std::string::npos,
+           "usage answer should surface the used resource");
+    expect(report.visible_response.find("I should not overstate") == std::string::npos,
+           "supported usage reasoning should not collapse into abstention; answer=" +
+               report.visible_response);
+}
+
+void test_non_llm_location_answer_surfaces_location() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "earth_science";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("plate_summary",
+                               "Tectonic plates move slowly over geological time.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("plate_location",
+                               "Tectonic plates are located in Earth's lithosphere.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("plate_location_detail",
+                               "The lithosphere includes the crust and the rigid uppermost mantle.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "located_in", 0.92});
+    kb->add_edge({"mem_2", "mem_3", "part_of", 0.88});
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report = orchestrator.run_mission("where are tectonic plates located?");
+    expect(report.visible_response.find("lithosphere") != std::string::npos,
+           "location answer should surface the location");
+    expect(report.visible_response.find("crust") != std::string::npos ||
+               report.visible_response.find("uppermost mantle") != std::string::npos ||
+               report.visible_response.find("More specifically") != std::string::npos,
+           "location answer should include deeper location support when available");
+    expect(report.visible_response.find("I should not overstate") == std::string::npos,
+           "supported location reasoning should not collapse into abstention");
+}
+
+void test_non_llm_instance_answer_surfaces_classification() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "astronomy";
+    meta.source_trust = 0.9;
+    meta.salience = 0.84;
+    kb->assert_structured_fact("mars_summary",
+                               "Mars is a planet in the solar system.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("mars_classification",
+                               "Mars is a type of terrestrial planet.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("terrestrial_detail",
+                               "Terrestrial planets have rocky surfaces and dense cores.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->add_edge({"mem_1", "mem_2", "instance_of", 0.92});
+    kb->add_edge({"mem_2", "mem_3", "explains", 0.88});
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report = orchestrator.run_mission("what type of thing is Mars?");
+    expect(report.visible_response.find("terrestrial planet") != std::string::npos,
+           "classification answer should surface the class");
+    expect(report.visible_response.find("rocky") != std::string::npos ||
+               report.visible_response.find("dense cores") != std::string::npos ||
+               report.visible_response.find("More specifically") != std::string::npos,
+           "classification answer should include deeper class support when available");
+    expect(report.visible_response.find("I should not overstate") == std::string::npos,
+           "supported classification reasoning should not collapse into abstention");
 }
 
 void test_hybrid_prefers_chunk_author_over_noisy_summary_author() {
@@ -3020,6 +3314,8 @@ int main() {
     run_test("prolog_validation_and_probabilistic_gate", test_prolog_validation_and_probabilistic_gate);
     run_test("prolog_action_verdicts", test_prolog_action_verdicts);
     run_test("real_problog_bridge", test_real_problog_bridge);
+    run_test("problog_action_priors_distinguish_read_only_and_destructive",
+             test_problog_action_priors_distinguish_read_only_and_destructive);
     run_test("problog_bridge_rejects_unsafe_helper_path", test_problog_bridge_rejects_unsafe_helper_path);
     run_test("visual_grounding", test_visual_grounding);
     run_test("save_load_roundtrip", test_save_load_roundtrip);
@@ -3039,6 +3335,8 @@ int main() {
              test_memory_consolidator_extracts_extended_contrast_markers);
     run_test("memory_consolidator_extracts_enablement_and_structure_relations",
              test_memory_consolidator_extracts_enablement_and_structure_relations);
+    run_test("memory_consolidator_extracts_usage_production_consumption_location_and_instance_relations",
+             test_memory_consolidator_extracts_usage_production_consumption_location_and_instance_relations);
     run_test("corpus_search_handles_question_style_title_queries", test_corpus_search_handles_question_style_title_queries);
     run_test("corpus_search_handles_exact_short_title_queries", test_corpus_search_handles_exact_short_title_queries);
     run_test("corpus_search_prefers_title_focus_over_generic_grounded_tokens",
@@ -3053,6 +3351,8 @@ int main() {
     run_test("command_help_mission_uses_catalog_evidence", test_command_help_mission_uses_catalog_evidence);
     run_test("command_help_prefers_exact_command_mention", test_command_help_prefers_exact_command_mention);
     run_test("self_knowledge_answers_storage_questions", test_self_knowledge_answers_storage_questions);
+    run_test("reliable_knowledge_seeder_populates_memory_and_corpus",
+             test_reliable_knowledge_seeder_populates_memory_and_corpus);
     run_test("hybrid_grounds_author_question_from_corpus", test_hybrid_grounds_author_question_from_corpus);
     run_test("hybrid_grounds_book_query_from_corpus", test_hybrid_grounds_book_query_from_corpus);
     run_test("general_question_uses_broad_runtime_without_corpus_noise",
@@ -3099,6 +3399,12 @@ int main() {
              test_non_llm_enablement_answer_surfaces_enabler);
     run_test("non_llm_structure_answer_surfaces_composition",
              test_non_llm_structure_answer_surfaces_composition);
+    run_test("non_llm_usage_answer_surfaces_used_resource",
+             test_non_llm_usage_answer_surfaces_used_resource);
+    run_test("non_llm_location_answer_surfaces_location",
+             test_non_llm_location_answer_surfaces_location);
+    run_test("non_llm_instance_answer_surfaces_classification",
+             test_non_llm_instance_answer_surfaces_classification);
     run_test("hybrid_prefers_chunk_author_over_noisy_summary_author",
              test_hybrid_prefers_chunk_author_over_noisy_summary_author);
     run_test("hybrid_uses_shared_source_identity_for_noisy_titles",

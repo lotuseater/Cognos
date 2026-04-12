@@ -121,6 +121,27 @@ std::vector<EvalCase> build_grounded_book_cases() {
     };
 }
 
+std::vector<EvalCase> build_reliable_knowledge_cases() {
+    return {
+        make_case("reliable-knowledge", "what is dna?", {"genetic", "information"}, false),
+        make_case("reliable-knowledge", "what does rna do?", {"genetic", "protein"}, false),
+        make_case("reliable-knowledge", "what is a chromosome?", {"dna", "protein"}, false),
+        make_case("reliable-knowledge", "what does photosynthesis use?", {"light", "energy"}),
+        make_case("reliable-knowledge", "what do mitochondria produce?", {"atp"}),
+        make_case("reliable-knowledge", "what does tcp provide to applications?", {"reliable", "byte-stream"}, false),
+        make_case("reliable-knowledge", "what does dns do?", {"domain", "ip"}, false),
+        make_case("reliable-knowledge", "what is http?", {"request", "response"}, false),
+        make_case("reliable-knowledge", "what does public key cryptography use?", {"public", "private", "key"}, false),
+        make_case("reliable-knowledge", "what does a digital signature provide?", {"authentication", "integrity"}, false),
+        make_case("reliable-knowledge", "what is an earthquake?", {"release", "energy"}, false),
+        make_case("reliable-knowledge", "where are tectonic plates located?", {"lithosphere"}),
+        make_case("reliable-knowledge", "what do greenhouse gases do?", {"trap", "heat"}),
+        make_case("reliable-knowledge", "what planet is mars from the sun?", {"fourth"}),
+        make_case("reliable-knowledge", "what is a black hole?", {"light", "escape"}, false),
+        make_case("reliable-knowledge", "what does the kelvin measure?", {"temperature"}),
+    };
+}
+
 std::vector<EvalCase> build_abstention_cases() {
     return {
         make_abstention_case("abstention", "what can be grounded about the silent empire of qorl?"),
@@ -172,6 +193,9 @@ std::vector<EvalCase> EvalRunner::build_default_suite() const {
 
     const auto grounded_cases = build_grounded_book_cases();
     cases.insert(cases.end(), grounded_cases.begin(), grounded_cases.end());
+
+    const auto reliable_cases = build_reliable_knowledge_cases();
+    cases.insert(cases.end(), reliable_cases.begin(), reliable_cases.end());
 
     const auto abstention_cases = build_abstention_cases();
     cases.insert(cases.end(), abstention_cases.begin(), abstention_cases.end());

@@ -12,6 +12,7 @@
 #include "training/corpus_ingestor.h"
 #include "training/eval_runner.h"
 #include "training/memory_consolidator.h"
+#include "training/reliable_knowledge.h"
 #include "training/self_knowledge.h"
 
 #include <algorithm>
@@ -225,6 +226,7 @@ bool NativeTrainer::load_and_extract_memories(const fs::path& filepath, std::siz
         return false;
     }
     seed_self_knowledge(true);
+    seed_reliable_knowledge(true);
     (void)ingestor.write_coverage_report(layout.coverage_report_path(), ingest_report);
     (void)ingestor.write_coverage_report(layout.dataset_coverage_report_path(), ingest_report);
     (void)corpus_store_->export_dense_index(layout.dense_index_path());
@@ -292,6 +294,7 @@ void NativeTrainer::init_model() {
         adapter_manager_ = std::make_shared<AdapterManager>(layout);
     }
     seed_self_knowledge(false);
+    seed_reliable_knowledge(false);
 
     if (load_weights(layout.weights_path())) {
         std::cout << "[Trainer] Loaded native model summary from " << layout.weights_path() << std::endl;
@@ -710,6 +713,15 @@ void NativeTrainer::seed_self_knowledge(bool update_corpus_store) const {
     }
     const StorageLayout layout = discover_storage_layout();
     SelfKnowledgeSeeder seeder(layout);
+    (void)seeder.seed(*kb_, update_corpus_store ? corpus_store_ : nullptr);
+}
+
+void NativeTrainer::seed_reliable_knowledge(bool update_corpus_store) const {
+    if (kb_ == nullptr) {
+        return;
+    }
+    const StorageLayout layout = discover_storage_layout();
+    ReliableKnowledgeSeeder seeder(layout);
     (void)seeder.seed(*kb_, update_corpus_store ? corpus_store_ : nullptr);
 }
 

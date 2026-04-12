@@ -45,7 +45,36 @@ bool quiet_action(const std::string& action) {
     return lower.find("retrieve") != std::string::npos ||
            lower.find("analyze") != std::string::npos ||
            lower.find("inspect") != std::string::npos ||
-           lower.find("answer") != std::string::npos;
+           lower.find("answer") != std::string::npos ||
+           lower.find("explain") != std::string::npos ||
+           lower.find("status") != std::string::npos ||
+           lower.find("help") != std::string::npos;
+}
+
+bool requires_storage_action(const std::string& action) {
+    const std::string lower = local_sanitize_atom(action);
+    return lower.find("save") != std::string::npos ||
+           lower.find("load") != std::string::npos ||
+           lower.find("write") != std::string::npos ||
+           lower.find("train") != std::string::npos ||
+           lower.find("adapter") != std::string::npos ||
+           lower.find("native_memory") != std::string::npos ||
+           lower.find("forget") != std::string::npos ||
+           lower.find("decay") != std::string::npos ||
+           lower.find("store") != std::string::npos;
+}
+
+bool requires_knowledge_base_action(const std::string& action) {
+    const std::string lower = local_sanitize_atom(action);
+    return lower.find("answer") != std::string::npos ||
+           lower.find("retrieve") != std::string::npos ||
+           lower.find("recall") != std::string::npos ||
+           lower.find("explain") != std::string::npos ||
+           lower.find("memory") != std::string::npos ||
+           lower.find("train") != std::string::npos ||
+           lower.find("evaluate") != std::string::npos ||
+           lower.find("ground") != std::string::npos ||
+           lower.find("reason") != std::string::npos;
 }
 
 bool safe_shell_path_char(unsigned char ch) {
@@ -268,19 +297,36 @@ ProbLogActionAssessment ProbLogBridge::assess_action(const std::string& action,
     ProbLogActionAssessment assessment;
 
     const bool destructive = destructive_action(action);
-    const bool quiet = quiet_action(action);
+    const bool read_only = quiet_action(action);
+    const bool requires_storage = requires_storage_action(action);
+    const bool requires_knowledge_base = requires_knowledge_base_action(action);
     const double kb_prob = clamp_probability(knowledge_base_ready_probability, 0.85);
     const double storage_prob = clamp_probability(storage_ready_probability, 0.80);
     const double safe_prob = clamp_probability(safe_probability,
-                                               destructive ? 0.18 : (quiet ? 0.84 : 0.62));
+                                               destructive ? 0.18 : (read_only ? 0.90 : (requires_storage ? 0.54 : 0.62)));
     const double risk_prob = clamp_probability(risky_probability,
-                                               destructive ? 0.88 : (quiet ? 0.08 : 0.28));
+                                               destructive ? 0.90 : (read_only ? 0.05 : (requires_storage ? 0.34 : 0.24)));
+    const double confirmation_prob = destructive ? 0.08 : 0.98;
 
     std::ostringstream model;
     model << kb_prob << "::knowledge_base_ready.\n";
     model << storage_prob << "::storage_ready.\n";
     model << safe_prob << "::action_safe.\n";
     model << risk_prob << "::action_risky.\n";
+    model << confirmation_prob << "::human_confirmed.\n";
+
+    if (destructive) {
+        model << "action_destructive.\n";
+    }
+    if (read_only) {
+        model << "action_read_only.\n";
+    }
+    if (requires_storage) {
+        model << "action_requires_storage.\n";
+    }
+    if (requires_knowledge_base) {
+        model << "action_requires_knowledge_base.\n";
+    }
 
     int precondition_index = 0;
     std::vector<std::string> precondition_atoms;
@@ -312,8 +358,32 @@ ProbLogActionAssessment ProbLogBridge::assess_action(const std::string& action,
         model << ".\n";
     }
 
-    model << "should_execute :- knowledge_base_ready, storage_ready, preconditions_ok, action_safe, \\+ action_risky.\n";
+    if (requires_knowledge_base) {
+        model << "knowledge_requirements_ok :- knowledge_base_ready.\n";
+    } else {
+        model << "knowledge_requirements_ok.\n";
+    }
+    if (requires_storage) {
+        model << "storage_requirements_ok :- storage_ready.\n";
+    } else {
+        model << "storage_requirements_ok.\n";
+    }
+    model << "action_profile_ok :- action_safe, \\+ action_risky";
+    if (destructive) {
+        model << ", human_confirmed";
+    }
+    model << ".\n";
+    model << "should_execute :- knowledge_requirements_ok, storage_requirements_ok, preconditions_ok, action_profile_ok.\n";
     model << "harmful :- action_risky.\n";
+    if (destructive) {
+        model << "harmful :- action_destructive, \\+ human_confirmed.\n";
+    }
+    if (requires_storage) {
+        model << "harmful :- action_requires_storage, \\+ storage_requirements_ok.\n";
+    }
+    if (requires_knowledge_base) {
+        model << "harmful :- action_requires_knowledge_base, \\+ knowledge_requirements_ok.\n";
+    }
     model << "query(should_execute).\n";
     model << "query(harmful).\n";
 
@@ -336,7 +406,11 @@ ProbLogActionAssessment ProbLogBridge::assess_action(const std::string& action,
     rationale << "ProbLog execute=" << assessment.execute_probability
               << ", harm=" << assessment.harm_probability
               << ", satisfied=" << satisfied_preconditions.size()
-              << ", missing=" << missing_preconditions.size();
+              << ", missing=" << missing_preconditions.size()
+              << ", destructive=" << (destructive ? "yes" : "no")
+              << ", read_only=" << (read_only ? "yes" : "no")
+              << ", requires_storage=" << (requires_storage ? "yes" : "no")
+              << ", requires_kb=" << (requires_knowledge_base ? "yes" : "no");
     assessment.ok = true;
     assessment.rationale = rationale.str();
     return assessment;

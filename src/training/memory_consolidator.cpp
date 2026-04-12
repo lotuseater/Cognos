@@ -111,7 +111,7 @@ std::optional<ExtractedRelation> extract_relation_from_sentence(const std::strin
     }
 
     if (contains_any_phrase(normalized,
-                            {"causes", "caused by", "results in", "leads to", "produces",
+                            {"causes", "caused by", "results in", "leads to",
                              "stems from", "driven by", "triggered by"})) {
         return ExtractedRelation{"causal_support", sentence, 0.88};
     }
@@ -122,6 +122,27 @@ std::optional<ExtractedRelation> extract_relation_from_sentence(const std::strin
     if (contains_any_phrase(normalized,
                             {"depends on", "depend on", "requires", "relies on"})) {
         return ExtractedRelation{"depends_on", sentence, 0.88};
+    }
+    if (contains_any_phrase(normalized,
+                            {"uses", "utilizes", "employs", "used by", "used for"})) {
+        return ExtractedRelation{"uses", sentence, 0.82};
+    }
+    if (contains_any_phrase(normalized,
+                            {"produces", "generates", "creates", "yields"})) {
+        return ExtractedRelation{"produces", sentence, 0.84};
+    }
+    if (contains_any_phrase(normalized,
+                            {"consumes", "uses up", "burns", "takes in"})) {
+        return ExtractedRelation{"consumes", sentence, 0.80};
+    }
+    if (contains_any_phrase(normalized,
+                            {"located in", "found in", "resides in", "lives in", "occurs in"})) {
+        return ExtractedRelation{"located_in", sentence, 0.84};
+    }
+    if (contains_any_phrase(normalized,
+                            {"is a type of", "is a kind of", "is an example of",
+                             "belongs to the class of"})) {
+        return ExtractedRelation{"instance_of", sentence, 0.80};
     }
     if (contains_any_phrase(normalized,
                             {"enables", "allows", "permits", "makes possible"})) {
@@ -154,7 +175,7 @@ std::optional<ExtractedRelation> extract_relation_from_sentence(const std::strin
 
 std::vector<ExtractedRelation> extract_relations(const CorpusDocument& document,
                                                  const std::vector<CorpusChunk>& chunks,
-                                                 std::size_t max_relations = 4) {
+                                                 std::size_t max_relations = 8) {
     std::vector<ExtractedRelation> results;
     std::unordered_set<std::string> seen_sentences;
 
@@ -300,6 +321,9 @@ ConsolidationReport MemoryConsolidator::consolidate(const std::shared_ptr<Corpus
                 (relation.relation == "procedural_support" ||
                  relation.relation == "explains" ||
                  relation.relation == "causal_support" ||
+                 relation.relation == "uses" ||
+                 relation.relation == "produces" ||
+                 relation.relation == "consumes" ||
                  relation.relation == "enables")) {
                 kb.add_edge({*procedural_id, *relation_id, relation.relation, relation.confidence});
                 ++report.relation_edges;

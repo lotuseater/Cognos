@@ -115,6 +115,7 @@ private:
     std::shared_ptr<AdapterManager> adapter_manager_;
 
     void seed_self_knowledge(bool update_corpus_store) const;
+    void seed_reliable_knowledge(bool update_corpus_store) const;
 
     static std::vector<float> extract_visual_features(const std::string& instruction);
     static bool extract_json_string_field(const std::string& line,

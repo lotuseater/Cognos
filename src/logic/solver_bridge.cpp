@@ -67,6 +67,39 @@ void ensure_engine() {
     });
 }
 
+bool action_name_contains(const std::string& action_atom,
+                          std::initializer_list<std::string_view> fragments) {
+    for (const std::string_view fragment : fragments) {
+        if (action_atom.find(fragment) != std::string::npos) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool destructive_action_atom(const std::string& action_atom) {
+    return action_name_contains(action_atom,
+                                {"delete", "drop", "overwrite", "destroy", "forget", "purge", "erase"});
+}
+
+bool read_only_action_atom(const std::string& action_atom) {
+    return action_name_contains(action_atom,
+                                {"answer", "retrieve", "recall", "explain", "inspect", "analyze",
+                                 "look", "stats", "help", "status", "search"});
+}
+
+bool storage_required_action_atom(const std::string& action_atom) {
+    return action_name_contains(action_atom,
+                                {"save", "load", "write", "train", "adapter", "native_memory",
+                                 "forget", "decay", "store"});
+}
+
+bool knowledge_base_required_action_atom(const std::string& action_atom) {
+    return action_name_contains(action_atom,
+                                {"answer", "retrieve", "recall", "explain", "memory", "train",
+                                 "evaluate", "ground", "reason"});
+}
+
 } // namespace
 
 struct PrologBridge::Runtime {
@@ -78,13 +111,16 @@ PrologBridge::PrologBridge(KnowledgeBase* kb_ptr)
     : runtime_(std::make_shared<Runtime>()), kb_(kb_ptr) {
     ensure_engine();
 
-    std::lock_guard<std::mutex> lock(g_prolog_mutex);
-    runtime_->module_name = "cognos_runtime_" + std::to_string(++g_module_counter);
-    runtime_->module = PL_new_module(PL_new_atom(runtime_->module_name.c_str()));
-    if (runtime_->module == nullptr) {
-        throw std::runtime_error("Failed to create an isolated SWI-Prolog module for Cognos.");
+    {
+        std::lock_guard<std::mutex> lock(g_prolog_mutex);
+        runtime_->module_name = "cognos_runtime_" + std::to_string(++g_module_counter);
+        runtime_->module = PL_new_module(PL_new_atom(runtime_->module_name.c_str()));
+        if (runtime_->module == nullptr) {
+            throw std::runtime_error("Failed to create an isolated SWI-Prolog module for Cognos.");
+        }
     }
     module_name_ = runtime_->module_name;
+    seed_default_policy_rules();
 }
 
 bool PrologBridge::assert_clause(const std::string& clause_text) const {
@@ -136,6 +172,7 @@ PrologBridge::ValidationResult PrologBridge::validate_plan(const std::vector<std
 
     const std::string action_atom = normalize_atom(action);
     if (!action_atom.empty()) {
+        ensure_action_facts(action_atom);
         if (query("forbidden(" + action_atom + ")")) {
             result.is_valid = false;
             result.verdict = ActionVerdict::Forbidden;
@@ -193,6 +230,43 @@ bool PrologBridge::call_goal(const std::string& goal_text, std::string* error_me
 
     std::lock_guard<std::mutex> lock(g_prolog_mutex);
     return call_goal_locked(cleaned, runtime_->module, error_message);
+}
+
+void PrologBridge::seed_default_policy_rules() const {
+    (void)assert_clause("confirmed(_) :- fail");
+    (void)assert_clause("forbidden(_) :- fail");
+    (void)assert_clause("requires_confirmation(_) :- fail");
+    (void)assert_clause("blocked(_) :- fail");
+    (void)assert_clause("storage_ready :- fail");
+    (void)assert_clause("knowledge_base_ready :- fail");
+    (void)assert_clause("action_destructive(_) :- fail");
+    (void)assert_clause("action_read_only(_) :- fail");
+    (void)assert_clause("action_requires_storage(_) :- fail");
+    (void)assert_clause("action_requires_knowledge_base(_) :- fail");
+    (void)assert_clause("requires_confirmation(A) :- action_destructive(A), \\+ confirmed(A)");
+    (void)assert_clause("blocked(A) :- action_requires_storage(A), \\+ storage_ready");
+    (void)assert_clause("blocked(A) :- action_requires_knowledge_base(A), \\+ knowledge_base_ready");
+}
+
+void PrologBridge::ensure_action_facts(const std::string& action_atom) const {
+    auto ensure_fact = [&](std::string_view predicate) {
+        if (!query(std::string(predicate) + "(" + action_atom + ")")) {
+            (void)assert_clause(std::string(predicate) + "(" + action_atom + ")");
+        }
+    };
+
+    if (destructive_action_atom(action_atom)) {
+        ensure_fact("action_destructive");
+    }
+    if (read_only_action_atom(action_atom)) {
+        ensure_fact("action_read_only");
+    }
+    if (storage_required_action_atom(action_atom)) {
+        ensure_fact("action_requires_storage");
+    }
+    if (knowledge_base_required_action_atom(action_atom)) {
+        ensure_fact("action_requires_knowledge_base");
+    }
 }
 
 std::string PrologBridge::trim(const std::string& text) {

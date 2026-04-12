@@ -95,8 +95,25 @@ double overlap_score(const std::vector<std::string>& lhs,
 }
 
 bool looks_like_help_intent(const std::vector<std::string>& query_tokens) {
+    std::ostringstream joined;
+    for (std::size_t index = 0; index < query_tokens.size(); ++index) {
+        if (index > 0) {
+            joined << ' ';
+        }
+        joined << query_tokens[index];
+    }
+    const std::string joined_text = joined.str();
+
+    if (joined_text.find("how do i use") != std::string::npos ||
+        joined_text.find("how do use") != std::string::npos ||
+        joined_text.find("how to use") != std::string::npos ||
+        joined_text.find("what command") != std::string::npos ||
+        joined_text.find("show help") != std::string::npos ||
+        joined_text.find("available commands") != std::string::npos) {
+        return true;
+    }
     static const std::unordered_set<std::string> help_tokens = {
-        "command", "commands", "help", "use", "usage", "show",
+        "command", "commands", "help", "usage", "show",
         "status", "train", "training", "eval", "evaluate", "workflow",
         "adapter", "model", "memory", "corpus", "setup", "start"
     };
@@ -131,16 +148,16 @@ std::vector<CommandCatalogEntry> builtin_catalog() {
         {"help", "?", "workflow", "Show the available commands.", "Print the interactive command list and workflow summary.", "./build/cognos help", "show help|what commands are available|how do i use cognos"},
         {"native-memory-train", "train|native-train", "workflow", "Ingest the dataset into native memory and corpus storage.", "Refresh corpus.sqlite, corpus_dense.bin, cognos_v1.bin, and system1_weights.bin from training_data.jsonl.", "./build/cognos native-memory-train", "how do i train native memory|ingest the dataset|refresh corpus"},
         {"corpus-audit", "audit-corpus|audit", "workflow", "Audit dataset-vs-corpus truth coverage.", "Compare training_data.jsonl, corpus.sqlite, and coverage artifacts to find missing, placeholder-only, duplicate-only, or non-searchable sources.", "./build/cognos corpus-audit", "audit corpus coverage|why is a book missing from corpus|check searchable sources"},
-        {"adapter-train", "lora-train|fine-tune", "workflow", "Build the SFT dataset and run the MLX LoRA pipeline.", "Create grounded SFT JSONL splits, train a local adapter with MLX, fuse it, and export a GGUF runtime artifact.", "./build/cognos adapter-train", "how do i fine tune the local model|train the adapter|run mlx lora"},
+        {"adapter-train", "lora-train|fine-tune", "workflow", "Build the SFT dataset and run the MLX LoRA pipeline.", "Create grounded SFT JSONL splits, train a local adapter with MLX, fuse it, and export a GGUF runtime artifact.", "./build/cognos adapter-train", "how do i fine tune the local model|train the adapter|run mlx lora|how do i use adapter-train?|what does adapter-train do?"},
         {"hybrid-eval", "eval|evaluate", "workflow", "Compare native-only, local-only, and fused hybrid responses.", "Run the hybrid evaluation matrix and print workflow summaries for the current runtime and memory stack.", "./build/cognos hybrid-eval", "how do i evaluate cognos|run hybrid eval|test the model"},
         {"model-status", "status|llm-status", "workflow", "Show runtime GGUF and adapter status.", "Print the active llama.cpp backend, model id, quantization, adapter state, and adapter-manager summary.", "./build/cognos model-status", "what command shows runtime gguf and adapter status|check local model status|show adapter status"},
         {"look", "inspect-screen|screen", "interaction", "Capture and analyze the current screen.", "Run the visual grounding path so Cognos can reason over simulated or live screen evidence.", "look", "inspect the screen|analyze the current screen|look at the ui"},
-        {"stats", "memory-stats", "inspection", "Show memory counts and training summary.", "Print native memory counts together with training summary information already loaded by the trainer.", "stats", "show stats|memory counts|training summary"},
-        {"memory", "top-memory", "inspection", "Show the most salient memories.", "Display the top-N most salient memory nodes. The default count is 5 when no number is supplied.", "memory 5", "show top memories|most salient memories|inspect memory list"},
-        {"recall", "retrieve", "inspection", "Retrieve the best memories for a free-form query.", "Search the native memory graph for the best matching memories and print the grounded results.", "recall <query>", "retrieve memory for a query|recall evidence|search memory"},
-        {"explain", "why-retrieved", "inspection", "Explain the retrieval scoring breakdown.", "Search memory and print the detailed score explanation for each returned match.", "explain <query>", "why did this memory match|explain retrieval scoring|debug recall"},
+        {"stats", "memory-stats", "inspection", "Show memory counts and training summary.", "Print native memory counts together with training summary information already loaded by the trainer.", "stats", "show stats|memory counts|training summary|how do i use stats?|what does stats do?"},
+        {"memory", "top-memory", "inspection", "Show the most salient memories.", "Display the top-N most salient memory nodes. The default count is 5 when no number is supplied.", "memory 5", "show top memories|most salient memories|inspect memory list|how do i use memory?|what does memory do?"},
+        {"recall", "retrieve", "inspection", "Retrieve the best memories for a free-form query.", "Search the native memory graph for the best matching memories and print the grounded results.", "recall <query>", "retrieve memory for a query|recall evidence|search memory|how do i use recall?|what does recall do?"},
+        {"explain", "why-retrieved", "inspection", "Explain the retrieval scoring breakdown.", "Search memory and print the detailed score explanation for each returned match.", "explain <query>", "why did this memory match|explain retrieval scoring|debug recall|how do i use explain?|what does explain do?"},
         {"forget", "delete-memory", "memory", "Remove a memory node by id.", "Forget a specific memory node such as mem_12 without resetting the whole model.", "forget mem_12", "remove a memory node|delete mem_12|forget one memory"},
-        {"decay", "age-memories", "memory", "Run one decay cycle over all memories.", "Advance the forgetting/decay process for the current native memory graph.", "decay", "decay memories|age memories|run forgetting"},
+        {"decay", "age-memories", "memory", "Run one decay cycle over all memories.", "Advance the forgetting/decay process for the current native memory graph.", "decay", "decay memories|age memories|run forgetting|how do i use decay?|what does decay do?"},
         {"quit", "exit", "interaction", "Exit the interactive shell.", "Stop the interactive Cognos terminal session.", "quit", "exit cognos|leave the shell|quit"},
     };
 }
@@ -230,6 +247,16 @@ std::optional<CommandCatalogMatch> match_command_catalog_query(
                 if (sanitize_atom(alias) == normalized_query) {
                     score = 0.95;
                     rationale = "exact alias match";
+                    break;
+                }
+            }
+        }
+
+        if (score < 0.96) {
+            for (const auto& prompt : split_catalog_field(entry.prompts)) {
+                if (sanitize_atom(prompt) == normalized_query) {
+                    score = 0.96;
+                    rationale = "exact prompt example match";
                     break;
                 }
             }

@@ -47,6 +47,8 @@ private:
 
     [[nodiscard]] bool assert_clause(const std::string& clause_text) const;
     [[nodiscard]] bool call_goal(const std::string& goal_text, std::string* error_message = nullptr) const;
+    void seed_default_policy_rules() const;
+    void ensure_action_facts(const std::string& action_atom) const;
 
     [[nodiscard]] static std::string trim(const std::string& text);
     [[nodiscard]] static std::string strip_full_stop(const std::string& text);

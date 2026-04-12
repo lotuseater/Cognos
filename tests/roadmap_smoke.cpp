@@ -1376,6 +1376,79 @@ void test_non_llm_comparison_synthesizes_two_memories() {
            "non-LLM comparison should contrast the two retrieved memories");
 }
 
+void test_non_llm_comparison_prefers_distinct_targets() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata stack_meta;
+    stack_meta.source_type = "test";
+    stack_meta.topic = "data_structures";
+    stack_meta.source_trust = 0.84;
+    stack_meta.salience = 0.70;
+    kb->assert_structured_fact("stack_definition",
+                               "A stack follows the Last In, First Out ordering.",
+                               MemoryKind::Semantic,
+                               stack_meta,
+                               {},
+                               22.0);
+
+    MemoryMetadata queue_meta;
+    queue_meta.source_type = "test";
+    queue_meta.topic = "data_structures";
+    queue_meta.source_trust = 0.92;
+    queue_meta.salience = 0.90;
+    kb->assert_structured_fact("queue_definition",
+                               "A queue follows the First In, First Out ordering.",
+                               MemoryKind::Semantic,
+                               queue_meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("queue_behavior",
+                               "A queue removes the oldest enqueued item before newer items.",
+                               MemoryKind::Semantic,
+                               queue_meta,
+                               {},
+                               24.0);
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report = orchestrator.run_mission("compare a stack and a queue");
+    expect(report.visible_response.find("Last In, First Out") != std::string::npos,
+           "target-aware comparison should still surface the stack side");
+    expect(report.visible_response.find("First In, First Out") != std::string::npos ||
+               report.visible_response.find("oldest enqueued item") != std::string::npos,
+           "target-aware comparison should surface the queue side");
+    expect(report.visible_response.find("In contrast") != std::string::npos,
+           "target-aware comparison should keep explicit contrast phrasing");
+}
+
+void test_non_llm_comparison_understands_vs_queries() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata meta;
+    meta.source_type = "test";
+    meta.topic = "data_structures";
+    meta.source_trust = 0.9;
+    meta.salience = 0.82;
+    kb->assert_structured_fact("stack_definition",
+                               "A stack follows the Last In, First Out ordering.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+    kb->assert_structured_fact("queue_definition",
+                               "A queue follows the First In, First Out ordering.",
+                               MemoryKind::Semantic,
+                               meta,
+                               {},
+                               24.0);
+
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr);
+    const MissionReport report = orchestrator.run_mission("stack vs queue");
+    expect(report.visible_response.find("Last In, First Out") != std::string::npos,
+           "comparison parsing should understand vs-queries for the left target");
+    expect(report.visible_response.find("First In, First Out") != std::string::npos,
+           "comparison parsing should understand vs-queries for the right target");
+}
+
 void test_non_llm_corroboration_rewards_reinforced_claim() {
     auto kb = std::make_shared<KnowledgeBase>();
 
@@ -2463,6 +2536,10 @@ int main() {
              test_non_llm_synthesis_prefers_focus_covering_memory);
     run_test("non_llm_comparison_synthesizes_two_memories",
              test_non_llm_comparison_synthesizes_two_memories);
+    run_test("non_llm_comparison_prefers_distinct_targets",
+             test_non_llm_comparison_prefers_distinct_targets);
+    run_test("non_llm_comparison_understands_vs_queries",
+             test_non_llm_comparison_understands_vs_queries);
     run_test("non_llm_corroboration_rewards_reinforced_claim",
              test_non_llm_corroboration_rewards_reinforced_claim);
     run_test("related_memories_prefers_explanatory_relation",

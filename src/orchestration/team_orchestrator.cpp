@@ -39,6 +39,11 @@ double relation_alignment_score(const EvidenceCard& card, const Blackboard& blac
 double relation_chain_compatibility(std::string_view parent_relation,
                                     std::string_view child_relation,
                                     const Blackboard& blackboard);
+double text_focus_coverage(const std::string& text,
+                           const std::vector<std::string>& focus_terms);
+double clamp_unit(double value);
+std::vector<std::string> sentence_candidates(const std::string& text);
+std::string decapitalize_leading_alpha(std::string text);
 
 struct SupportedSentenceCandidate {
     std::string sentence;
@@ -51,6 +56,11 @@ struct SupportedSentenceCandidate {
     std::size_t distinct_source_count = 1;
 };
 
+struct ComparisonTargets {
+    std::string left;
+    std::string right;
+};
+
 std::string lowercase(std::string value) {
     std::transform(value.begin(), value.end(), value.begin(), [](unsigned char ch) {
         return static_cast<char>(std::tolower(ch));
@@ -60,6 +70,19 @@ std::string lowercase(std::string value) {
 
 bool contains_token(const std::string& haystack, const std::string& needle) {
     return lowercase(haystack).find(lowercase(needle)) != std::string::npos;
+}
+
+std::string trim_ascii_whitespace(std::string value) {
+    auto is_space = [](unsigned char ch) {
+        return std::isspace(ch) != 0;
+    };
+    while (!value.empty() && is_space(static_cast<unsigned char>(value.front()))) {
+        value.erase(value.begin());
+    }
+    while (!value.empty() && is_space(static_cast<unsigned char>(value.back()))) {
+        value.pop_back();
+    }
+    return value;
 }
 
 std::optional<std::string> match_self_knowledge_query(const std::string& objective) {
@@ -188,6 +211,98 @@ std::vector<std::string> focus_terms_for_text(const std::string& text) {
         }
     }
     return focus_terms.empty() ? significant_terms(text) : focus_terms;
+}
+
+std::string clean_comparison_target(std::string value) {
+    value = trim_ascii_whitespace(collapse_whitespace(std::move(value)));
+    while (!value.empty()) {
+        const unsigned char last = static_cast<unsigned char>(value.back());
+        if (std::isalnum(last) != 0) {
+            break;
+        }
+        value.pop_back();
+    }
+    return trim_ascii_whitespace(value);
+}
+
+std::optional<ComparisonTargets> extract_comparison_targets(const Blackboard& blackboard) {
+    const std::string normalized = normalize_text(blackboard.objective);
+
+    auto split_pair = [](std::string value, std::string_view separator)
+        -> std::optional<ComparisonTargets> {
+        const std::size_t split = value.find(separator);
+        if (split == std::string::npos) {
+            return std::nullopt;
+        }
+        ComparisonTargets targets{clean_comparison_target(value.substr(0, split)),
+                                  clean_comparison_target(value.substr(split + separator.size()))};
+        if (targets.left.empty() || targets.right.empty() || targets.left == targets.right) {
+            return std::nullopt;
+        }
+        return targets;
+    };
+
+    if (const std::size_t pos = normalized.find("difference between ");
+        pos != std::string::npos) {
+        if (const auto pair = split_pair(normalized.substr(pos + 19), " and "); pair.has_value()) {
+            return pair;
+        }
+    }
+    if (const std::size_t pos = normalized.find("compare "); pos != std::string::npos) {
+        if (const auto pair = split_pair(normalized.substr(pos + 8), " and "); pair.has_value()) {
+            return pair;
+        }
+    }
+    if (const auto pair = split_pair(normalized, " versus "); pair.has_value()) {
+        return pair;
+    }
+    if (const auto pair = split_pair(normalized, " vs "); pair.has_value()) {
+        return pair;
+    }
+    return std::nullopt;
+}
+
+double comparison_target_score(const EvidenceCard& card, std::string_view target) {
+    const auto terms = focus_terms_for_text(std::string(target));
+    if (terms.empty()) {
+        return 0.0;
+    }
+    const double provenance = text_focus_coverage(card.provenance + " " + card.source_id, terms);
+    const double content = text_focus_coverage(card.content, terms);
+    return clamp_unit(0.60 * provenance + 0.40 * content);
+}
+
+std::string best_sentence_for_comparison_target(const EvidenceCard& card, std::string_view target) {
+    const auto terms = focus_terms_for_text(std::string(target));
+    if (terms.empty()) {
+        return first_sentence_or_excerpt(card.content, 180);
+    }
+
+    double best_score = -1.0;
+    std::string best_sentence;
+    for (const auto& sentence : sentence_candidates(card.content)) {
+        const double score = text_focus_coverage(sentence, terms);
+        if (score > best_score) {
+            best_score = score;
+            best_sentence = sentence;
+        }
+    }
+    return best_sentence.empty() ? first_sentence_or_excerpt(card.content, 180) : best_sentence;
+}
+
+std::string comparison_clause_for_target(const EvidenceCard& card,
+                                         std::string_view target,
+                                         std::string sentence) {
+    sentence = collapse_whitespace(std::move(sentence));
+    if (sentence.empty()) {
+        return {};
+    }
+    const std::string normalized_sentence = normalize_text(sentence);
+    const std::string normalized_target = normalize_text(std::string(target));
+    if (!normalized_target.empty() && normalized_sentence.find(normalized_target) == std::string::npos) {
+        return collapse_whitespace("For " + std::string(target) + ", " + decapitalize_leading_alpha(sentence));
+    }
+    return sentence;
 }
 
 double text_focus_coverage(const std::string& text,
@@ -1188,6 +1303,50 @@ double relation_alignment_score(const EvidenceCard& card, const Blackboard& blac
     return 0.0;
 }
 
+double relation_anchor_bias(const EvidenceCard& card, const Blackboard& blackboard) {
+    if (card.source_type == "graph_relation") {
+        return -0.20;
+    }
+
+    const std::string normalized = normalize_text(card.content);
+    const bool has_causal_marker =
+        normalized.find("because") != std::string::npos ||
+        normalized.find("reason") != std::string::npos ||
+        normalized.find("causes") != std::string::npos;
+    const bool has_dependency_marker =
+        normalized.find("depends on") != std::string::npos ||
+        normalized.find("requires") != std::string::npos ||
+        normalized.find("relies on") != std::string::npos;
+    const bool has_procedural_marker =
+        normalized.find("works by") != std::string::npos ||
+        normalized.find("process") != std::string::npos ||
+        normalized.find("step") != std::string::npos;
+
+    double bias = card.relation_depth == 0 ? 0.06 : -0.04;
+    if (objective_requests_dependency_reasoning(blackboard)) {
+        bias += has_dependency_marker ? -0.18 : 0.10;
+        if (has_procedural_marker) {
+            bias -= 0.06;
+        }
+        return bias;
+    }
+    if (objective_requests_why_reasoning(blackboard)) {
+        bias += has_causal_marker ? -0.18 : 0.10;
+        if (has_dependency_marker) {
+            bias -= 0.04;
+        }
+        return bias;
+    }
+    if (objective_requests_how_reasoning(blackboard)) {
+        bias += has_procedural_marker ? -0.10 : 0.06;
+        if (has_dependency_marker) {
+            bias -= 0.04;
+        }
+        return bias;
+    }
+    return bias;
+}
+
 double relation_chain_compatibility(std::string_view parent_relation,
                                     std::string_view child_relation,
                                     const Blackboard& blackboard) {
@@ -1310,6 +1469,54 @@ std::string synthesize_evidence_only_comparison(const Blackboard& blackboard) {
         return {};
     }
 
+    if (const auto targets = extract_comparison_targets(blackboard); targets.has_value()) {
+        const EvidenceCard* left_card = nullptr;
+        const EvidenceCard* right_card = nullptr;
+        double left_score = -1.0;
+        double right_score = -1.0;
+
+        for (const auto& card : cards) {
+            if (card.source_type == "graph_relation") {
+                continue;
+            }
+
+            const double priority =
+                evidence_card_priority(card) + 0.34 * evidence_focus_coverage(card, blackboard);
+            const double left_target = comparison_target_score(card, targets->left);
+            const double right_target = comparison_target_score(card, targets->right);
+
+            const double left_candidate =
+                clamp_unit(0.62 * left_target + 0.28 * priority + 0.10 * std::max(0.0, left_target - right_target));
+            if (left_candidate > left_score) {
+                left_card = &card;
+                left_score = left_candidate;
+            }
+
+            if (left_card != nullptr && card.memory_id == left_card->memory_id) {
+                continue;
+            }
+            const double right_candidate =
+                clamp_unit(0.62 * right_target + 0.28 * priority + 0.10 * std::max(0.0, right_target - left_target));
+            if (right_candidate > right_score) {
+                right_card = &card;
+                right_score = right_candidate;
+            }
+        }
+
+        if (left_card != nullptr && right_card != nullptr &&
+            left_score >= 0.34 && right_score >= 0.34) {
+            const std::string left_clause = comparison_clause_for_target(
+                *left_card, targets->left, best_sentence_for_comparison_target(*left_card, targets->left));
+            const std::string right_clause = comparison_clause_for_target(
+                *right_card, targets->right, best_sentence_for_comparison_target(*right_card, targets->right));
+            if (!left_clause.empty() && !right_clause.empty() &&
+                normalize_text(left_clause) != normalize_text(right_clause)) {
+                return collapse_whitespace(left_clause + " In contrast, " +
+                                           decapitalize_leading_alpha(right_clause));
+            }
+        }
+    }
+
     struct ComparisonCandidate {
         std::string sentence;
         std::string signature;
@@ -1366,7 +1573,8 @@ std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboar
         return {};
     }
 
-    const auto cards = prioritized_evidence_cards(blackboard, 5);
+    const auto cards = prioritized_evidence_cards(
+        blackboard, std::max<std::size_t>(blackboard.evidence_cards.size(), 8));
     if (cards.empty()) {
         return {};
     }
@@ -1374,7 +1582,8 @@ std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboar
     const auto card_score = [&](const EvidenceCard& card) {
         return evidence_card_priority(card) +
                0.34 * evidence_focus_coverage(card, blackboard) +
-               0.20 * relation_alignment_score(card, blackboard);
+               0.20 * relation_alignment_score(card, blackboard) +
+               relation_anchor_bias(card, blackboard);
     };
 
     const EvidenceCard* anchor = nullptr;
@@ -1458,7 +1667,6 @@ std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboar
         deeper_sentence =
             deeper_support == nullptr ? std::string{} : first_sentence_or_excerpt(deeper_support->content, 170);
     }
-
     if (anchor_sentence.empty() || support_sentence.empty()) {
         return {};
     }
@@ -2138,7 +2346,9 @@ std::string IntuitiveRole::synthesize_response(const Blackboard& blackboard) con
     }
     if (const std::string evidence_only = synthesize_evidence_only_answer(blackboard, shared_kb_.get());
         !evidence_only.empty() &&
-        (blackboard.visible_response.empty() || response_is_raw_evidence_echo(blackboard))) {
+        (blackboard.visible_response.empty() ||
+         response_is_raw_evidence_echo(blackboard) ||
+         objective_benefits_from_grounded_support(blackboard))) {
         return evidence_only;
     }
     if (!blackboard.visible_response.empty()) {

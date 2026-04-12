@@ -21,6 +21,11 @@ namespace fs = std::filesystem;
 
 struct CorpusStore::Impl {
     sqlite3* db = nullptr;
+    sqlite3_stmt* upsert_document_stmt = nullptr;
+    sqlite3_stmt* upsert_chunk_stmt = nullptr;
+    sqlite3_stmt* delete_chunk_fts_stmt = nullptr;
+    sqlite3_stmt* insert_chunk_fts_stmt = nullptr;
+    bool write_transaction_active = false;
 };
 
 namespace {
@@ -72,6 +77,30 @@ std::string last_error(sqlite3* db) {
     }
     const char* message = sqlite3_errmsg(db);
     return message == nullptr ? "unknown sqlite error" : std::string(message);
+}
+
+void finalize_cached_statement(sqlite3_stmt*& stmt) {
+    if (stmt != nullptr) {
+        sqlite3_finalize(stmt);
+        stmt = nullptr;
+    }
+}
+
+bool prepare_cached_statement(sqlite3* db,
+                              sqlite3_stmt*& stmt,
+                              const char* sql) {
+    if (stmt != nullptr) {
+        return true;
+    }
+    return sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) == SQLITE_OK;
+}
+
+void reset_cached_statement(sqlite3_stmt* stmt) {
+    if (stmt == nullptr) {
+        return;
+    }
+    sqlite3_reset(stmt);
+    sqlite3_clear_bindings(stmt);
 }
 
 double cosine_similarity(const std::vector<float>& lhs, const std::vector<float>& rhs) {
@@ -400,6 +429,10 @@ CorpusStore::CorpusStore(fs::path db_path)
 
 CorpusStore::~CorpusStore() {
     if (impl_ != nullptr && impl_->db != nullptr) {
+        finalize_cached_statement(impl_->upsert_document_stmt);
+        finalize_cached_statement(impl_->upsert_chunk_stmt);
+        finalize_cached_statement(impl_->delete_chunk_fts_stmt);
+        finalize_cached_statement(impl_->insert_chunk_fts_stmt);
         sqlite3_close(impl_->db);
         impl_->db = nullptr;
     }
@@ -411,8 +444,13 @@ bool CorpusStore::open(const fs::path& path) {
     fs::create_directories(path.parent_path(), ec);
 
     if (impl_->db != nullptr) {
+        finalize_cached_statement(impl_->upsert_document_stmt);
+        finalize_cached_statement(impl_->upsert_chunk_stmt);
+        finalize_cached_statement(impl_->delete_chunk_fts_stmt);
+        finalize_cached_statement(impl_->insert_chunk_fts_stmt);
         sqlite3_close(impl_->db);
         impl_->db = nullptr;
+        impl_->write_transaction_active = false;
     }
 
     if (sqlite3_open(db_path_.string().c_str(), &impl_->db) != SQLITE_OK) {
@@ -489,13 +527,66 @@ bool CorpusStore::clear() {
         "DELETE FROM documents;");
 }
 
+bool CorpusStore::begin_write_transaction() {
+    if (!is_open()) {
+        return false;
+    }
+    if (impl_->write_transaction_active) {
+        return true;
+    }
+    if (!exec("BEGIN IMMEDIATE;")) {
+        std::cerr << "[CorpusStore] begin transaction failed: "
+                  << last_error(impl_->db) << '\n';
+        return false;
+    }
+    impl_->write_transaction_active = true;
+    return true;
+}
+
+bool CorpusStore::commit_write_transaction() {
+    if (!is_open()) {
+        return false;
+    }
+    if (!impl_->write_transaction_active) {
+        return true;
+    }
+    if (!exec("COMMIT;")) {
+        std::cerr << "[CorpusStore] commit transaction failed: "
+                  << last_error(impl_->db) << '\n';
+        return false;
+    }
+    impl_->write_transaction_active = false;
+    return true;
+}
+
+bool CorpusStore::rollback_write_transaction() {
+    if (!is_open()) {
+        return false;
+    }
+    if (!impl_->write_transaction_active) {
+        return true;
+    }
+    if (!exec("ROLLBACK;")) {
+        std::cerr << "[CorpusStore] rollback transaction failed: "
+                  << last_error(impl_->db) << '\n';
+        return false;
+    }
+    impl_->write_transaction_active = false;
+    return true;
+}
+
+bool CorpusStore::write_transaction_active() const {
+    return impl_ != nullptr && impl_->write_transaction_active;
+}
+
 bool CorpusStore::upsert_document(const CorpusDocument& document) {
     if (!is_open()) {
         return false;
     }
 
-    Statement statement(
-        impl_->db,
+    if (!prepare_cached_statement(
+            impl_->db,
+            impl_->upsert_document_stmt,
         "INSERT INTO documents ("
         "  source_id, source_path, title, author, topic, subtopic, language, source_type,"
         "  extraction_method, ocr_used, page_count, chunk_count, quality_score, summary"
@@ -513,35 +604,35 @@ bool CorpusStore::upsert_document(const CorpusDocument& document) {
         "  page_count=excluded.page_count,"
         "  chunk_count=excluded.chunk_count,"
         "  quality_score=excluded.quality_score,"
-        "  summary=excluded.summary;");
-    if (!statement.valid()) {
+        "  summary=excluded.summary;")) {
         std::cerr << "[CorpusStore] failed to prepare upsert_document statement: "
                   << last_error(impl_->db) << '\n';
         return false;
     }
+    reset_cached_statement(impl_->upsert_document_stmt);
 
     const bool bound =
-        bind_text(statement.get(), 1, document.source_id) &&
-        bind_text(statement.get(), 2, document.source_path) &&
-        bind_text(statement.get(), 3, document.title) &&
-        bind_text(statement.get(), 4, document.author) &&
-        bind_text(statement.get(), 5, document.topic) &&
-        bind_text(statement.get(), 6, document.subtopic) &&
-        bind_text(statement.get(), 7, document.language) &&
-        bind_text(statement.get(), 8, document.source_type) &&
-        bind_text(statement.get(), 9, document.extraction_method) &&
-        bind_int(statement.get(), 10, document.ocr_used ? 1 : 0) &&
-        bind_int(statement.get(), 11, document.page_count) &&
-        bind_int(statement.get(), 12, document.chunk_count) &&
-        bind_double(statement.get(), 13, document.quality_score) &&
-        bind_text(statement.get(), 14, document.summary);
+        bind_text(impl_->upsert_document_stmt, 1, document.source_id) &&
+        bind_text(impl_->upsert_document_stmt, 2, document.source_path) &&
+        bind_text(impl_->upsert_document_stmt, 3, document.title) &&
+        bind_text(impl_->upsert_document_stmt, 4, document.author) &&
+        bind_text(impl_->upsert_document_stmt, 5, document.topic) &&
+        bind_text(impl_->upsert_document_stmt, 6, document.subtopic) &&
+        bind_text(impl_->upsert_document_stmt, 7, document.language) &&
+        bind_text(impl_->upsert_document_stmt, 8, document.source_type) &&
+        bind_text(impl_->upsert_document_stmt, 9, document.extraction_method) &&
+        bind_int(impl_->upsert_document_stmt, 10, document.ocr_used ? 1 : 0) &&
+        bind_int(impl_->upsert_document_stmt, 11, document.page_count) &&
+        bind_int(impl_->upsert_document_stmt, 12, document.chunk_count) &&
+        bind_double(impl_->upsert_document_stmt, 13, document.quality_score) &&
+        bind_text(impl_->upsert_document_stmt, 14, document.summary);
     if (!bound) {
         std::cerr << "[CorpusStore] failed to bind upsert_document values for source_id="
                   << document.source_id << ": " << last_error(impl_->db) << '\n';
         return false;
     }
 
-    if (sqlite3_step(statement.get()) != SQLITE_DONE) {
+    if (sqlite3_step(impl_->upsert_document_stmt) != SQLITE_DONE) {
         std::cerr << "[CorpusStore] upsert_document failed for source_id=" << document.source_id
                   << ": " << last_error(impl_->db) << '\n';
         return false;
@@ -554,8 +645,9 @@ bool CorpusStore::upsert_chunk(const CorpusChunk& chunk) {
         return false;
     }
 
-    Statement chunk_statement(
-        impl_->db,
+    if (!prepare_cached_statement(
+            impl_->db,
+            impl_->upsert_chunk_stmt,
         "INSERT INTO chunks (id, source_id, chunk_index, page_start, page_end, instruction, content, keywords, confidence) "
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) "
         "ON CONFLICT(id) DO UPDATE SET "
@@ -566,59 +658,64 @@ bool CorpusStore::upsert_chunk(const CorpusChunk& chunk) {
         "  instruction=excluded.instruction,"
         "  content=excluded.content,"
         "  keywords=excluded.keywords,"
-        "  confidence=excluded.confidence;");
-    if (!chunk_statement.valid()) {
+        "  confidence=excluded.confidence;")) {
         std::cerr << "[CorpusStore] failed to prepare upsert_chunk statement: "
                   << last_error(impl_->db) << '\n';
         return false;
     }
+    reset_cached_statement(impl_->upsert_chunk_stmt);
 
     const bool bound_chunk =
-        bind_text(chunk_statement.get(), 1, chunk.id) &&
-        bind_text(chunk_statement.get(), 2, chunk.source_id) &&
-        bind_int(chunk_statement.get(), 3, chunk.chunk_index) &&
-        bind_int(chunk_statement.get(), 4, chunk.page_start) &&
-        bind_int(chunk_statement.get(), 5, chunk.page_end) &&
-        bind_text(chunk_statement.get(), 6, chunk.instruction) &&
-        bind_text(chunk_statement.get(), 7, chunk.content) &&
-        bind_text(chunk_statement.get(), 8, chunk.keywords) &&
-        bind_double(chunk_statement.get(), 9, chunk.confidence);
-    if (!bound_chunk || sqlite3_step(chunk_statement.get()) != SQLITE_DONE) {
+        bind_text(impl_->upsert_chunk_stmt, 1, chunk.id) &&
+        bind_text(impl_->upsert_chunk_stmt, 2, chunk.source_id) &&
+        bind_int(impl_->upsert_chunk_stmt, 3, chunk.chunk_index) &&
+        bind_int(impl_->upsert_chunk_stmt, 4, chunk.page_start) &&
+        bind_int(impl_->upsert_chunk_stmt, 5, chunk.page_end) &&
+        bind_text(impl_->upsert_chunk_stmt, 6, chunk.instruction) &&
+        bind_text(impl_->upsert_chunk_stmt, 7, chunk.content) &&
+        bind_text(impl_->upsert_chunk_stmt, 8, chunk.keywords) &&
+        bind_double(impl_->upsert_chunk_stmt, 9, chunk.confidence);
+    if (!bound_chunk || sqlite3_step(impl_->upsert_chunk_stmt) != SQLITE_DONE) {
         std::cerr << "[CorpusStore] upsert_chunk failed for chunk_id=" << chunk.id
                   << " source_id=" << chunk.source_id
                   << ": " << last_error(impl_->db) << '\n';
         return false;
     }
 
-    Statement delete_statement(impl_->db, "DELETE FROM chunk_fts WHERE chunk_id = ?;");
-    Statement insert_statement(
-        impl_->db,
+    if (!prepare_cached_statement(
+            impl_->db,
+            impl_->delete_chunk_fts_stmt,
+            "DELETE FROM chunk_fts WHERE chunk_id = ?;") ||
+        !prepare_cached_statement(
+            impl_->db,
+            impl_->insert_chunk_fts_stmt,
         "INSERT INTO chunk_fts (chunk_id, source_id, title, author, topic, content, keywords) "
         "SELECT ?, d.source_id, d.title, d.author, d.topic, ?, ? "
-        "FROM documents d WHERE d.source_id = ?;");
-    if (!delete_statement.valid() || !insert_statement.valid()) {
+        "FROM documents d WHERE d.source_id = ?;")) {
         std::cerr << "[CorpusStore] failed to prepare FTS statements for chunk_id=" << chunk.id
                   << ": " << last_error(impl_->db) << '\n';
         return false;
     }
+    reset_cached_statement(impl_->delete_chunk_fts_stmt);
+    reset_cached_statement(impl_->insert_chunk_fts_stmt);
 
-    if (!bind_text(delete_statement.get(), 1, chunk.id) ||
-        sqlite3_step(delete_statement.get()) != SQLITE_DONE) {
+    if (!bind_text(impl_->delete_chunk_fts_stmt, 1, chunk.id) ||
+        sqlite3_step(impl_->delete_chunk_fts_stmt) != SQLITE_DONE) {
         std::cerr << "[CorpusStore] failed to delete FTS row for chunk_id=" << chunk.id
                   << ": " << last_error(impl_->db) << '\n';
         return false;
     }
 
-    if (!bind_text(insert_statement.get(), 1, chunk.id) ||
-        !bind_text(insert_statement.get(), 2, chunk.content) ||
-        !bind_text(insert_statement.get(), 3, chunk.keywords) ||
-        !bind_text(insert_statement.get(), 4, chunk.source_id)) {
+    if (!bind_text(impl_->insert_chunk_fts_stmt, 1, chunk.id) ||
+        !bind_text(impl_->insert_chunk_fts_stmt, 2, chunk.content) ||
+        !bind_text(impl_->insert_chunk_fts_stmt, 3, chunk.keywords) ||
+        !bind_text(impl_->insert_chunk_fts_stmt, 4, chunk.source_id)) {
         std::cerr << "[CorpusStore] failed to bind FTS insert for chunk_id=" << chunk.id
                   << ": " << last_error(impl_->db) << '\n';
         return false;
     }
 
-    if (sqlite3_step(insert_statement.get()) != SQLITE_DONE) {
+    if (sqlite3_step(impl_->insert_chunk_fts_stmt) != SQLITE_DONE) {
         std::cerr << "[CorpusStore] failed to insert FTS row for chunk_id=" << chunk.id
                   << " source_id=" << chunk.source_id
                   << ": " << last_error(impl_->db) << '\n';

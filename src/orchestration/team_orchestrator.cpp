@@ -612,6 +612,29 @@ bool objective_benefits_from_grounded_support(const Blackboard& blackboard) {
            objective_requests_comparison(blackboard);
 }
 
+bool objective_may_have_curated_native_answer(const Blackboard& blackboard) {
+    if (blackboard.command_match.has_value() || blackboard.self_knowledge_answer.has_value()) {
+        return false;
+    }
+    const std::string normalized = normalize_text(blackboard.objective);
+    return normalized.rfind("what is ", 0) == 0 ||
+           normalized.rfind("what are ", 0) == 0 ||
+           normalized.rfind("what does ", 0) == 0 ||
+           normalized.rfind("what do ", 0) == 0 ||
+           normalized.rfind("where is ", 0) == 0 ||
+           normalized.rfind("where are ", 0) == 0 ||
+           normalized.rfind("what type of ", 0) == 0 ||
+           normalized.rfind("what kind of ", 0) == 0;
+}
+
+bool retrieved_memory_is_trusted_curated_fact(const RetrievedMemory& item) {
+    return (item.node.source_type == "reliable_knowledge_fact" ||
+            item.node.source_type == "self_knowledge_fact" ||
+            item.node.source_type == "self_knowledge_doc") &&
+           item.node.source_trust >= 0.92 &&
+           item.score.total >= 0.62F;
+}
+
 bool execution_history_contains(const Blackboard& blackboard,
                                 std::string_view action,
                                 std::string_view status = {}) {
@@ -1346,6 +1369,43 @@ std::string synthesize_evidence_only_answer(const Blackboard& blackboard,
         answer += candidates[1].sentence;
     }
     return collapse_whitespace(answer);
+}
+
+bool source_type_prefers_exact_grounded_preservation(std::string_view source_type) {
+    return source_type == "reliable_knowledge_fact" ||
+           source_type == "self_knowledge_fact" ||
+           source_type == "self_knowledge_doc" ||
+           source_type == "command_catalog";
+}
+
+std::string preferred_exact_grounded_answer(const Blackboard& blackboard,
+                                            const KnowledgeBase* kb = nullptr) {
+    if (blackboard.force_abstain) {
+        return {};
+    }
+    const auto cards = prioritized_evidence_cards(blackboard, 5);
+    if (cards.empty()) {
+        return {};
+    }
+    if (retrieval_strength(blackboard) < 0.46) {
+        return {};
+    }
+    const bool has_trusted_curated_card = std::any_of(
+        cards.begin(), cards.end(), [&](const EvidenceCard& card) {
+            return !card.contradictory &&
+                   source_type_prefers_exact_grounded_preservation(card.source_type) &&
+                   card.source_trust >= 0.92 &&
+                   (card.retrieval_score >= 0.60 ||
+                    evidence_focus_coverage(card, blackboard) >= 0.45);
+        });
+    if (!has_trusted_curated_card) {
+        return {};
+    }
+    const std::string candidate = synthesize_evidence_only_answer(blackboard, kb);
+    if (candidate.empty()) {
+        return {};
+    }
+    return candidate;
 }
 
 bool response_is_raw_evidence_echo(const Blackboard& blackboard) {
@@ -2823,6 +2883,10 @@ std::string IntuitiveRole::draft_response(const Blackboard& blackboard) const {
     if (blackboard.self_knowledge_answer.has_value()) {
         return *blackboard.self_knowledge_answer;
     }
+    if (const std::string preferred = preferred_exact_grounded_answer(blackboard, shared_kb_.get());
+        !preferred.empty()) {
+        return preferred;
+    }
 
     if (runtime_ != nullptr) {
         const RuntimeHealth health = runtime_->health();
@@ -2887,6 +2951,10 @@ std::string IntuitiveRole::draft_response(const Blackboard& blackboard) const {
 std::string IntuitiveRole::finalize_response(const Blackboard& blackboard) const {
     if (runtime_ == nullptr) {
         return {};
+    }
+    if (const std::string preferred = preferred_exact_grounded_answer(blackboard, shared_kb_.get());
+        !preferred.empty()) {
+        return preferred;
     }
     if (blackboard.force_abstain && !blackboard.general_reasoning_allowed) {
         return {};
@@ -2968,6 +3036,10 @@ std::string IntuitiveRole::synthesize_response(const Blackboard& blackboard) con
             }
         }
         return grounded_fallback_response(blackboard);
+    }
+    if (const std::string preferred = preferred_exact_grounded_answer(blackboard, shared_kb_.get());
+        !preferred.empty()) {
+        return preferred;
     }
     if (const std::string finalized = finalize_response(blackboard); !finalized.empty()) {
         return finalized;
@@ -3516,6 +3588,31 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
                 "graph_probe=accepted hits=" + std::to_string(blackboard.retrieved_evidence.size()));
         } else {
             blackboard.working_notes.push_back("graph_probe=rejected_for_general_reasoning");
+        }
+    } else if (objective_may_have_curated_native_answer(blackboard)) {
+        auto probe = prune_retrieved_evidence(kb_->retrieve_relevant_detailed(objective, {}, 6));
+        const auto trusted_it = std::find_if(
+            probe.begin(), probe.end(), [](const RetrievedMemory& item) {
+                return retrieved_memory_is_trusted_curated_fact(item);
+            });
+        if (trusted_it != probe.end()) {
+            std::vector<RetrievedMemory> selected;
+            selected.reserve(std::min<std::size_t>(probe.size(), 3));
+            selected.push_back(*trusted_it);
+            for (const auto& item : probe) {
+                if (selected.size() >= 3) {
+                    break;
+                }
+                if (item.node.id == trusted_it->node.id) {
+                    continue;
+                }
+                selected.push_back(item);
+            }
+            blackboard.retrieved_evidence = std::move(selected);
+            blackboard.working_notes.push_back(
+                "trusted_fact_probe=accepted hits=" + std::to_string(blackboard.retrieved_evidence.size()));
+        } else {
+            blackboard.working_notes.push_back("trusted_fact_probe=rejected");
         }
     } else {
         blackboard.working_notes.push_back("graph_lookup=skipped_for_general_reasoning");

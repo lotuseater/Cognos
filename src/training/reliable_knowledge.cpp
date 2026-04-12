@@ -534,6 +534,20 @@ ReliableKnowledgeSeedReport ReliableKnowledgeSeeder::seed(
     const std::shared_ptr<CorpusStore>& store) const {
     ReliableKnowledgeSeedReport report;
     int document_index = 0;
+    const bool use_store = store != nullptr && store->is_open();
+    const bool had_transaction = use_store && store->write_transaction_active();
+    const bool started_transaction =
+        use_store && !had_transaction && store->begin_write_transaction();
+    const auto rollback_transaction = [&]() {
+        if (started_transaction) {
+            (void)store->rollback_write_transaction();
+        }
+    };
+    const auto commit_transaction = [&]() {
+        if (started_transaction) {
+            (void)store->commit_write_transaction();
+        }
+    };
 
     for (const auto& seed : reliable_seeds()) {
         MemoryMetadata metadata;
@@ -564,7 +578,7 @@ ReliableKnowledgeSeedReport ReliableKnowledgeSeeder::seed(
             }
         }
 
-        if (store != nullptr && store->is_open()) {
+        if (use_store) {
             CorpusDocument document;
             document.source_id = normalize_source_id(metadata.source_id, metadata.source_path, metadata.title);
             document.source_path = metadata.source_path;
@@ -577,7 +591,10 @@ ReliableKnowledgeSeedReport ReliableKnowledgeSeeder::seed(
             document.extraction_method = "curated_seed";
             document.summary = seed.answer.substr(0, 280);
             document.quality_score = seed.source_trust;
-            (void)store->upsert_document(document);
+            if (!store->upsert_document(document)) {
+                rollback_transaction();
+                return report;
+            }
 
             CorpusChunk chunk;
             chunk.id = document.source_id + "#" + std::to_string(++document_index);
@@ -590,13 +607,20 @@ ReliableKnowledgeSeedReport ReliableKnowledgeSeeder::seed(
             chunk.keywords = join_keywords(extract_keywords(
                 seed.title + " " + seed.topic + " " + seed.subtopic + " " + seed.answer));
             chunk.confidence = seed.source_trust;
-            (void)store->upsert_chunk(chunk);
+            if (!store->upsert_chunk(chunk)) {
+                rollback_transaction();
+                return report;
+            }
             ++report.documents;
         }
     }
 
-    if (store != nullptr && store->is_open()) {
-        (void)store->finalize_document_statistics();
+    if (use_store) {
+        if (!store->finalize_document_statistics()) {
+            rollback_transaction();
+            return report;
+        }
+        commit_transaction();
     }
     return report;
 }

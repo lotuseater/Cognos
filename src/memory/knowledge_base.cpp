@@ -582,6 +582,16 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
                                                         static_cast<double>(kRecencyHorizonSeconds))));
 
         const float source_trust_score = clamp_unit(static_cast<float>(node.source_trust));
+        float curated_source_bonus = 0.0F;
+        if (node.source_type == "reliable_knowledge_fact") {
+            curated_source_bonus = 0.12F;
+        } else if (node.source_type == "self_knowledge_fact") {
+            curated_source_bonus = 0.10F;
+        } else if (node.source_type == "self_knowledge_doc") {
+            curated_source_bonus = 0.08F;
+        } else if (node.source_type == "command_catalog") {
+            curated_source_bonus = 0.08F;
+        }
         const float graph_score = graph_proximity_score(node, focus_tokens);
         const float usage_score = clamp_unit(static_cast<float>(std::log1p(std::max(0, node.use_count)) / std::log(8.0)));
         const float confidence_score = clamp_unit(static_cast<float>(node.confidence_db / 30.0));
@@ -608,6 +618,7 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
             0.08F * confidence_score +
             0.05F * visual_score -
             0.14F * forgetting_penalty;
+        total_score += curated_source_bonus;
 
         if (!node.prompt.empty() && normalize(query) == normalize(node.prompt)) {
             total_score += 0.40F;

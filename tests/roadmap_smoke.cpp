@@ -268,6 +268,45 @@ public:
     }
 };
 
+class BroadParaphraseRuntime final : public LocalModelRuntime {
+public:
+    ChatResponse chat(const std::vector<ChatMessage>& messages,
+                      const ChatOptions& /*options*/) const override {
+        if (messages.empty()) {
+            return {false, {}, "broad-paraphrase", "missing messages"};
+        }
+        const std::string& system = messages.front().content;
+        if (system.find("analytic role inside Cognos") != std::string::npos) {
+            return {true,
+                    "VERDICT: APPROVE\nREASON: answer is broadly correct\nREVISION: none",
+                    "broad-paraphrase",
+                    {}};
+        }
+        if (system.find("intuitive role inside Cognos") != std::string::npos ||
+            system.find("final answer synthesizer inside Cognos") != std::string::npos) {
+            return {true,
+                    "FINAL: HTTP stands for Hypertext Transfer Protocol and is used to transfer web data between clients and servers.",
+                    "broad-paraphrase",
+                    {}};
+        }
+        return {false, {}, "broad-paraphrase", "unexpected prompt"};
+    }
+
+    EmbeddingResponse embed(const std::vector<std::string>& texts) const override {
+        return {true, std::vector<std::vector<float>>(texts.size()), "broad-paraphrase", {}};
+    }
+
+    RuntimeHealth health() const override {
+        RuntimeHealth health;
+        health.ok = true;
+        health.backend = "broad-paraphrase";
+        health.status = "ready";
+        health.detail = "broad paraphrase test runtime";
+        health.model_id = "broad-paraphrase-test-model";
+        return health;
+    }
+};
+
 void test_real_swi_prolog_embedding() {
     auto kb = std::make_shared<KnowledgeBase>();
     PrologBridge bridge(kb.get());
@@ -718,6 +757,51 @@ void test_corpus_store_roundtrip() {
     expect(!results.empty(), "corpus search should return the inserted chunk");
     expect(results.front().chunk.content.find("H2O") != std::string::npos,
            "corpus search should surface the inserted content");
+
+    fs::remove(tmp);
+}
+
+void test_corpus_store_write_transaction_roundtrip() {
+    const fs::path tmp = unique_temp_path("cognos_corpus_tx", ".sqlite");
+    CorpusStore store;
+    expect(store.open(tmp), "corpus store should open for transaction test");
+
+    expect(store.begin_write_transaction(), "should begin write transaction");
+
+    CorpusDocument document;
+    document.source_id = "doc_tx";
+    document.source_path = "books/tx.txt";
+    document.title = "Transaction Document";
+    document.author = "Tester";
+    document.topic = "systems";
+    document.language = "english";
+    document.source_type = "dataset";
+    document.extraction_method = "plaintext";
+    document.summary = "Transaction test document.";
+    expect(store.upsert_document(document), "should upsert transactional document");
+
+    CorpusChunk chunk;
+    chunk.id = "doc_tx#1";
+    chunk.source_id = "doc_tx";
+    chunk.chunk_index = 1;
+    chunk.page_start = 1;
+    chunk.page_end = 1;
+    chunk.instruction = "What is a transaction?";
+    chunk.content = "A transaction groups writes so they commit together.";
+    chunk.keywords = "transaction, sqlite";
+    chunk.confidence = 0.84;
+    expect(store.upsert_chunk(chunk), "should upsert transactional chunk");
+    expect(store.rollback_write_transaction(), "should rollback write transaction");
+    expect(store.document_count() == 0, "rollback should leave zero documents");
+    expect(store.chunk_count() == 0, "rollback should leave zero chunks");
+
+    expect(store.begin_write_transaction(), "should begin second write transaction");
+    expect(store.upsert_document(document), "should upsert document on committed transaction");
+    expect(store.upsert_chunk(chunk), "should upsert chunk on committed transaction");
+    expect(store.finalize_document_statistics(), "should finalize statistics before commit");
+    expect(store.commit_write_transaction(), "should commit write transaction");
+    expect(store.document_count() == 1, "committed transaction should persist document");
+    expect(store.chunk_count() == 1, "committed transaction should persist chunk");
 
     fs::remove(tmp);
 }
@@ -1941,6 +2025,23 @@ void test_reliable_knowledge_seeder_populates_memory_and_corpus() {
            "TCP reliable knowledge should be available through corpus search");
 
     fs::remove(tmp);
+}
+
+void test_hybrid_prefers_exact_curated_answer_over_broader_runtime() {
+    auto kb = std::make_shared<KnowledgeBase>();
+    ReliableKnowledgeSeeder seeder(discover_storage_layout());
+    const auto report = seeder.seed(*kb, nullptr);
+    expect(report.semantic_memories > 0, "reliable seeder should populate native knowledge");
+
+    auto runtime = std::make_shared<BroadParaphraseRuntime>();
+    TeamOrchestrator orchestrator(kb, nullptr, nullptr, runtime);
+    const MissionReport mission = orchestrator.run_mission("what is http?");
+
+    expect(mission.visible_response.find("stateless application protocol") != std::string::npos,
+           "hybrid should preserve the stronger exact native HTTP wording");
+    expect(mission.visible_response.find("request and receives a response") != std::string::npos ||
+               mission.visible_response.find("request and receive a response") != std::string::npos,
+           "hybrid should preserve the native request-response description");
 }
 
 void test_non_llm_corroboration_rewards_reinforced_claim() {
@@ -3327,6 +3428,7 @@ int main() {
     run_test("trainer_jsonl_parsing", test_trainer_jsonl_parsing);
     run_test("trainer_init_model_keeps_corpus_read_only", test_trainer_init_model_keeps_corpus_read_only);
     run_test("corpus_store_roundtrip", test_corpus_store_roundtrip);
+    run_test("corpus_store_write_transaction_roundtrip", test_corpus_store_write_transaction_roundtrip);
     run_test("memory_consolidator_extracts_relation_memories_and_edges",
              test_memory_consolidator_extracts_relation_memories_and_edges);
     run_test("memory_consolidator_extracts_causal_and_similarity_relations",
@@ -3353,6 +3455,8 @@ int main() {
     run_test("self_knowledge_answers_storage_questions", test_self_knowledge_answers_storage_questions);
     run_test("reliable_knowledge_seeder_populates_memory_and_corpus",
              test_reliable_knowledge_seeder_populates_memory_and_corpus);
+    run_test("hybrid_prefers_exact_curated_answer_over_broader_runtime",
+             test_hybrid_prefers_exact_curated_answer_over_broader_runtime);
     run_test("hybrid_grounds_author_question_from_corpus", test_hybrid_grounds_author_question_from_corpus);
     run_test("hybrid_grounds_book_query_from_corpus", test_hybrid_grounds_book_query_from_corpus);
     run_test("general_question_uses_broad_runtime_without_corpus_noise",

@@ -122,7 +122,14 @@ bool CorpusIngestor::ingest_jsonl(const fs::path& dataset_path,
         return false;
     }
 
+    if (!store_->begin_write_transaction()) {
+        return false;
+    }
+    const auto rollback_transaction = [&]() {
+        (void)store_->rollback_write_transaction();
+    };
     if (!store_->clear()) {
+        rollback_transaction();
         return false;
     }
 
@@ -209,6 +216,7 @@ bool CorpusIngestor::ingest_jsonl(const fs::path& dataset_path,
         if (!store_->upsert_document(document)) {
             std::cerr << "[CorpusIngestor] upsert_document failed for source_id=" << source_id
                       << " title=" << document.title << '\n';
+            rollback_transaction();
             return false;
         }
 
@@ -225,6 +233,7 @@ bool CorpusIngestor::ingest_jsonl(const fs::path& dataset_path,
         if (!store_->upsert_chunk(chunk)) {
             std::cerr << "[CorpusIngestor] upsert_chunk failed for source_id=" << source_id
                       << " chunk_index=" << chunk.chunk_index << '\n';
+            rollback_transaction();
             return false;
         }
 
@@ -251,6 +260,11 @@ bool CorpusIngestor::ingest_jsonl(const fs::path& dataset_path,
 
     if (!store_->finalize_document_statistics()) {
         std::cerr << "[CorpusIngestor] finalize_document_statistics failed\n";
+        rollback_transaction();
+        return false;
+    }
+    if (!store_->commit_write_transaction()) {
+        rollback_transaction();
         return false;
     }
     report.corpus_records = store_->chunk_count();

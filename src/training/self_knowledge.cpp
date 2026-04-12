@@ -124,6 +124,20 @@ SelfKnowledgeSeedReport SelfKnowledgeSeeder::seed(KnowledgeBase& kb,
                                                   const std::shared_ptr<CorpusStore>& store) const {
     SelfKnowledgeSeedReport report;
     const auto entries = load_command_catalog(layout_);
+    const bool use_store = store != nullptr && store->is_open();
+    const bool had_transaction = use_store && store->write_transaction_active();
+    const bool started_transaction =
+        use_store && !had_transaction && store->begin_write_transaction();
+    const auto rollback_transaction = [&]() {
+        if (started_transaction) {
+            (void)store->rollback_write_transaction();
+        }
+    };
+    const auto commit_transaction = [&]() {
+        if (started_transaction) {
+            (void)store->commit_write_transaction();
+        }
+    };
 
     for (const auto& entry : entries) {
         MemoryMetadata metadata;
@@ -151,7 +165,7 @@ SelfKnowledgeSeedReport SelfKnowledgeSeeder::seed(KnowledgeBase& kb,
             }
         }
 
-        if (store != nullptr && store->is_open()) {
+        if (use_store) {
             CorpusDocument document;
             document.source_id = normalize_source_id(metadata.source_id, metadata.source_path, metadata.title);
             document.source_path = relative_repo_path(layout_, default_command_catalog_path(layout_));
@@ -164,7 +178,10 @@ SelfKnowledgeSeedReport SelfKnowledgeSeeder::seed(KnowledgeBase& kb,
             document.extraction_method = "generated";
             document.summary = answer;
             document.quality_score = 0.96;
-            (void)store->upsert_document(document);
+            if (!store->upsert_document(document)) {
+                rollback_transaction();
+                return report;
+            }
 
             CorpusChunk chunk;
             chunk.id = document.source_id + "#1";
@@ -179,7 +196,10 @@ SelfKnowledgeSeedReport SelfKnowledgeSeeder::seed(KnowledgeBase& kb,
             chunk.content = answer + "\nAliases: " + entry.aliases;
             chunk.keywords = join_keywords(extract_keywords(entry.command + " " + entry.aliases + " " + entry.summary + " " + entry.details));
             chunk.confidence = 0.96;
-            (void)store->upsert_chunk(chunk);
+            if (!store->upsert_chunk(chunk)) {
+                rollback_transaction();
+                return report;
+            }
             ++report.command_documents;
         }
     }
@@ -251,7 +271,7 @@ SelfKnowledgeSeedReport SelfKnowledgeSeeder::seed(KnowledgeBase& kb,
             ++report.procedural_memories;
         }
 
-        if (store != nullptr && store->is_open()) {
+        if (use_store) {
             CorpusDocument document;
             document.source_id = normalize_source_id(metadata.source_id, metadata.source_path, metadata.title);
             document.source_path = metadata.source_path;
@@ -263,7 +283,10 @@ SelfKnowledgeSeedReport SelfKnowledgeSeeder::seed(KnowledgeBase& kb,
             document.extraction_method = "generated_from_repo_docs";
             document.summary = compact_body.substr(0, 280);
             document.quality_score = 0.90;
-            (void)store->upsert_document(document);
+            if (!store->upsert_document(document)) {
+                rollback_transaction();
+                return report;
+            }
 
             CorpusChunk chunk;
             chunk.id = document.source_id + "#" + std::to_string(++section_index);
@@ -275,7 +298,10 @@ SelfKnowledgeSeedReport SelfKnowledgeSeeder::seed(KnowledgeBase& kb,
             chunk.content = compact_body;
             chunk.keywords = join_keywords(extract_keywords(seed.heading + " " + body));
             chunk.confidence = 0.90;
-            (void)store->upsert_chunk(chunk);
+            if (!store->upsert_chunk(chunk)) {
+                rollback_transaction();
+                return report;
+            }
             ++report.documentation_documents;
         }
     }
@@ -307,7 +333,7 @@ SelfKnowledgeSeedReport SelfKnowledgeSeeder::seed(KnowledgeBase& kb,
             ++report.procedural_memories;
         }
 
-        if (store != nullptr && store->is_open()) {
+        if (use_store) {
             CorpusDocument document;
             document.source_id = normalize_source_id(metadata.source_id, metadata.source_path, metadata.title);
             document.source_path = metadata.source_path;
@@ -320,7 +346,10 @@ SelfKnowledgeSeedReport SelfKnowledgeSeeder::seed(KnowledgeBase& kb,
             document.extraction_method = "generated";
             document.summary = seed.answer.substr(0, 280);
             document.quality_score = 0.97;
-            (void)store->upsert_document(document);
+            if (!store->upsert_document(document)) {
+                rollback_transaction();
+                return report;
+            }
 
             CorpusChunk chunk;
             chunk.id = document.source_id + "#" + std::to_string(++explicit_index);
@@ -332,13 +361,20 @@ SelfKnowledgeSeedReport SelfKnowledgeSeeder::seed(KnowledgeBase& kb,
             chunk.content = seed.answer;
             chunk.keywords = join_keywords(extract_keywords(seed.question + " " + seed.answer));
             chunk.confidence = 0.97;
-            (void)store->upsert_chunk(chunk);
+            if (!store->upsert_chunk(chunk)) {
+                rollback_transaction();
+                return report;
+            }
             ++report.documentation_documents;
         }
     }
 
-    if (store != nullptr && store->is_open()) {
-        (void)store->finalize_document_statistics();
+    if (use_store) {
+        if (!store->finalize_document_statistics()) {
+            rollback_transaction();
+            return report;
+        }
+        commit_transaction();
     }
     return report;
 }

@@ -55,6 +55,10 @@ public:
 
     bool ensure_schema();
     bool clear();
+    bool begin_write_transaction();
+    bool commit_write_transaction();
+    bool rollback_write_transaction();
+    [[nodiscard]] bool write_transaction_active() const;
 
     bool upsert_document(const CorpusDocument& document);
     bool upsert_chunk(const CorpusChunk& chunk);

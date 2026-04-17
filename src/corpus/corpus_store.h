@@ -50,6 +50,7 @@ public:
     ~CorpusStore();
 
     bool open(const std::filesystem::path& path);
+    void close();
     [[nodiscard]] bool is_open() const;
     [[nodiscard]] const std::filesystem::path& path() const;
 

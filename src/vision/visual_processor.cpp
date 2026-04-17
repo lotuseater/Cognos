@@ -1,4 +1,5 @@
 #include "vision/visual_processor.h"
+#include "build_config.h"
 
 #include <algorithm>
 #include <cmath>
@@ -53,6 +54,17 @@ std::string trim_copy(const std::string& text) {
 std::string shell_escape(const std::string& value) {
     std::string escaped;
     escaped.reserve(value.size() + 4);
+#if defined(_WIN32)
+    escaped.push_back('"');
+    for (const char ch : value) {
+        if (ch == '"') {
+            escaped += "\"\"";
+        } else {
+            escaped.push_back(ch);
+        }
+    }
+    escaped.push_back('"');
+#else
     escaped.push_back('\'');
     for (const char ch : value) {
         if (ch == '\'') {
@@ -62,7 +74,24 @@ std::string shell_escape(const std::string& value) {
         }
     }
     escaped.push_back('\'');
+#endif
     return escaped;
+}
+
+std::string python_command_prefix() {
+    if (!build_config::python_executable.empty()) {
+        return std::string(build_config::python_executable);
+    }
+    if (const char* env_python = std::getenv("COGNOS_PYTHON_EXECUTABLE")) {
+        if (*env_python != '\0') {
+            return std::string(env_python);
+        }
+    }
+#if defined(_WIN32)
+    return "python";
+#else
+    return "python3";
+#endif
 }
 
 bool read_ppm_token(std::ifstream& in, std::string& token) {
@@ -101,7 +130,9 @@ bool convert_image_with_python(const fs::path& source, const fs::path& destinati
                << "Image.open(r'" << source.string() << "').convert('RGB').save(r'"
                << destination.string() << "')\n";
     }
-    const std::string command = "python3 " + shell_escape(script_path.string()) + " >/dev/null 2>/dev/null";
+    const std::string command =
+        shell_escape(python_command_prefix()) + " " + shell_escape(script_path.string()) +
+        " >/dev/null 2>/dev/null";
     const int status = std::system(command.c_str());
     std::error_code cleanup_error;
     fs::remove(script_path, cleanup_error);

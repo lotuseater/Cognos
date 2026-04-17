@@ -181,7 +181,7 @@ ChatResponse LlamaCppRuntime::chat(const std::vector<ChatMessage>& messages,
     response.backend = "llama.cpp";
 
     const RuntimeHealth runtime = health();
-    if (!runtime.ok) {
+    if (!runtime.ok || llama_cli_path_.empty()) {
         response.error_message = runtime.detail;
         return response;
     }
@@ -282,17 +282,17 @@ RuntimeHealth LlamaCppRuntime::health() const {
     status.adapter_path = adapter_path_;
     status.adapter_name = adapter_name_;
 
-    if (llama_cli_path_.empty()) {
-        status.status = "missing_cli";
-        status.detail = "llama-cli is not available on PATH";
-        return status;
-    }
     if (model_path_.empty()) {
         status.status = "missing_model";
         status.detail = "No GGUF model found in COGNOS_LOCAL_MODEL or models/gguf";
         return status;
     }
     status.ok = true;
+    if (llama_cli_path_.empty()) {
+        status.status = adapter_path_.empty() ? "metadata_only_no_cli" : "metadata_only_with_adapter";
+        status.detail = "runtime model metadata is available, but llama-cli is not on PATH";
+        return status;
+    }
     if (!adapter_path_.empty()) {
         status.status = "ready_with_adapter";
         status.detail = "local llama.cpp runtime ready with adapter " + adapter_name_;

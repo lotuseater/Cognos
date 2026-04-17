@@ -5,6 +5,10 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+if(MSVC)
+    add_compile_options(/FS /EHsc)
+endif()
+
 find_program(SWIPL_CLI_EXECUTABLE NAMES swipl.exe swipl REQUIRED)
 if(NOT SWIPL_CLI_EXECUTABLE)
     message(FATAL_ERROR "Real SWI-Prolog embedding is required, but swipl was not found on PATH.")
@@ -64,6 +68,23 @@ if(NOT PROBLOG_STATUS EQUAL 0)
 endif()
 
 get_filename_component(SWIPL_BIN_DIR "${SWIPL_CLI_EXECUTABLE}" DIRECTORY)
+get_filename_component(SQLITE3_LIBRARY_DIR "${SQLite3_LIBRARY}" DIRECTORY)
+get_filename_component(SQLITE3_PACKAGE_DIR "${SQLite3_INCLUDE_DIR}" DIRECTORY)
+set(SQLITE3_RUNTIME_DLL "")
+if(WIN32)
+    set(SQLITE3_RUNTIME_CANDIDATES
+        "${SQLite3_PACKAGE_DIR}/bin/sqlite3.dll"
+        "${SQLite3_PACKAGE_DIR}/debug/bin/sqlite3.dll"
+        "${SQLite3_LIBRARY_DIR}/../bin/sqlite3.dll"
+        "${SQLite3_LIBRARY_DIR}/../debug/bin/sqlite3.dll"
+    )
+    foreach(candidate IN LISTS SQLITE3_RUNTIME_CANDIDATES)
+        if(EXISTS "${candidate}")
+            set(SQLITE3_RUNTIME_DLL "${candidate}")
+            break()
+        endif()
+    endforeach()
+endif()
 set(SWIPL_RUNTIME_ARTIFACTS)
 if(WIN32)
     set(SWIPL_RUNTIME_ARTIFACTS
@@ -91,6 +112,27 @@ configure_file(src/common/build_config.h.in ${CMAKE_CURRENT_BINARY_DIR}/generate
 
 function(cognos_prepare_runtime target)
     if(WIN32)
+        add_custom_command(
+            TARGET ${target}
+            POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    $<TARGET_RUNTIME_DLLS:${target}>
+                    $<TARGET_FILE_DIR:${target}>
+            COMMAND_EXPAND_LISTS
+            VERBATIM
+        )
+
+        if(NOT SQLITE3_RUNTIME_DLL STREQUAL "")
+            add_custom_command(
+                TARGET ${target}
+                POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${SQLITE3_RUNTIME_DLL}"
+                        "$<TARGET_FILE_DIR:${target}>"
+                VERBATIM
+            )
+        endif()
+
         foreach(artifact IN LISTS SWIPL_RUNTIME_ARTIFACTS)
             add_custom_command(
                 TARGET ${target}
@@ -111,7 +153,12 @@ function(cognos_prepare_runtime target)
             VERBATIM
         )
 
-        set_property(TARGET ${target} APPEND PROPERTY VS_DEBUGGER_ENVIRONMENT "PATH=${SWIPL_BIN_DIR};%PATH%")
+        set(_cognos_debugger_path "PATH=${SWIPL_BIN_DIR}")
+        if(NOT SQLITE3_PACKAGE_DIR STREQUAL "")
+            set(_cognos_debugger_path "${_cognos_debugger_path};${SQLITE3_PACKAGE_DIR}/bin")
+        endif()
+        set(_cognos_debugger_path "${_cognos_debugger_path};%PATH%")
+        set_property(TARGET ${target} APPEND PROPERTY VS_DEBUGGER_ENVIRONMENT "${_cognos_debugger_path}")
     endif()
 endfunction()
 
@@ -144,7 +191,7 @@ add_library(cognos_core
 )
 
 target_include_directories(cognos_core PUBLIC src ${CMAKE_CURRENT_BINARY_DIR}/generated)
-target_link_libraries(cognos_core PUBLIC swipl::libswipl SQLite::SQLite3)
+target_link_libraries(cognos_core PUBLIC swipl::libswipl SQLite3::SQLite3)
 
 add_executable(cognos src/main.cpp)
 target_link_libraries(cognos PRIVATE cognos_core)
@@ -165,8 +212,12 @@ cognos_prepare_runtime(cognos_roadmap_smoke)
 enable_testing()
 add_test(NAME cognos_roadmap_smoke COMMAND cognos_roadmap_smoke)
 if(WIN32)
+    set(_cognos_test_env "PATH=path_list_prepend:${SWIPL_BIN_DIR}")
+    if(NOT SQLITE3_PACKAGE_DIR STREQUAL "")
+        set(_cognos_test_env "${_cognos_test_env};PATH=path_list_prepend:${SQLITE3_PACKAGE_DIR}/bin")
+    endif()
     set_tests_properties(cognos_roadmap_smoke PROPERTIES
-        ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${SWIPL_BIN_DIR}"
+        ENVIRONMENT_MODIFICATION "${_cognos_test_env}"
     )
 endif()
 

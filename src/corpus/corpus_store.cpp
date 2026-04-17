@@ -26,6 +26,7 @@ struct CorpusStore::Impl {
     sqlite3_stmt* delete_chunk_fts_stmt = nullptr;
     sqlite3_stmt* insert_chunk_fts_stmt = nullptr;
     bool write_transaction_active = false;
+    bool fts5_available = true;
 };
 
 namespace {
@@ -428,6 +429,10 @@ CorpusStore::CorpusStore(fs::path db_path)
       db_path_(std::move(db_path)) {}
 
 CorpusStore::~CorpusStore() {
+    close();
+}
+
+void CorpusStore::close() {
     if (impl_ != nullptr && impl_->db != nullptr) {
         finalize_cached_statement(impl_->upsert_document_stmt);
         finalize_cached_statement(impl_->upsert_chunk_stmt);
@@ -435,6 +440,7 @@ CorpusStore::~CorpusStore() {
         finalize_cached_statement(impl_->insert_chunk_fts_stmt);
         sqlite3_close(impl_->db);
         impl_->db = nullptr;
+        impl_->write_transaction_active = false;
     }
 }
 
@@ -477,7 +483,7 @@ const fs::path& CorpusStore::path() const {
 }
 
 bool CorpusStore::ensure_schema() {
-    return exec(
+    const bool base_schema_ok = exec(
         "PRAGMA foreign_keys = ON;"
         "PRAGMA busy_timeout = 15000;"
         "PRAGMA journal_mode = WAL;"
@@ -508,7 +514,14 @@ bool CorpusStore::ensure_schema() {
         "  content TEXT NOT NULL,"
         "  keywords TEXT,"
         "  confidence REAL NOT NULL DEFAULT 0.0"
-        ");"
+        ");");
+    if (!base_schema_ok) {
+        return false;
+    }
+
+    char* fts_error = nullptr;
+    const int fts_rc = sqlite3_exec(
+        impl_->db,
         "CREATE VIRTUAL TABLE IF NOT EXISTS chunk_fts USING fts5("
         "  chunk_id UNINDEXED,"
         "  source_id UNINDEXED,"
@@ -517,6 +530,28 @@ bool CorpusStore::ensure_schema() {
         "  topic,"
         "  content,"
         "  keywords"
+        ");",
+        nullptr,
+        nullptr,
+        &fts_error);
+    if (fts_error != nullptr) {
+        sqlite3_free(fts_error);
+    }
+    if (fts_rc == SQLITE_OK) {
+        impl_->fts5_available = true;
+        return true;
+    }
+
+    impl_->fts5_available = false;
+    return exec(
+        "CREATE TABLE IF NOT EXISTS chunk_fts ("
+        "  chunk_id TEXT PRIMARY KEY,"
+        "  source_id TEXT,"
+        "  title TEXT,"
+        "  author TEXT,"
+        "  topic TEXT,"
+        "  content TEXT,"
+        "  keywords TEXT"
         ");");
 }
 
@@ -1021,7 +1056,7 @@ std::vector<CorpusSearchResult> CorpusStore::search_chunks(const std::string& qu
         }
     }
 
-    if (results.empty() && !fts_query.empty()) {
+    if (results.empty() && !fts_query.empty() && impl_->fts5_available) {
         Statement statement(
             impl_->db,
             "SELECT c.id, c.source_id, c.chunk_index, c.page_start, c.page_end, c.instruction, c.content, "

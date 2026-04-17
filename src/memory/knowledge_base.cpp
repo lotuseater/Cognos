@@ -18,7 +18,7 @@ namespace fs = std::filesystem;
 namespace {
 
 constexpr std::uint32_t kModelMagic = 0x43474E53; // CGNS
-constexpr std::uint32_t kModelVersion = 4;
+constexpr std::uint32_t kModelVersion = 6;
 constexpr std::size_t kEmbeddingDim = 256;
 constexpr std::int64_t kRecencyHorizonSeconds = 60LL * 60LL * 24LL * 30LL;
 constexpr float kAutoLinkMinOverlap = 0.22F;
@@ -89,6 +89,14 @@ double clamp_unit_double(double value) {
     return std::max(0.0, std::min(1.0, value));
 }
 
+template <typename T>
+void append_unique(std::vector<T>& values, const T& value) {
+    if (value != T{} &&
+        std::find(values.begin(), values.end(), value) == values.end()) {
+        values.push_back(value);
+    }
+}
+
 std::string join_top_reasons(const std::vector<std::pair<float, std::string>>& weighted_reasons) {
     std::vector<std::pair<float, std::string>> sorted = weighted_reasons;
     std::sort(sorted.begin(), sorted.end(), [](const auto& lhs, const auto& rhs) {
@@ -128,6 +136,71 @@ bool query_requests_history_context(const std::vector<std::string>& tokens) {
     return std::any_of(tokens.begin(), tokens.end(), [](const std::string& token) {
         return history_terms.contains(token);
     });
+}
+
+struct RelationSchemaIntent {
+    bool prefer_schema = false;
+    std::string preferred_relation;
+};
+
+RelationSchemaIntent detect_relation_schema_intent(const std::string& query) {
+    const std::string normalized = normalize_text(query);
+    if (normalized.empty()) {
+        return {};
+    }
+
+    RelationSchemaIntent intent;
+    const auto contains_any = [&](std::initializer_list<std::string_view> phrases) {
+        return std::any_of(phrases.begin(), phrases.end(), [&](std::string_view phrase) {
+            return normalized.find(phrase) != std::string::npos;
+        });
+    };
+
+    if (contains_any({"depends on", "depend on", "requires", "relies on",
+                      "prerequisite", "prerequisites", "required before",
+                      "must exist before", "needs before"})) {
+        intent.preferred_relation = "depends_on";
+    } else if (contains_any({"enablement", "enables", "allows", "permits", "possible"})) {
+        intent.preferred_relation = "enables";
+    } else if (contains_any({"part of", "component of", "parts of"})) {
+        intent.preferred_relation = "part_of";
+    } else if (contains_any({"composed of", "consists of", "made of"})) {
+        intent.preferred_relation = "composed_of";
+    } else if (contains_any({"instance of", "type of", "kind of", "category of"})) {
+        intent.preferred_relation = "instance_of";
+    } else if (contains_any({"located in", "found in", "where is", "where are"})) {
+        intent.preferred_relation = "located_in";
+    } else if (contains_any({"uses", "used by", "used for", "usage relation"})) {
+        intent.preferred_relation = "uses";
+    } else if (contains_any({"produces", "generates", "yields", "production relation"})) {
+        intent.preferred_relation = "produces";
+    } else if (contains_any({"consumes", "uses up", "consumption relation"})) {
+        intent.preferred_relation = "consumes";
+    } else if (contains_any({"explains", "explanatory relation", "because", "reason relation"})) {
+        intent.preferred_relation = "explains";
+    } else if (contains_any({"causal support", "causes", "cause relation"})) {
+        intent.preferred_relation = "causal_support";
+    } else if (contains_any({"procedural support", "works by", "step by step"})) {
+        intent.preferred_relation = "procedural_support";
+    } else if (contains_any({"similarity relation", "similar", "in common"})) {
+        intent.preferred_relation = "related_to";
+    } else if (contains_any({"contrast relation", "contrasts with", "difference between"})) {
+        intent.preferred_relation = "contrasts_with";
+    }
+
+    const bool asks_general_meaning =
+        contains_any({"what does", "what is", "what kind of", "what type of", "meaning of",
+                      "mean when", "mean if", "how does", "in general", "generally"}) &&
+        contains_any({" mean", " relation", "pattern", "schema", "depends on", "prerequisite",
+                      "required before", "must exist before", "enables",
+                      "part of", "composed of", "instance of", "uses", "produces",
+                      "consumes", "located in", "explains", "causes"});
+
+    const bool asks_relation_definition =
+        contains_any({"relation", "schema", "pattern"}) && !intent.preferred_relation.empty();
+
+    intent.prefer_schema = asks_general_meaning || asks_relation_definition;
+    return intent;
 }
 
 float transient_trace_multiplier(const MemoryNode& node, bool history_query) {
@@ -211,6 +284,7 @@ void KnowledgeBase::clear() {
     term_frequency_.clear();
     document_frequency_.clear();
     adjacency_.clear();
+    relation_schemas_.clear();
     next_id_counter_ = 0;
 }
 
@@ -462,6 +536,257 @@ bool KnowledgeBase::remember_episode(const std::string& summary,
     return add_node(node);
 }
 
+bool KnowledgeBase::upsert_relation_schema(const RelationSchema& schema) {
+    const std::string fact_key = normalize(schema.fact_key);
+    if (fact_key.empty()) {
+        return false;
+    }
+
+    RelationSchema normalized = schema;
+    normalized.fact_key = fact_key;
+    normalized.relation_name = normalize(schema.relation_name);
+    if (normalized.relation_name.empty() && fact_key.rfind("schema/", 0) == 0) {
+        normalized.relation_name = fact_key.substr(7);
+    }
+
+    for (auto& role : normalized.role_labels) {
+        role = normalize(role);
+    }
+    normalized.role_labels.erase(
+        std::remove_if(normalized.role_labels.begin(),
+                       normalized.role_labels.end(),
+                       [](const std::string& role) { return role.empty(); }),
+        normalized.role_labels.end());
+
+    for (auto& hint : normalized.compatibility_hints) {
+        hint = normalize(hint);
+    }
+    normalized.compatibility_hints.erase(
+        std::remove_if(normalized.compatibility_hints.begin(),
+                       normalized.compatibility_hints.end(),
+                       [](const std::string& hint) { return hint.empty(); }),
+        normalized.compatibility_hints.end());
+
+    normalized.example_node_ids.erase(
+        std::remove_if(normalized.example_node_ids.begin(),
+                       normalized.example_node_ids.end(),
+                       [](const std::string& id) { return id.empty(); }),
+        normalized.example_node_ids.end());
+    std::sort(normalized.example_node_ids.begin(), normalized.example_node_ids.end());
+    normalized.example_node_ids.erase(
+        std::unique(normalized.example_node_ids.begin(), normalized.example_node_ids.end()),
+        normalized.example_node_ids.end());
+    normalized.negative_example_node_ids.erase(
+        std::remove_if(normalized.negative_example_node_ids.begin(),
+                       normalized.negative_example_node_ids.end(),
+                       [](const std::string& id) { return id.empty(); }),
+        normalized.negative_example_node_ids.end());
+    std::sort(normalized.negative_example_node_ids.begin(), normalized.negative_example_node_ids.end());
+    normalized.negative_example_node_ids.erase(
+        std::unique(normalized.negative_example_node_ids.begin(),
+                    normalized.negative_example_node_ids.end()),
+        normalized.negative_example_node_ids.end());
+
+    auto [it, inserted] = relation_schemas_.emplace(fact_key, normalized);
+    if (inserted) {
+        return true;
+    }
+
+    RelationSchema& existing = it->second;
+    if (existing.schema_node_id.empty()) {
+        existing.schema_node_id = normalized.schema_node_id;
+    }
+    if (existing.relation_name.empty()) {
+        existing.relation_name = normalized.relation_name;
+    }
+    if (existing.canonical_pattern.empty()) {
+        existing.canonical_pattern = normalized.canonical_pattern;
+    }
+    for (const auto& role : normalized.role_labels) {
+        append_unique(existing.role_labels, role);
+    }
+    for (const auto& hint : normalized.compatibility_hints) {
+        append_unique(existing.compatibility_hints, hint);
+    }
+    for (const auto& example_id : normalized.example_node_ids) {
+        append_unique(existing.example_node_ids, example_id);
+    }
+    for (const auto& example_id : normalized.negative_example_node_ids) {
+        append_unique(existing.negative_example_node_ids, example_id);
+    }
+    existing.transfer_attempts = std::max(existing.transfer_attempts, normalized.transfer_attempts);
+    existing.transfer_successes = std::max(existing.transfer_successes, normalized.transfer_successes);
+    existing.transfer_failures = std::max(existing.transfer_failures, normalized.transfer_failures);
+    return false;
+}
+
+std::optional<RelationSchema> KnowledgeBase::get_relation_schema(const std::string& fact_key) const {
+    const auto it = relation_schemas_.find(normalize(fact_key));
+    if (it == relation_schemas_.end()) {
+        return std::nullopt;
+    }
+    return it->second;
+}
+
+std::vector<MemoryNode> KnowledgeBase::relation_schema_examples(const std::string& fact_key,
+                                                                std::size_t limit) const {
+    if (limit == 0) {
+        return {};
+    }
+    const auto schema_it = relation_schemas_.find(normalize(fact_key));
+    if (schema_it == relation_schemas_.end()) {
+        return {};
+    }
+
+    std::vector<MemoryNode> examples;
+    for (const auto& node_id : schema_it->second.example_node_ids) {
+        const auto node_it = nodes_.find(node_id);
+        if (node_it == nodes_.end()) {
+            continue;
+        }
+        examples.push_back(node_it->second);
+        if (examples.size() >= limit) {
+            break;
+        }
+    }
+    return examples;
+}
+
+bool KnowledgeBase::note_relation_schema_outcome(const std::string& fact_key,
+                                                 bool success,
+                                                 const std::vector<std::string>& supporting_example_ids) {
+    const auto it = relation_schemas_.find(normalize(fact_key));
+    if (it == relation_schemas_.end()) {
+        return false;
+    }
+
+    RelationSchema& schema = it->second;
+    ++schema.transfer_attempts;
+    if (success) {
+        ++schema.transfer_successes;
+        for (const auto& example_id : supporting_example_ids) {
+            append_unique(schema.example_node_ids, example_id);
+        }
+    } else {
+        ++schema.transfer_failures;
+        for (const auto& example_id : supporting_example_ids) {
+            append_unique(schema.negative_example_node_ids, example_id);
+        }
+    }
+    return true;
+}
+
+std::vector<SchemaAnalogyMatch> KnowledgeBase::lookup_relation_analogies(
+    const std::string& query,
+    std::size_t limit,
+    std::size_t examples_per_schema) const {
+    if (limit == 0 || examples_per_schema == 0 || relation_schemas_.empty()) {
+        return {};
+    }
+
+    const RelationSchemaIntent intent = detect_relation_schema_intent(query);
+    const std::vector<std::string> query_tokens = tokenize(query);
+    const std::unordered_set<std::string> query_token_set(query_tokens.begin(), query_tokens.end());
+
+    std::vector<SchemaAnalogyMatch> matches;
+    matches.reserve(relation_schemas_.size());
+    for (const auto& [fact_key, schema] : relation_schemas_) {
+        float score = 0.0F;
+        std::vector<std::pair<float, std::string>> reasons;
+
+        if (!intent.preferred_relation.empty() && schema.relation_name == intent.preferred_relation) {
+            score += intent.prefer_schema ? 0.48F : 0.38F;
+            reasons.push_back({0.48F, "matched relation pattern"});
+        } else if (!intent.preferred_relation.empty()) {
+            continue;
+        }
+
+        std::size_t role_overlap = 0;
+        for (const auto& role : schema.role_labels) {
+            if (query_token_set.contains(role)) {
+                ++role_overlap;
+            }
+        }
+        if (!schema.role_labels.empty()) {
+            const float overlap_score =
+                static_cast<float>(role_overlap) / static_cast<float>(schema.role_labels.size());
+            if (overlap_score > 0.0F) {
+                score += 0.16F * overlap_score;
+                reasons.push_back({0.16F * overlap_score, "role compatibility"});
+            }
+        }
+
+        const std::vector<float> query_embedding = compute_embedding(query);
+        std::vector<float> schema_embedding = compute_embedding(
+            schema.fact_key + "\n" + schema.relation_name + "\n" + schema.canonical_pattern);
+        const float schema_dense = cosine_similarity(query_embedding, schema_embedding);
+        if (schema_dense > 0.0F) {
+            score += 0.18F * schema_dense;
+            reasons.push_back({0.18F * schema_dense, "schema similarity"});
+        }
+
+        const auto examples = relation_schema_examples(fact_key, examples_per_schema);
+        float example_fit = 0.0F;
+        float example_trust = 0.0F;
+        for (const auto& example : examples) {
+            example_fit = std::max(example_fit,
+                                   cosine_similarity(query_embedding, example.embedding));
+            example_trust = std::max(example_trust,
+                                     clamp_unit(static_cast<float>(example.source_trust)));
+        }
+        if (!examples.empty()) {
+            score += 0.14F * example_fit + 0.10F * example_trust;
+            reasons.push_back({0.14F * example_fit, "grounded example fit"});
+        }
+
+        const float success_rate = schema.transfer_attempts == 0
+            ? 0.5F
+            : static_cast<float>(schema.transfer_successes) /
+                  static_cast<float>(std::max<std::uint32_t>(1, schema.transfer_attempts));
+        const float failure_rate = schema.transfer_attempts == 0
+            ? 0.0F
+            : static_cast<float>(schema.transfer_failures) /
+                  static_cast<float>(std::max<std::uint32_t>(1, schema.transfer_attempts));
+        score += 0.12F * success_rate;
+        score -= 0.18F * failure_rate;
+        if (schema.transfer_attempts > 0) {
+            reasons.push_back({0.12F * success_rate, "transfer track record"});
+        }
+        if (!schema.negative_example_node_ids.empty()) {
+            score -= 0.03F * clamp_unit(static_cast<float>(schema.negative_example_node_ids.size()) / 3.0F);
+        }
+
+        if (intent.prefer_schema) {
+            score += 0.06F;
+            reasons.push_back({0.06F, "abstract schema query"});
+        }
+
+        score = clamp_unit(score);
+        if (score < 0.20F) {
+            continue;
+        }
+
+        SchemaAnalogyMatch match;
+        match.schema = schema;
+        match.examples = examples;
+        match.score = score;
+        match.rationale = join_top_reasons(reasons);
+        matches.push_back(std::move(match));
+    }
+
+    std::sort(matches.begin(), matches.end(), [](const SchemaAnalogyMatch& lhs,
+                                                 const SchemaAnalogyMatch& rhs) {
+        if (lhs.score == rhs.score) {
+            return lhs.schema.fact_key < rhs.schema.fact_key;
+        }
+        return lhs.score > rhs.score;
+    });
+    if (matches.size() > limit) {
+        matches.resize(limit);
+    }
+    return matches;
+}
+
 bool KnowledgeBase::has_fact(const std::string& fact) const {
     const std::string needle = normalize(fact);
     for (const auto& [id, node] : nodes_) {
@@ -516,6 +841,7 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
 
     const auto query_tokens = tokenize(query);
     const bool history_query = query_requests_history_context(query_tokens);
+    const RelationSchemaIntent relation_schema_intent = detect_relation_schema_intent(query);
     auto focus_tokens = query_tokens;
     focus_tokens.erase(std::remove_if(focus_tokens.begin(),
                                       focus_tokens.end(),
@@ -665,6 +991,22 @@ std::vector<RetrievedMemory> KnowledgeBase::retrieve_relevant_detailed(
             0.05F * visual_score -
             0.14F * forgetting_penalty;
         total_score += curated_source_bonus;
+
+        if (node.source_type == "relation_schema") {
+            if (relation_schema_intent.prefer_schema) {
+                total_score += 0.18F;
+                if (!relation_schema_intent.preferred_relation.empty() &&
+                    node.fact_key == "schema/" + relation_schema_intent.preferred_relation) {
+                    total_score += 0.32F;
+                    focus_score = std::max(focus_score, 0.84F);
+                }
+            } else if (focus_score < 0.45F) {
+                total_score *= 0.92F;
+            }
+        } else if (relation_schema_intent.prefer_schema &&
+                   (node.source_type == "corpus_relation" || node.source_type == "semantic_memory")) {
+            total_score *= 0.94F;
+        }
 
         if (!node.prompt.empty() && normalize(query) == normalize(node.prompt)) {
             total_score += 0.40F;
@@ -1288,6 +1630,43 @@ bool KnowledgeBase::save_model(const fs::path& filepath) const {
         write_scalar(out, edge.weight);
     }
 
+    const std::uint64_t schema_count = static_cast<std::uint64_t>(relation_schemas_.size());
+    write_scalar(out, schema_count);
+    for (const auto& [fact_key, schema] : relation_schemas_) {
+        write_string(out, fact_key);
+        write_string(out, schema.schema_node_id);
+        write_string(out, schema.relation_name);
+        write_string(out, schema.canonical_pattern);
+
+        const std::uint64_t role_count = static_cast<std::uint64_t>(schema.role_labels.size());
+        write_scalar(out, role_count);
+        for (const auto& role : schema.role_labels) {
+            write_string(out, role);
+        }
+
+        const std::uint64_t hint_count = static_cast<std::uint64_t>(schema.compatibility_hints.size());
+        write_scalar(out, hint_count);
+        for (const auto& hint : schema.compatibility_hints) {
+            write_string(out, hint);
+        }
+
+        const std::uint64_t example_count = static_cast<std::uint64_t>(schema.example_node_ids.size());
+        write_scalar(out, example_count);
+        for (const auto& example_id : schema.example_node_ids) {
+            write_string(out, example_id);
+        }
+
+        const std::uint64_t negative_example_count =
+            static_cast<std::uint64_t>(schema.negative_example_node_ids.size());
+        write_scalar(out, negative_example_count);
+        for (const auto& example_id : schema.negative_example_node_ids) {
+            write_string(out, example_id);
+        }
+        write_scalar(out, schema.transfer_attempts);
+        write_scalar(out, schema.transfer_successes);
+        write_scalar(out, schema.transfer_failures);
+    }
+
     return static_cast<bool>(out);
 }
 
@@ -1401,6 +1780,90 @@ bool KnowledgeBase::load_model(const fs::path& filepath) {
             return false;
         }
         edges_.push_back(edge);
+    }
+
+    if (version >= 5) {
+        std::uint64_t schema_count = 0;
+        if (!read_scalar(binary, schema_count)) {
+            clear();
+            return false;
+        }
+        for (std::uint64_t index = 0; index < schema_count; ++index) {
+            RelationSchema schema;
+            if (!read_string(binary, schema.fact_key) ||
+                !read_string(binary, schema.schema_node_id) ||
+                !read_string(binary, schema.relation_name) ||
+                !read_string(binary, schema.canonical_pattern)) {
+                clear();
+                return false;
+            }
+
+            std::uint64_t role_count = 0;
+            if (!read_scalar(binary, role_count)) {
+                clear();
+                return false;
+            }
+            for (std::uint64_t role_index = 0; role_index < role_count; ++role_index) {
+                std::string role;
+                if (!read_string(binary, role)) {
+                    clear();
+                    return false;
+                }
+                schema.role_labels.push_back(std::move(role));
+            }
+
+            std::uint64_t hint_count = 0;
+            if (!read_scalar(binary, hint_count)) {
+                clear();
+                return false;
+            }
+            for (std::uint64_t hint_index = 0; hint_index < hint_count; ++hint_index) {
+                std::string hint;
+                if (!read_string(binary, hint)) {
+                    clear();
+                    return false;
+                }
+                schema.compatibility_hints.push_back(std::move(hint));
+            }
+
+            std::uint64_t example_count = 0;
+            if (!read_scalar(binary, example_count)) {
+                clear();
+                return false;
+            }
+            for (std::uint64_t example_index = 0; example_index < example_count; ++example_index) {
+                std::string example_id;
+                if (!read_string(binary, example_id)) {
+                    clear();
+                    return false;
+                }
+                schema.example_node_ids.push_back(std::move(example_id));
+            }
+
+            if (version >= 6) {
+                std::uint64_t negative_example_count = 0;
+                if (!read_scalar(binary, negative_example_count)) {
+                    clear();
+                    return false;
+                }
+                for (std::uint64_t example_index = 0; example_index < negative_example_count; ++example_index) {
+                    std::string example_id;
+                    if (!read_string(binary, example_id)) {
+                        clear();
+                        return false;
+                    }
+                    schema.negative_example_node_ids.push_back(std::move(example_id));
+                }
+                if (!read_scalar(binary, schema.transfer_attempts) ||
+                    !read_scalar(binary, schema.transfer_successes) ||
+                    !read_scalar(binary, schema.transfer_failures)) {
+                    clear();
+                    return false;
+                }
+            }
+
+            relation_schemas_.emplace(schema.fact_key, std::move(schema));
+        }
     }
 
     rebuild_indexes();
@@ -1702,6 +2165,24 @@ bool KnowledgeBase::forget_node(const std::string& node_id) {
 
     update_document_frequency(it->second, -1);
     fingerprint_to_id_.erase(make_fingerprint(it->second.prompt, it->second.content));
+
+    for (auto schema_it = relation_schemas_.begin(); schema_it != relation_schemas_.end();) {
+        auto& schema = schema_it->second;
+        if (schema.schema_node_id == node_id) {
+            schema_it = relation_schemas_.erase(schema_it);
+            continue;
+        }
+        schema.example_node_ids.erase(
+            std::remove(schema.example_node_ids.begin(), schema.example_node_ids.end(), node_id),
+            schema.example_node_ids.end());
+        schema.negative_example_node_ids.erase(
+            std::remove(schema.negative_example_node_ids.begin(),
+                        schema.negative_example_node_ids.end(),
+                        node_id),
+            schema.negative_example_node_ids.end());
+        ++schema_it;
+    }
+
     nodes_.erase(it);
 
     std::vector<MemoryEdge> remaining;

@@ -17,6 +17,14 @@ namespace fs = std::filesystem;
 
 namespace {
 
+#if defined(_WIN32)
+constexpr auto kPopen = _popen;
+constexpr auto kPclose = _pclose;
+#else
+constexpr auto kPopen = popen;
+constexpr auto kPclose = pclose;
+#endif
+
 std::string trim_copy(const std::string& text) {
     return trim(text);
 }
@@ -35,6 +43,17 @@ double clamp_confidence(double value) {
 std::string shell_escape(const std::string& value) {
     std::string escaped;
     escaped.reserve(value.size() + 4);
+#if defined(_WIN32)
+    escaped.push_back('"');
+    for (const char ch : value) {
+        if (ch == '"') {
+            escaped += "\"\"";
+        } else {
+            escaped.push_back(ch);
+        }
+    }
+    escaped.push_back('"');
+#else
     escaped.push_back('\'');
     for (const char ch : value) {
         if (ch == '\'') {
@@ -44,6 +63,7 @@ std::string shell_escape(const std::string& value) {
         }
     }
     escaped.push_back('\'');
+#endif
     return escaped;
 }
 
@@ -365,7 +385,7 @@ OCRResult TesseractVisionBackend::ocr(const ImageBuffer& image,
     const std::string command =
         shell_escape(executable_.string()) + " " + shell_escape(input_path.string()) +
         " stdout --psm 6 -l " + shell_escape(language) + " tsv 2>/dev/null";
-    FILE* pipe = popen(command.c_str(), "r");
+    FILE* pipe = kPopen(command.c_str(), "r");
     if (pipe == nullptr) {
         result.error_message = "could not spawn tesseract";
         std::error_code cleanup_error;
@@ -380,7 +400,7 @@ OCRResult TesseractVisionBackend::ocr(const ImageBuffer& image,
     while (const std::size_t bytes = std::fread(buffer.data(), 1, buffer.size(), pipe)) {
         output.append(buffer.data(), bytes);
     }
-    pclose(pipe);
+    kPclose(pipe);
 
     std::error_code cleanup_error;
     if (!temp_path.empty()) {

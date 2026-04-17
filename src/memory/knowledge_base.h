@@ -75,6 +75,20 @@ struct MemoryMetadata {
     std::string truth_status = "active";
 };
 
+struct RelationSchema {
+    std::string fact_key;
+    std::string schema_node_id;
+    std::string relation_name;
+    std::vector<std::string> role_labels;
+    std::string canonical_pattern;
+    std::vector<std::string> compatibility_hints;
+    std::vector<std::string> example_node_ids;
+    std::vector<std::string> negative_example_node_ids;
+    std::uint32_t transfer_attempts = 0;
+    std::uint32_t transfer_successes = 0;
+    std::uint32_t transfer_failures = 0;
+};
+
 struct RetrievalFilters {
     std::string source_path;
     std::string author;
@@ -111,6 +125,13 @@ struct RelatedMemory {
     MemoryNode node;
     MemoryEdge edge;
     float support = 0.0F;
+};
+
+struct SchemaAnalogyMatch {
+    RelationSchema schema;
+    std::vector<MemoryNode> examples;
+    float score = 0.0F;
+    std::string rationale;
 };
 
 class KnowledgeBase {
@@ -153,6 +174,17 @@ public:
     bool remember_episode(const std::string& summary,
                           const MemoryMetadata& metadata = {},
                           double confidence_db = 16.0);
+    bool upsert_relation_schema(const RelationSchema& schema);
+    [[nodiscard]] std::optional<RelationSchema> get_relation_schema(const std::string& fact_key) const;
+    [[nodiscard]] std::vector<MemoryNode> relation_schema_examples(const std::string& fact_key,
+                                                                   std::size_t limit = 3) const;
+    bool note_relation_schema_outcome(const std::string& fact_key,
+                                      bool success,
+                                      const std::vector<std::string>& supporting_example_ids = {});
+    [[nodiscard]] std::vector<SchemaAnalogyMatch> lookup_relation_analogies(
+        const std::string& query,
+        std::size_t limit = 3,
+        std::size_t examples_per_schema = 2) const;
 
     [[nodiscard]] bool has_fact(const std::string& fact) const;
     [[nodiscard]] std::optional<std::string> find_node_id_by_fact_key(const std::string& fact_key) const;
@@ -201,6 +233,7 @@ private:
     std::unordered_map<std::string, std::size_t> term_frequency_;
     std::unordered_map<std::string, std::size_t> document_frequency_;
     std::unordered_map<std::string, std::vector<std::size_t>> adjacency_;
+    std::unordered_map<std::string, RelationSchema> relation_schemas_;
     std::unordered_set<std::string> stop_words_;
     bool bulk_ingest_mode_ = false;
     std::uint64_t next_id_counter_ = 0;

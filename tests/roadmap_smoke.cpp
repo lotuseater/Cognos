@@ -1,4 +1,5 @@
 #include "common/command_catalog.h"
+#include "build_config.h"
 #include "common/storage_paths.h"
 #include "common/text_utils.h"
 #include "corpus/corpus_store.h"
@@ -22,6 +23,7 @@
 
 #include <chrono>
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <cstdlib>
@@ -59,36 +61,81 @@ bool run_command(const std::string& command) {
     return std::system(command.c_str()) == 0;
 }
 
-fs::path create_ocr_test_image(const std::string& text) {
-    const fs::path image_path = unique_temp_path("cognos_visual_ocr", ".png");
-    const fs::path script_path = unique_temp_path("cognos_visual_ocr", ".py");
-    {
-        std::ofstream script(script_path);
-        script << "from PIL import Image, ImageDraw, ImageFont\n"
-               << "from pathlib import Path\n"
-               << "out = Path(r'" << image_path.string() << "')\n"
-               << "img = Image.new('RGB', (900, 240), 'white')\n"
-               << "draw = ImageDraw.Draw(img)\n"
-               << "font = None\n"
-               << "for candidate in [\n"
-               << "    '/System/Library/Fonts/Supplemental/Arial.ttf',\n"
-               << "    '/System/Library/Fonts/Supplemental/Helvetica.ttc',\n"
-               << "    '/Library/Fonts/Arial.ttf']:\n"
-               << "    try:\n"
-               << "        font = ImageFont.truetype(candidate, 96)\n"
-               << "        break\n"
-               << "    except Exception:\n"
-               << "        pass\n"
-               << "if font is None:\n"
-               << "    font = ImageFont.load_default()\n"
-               << "draw.text((60, 70), " << std::quoted(text) << ", fill='black', font=font)\n"
-               << "img.save(out)\n";
-    }
-    std::ostringstream command;
-    command << "python3 " << std::quoted(script_path.string());
-    expect(run_command(command.str()), "expected Python to render OCR test image");
+void cleanup_corpus_store_file(CorpusStore& store, const fs::path& path) {
+    store.close();
     std::error_code ec;
-    fs::remove(script_path, ec);
+    fs::remove(path, ec);
+    expect(!static_cast<bool>(ec), "remove: " + ec.message() + ": " + path.string());
+}
+
+void cleanup_corpus_store_file(std::shared_ptr<CorpusStore>& store, const fs::path& path) {
+    if (store != nullptr) {
+        store->close();
+        store.reset();
+    }
+    std::error_code ec;
+    fs::remove(path, ec);
+    expect(!static_cast<bool>(ec), "remove: " + ec.message() + ": " + path.string());
+}
+
+fs::path create_ocr_test_image(const std::string& text) {
+    const fs::path image_path = unique_temp_path("cognos_visual_ocr", ".ppm");
+    constexpr int width = 900;
+    constexpr int height = 240;
+    constexpr int scale = 20;
+    constexpr int glyph_width = 5;
+    constexpr int glyph_height = 7;
+    constexpr int margin_x = 50;
+    constexpr int margin_y = 50;
+    constexpr int letter_spacing = 10;
+
+    std::vector<unsigned char> pixels(static_cast<std::size_t>(width * height * 3), 255);
+
+    const auto glyph_rows = [](char ch) -> std::array<const char*, glyph_height> {
+        switch (std::toupper(static_cast<unsigned char>(ch))) {
+            case 'A': return {"01110", "10001", "10001", "11111", "10001", "10001", "10001"};
+            case 'E': return {"11111", "10000", "10000", "11110", "10000", "10000", "11111"};
+            case 'L': return {"10000", "10000", "10000", "10000", "10000", "10000", "11111"};
+            case 'R': return {"11110", "10001", "10001", "11110", "10100", "10010", "10001"};
+            case 'S': return {"01111", "10000", "10000", "01110", "00001", "00001", "11110"};
+            case 'T': return {"11111", "00100", "00100", "00100", "00100", "00100", "00100"};
+            case 'V': return {"10001", "10001", "10001", "10001", "10001", "01010", "00100"};
+            default:  return {"00000", "00000", "00000", "00000", "00000", "00000", "00000"};
+        }
+    };
+
+    int cursor_x = margin_x;
+    for (const char ch : text) {
+        const auto rows = glyph_rows(ch);
+        for (int row = 0; row < glyph_height; ++row) {
+            for (int col = 0; col < glyph_width; ++col) {
+                if (rows[row][col] != '1') {
+                    continue;
+                }
+                for (int dy = 0; dy < scale; ++dy) {
+                    for (int dx = 0; dx < scale; ++dx) {
+                        const int x = cursor_x + col * scale + dx;
+                        const int y = margin_y + row * scale + dy;
+                        if (x < 0 || x >= width || y < 0 || y >= height) {
+                            continue;
+                        }
+                        const std::size_t idx = static_cast<std::size_t>((y * width + x) * 3);
+                        pixels[idx] = 0;
+                        pixels[idx + 1] = 0;
+                        pixels[idx + 2] = 0;
+                    }
+                }
+            }
+        }
+        cursor_x += glyph_width * scale + letter_spacing + (ch == ' ' ? scale : 0);
+    }
+
+    std::ofstream out(image_path, std::ios::binary | std::ios::trunc);
+    expect(out.is_open(), "expected OCR test image path to be writable");
+    out << "P6\n" << width << " " << height << "\n255\n";
+    out.write(reinterpret_cast<const char*>(pixels.data()),
+              static_cast<std::streamsize>(pixels.size()));
+    expect(static_cast<bool>(out), "expected OCR test image to be written");
     return image_path;
 }
 
@@ -1050,7 +1097,7 @@ void test_corpus_store_roundtrip() {
     expect(results.front().chunk.content.find("H2O") != std::string::npos,
            "corpus search should surface the inserted content");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_corpus_store_write_transaction_roundtrip() {
@@ -1095,7 +1142,7 @@ void test_corpus_store_write_transaction_roundtrip() {
     expect(store.document_count() == 1, "committed transaction should persist document");
     expect(store.chunk_count() == 1, "committed transaction should persist chunk");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_memory_consolidator_extracts_relation_memories_and_edges() {
@@ -1138,9 +1185,13 @@ void test_memory_consolidator_extracts_relation_memories_and_edges() {
     expect(report.documents_processed == 1, "consolidator should process the queue document");
     expect(report.relation_memories >= 2, "consolidator should distill relation memories from chunk sentences");
     expect(report.relation_edges >= 2, "consolidator should wire explicit relation edges into the graph");
+    expect(report.schema_memories >= 1, "consolidator should distill at least one relation schema memory");
+    expect(report.schema_edges >= 2, "consolidator should wire schema edges into the graph");
 
     const auto summary_id = kb->find_node_id_by_fact_key("document/queue_doc");
     expect(summary_id.has_value(), "document summary memory should exist after consolidation");
+    const auto depends_schema_id = kb->find_node_id_by_fact_key("schema/depends_on");
+    expect(depends_schema_id.has_value(), "dependency schema memory should exist after consolidation");
 
     const auto why_related = kb->related_memories(*summary_id, "why does a queue preserve insertion order?", 4);
     expect(!why_related.empty(), "summary memory should have related explanatory memories");
@@ -1155,7 +1206,52 @@ void test_memory_consolidator_extracts_relation_memories_and_edges() {
            }),
            "consolidator should attach a dependency relation memory");
 
-    fs::remove(tmp);
+    const auto schema_results = kb->retrieve_relevant_detailed(
+        "What does it mean when something depends on something else?", {}, 3);
+    expect(!schema_results.empty(), "schema query should retrieve at least one memory");
+    expect(std::any_of(schema_results.begin(), schema_results.end(), [](const RetrievedMemory& item) {
+               return item.node.fact_key == "schema/depends_on" &&
+                      item.node.source_type == "relation_schema";
+           }),
+           "dependency schema query should retrieve the dependency schema memory");
+
+    const auto dependency_schema = kb->get_relation_schema("schema/depends_on");
+    expect(dependency_schema.has_value(), "dependency schema object should exist after consolidation");
+    expect(dependency_schema->schema_node_id == *depends_schema_id,
+           "schema object should point at the schema memory node");
+    expect(dependency_schema->relation_name == "depends_on",
+           "schema object should keep the normalized relation name");
+    expect(std::find(dependency_schema->role_labels.begin(),
+                     dependency_schema->role_labels.end(),
+                     "dependent") != dependency_schema->role_labels.end(),
+           "dependency schema should carry explicit role labels");
+    expect(!dependency_schema->example_node_ids.empty(),
+           "dependency schema should keep grounded supporting examples");
+
+    const auto dependency_examples = kb->relation_schema_examples("schema/depends_on", 3);
+    expect(!dependency_examples.empty(), "dependency schema should resolve supporting example memories");
+    expect(std::all_of(dependency_examples.begin(), dependency_examples.end(), [](const MemoryNode& node) {
+               return node.source_type == "corpus_relation";
+           }),
+           "dependency schema should cite grounded corpus relation memories as examples");
+
+    const fs::path model_path = unique_temp_path("cognos_relation_schema", ".bin");
+    expect(kb->save_model(model_path), "schema-rich knowledge base should save successfully");
+
+    auto reloaded_kb = std::make_shared<KnowledgeBase>();
+    expect(reloaded_kb->load_model(model_path), "schema-rich knowledge base should reload successfully");
+    const auto reloaded_schema = reloaded_kb->get_relation_schema("schema/depends_on");
+    expect(reloaded_schema.has_value(), "dependency schema object should survive save/load");
+    expect(reloaded_schema->schema_node_id == *depends_schema_id,
+           "reloaded schema object should preserve the schema node id");
+    expect(reloaded_schema->example_node_ids == dependency_schema->example_node_ids,
+           "reloaded schema should preserve supporting example ids");
+    const auto reloaded_examples = reloaded_kb->relation_schema_examples("schema/depends_on", 3);
+    expect(reloaded_examples.size() == dependency_examples.size(),
+           "reloaded schema should still resolve supporting examples");
+
+    fs::remove(model_path);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_memory_consolidator_extracts_causal_and_similarity_relations() {
@@ -1216,7 +1312,209 @@ void test_memory_consolidator_extracts_causal_and_similarity_relations() {
            }),
            "consolidator should attach a similarity relation memory");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
+}
+
+void test_relation_schema_lookup_finds_analogical_examples() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata schema_meta;
+    schema_meta.fact_key = "schema/depends_on";
+    schema_meta.source_type = "relation_schema";
+    schema_meta.topic = "relation_patterns";
+    schema_meta.subtopic = "depends_on";
+    schema_meta.source_trust = 0.92;
+    schema_meta.salience = 0.85;
+    expect(kb->remember_procedural("What does it mean when something depends on something else?",
+                                   "Schema: dependency means X requires Y to be present, valid, or completed before X works.",
+                                   schema_meta,
+                                   24.0),
+           "dependency schema memory should be added");
+
+    const auto schema_node_id = kb->find_node_id_by_fact_key("schema/depends_on");
+    expect(schema_node_id.has_value(), "dependency schema node should exist");
+
+    MemoryMetadata relation_meta;
+    relation_meta.fact_key = "relation/recursion/depends_on/1";
+    relation_meta.source_type = "corpus_relation";
+    relation_meta.topic = "programming";
+    relation_meta.subtopic = "depends_on";
+    relation_meta.source_trust = 0.86;
+    relation_meta.salience = 0.74;
+    expect(kb->remember_semantic("relation/recursion/depends_on/1",
+                                 "Recursive evaluation depends on a base case so expansion can terminate safely.",
+                                 relation_meta,
+                                 21.0),
+           "dependency example should be added");
+    const auto example_node_id = kb->find_node_id_by_fact_key("relation/recursion/depends_on/1");
+    expect(example_node_id.has_value(), "dependency example node should exist");
+
+    RelationSchema schema;
+    schema.fact_key = "schema/depends_on";
+    schema.schema_node_id = *schema_node_id;
+    schema.relation_name = "depends_on";
+    schema.role_labels = {"dependent", "dependency"};
+    schema.canonical_pattern =
+        "Schema: dependency means X requires Y to be present, valid, or completed before X works.";
+    schema.compatibility_hints = {"dependency_precedes_or_enables_target",
+                                  "do_not_transfer_when_roles_are_reversed"};
+    schema.example_node_ids = {*example_node_id};
+    kb->upsert_relation_schema(schema);
+    kb->add_edge({*schema_node_id, *example_node_id, "grounds", 0.9});
+
+    const auto analogies = kb->lookup_relation_analogies(
+        "What prerequisite must exist before recursive expansion can work?", 3, 2);
+    expect(!analogies.empty(), "analogical lookup should return at least one schema match");
+    expect(analogies.front().schema.fact_key == "schema/depends_on",
+           "analogical lookup should prefer the dependency schema");
+    expect(analogies.front().score > 0.35F,
+           "analogical lookup should give the best dependency schema a strong score");
+    expect(!analogies.front().examples.empty(),
+           "analogical lookup should return grounded supporting examples");
+    expect(analogies.front().examples.front().fact_key == "relation/recursion/depends_on/1",
+           "analogical lookup should surface the grounded dependency example");
+}
+
+void test_mission_uses_schema_analogy_for_prerequisite_query() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata schema_meta;
+    schema_meta.fact_key = "schema/depends_on";
+    schema_meta.source_type = "relation_schema";
+    schema_meta.topic = "relation_patterns";
+    schema_meta.subtopic = "depends_on";
+    schema_meta.source_trust = 0.92;
+    schema_meta.salience = 0.84;
+    expect(kb->remember_procedural("What does it mean when something depends on something else?",
+                                   "Schema: dependency means X requires Y to be present, valid, or completed before X works.",
+                                   schema_meta,
+                                   24.0),
+           "dependency schema memory should be added for mission test");
+    const auto schema_node_id = kb->find_node_id_by_fact_key("schema/depends_on");
+    expect(schema_node_id.has_value(), "dependency schema node should exist for mission test");
+
+    MemoryMetadata relation_meta;
+    relation_meta.fact_key = "relation/recursion/depends_on/mission";
+    relation_meta.source_type = "corpus_relation";
+    relation_meta.topic = "programming";
+    relation_meta.subtopic = "depends_on";
+    relation_meta.source_trust = 0.87;
+    relation_meta.salience = 0.78;
+    expect(kb->remember_semantic("relation/recursion/depends_on/mission",
+                                 "Recursive expansion depends on a base case so evaluation can terminate safely.",
+                                 relation_meta,
+                                 22.0),
+           "dependency example should be added for mission test");
+    const auto example_node_id = kb->find_node_id_by_fact_key("relation/recursion/depends_on/mission");
+    expect(example_node_id.has_value(), "dependency example node should exist for mission test");
+
+    RelationSchema schema;
+    schema.fact_key = "schema/depends_on";
+    schema.schema_node_id = *schema_node_id;
+    schema.relation_name = "depends_on";
+    schema.role_labels = {"dependent", "dependency"};
+    schema.canonical_pattern =
+        "Schema: dependency means X requires Y to be present, valid, or completed before X works.";
+    schema.compatibility_hints = {"dependency_precedes_or_enables_target"};
+    schema.example_node_ids = {*example_node_id};
+    kb->upsert_relation_schema(schema);
+
+    TeamOrchestrator orchestrator(kb);
+    const MissionReport report =
+        orchestrator.run_mission("What prerequisite must exist before recursive expansion can work?");
+    expect(report.visible_response.find("dependency means") != std::string::npos,
+           "mission should surface the matched dependency schema");
+    expect(report.visible_response.find("base case") != std::string::npos,
+           "mission should cite the grounded recursive base-case example");
+}
+
+void test_relation_schema_outcome_calibration_downranks_failed_transfer() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    auto add_schema = [&](const std::string& fact_key,
+                          const std::string& relation_name,
+                          const std::string& canonical,
+                          const std::string& example_fact_key,
+                          const std::string& example_text) {
+        MemoryMetadata schema_meta;
+        schema_meta.fact_key = fact_key;
+        schema_meta.source_type = "relation_schema";
+        schema_meta.topic = "relation_patterns";
+        schema_meta.subtopic = relation_name;
+        schema_meta.source_trust = 0.92;
+        schema_meta.salience = 0.84;
+        expect(kb->remember_procedural("schema prompt " + relation_name,
+                                       canonical,
+                                       schema_meta,
+                                       24.0),
+               "schema memory should be added");
+        const auto schema_node_id = kb->find_node_id_by_fact_key(fact_key);
+        expect(schema_node_id.has_value(), "schema node should exist");
+
+        MemoryMetadata relation_meta;
+        relation_meta.fact_key = example_fact_key;
+        relation_meta.source_type = "corpus_relation";
+        relation_meta.topic = "programming";
+        relation_meta.subtopic = relation_name;
+        relation_meta.source_trust = 0.86;
+        relation_meta.salience = 0.76;
+        expect(kb->remember_semantic(example_fact_key, example_text, relation_meta, 21.0),
+               "schema example should be added");
+        const auto example_node_id = kb->find_node_id_by_fact_key(example_fact_key);
+        expect(example_node_id.has_value(), "schema example node should exist");
+
+        RelationSchema schema;
+        schema.fact_key = fact_key;
+        schema.schema_node_id = *schema_node_id;
+        schema.relation_name = relation_name;
+        schema.role_labels = {"entity_a", "entity_b"};
+        schema.canonical_pattern = canonical;
+        schema.compatibility_hints = {"preserve_relation_direction"};
+        schema.example_node_ids = {*example_node_id};
+        kb->upsert_relation_schema(schema);
+        return std::make_pair(*schema_node_id, *example_node_id);
+    };
+
+    const auto [depends_schema_id, depends_example_id] = add_schema(
+        "schema/depends_on",
+        "depends_on",
+        "Schema: dependency means X requires Y before X works.",
+        "relation/dep/example",
+        "Recursive expansion depends on a base case before it can terminate safely.");
+    const auto [enables_schema_id, enables_example_id] = add_schema(
+        "schema/enables",
+        "enables",
+        "Schema: enablement means X makes Y possible.",
+        "relation/enable/example",
+        "Caching enables faster repeated lookup by reusing stored results.");
+
+    auto before = kb->lookup_relation_analogies(
+        "What prerequisite must exist before recursive expansion can work?", 2, 1);
+    expect(!before.empty(), "calibration test should retrieve at least one schema candidate");
+    expect(before.front().schema.fact_key == "schema/depends_on",
+           "dependency schema should initially rank first");
+
+    expect(kb->note_relation_schema_outcome("schema/depends_on", false, {depends_example_id}),
+           "failed transfer should be logged for dependency schema");
+    expect(kb->note_relation_schema_outcome("schema/depends_on", false, {depends_example_id}),
+           "second failed transfer should be logged for dependency schema");
+    expect(kb->note_relation_schema_outcome("schema/enables", true, {enables_example_id}),
+           "successful transfer should be logged for enablement schema");
+
+    const auto depends_schema = kb->get_relation_schema("schema/depends_on");
+    expect(depends_schema.has_value(), "dependency schema should still exist");
+    expect(depends_schema->transfer_failures == 2, "dependency schema should count failed transfers");
+    expect(depends_schema->transfer_attempts == 2, "dependency schema should count transfer attempts");
+    expect(!depends_schema->negative_example_node_ids.empty(),
+           "dependency schema should keep negative examples after failed transfer");
+
+    auto after = kb->lookup_relation_analogies(
+        "What prerequisite must exist before recursive expansion can work?", 2, 1);
+    expect(!after.empty(), "calibration test should still retrieve a dependency schema candidate");
+    expect(after.front().schema.fact_key == "schema/depends_on",
+           "dependency schema should remain retrievable after calibration");
+    expect(after.front().score < before.front().score,
+           "failed transfer calibration should reduce dependency schema priority");
 }
 
 void test_corpus_search_handles_question_style_title_queries() {
@@ -1256,7 +1554,7 @@ void test_corpus_search_handles_question_style_title_queries() {
     expect(results.front().chunk.content.find("Lewis Carroll") != std::string::npos,
            "expected the returned chunk to contain the author grounding");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_corpus_search_handles_exact_short_title_queries() {
@@ -1299,7 +1597,7 @@ void test_corpus_search_handles_exact_short_title_queries() {
     expect(identity_results.front().document.source_id == "add_3_atpdf",
            "exact source-id query should prefer the matching document");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_corpus_search_prefers_title_focus_over_generic_grounded_tokens() {
@@ -1366,7 +1664,7 @@ void test_corpus_search_prefers_title_focus_over_generic_grounded_tokens() {
     expect(results.front().document.title.find("0000") == std::string::npos,
            "focus-title query should clean archive-style numeric noise from the title");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_corpus_search_focus_lookup_filters_irrelevant_matches() {
@@ -1403,7 +1701,7 @@ void test_corpus_search_focus_lookup_filters_irrelevant_matches() {
     expect(results.empty(),
            "focus lookup should drop weak partial matches instead of surfacing unrelated empire content");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_corpus_search_prefers_cleaner_duplicate_sources() {
@@ -1469,7 +1767,7 @@ void test_corpus_search_prefers_cleaner_duplicate_sources() {
     expect(results.front().document.author == "Lewis Carroll",
            "expected search to enrich the preferred duplicate with the correct author");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_corpus_ingestor_enriches_missing_metadata() {
@@ -1496,7 +1794,7 @@ void test_corpus_ingestor_enriches_missing_metadata() {
     expect(documents.front().summary.find("[Source:") == std::string::npos,
            "expected ingestor to store a cleaned summary without the dataset banner");
 
-    fs::remove(sqlite_path);
+    cleanup_corpus_store_file(store, sqlite_path);
     fs::remove(dataset_path);
 }
 
@@ -1633,7 +1931,7 @@ void test_corpus_audit_detects_missing_and_placeholder_sources() {
     expect(saw_vurt, "expected Vurt to be reported missing from the corpus");
     expect(saw_placeholder, "expected placeholder source to be classified correctly");
 
-    fs::remove(sqlite_path);
+    cleanup_corpus_store_file(store, sqlite_path);
     fs::remove(dataset_path);
     fs::remove(coverage_path);
 }
@@ -1707,7 +2005,7 @@ void test_hybrid_grounds_author_question_from_corpus() {
     expect(report.visible_response.find("Lewis Carroll") != std::string::npos,
            "expected hybrid mission to extract Lewis Carroll from grounded corpus evidence");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_hybrid_grounds_book_query_from_corpus() {
@@ -1748,7 +2046,7 @@ void test_hybrid_grounds_book_query_from_corpus() {
     expect(report.visible_response.find("Jeff Noon") != std::string::npos,
            "expected grounded response to mention Jeff Noon");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_general_question_uses_broad_runtime_without_corpus_noise() {
@@ -1804,7 +2102,7 @@ void test_general_question_uses_broad_runtime_without_corpus_noise() {
     expect(report.visible_response.find("Mars") == std::string::npos,
            "expected broad question to avoid irrelevant corpus noise");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_non_llm_synthesis_prefers_focus_covering_memory() {
@@ -2151,7 +2449,7 @@ void test_memory_consolidator_extracts_extended_contrast_markers() {
            }),
            "extended contrast markers should produce contrasts_with relation memories");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_memory_consolidator_extracts_enablement_and_structure_relations() {
@@ -2206,7 +2504,7 @@ void test_memory_consolidator_extracts_enablement_and_structure_relations() {
            }),
            "consolidator should attach a composed_of relation memory");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_memory_consolidator_extracts_usage_production_consumption_location_and_instance_relations() {
@@ -2286,7 +2584,7 @@ void test_memory_consolidator_extracts_usage_production_consumption_location_and
            }),
            "consolidator should attach an instance_of relation memory");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_reliable_knowledge_seeder_populates_memory_and_corpus() {
@@ -2316,7 +2614,7 @@ void test_reliable_knowledge_seeder_populates_memory_and_corpus() {
                chunks.front().chunk.content.find("in-order") != std::string::npos,
            "TCP reliable knowledge should be available through corpus search");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_hybrid_prefers_exact_curated_answer_over_broader_runtime() {
@@ -2499,6 +2797,42 @@ void test_related_memories_prefers_enables_for_enablement_questions() {
            "enablement questions should prefer enables relations");
     expect(related.front().support >= 0.52F,
            "enablement relations should receive strong support on matching questions");
+}
+
+void test_retrieval_prefers_relation_schema_for_abstract_questions() {
+    auto kb = std::make_shared<KnowledgeBase>();
+
+    MemoryMetadata relation_meta;
+    relation_meta.source_type = "corpus_relation";
+    relation_meta.topic = "data_structures";
+    relation_meta.source_trust = 0.88;
+    relation_meta.salience = 0.72;
+    kb->assert_structured_fact("queue_dependency_relation",
+                               "A queue requires both an enqueue side and a dequeue side.",
+                               MemoryKind::Semantic,
+                               relation_meta,
+                               {},
+                               24.0);
+
+    MemoryMetadata schema_meta;
+    schema_meta.fact_key = "schema/depends_on";
+    schema_meta.source_type = "relation_schema";
+    schema_meta.topic = "relation_patterns";
+    schema_meta.subtopic = "depends_on";
+    schema_meta.source_trust = 0.92;
+    schema_meta.salience = 0.86;
+    kb->remember_procedural("What does it mean when something depends on something else?",
+                            "Schema: dependency means X requires Y to be present, valid, or completed before X works.",
+                            schema_meta,
+                            25.0);
+
+    const auto results = kb->retrieve_relevant_detailed(
+        "What does it mean when something depends on something else?", {}, 3);
+    expect(!results.empty(), "abstract dependency query should retrieve at least one memory");
+    expect(results.front().node.fact_key == "schema/depends_on",
+           "abstract dependency query should prefer the dependency schema memory");
+    expect(results.front().node.source_type == "relation_schema",
+           "abstract dependency query should prefer a relation_schema source");
 }
 
 void test_related_memories_prefers_structure_relation_for_structure_questions() {
@@ -3055,7 +3389,7 @@ void test_hybrid_prefers_chunk_author_over_noisy_summary_author() {
     expect(results.front().document.author == "Lewis Carroll",
            "expected chunk author grounding to override noisy summary author text");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_hybrid_uses_shared_source_identity_for_noisy_titles() {
@@ -3098,7 +3432,7 @@ void test_hybrid_uses_shared_source_identity_for_noisy_titles() {
     expect(report.visible_response.find("by Alice In") == std::string::npos,
            "expected the mission answer to avoid treating the title as the author");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_populate_evidence_cards_adds_corpus_summary_card() {
@@ -3243,7 +3577,7 @@ void test_stop_review_does_not_leak_unsafe_draft() {
                report.visible_response.find("I should not overstate") != std::string::npos,
            "hard-stop review should fall back to grounded evidence");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_final_synthesis_stop_falls_back_to_grounded_evidence() {
@@ -3286,7 +3620,7 @@ void test_final_synthesis_stop_falls_back_to_grounded_evidence() {
                report.visible_response.find("I should not overstate") != std::string::npos,
            "final synthesis stop should fall back to grounded evidence");
 
-    fs::remove(tmp);
+    cleanup_corpus_store_file(store, tmp);
 }
 
 void test_local_runtime_health_surface() {
@@ -3810,6 +4144,12 @@ int main() {
              test_memory_consolidator_extracts_relation_memories_and_edges);
     run_test("memory_consolidator_extracts_causal_and_similarity_relations",
              test_memory_consolidator_extracts_causal_and_similarity_relations);
+    run_test("relation_schema_lookup_finds_analogical_examples",
+             test_relation_schema_lookup_finds_analogical_examples);
+    run_test("mission_uses_schema_analogy_for_prerequisite_query",
+             test_mission_uses_schema_analogy_for_prerequisite_query);
+    run_test("relation_schema_outcome_calibration_downranks_failed_transfer",
+             test_relation_schema_outcome_calibration_downranks_failed_transfer);
     run_test("memory_consolidator_extracts_extended_contrast_markers",
              test_memory_consolidator_extracts_extended_contrast_markers);
     run_test("memory_consolidator_extracts_enablement_and_structure_relations",
@@ -3858,6 +4198,8 @@ int main() {
              test_non_llm_similarity_prefers_direct_graph_relation_sentence);
     run_test("non_llm_corroboration_rewards_reinforced_claim",
              test_non_llm_corroboration_rewards_reinforced_claim);
+    run_test("retrieval_prefers_relation_schema_for_abstract_questions",
+             test_retrieval_prefers_relation_schema_for_abstract_questions);
     run_test("related_memories_prefers_enables_for_enablement_questions",
              test_related_memories_prefers_enables_for_enablement_questions);
     run_test("related_memories_prefers_structure_relation_for_structure_questions",

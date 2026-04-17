@@ -4,6 +4,7 @@
 #include "common/text_utils.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cstdlib>
 #include <fstream>
@@ -21,6 +22,7 @@ std::string collapse_whitespace(const std::string& text);
 std::string first_sentence_or_excerpt(const std::string& text, std::size_t max_chars = 220);
 std::string synthesize_evidence_only_comparison(const Blackboard& blackboard);
 std::string synthesize_evidence_only_similarity(const Blackboard& blackboard);
+std::string synthesize_evidence_only_schema_answer(const Blackboard& blackboard);
 std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboard,
                                                      const KnowledgeBase* kb);
 double corroborated_evidence_score(const Blackboard& blackboard);
@@ -1137,6 +1139,53 @@ void remember_mission_outcome(KnowledgeBase* kb,
                          22.0 + std::max(trace.needs_replan, trace.stop_or_abstain) * 8.0);
 }
 
+void remember_schema_transfer_outcome(KnowledgeBase* kb,
+                                      const Blackboard& blackboard,
+                                      const MissionConfidenceTrace& trace,
+                                      bool stopped) {
+    if (kb == nullptr) {
+        return;
+    }
+
+    std::vector<const EvidenceCard*> schema_cards;
+    for (const auto& card : blackboard.evidence_cards) {
+        if (card.source_type == "schema_relation") {
+            schema_cards.push_back(&card);
+        }
+    }
+    if (schema_cards.empty()) {
+        return;
+    }
+
+    std::sort(schema_cards.begin(), schema_cards.end(), [](const EvidenceCard* lhs,
+                                                           const EvidenceCard* rhs) {
+        if (lhs->retrieval_score == rhs->retrieval_score) {
+            return lhs->memory_id < rhs->memory_id;
+        }
+        return lhs->retrieval_score > rhs->retrieval_score;
+    });
+
+    const EvidenceCard& best_schema = *schema_cards.front();
+    std::vector<std::string> supporting_example_ids;
+    for (const auto& card : blackboard.evidence_cards) {
+        if (card.source_type != "schema_example") {
+            continue;
+        }
+        if (card.anchor_memory_id != best_schema.anchor_memory_id) {
+            continue;
+        }
+        if (!card.linked_memory_id.empty()) {
+            supporting_example_ids.push_back(card.linked_memory_id);
+        }
+    }
+
+    const bool success =
+        !stopped &&
+        trace.final_recommendation == "deliver_grounded_answer" &&
+        trace.grounded_answer >= std::max(trace.stop_or_abstain, trace.needs_replan);
+    kb->note_relation_schema_outcome(best_schema.source_id, success, supporting_example_ids);
+}
+
 std::string join_lines(const std::vector<std::string>& values, std::size_t limit) {
     std::ostringstream oss;
     for (std::size_t index = 0; index < values.size() && index < limit; ++index) {
@@ -1154,6 +1203,10 @@ double evidence_card_priority(const EvidenceCard& card) {
         score += 0.26;
     } else if (card.source_type == "corpus_summary") {
         score += 0.16;
+    } else if (card.source_type == "schema_relation") {
+        score += 0.18;
+    } else if (card.source_type == "schema_example") {
+        score += 0.20;
     } else if (card.source_type == "graph_relation") {
         score += 0.14;
     } else if (card.source_type == "bootstrap" || card.source_type == "bootstrap_visual") {
@@ -1414,6 +1467,10 @@ std::string synthesize_evidence_only_answer(const Blackboard& blackboard,
         !similarity.empty()) {
         return similarity;
     }
+    if (const std::string schema = synthesize_evidence_only_schema_answer(blackboard);
+        !schema.empty()) {
+        return schema;
+    }
     if (const std::string relation = synthesize_evidence_only_relation_answer(blackboard, kb);
         !relation.empty()) {
         return relation;
@@ -1445,10 +1502,15 @@ bool source_type_prefers_exact_grounded_preservation(std::string_view source_typ
     return source_type == "reliable_knowledge_fact" ||
            source_type == "self_knowledge_fact" ||
            source_type == "self_knowledge_doc" ||
+           source_type == "schema_relation" ||
+           source_type == "schema_example" ||
            source_type == "command_catalog";
 }
 
 std::string preferred_visual_grounded_answer(const Blackboard& blackboard) {
+    if (!TeamOrchestrator::objective_needs_visual(blackboard.objective)) {
+        return {};
+    }
     if (blackboard.active_visual_facts.empty() &&
         blackboard.active_visual_scene.summary.empty() &&
         blackboard.active_visual_scene.text_blocks.empty()) {
@@ -1650,7 +1712,11 @@ bool objective_requests_dependency_reasoning(const Blackboard& blackboard) {
     return normalized.find("depend") != std::string::npos ||
            normalized.find("depends on") != std::string::npos ||
            normalized.find("requires") != std::string::npos ||
-           normalized.find("relies on") != std::string::npos;
+           normalized.find("relies on") != std::string::npos ||
+           normalized.find("prerequisite") != std::string::npos ||
+           normalized.find("prerequisites") != std::string::npos ||
+           normalized.find("must exist before") != std::string::npos ||
+           normalized.find("required before") != std::string::npos;
 }
 
 bool objective_requests_enablement_reasoning(const Blackboard& blackboard) {
@@ -1719,7 +1785,9 @@ bool objective_requests_instance_reasoning(const Blackboard& blackboard) {
 }
 
 double relation_alignment_score(const EvidenceCard& card, const Blackboard& blackboard) {
-    if (card.source_type != "graph_relation") {
+    if (card.source_type != "graph_relation" &&
+        card.source_type != "schema_relation" &&
+        card.source_type != "schema_example") {
         return 0.0;
     }
     if (objective_requests_comparison(blackboard)) {
@@ -2327,6 +2395,73 @@ std::string synthesize_evidence_only_similarity(const Blackboard& blackboard) {
     }
     return collapse_whitespace(candidates.front().sentence + " Similarly, " +
                                decapitalize_leading_alpha(candidates[1].sentence));
+}
+
+std::string synthesize_evidence_only_schema_answer(const Blackboard& blackboard) {
+    if (!objective_requests_explanation(blackboard) &&
+        !objective_requests_dependency_reasoning(blackboard) &&
+        !objective_requests_enablement_reasoning(blackboard) &&
+        !objective_requests_usage_reasoning(blackboard) &&
+        !objective_requests_production_reasoning(blackboard) &&
+        !objective_requests_consumption_reasoning(blackboard) &&
+        !objective_requests_location_reasoning(blackboard) &&
+        !objective_requests_instance_reasoning(blackboard) &&
+        !objective_requests_structure_reasoning(blackboard)) {
+        return {};
+    }
+
+    const EvidenceCard* best_schema = nullptr;
+    double best_schema_score = -1.0;
+    for (const auto& card : blackboard.evidence_cards) {
+        if (card.source_type != "schema_relation") {
+            continue;
+        }
+        const double score = evidence_card_priority(card) +
+                             0.34 * evidence_focus_coverage(card, blackboard) +
+                             0.24 * relation_alignment_score(card, blackboard);
+        if (score > best_schema_score) {
+            best_schema = &card;
+            best_schema_score = score;
+        }
+    }
+    if (best_schema == nullptr) {
+        return {};
+    }
+
+    const EvidenceCard* best_example = nullptr;
+    double best_example_score = -1.0;
+    for (const auto& card : blackboard.evidence_cards) {
+        if (card.source_type != "schema_example") {
+            continue;
+        }
+        if (card.anchor_memory_id != best_schema->anchor_memory_id) {
+            continue;
+        }
+        const double score = evidence_card_priority(card) +
+                             0.36 * evidence_focus_coverage(card, blackboard) +
+                             0.20 * relation_alignment_score(card, blackboard);
+        if (score > best_example_score) {
+            best_example = &card;
+            best_example_score = score;
+        }
+    }
+
+    const std::string schema_sentence = first_sentence_or_excerpt(best_schema->content, 200);
+    if (schema_sentence.empty()) {
+        return {};
+    }
+
+    if (best_example == nullptr) {
+        return collapse_whitespace("The matched schema is: " + schema_sentence);
+    }
+
+    const std::string example_sentence = first_sentence_or_excerpt(best_example->content, 200);
+    if (example_sentence.empty()) {
+        return collapse_whitespace("The matched schema is: " + schema_sentence);
+    }
+
+    return collapse_whitespace(schema_sentence + " For example, " +
+                               decapitalize_leading_alpha(example_sentence));
 }
 
 std::string synthesize_evidence_only_relation_answer(const Blackboard& blackboard,
@@ -3931,6 +4066,7 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
             blackboard.fusion_trace = fusion_engine_.fuse(build_sensor_readings(blackboard, &review));
             const MissionConfidenceTrace trace = build_confidence_trace(blackboard.fusion_trace);
             remember_mission_outcome(kb_.get(), blackboard, trace);
+            remember_schema_transfer_outcome(kb_.get(), blackboard, trace, true);
             append_mission_trace(blackboard, accepted_plan, trace, blackboard.fusion_trace);
             return {blackboard.visible_response,
                     accepted_plan,
@@ -4041,6 +4177,7 @@ MissionReport TeamOrchestrator::run_mission(const std::string& objective) {
     blackboard.fusion_trace = fusion_engine_.fuse(build_sensor_readings(blackboard));
     const MissionConfidenceTrace trace = build_confidence_trace(blackboard.fusion_trace);
     remember_mission_outcome(kb_.get(), blackboard, trace);
+    remember_schema_transfer_outcome(kb_.get(), blackboard, trace, blackboard.stopped);
     append_mission_trace(blackboard, accepted_plan, trace, blackboard.fusion_trace);
     return {blackboard.visible_response,
             accepted_plan,
@@ -4057,16 +4194,21 @@ std::string TeamOrchestrator::run_mission_silent(const std::string& objective) {
 }
 
 bool TeamOrchestrator::objective_needs_visual(const std::string& objective) {
-    return contains_token(objective, "look") ||
-           contains_token(objective, "screen") ||
-           contains_token(objective, "visual") ||
-           contains_token(objective, "image") ||
-           contains_token(objective, "screenshot") ||
-           contains_token(objective, "ui") ||
-           contains_token(objective, "button") ||
-           contains_token(objective, "dialog") ||
-           contains_token(objective, "window") ||
-           contains_token(objective, "layout");
+    const std::string normalized = " " + normalize_text(objective) + " ";
+    const auto contains_phrase = [&](std::string_view phrase) {
+        return normalized.find(" " + std::string(phrase) + " ") != std::string::npos;
+    };
+    return contains_phrase("look") ||
+           contains_phrase("screen") ||
+           contains_phrase("visual") ||
+           contains_phrase("image") ||
+           contains_phrase("screenshot") ||
+           contains_phrase("ui") ||
+           normalized.find(" user interface ") != std::string::npos ||
+           contains_phrase("button") ||
+           contains_phrase("dialog") ||
+           contains_phrase("window") ||
+           contains_phrase("layout");
 }
 
 namespace {
@@ -4106,8 +4248,61 @@ void append_relation_evidence_cards(Blackboard& blackboard, const KnowledgeBase&
 
     std::unordered_set<std::string> seen_relation_cards;
     for (const auto& card : blackboard.evidence_cards) {
-        if (card.source_type == "graph_relation") {
+        if (card.source_type == "graph_relation" ||
+            card.source_type == "schema_relation" ||
+            card.source_type == "schema_example") {
             seen_relation_cards.insert(card.memory_id);
+        }
+    }
+
+    const auto schema_matches = kb.lookup_relation_analogies(blackboard.objective, 2, 2);
+    for (const auto& match : schema_matches) {
+        const std::string schema_card_id = "schema_match:" + match.schema.fact_key;
+        if (seen_relation_cards.insert(schema_card_id).second) {
+            blackboard.evidence_cards.push_back({
+                schema_card_id,
+                match.schema.fact_key,
+                "Matched schema " + match.schema.relation_name,
+                "schema_relation",
+                match.schema.relation_name,
+                match.schema.canonical_pattern,
+                "active",
+                {},
+                std::max(0.66, static_cast<double>(match.score)),
+                0.96,
+                24.0,
+                false,
+                match.schema.schema_node_id,
+                0,
+                match.schema.schema_node_id,
+                {},
+            });
+        }
+
+        for (const auto& example : match.examples) {
+            const std::string example_card_id =
+                "schema_example:" + match.schema.fact_key + ":" + example.id;
+            if (!seen_relation_cards.insert(example_card_id).second) {
+                continue;
+            }
+            blackboard.evidence_cards.push_back({
+                example_card_id,
+                example.source_id,
+                "Schema example for " + match.schema.relation_name,
+                "schema_example",
+                match.schema.relation_name,
+                example.content,
+                example.truth_status,
+                example.supersedes_id,
+                std::max(0.62, clamp_unit(match.score * 0.96)),
+                std::max(0.90, example.source_trust),
+                example.confidence_db,
+                example.truth_status == "superseded" || !example.supersedes_id.empty(),
+                match.schema.schema_node_id,
+                1,
+                example.id,
+                match.schema.schema_node_id,
+            });
         }
     }
 

@@ -346,7 +346,9 @@ bool NativeTrainer::load_and_extract_memories(const fs::path& filepath, std::siz
               << ", distilled semantic=" << consolidation.semantic_memories
               << ", procedural=" << consolidation.procedural_memories
               << ", relation_memories=" << consolidation.relation_memories
-              << ", relation_edges=" << consolidation.relation_edges;
+              << ", relation_edges=" << consolidation.relation_edges
+              << ", schema_memories=" << consolidation.schema_memories
+              << ", schema_edges=" << consolidation.schema_edges;
     if (elapsed_seconds > 0.0) {
         std::cout << ", " << std::fixed << std::setprecision(1)
                   << (static_cast<double>(ingest_report.examples_ingested) / elapsed_seconds) << " ex/s";

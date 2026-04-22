@@ -1054,11 +1054,33 @@ void append_mission_trace(const Blackboard& blackboard,
         return escaped;
     };
 
+    const ReviewDecision* latest_review =
+        blackboard.review_history.empty() ? nullptr : &blackboard.review_history.back();
+    const std::string top_suggested_fix =
+        (latest_review != nullptr && !latest_review->suggested_changes.empty())
+            ? latest_review->suggested_changes.front()
+            : std::string{};
+    const std::string repair_decision =
+        blackboard.stopped ? "abstain_or_stop"
+                           : (!blackboard.visible_response.empty() &&
+                              blackboard.visible_response != blackboard.draft_response)
+                                 ? "revise"
+                                 : "keep";
+    const std::string phase =
+        blackboard.stopped ? "abstain" : (blackboard.answer_completed ? "verify" : "draft");
+
     out << "{"
         << "\"objective\":\"" << json_escape(blackboard.objective) << "\","
+        << "\"draft_response\":\"" << json_escape(blackboard.draft_response) << "\","
+        << "\"analytic_critique\":\"" << json_escape(blackboard.analytic_critique) << "\","
         << "\"visible_response\":\"" << json_escape(blackboard.visible_response) << "\","
         << "\"stopped\":" << (blackboard.stopped ? "true" : "false") << ','
         << "\"accepted_plan_steps\":" << accepted_plan.steps.size() << ','
+        << "\"review_status\":\""
+        << json_escape(latest_review == nullptr ? std::string{} : to_string(latest_review->status)) << "\","
+        << "\"top_suggested_fix\":\"" << json_escape(top_suggested_fix) << "\","
+        << "\"repair_decision\":\"" << json_escape(repair_decision) << "\","
+        << "\"phase\":\"" << json_escape(phase) << "\","
         << "\"best_hypothesis\":\"" << json_escape(trace.best_hypothesis) << "\","
         << "\"final_recommendation\":\"" << json_escape(trace.final_recommendation) << "\","
         << "\"rationale_summary\":\"" << json_escape(trace.rationale_summary) << "\","

@@ -162,6 +162,16 @@ def make_record(user: str, assistant: str, metadata: Dict[str, object]) -> Dict[
     }
 
 
+def limit_records(records: Sequence[Dict[str, object]], cap: int) -> List[Dict[str, object]]:
+    if cap <= 0:
+        return list(records)
+    return list(records[:cap])
+
+
+def scaled_cap(count: int, multiplier: float) -> int:
+    return max(0, int(round(count * multiplier)))
+
+
 def synthetic_records() -> List[Dict[str, object]]:
     return [
         make_record(
@@ -343,6 +353,12 @@ def mission_trace_records(path: Path) -> List[Dict[str, object]]:
             recommendation = payload.get("final_recommendation", "")
             rationale_summary = payload.get("rationale_summary", "")
             sensor_readings = payload.get("sensor_readings") or []
+            draft = payload.get("draft_response", "")
+            critique = payload.get("analytic_critique", "")
+            review_status = payload.get("review_status", "")
+            top_suggested_fix = payload.get("top_suggested_fix", "")
+            repair_decision = payload.get("repair_decision", "")
+            phase = payload.get("phase", "")
             if not objective or not response:
                 continue
 
@@ -380,7 +396,109 @@ def mission_trace_records(path: Path) -> List[Dict[str, object]]:
                         },
                     )
                 )
+
+            if draft and critique and response:
+                records.append(
+                    make_record(
+                        "Revise this Cognos mission draft using the analytic critique.\n"
+                        f"Objective: {objective}\n"
+                        f"Draft:\n{draft}\n\n"
+                        f"Critique:\n{critique}",
+                        response,
+                        {
+                            "kind": "mission_revision",
+                            "review_status": review_status,
+                            "repair_decision": repair_decision,
+                            "phase": phase,
+                        },
+                    )
+                )
+
+            if draft and (critique or top_suggested_fix or review_status):
+                policy_parts = []
+                if review_status:
+                    policy_parts.append(f"Review status: {review_status}")
+                if top_suggested_fix:
+                    policy_parts.append(f"Top suggested fix: {top_suggested_fix}")
+                if phase:
+                    policy_parts.append(f"Phase: {phase}")
+                if recommendation:
+                    policy_parts.append(f"Fusion recommendation: {recommendation}")
+                policy_prompt = (
+                    "Decide Cognos's next action for this mission state.\n"
+                    f"Objective: {objective}\n"
+                    f"Draft:\n{draft}\n\n"
+                    + "\n".join(policy_parts)
+                )
+                policy_answer = (
+                    f"Choose `{repair_decision or 'keep'}`. "
+                    + (rationale_summary or "Prefer revise when critique identifies grounded gaps, and abstain when evidence stays too weak.")
+                )
+                records.append(
+                    make_record(
+                        policy_prompt,
+                        policy_answer,
+                        {
+                            "kind": "mission_policy",
+                            "review_status": review_status,
+                            "repair_decision": repair_decision,
+                            "phase": phase,
+                        },
+                    )
+                )
+
+            if top_suggested_fix:
+                records.append(
+                    make_record(
+                        "Produce the smallest repair instruction for this Cognos mission.\n"
+                        f"Objective: {objective}\n"
+                        f"Review status: {review_status or 'unknown'}\n"
+                        f"Critique:\n{critique or '(none)'}",
+                        top_suggested_fix,
+                        {
+                            "kind": "mission_repair",
+                            "review_status": review_status,
+                            "repair_decision": repair_decision,
+                            "phase": phase,
+                        },
+                    )
+                )
     return records
+
+
+def apply_family_controls(records: Sequence[Dict[str, object]], args: argparse.Namespace) -> List[Dict[str, object]]:
+    grouped: Dict[str, List[Dict[str, object]]] = {}
+    passthrough: List[Dict[str, object]] = []
+    for record in records:
+        kind = str(record.get("metadata", {}).get("kind", ""))
+        if kind:
+            grouped.setdefault(kind, []).append(record)
+        else:
+            passthrough.append(record)
+
+    controls = {
+        "corpus_summary": (args.cap_corpus_summary, args.multiplier_corpus_summary),
+        "grounded_answer": (args.cap_grounded_answer, args.multiplier_grounded_answer),
+        "mission_trace": (args.cap_mission_trace, args.multiplier_mission_trace),
+        "mission_revision": (args.cap_mission_revision, args.multiplier_mission_revision),
+        "mission_policy": (args.cap_mission_policy, args.multiplier_mission_policy),
+        "mission_repair": (args.cap_mission_repair, args.multiplier_mission_repair),
+        "command_help": (args.cap_command_help, args.multiplier_command_help),
+        "abstention": (args.cap_synthetic_caution, args.multiplier_synthetic_caution),
+        "contradiction": (args.cap_synthetic_caution, args.multiplier_synthetic_caution),
+        "analytic_revision": (args.cap_synthetic_caution, args.multiplier_synthetic_caution),
+        "provenance": (args.cap_synthetic_caution, args.multiplier_synthetic_caution),
+    }
+
+    controlled: List[Dict[str, object]] = []
+    for kind, entries in grouped.items():
+        cap, multiplier = controls.get(kind, (0, 1.0))
+        scaled = limit_records(entries, scaled_cap(len(entries), multiplier))
+        if cap > 0:
+            scaled = limit_records(scaled, cap)
+        controlled.extend(scaled)
+    controlled.extend(passthrough)
+    return controlled
 
 
 def dedupe_records(records: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
@@ -436,6 +554,22 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--chunks-per-document", type=int, default=30, help="Maximum chunks per source document")
     parser.add_argument("--excerpt-chars", type=int, default=900, help="Maximum excerpt size included in prompts")
     parser.add_argument("--skip-mission-traces", action="store_true", help="Do not include mission trace records")
+    parser.add_argument("--cap-corpus-summary", type=int, default=0, help="Optional cap for corpus_summary records")
+    parser.add_argument("--cap-grounded-answer", type=int, default=0, help="Optional cap for grounded_answer records")
+    parser.add_argument("--cap-mission-trace", type=int, default=0, help="Optional cap for mission_trace records")
+    parser.add_argument("--cap-mission-revision", type=int, default=0, help="Optional cap for mission_revision records")
+    parser.add_argument("--cap-mission-policy", type=int, default=0, help="Optional cap for mission_policy records")
+    parser.add_argument("--cap-mission-repair", type=int, default=0, help="Optional cap for mission_repair records")
+    parser.add_argument("--cap-command-help", type=int, default=0, help="Optional cap for command_help records")
+    parser.add_argument("--cap-synthetic-caution", type=int, default=0, help="Optional cap for abstention/contradiction/analytic_revision/provenance records")
+    parser.add_argument("--multiplier-corpus-summary", type=float, default=1.0, help="Multiplier for corpus_summary records before caps")
+    parser.add_argument("--multiplier-grounded-answer", type=float, default=1.0, help="Multiplier for grounded_answer records before caps")
+    parser.add_argument("--multiplier-mission-trace", type=float, default=1.0, help="Multiplier for mission_trace records before caps")
+    parser.add_argument("--multiplier-mission-revision", type=float, default=1.0, help="Multiplier for mission_revision records before caps")
+    parser.add_argument("--multiplier-mission-policy", type=float, default=1.0, help="Multiplier for mission_policy records before caps")
+    parser.add_argument("--multiplier-mission-repair", type=float, default=1.0, help="Multiplier for mission_repair records before caps")
+    parser.add_argument("--multiplier-command-help", type=float, default=1.0, help="Multiplier for command_help records before caps")
+    parser.add_argument("--multiplier-synthetic-caution", type=float, default=1.0, help="Multiplier for abstention/contradiction/analytic_revision/provenance records before caps")
     return parser.parse_args()
 
 
@@ -460,6 +594,7 @@ def main() -> int:
     records.extend(synthetic_records())
     if not args.skip_mission_traces:
         records.extend(mission_trace_records(args.mission_traces.expanduser().resolve()))
+    records = apply_family_controls(records, args)
     records = dedupe_records(records)
 
     output = args.output.expanduser().resolve()

@@ -47,6 +47,11 @@ def resolve_hf_cli() -> Optional[Path]:
 
 def download_matching_gguf(repo_id: str, quant: str, target_dir: Path, dry_run: bool) -> None:
     pattern = f"*{quant.lower()}*.gguf"
+    if dry_run:
+        # Planning must work before the downloader is installed or storage exists.
+        print("[setup-local-llm] would download a matching runtime model")
+        print(f"  repo={repo_id} include={pattern} local_dir={target_dir}")
+        return
     hf_cli = resolve_hf_cli()
     if hf_cli is not None:
         command = [
@@ -61,8 +66,6 @@ def download_matching_gguf(repo_id: str, quant: str, target_dir: Path, dry_run: 
         ]
         print("[setup-local-llm] downloading baseline runtime model")
         print("  " + " ".join(command))
-        if dry_run:
-            return
         result = subprocess.run(command, check=False)
         if result.returncode != 0:
             raise SystemExit(f"Download failed with exit code {result.returncode}")
@@ -78,8 +81,6 @@ def download_matching_gguf(repo_id: str, quant: str, target_dir: Path, dry_run: 
 
     print("[setup-local-llm] downloading baseline runtime model via huggingface_hub")
     print(f"  repo={repo_id} include={pattern} local_dir={target_dir}")
-    if dry_run:
-        return
     snapshot_download(
         repo_id=repo_id,
         allow_patterns=[pattern],
@@ -93,7 +94,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--storage-root", type=Path, default=default_storage_root(), help="Path to Cognos_Storage")
     parser.add_argument("--model-repo", type=str, default="Qwen/Qwen2.5-3B-Instruct-GGUF", help="Hugging Face GGUF repo id")
     parser.add_argument("--quant", type=str, default="Q4_K_M", help="Quantization suffix to download and activate")
-    parser.add_argument("--dry-run", action="store_true", help="Print the download command without executing it")
+    parser.add_argument("--dry-run", action="store_true", help="Show download and activation plans without writing files or downloading")
     return parser.parse_args()
 
 
@@ -101,21 +102,28 @@ def main() -> int:
     args = parse_args()
     storage_root = args.storage_root.expanduser().resolve()
     gguf_dir = storage_root / "models" / "gguf"
-    gguf_dir.mkdir(parents=True, exist_ok=True)
-
     runtime_name = normalize_runtime_name(args.model_repo)
-
     model_path = find_matching_gguf(gguf_dir, runtime_name, args.quant)
+    pointer = gguf_dir / "active_model.txt"
+
+    if args.dry_run:
+        if model_path is None:
+            download_matching_gguf(args.model_repo, args.quant, gguf_dir, True)
+            print(f"[setup-local-llm] would activate a matching {runtime_name} {args.quant} GGUF after download")
+        else:
+            print(f"[setup-local-llm] would activate existing model: {model_path}")
+        print(f"[setup-local-llm] would write pointer file: {pointer}")
+        return 0
+
+    gguf_dir.mkdir(parents=True, exist_ok=True)
     if model_path is None:
-        download_matching_gguf(args.model_repo, args.quant, gguf_dir, args.dry_run)
+        download_matching_gguf(args.model_repo, args.quant, gguf_dir, False)
         model_path = find_matching_gguf(gguf_dir, runtime_name, args.quant)
 
     if model_path is None:
         raise SystemExit("No matching GGUF file was found after download")
 
-    pointer = gguf_dir / "active_model.txt"
-    if not args.dry_run:
-        pointer.write_text(model_path.name + "\n", encoding="utf-8")
+    pointer.write_text(model_path.name + "\n", encoding="utf-8")
 
     print(f"[setup-local-llm] active model: {model_path}")
     print(f"[setup-local-llm] pointer file: {pointer}")

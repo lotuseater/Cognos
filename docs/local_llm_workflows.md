@@ -44,6 +44,25 @@ Python tooling:
 - `tools/build_sft_dataset.py`
 - `tools/train_local_adapter.py`
 
+### Preview runtime model setup
+
+`python tools/setup_local_llm.py --dry-run` prints the planned download and
+activation. It does not require the Hugging Face SDK, download weights, create
+storage directories or update `active_model.txt`. A normal run activates a model
+only after a matching GGUF exists.
+
+The CLI runtime was exercised with llama.cpp `b12359` and the official
+Qwen2.5-Coder-1.5B-Instruct `Q4_K_M` checkpoint. This CLI uses conversation mode
+by default; the obsolete `--conversation` argument is no longer passed. Runtime
+cleanup preserves short answers, code formatting and Markdown while removing
+the known CLI framing and exact prompt echo.
+
+The runtime currently starts a CLI process for each call and passes
+`--reasoning off`. A persistent server backend and model-specific thinking/tool
+options remain proposed work; see the [27B assessment](research/qwen_27b_integration_2026_11.md).
+For executable coding-task comparisons, see the
+[small-model benchmark](coding_benchmark_2026_11.md).
+
 ## Why Not Train From Scratch
 
 On this 16 GB M1 Pro, Cognos is designed around adapter-based specialization, not from-scratch pretraining:

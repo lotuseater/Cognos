@@ -7,6 +7,7 @@
 #include <fstream>
 #include <sstream>
 #include <unordered_set>
+#include <utility>
 
 namespace cognos {
 namespace fs = std::filesystem;
@@ -122,9 +123,26 @@ bool looks_like_help_intent(const std::vector<std::string>& query_tokens) {
     });
 }
 
-bool query_mentions_exact_token(const std::vector<std::string>& query_tokens,
-                                const std::string& candidate_text) {
-    const auto candidate_tokens = tokenize_catalog_text(candidate_text);
+std::vector<std::string> tokenize_catalog_phrase(const std::string& text) {
+    std::vector<std::string> tokens;
+    std::string token;
+    for (const unsigned char ch : normalize_text(text)) {
+        if (std::isalnum(ch) || ch == '_') {
+            token.push_back(static_cast<char>(ch));
+        } else if (!token.empty()) {
+            tokens.push_back(std::move(token));
+            token.clear();
+        }
+    }
+    if (!token.empty()) {
+        tokens.push_back(std::move(token));
+    }
+    return tokens;
+}
+
+bool query_mentions_phrase(const std::vector<std::string>& query_tokens,
+                           const std::string& candidate_text) {
+    const auto candidate_tokens = tokenize_catalog_phrase(candidate_text);
     if (candidate_tokens.empty() || candidate_tokens.size() > query_tokens.size()) {
         return false;
     }
@@ -232,6 +250,9 @@ std::optional<CommandCatalogMatch> match_command_catalog_query(
     const std::vector<CommandCatalogEntry>& entries) {
     const std::string normalized_query = sanitize_atom(query);
     const std::vector<std::string> query_tokens = tokenize_catalog_text(query);
+    // Mention matching needs ordered words with boundaries, not the deduplicated
+    // scoring tokens or a substring search ("constraints" is not alias "train").
+    const std::vector<std::string> query_phrase_tokens = tokenize_catalog_phrase(query);
     const bool help_intent = looks_like_help_intent(query_tokens);
     CommandCatalogMatch best_match;
     bool found = false;
@@ -267,17 +288,10 @@ std::optional<CommandCatalogMatch> match_command_catalog_query(
                                                             entry.summary + " " + entry.details + " " +
                                                             entry.prompts);
             const double overlap = overlap_score(query_tokens, entry_tokens);
-            const std::string normalized_command_text = trim(normalize_text(entry.command));
-            const bool mentions_command =
-                (!normalized_command_text.empty() &&
-                 normalize_text(query).find(normalized_command_text) != std::string::npos) ||
-                query_mentions_exact_token(query_tokens, entry.command);
+            const bool mentions_command = query_mentions_phrase(query_phrase_tokens, entry.command);
             bool mentions_alias = false;
             for (const auto& alias : split_catalog_field(entry.aliases)) {
-                const std::string normalized_alias = trim(normalize_text(alias));
-                if (query_mentions_exact_token(query_tokens, alias) ||
-                    (!normalized_alias.empty() &&
-                     normalize_text(query).find(normalized_alias) != std::string::npos)) {
+                if (query_mentions_phrase(query_phrase_tokens, alias)) {
                     mentions_alias = true;
                     break;
                 }

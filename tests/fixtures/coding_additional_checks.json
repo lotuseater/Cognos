@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "audit_id": "cognos-small-python-input-purity-v1",
+  "introduced_after_generation": true,
+  "reason": "Independent post-run inspection found generated interleave_tail functions using a.pop(0) and b.pop(0), violating the original explicit nonmutation requirement. The frozen suite's purity case had an empty b, so that mutating branch was not exercised. This additional assertion covers both nonempty inputs. It adds no new task requirement and is applied identically to every arm using the same saved answers, without inference or feedback.",
+  "checks": [
+    {
+      "task_id": "interleave_tail",
+      "tests": [
+        {
+          "label": "both_nonempty_no_mutation",
+          "code": "a, b = [1, 2], [8, 9]\ny = interleave_tail(a, b)\nassert y == [1, 8, 2, 9]\nassert a == [1, 2] and b == [8, 9]"
+        }
+      ]
+    }
+  ]
+}

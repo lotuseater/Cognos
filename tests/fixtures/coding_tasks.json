@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "suite_id": "cognos-custom-python-small-v1",
+  "description": "Eight custom pure-function tasks, written for this experiment; not a standardized benchmark or a claim of training-data independence.",
+  "generation_instruction": "Return only Python 3 code defining the requested function, without prose. Do not print or read input. Do not mutate the input lists. Inputs obey the stated types and constraints. No external packages are needed.",
+  "tasks": [
+    {
+      "id": "clipped_running",
+      "function": "clipped_running",
+      "prompt": "Implement clipped_running(nums, lo, hi). nums is a list of integers and lo and hi are integers with lo <= 0 <= hi. Begin with total 0. For each number, add it to total, then immediately clamp total into the inclusive interval [lo, hi]. Return the list of these clamped totals. Return [] for an empty nums.",
+      "reference_solution": "def clipped_running(nums, lo, hi):\n    total = 0\n    out = []\n    for x in nums:\n        total = max(lo, min(hi, total + x))\n        out.append(total)\n    return out\n",
+      "tests": [
+        {"label": "empty", "code": "assert clipped_running([], -2, 3) == []"},
+        {"label": "clamp_every_step", "code": "assert clipped_running([8, -20, 7], -5, 5) == [5, -5, 2]"},
+        {"label": "ordinary_sum", "code": "assert clipped_running([1, 2, -1, 0], -9, 9) == [1, 3, 2, 2]"},
+        {"label": "negative_crossing", "code": "assert clipped_running([-9, 2, 7], -3, 4) == [-3, -1, 4]"},
+        {"label": "zero_interval", "code": "assert clipped_running([2, -8, 0], 0, 0) == [0, 0, 0]"},
+        {"label": "asymmetric", "code": "assert clipped_running([3, 3, -4, -4, 6], -1, 5) == [3, 5, 1, -1, 5]"},
+        {"label": "large_integers", "code": "assert clipped_running([10**30, -10**30], -7, 11) == [11, -7]"},
+        {"label": "no_mutation", "code": "xs = [4, -2, 8]\ny = clipped_running(xs, -2, 6)\nassert xs == [4, -2, 8] and y == [4, 2, 6]"}
+      ]
+    },
+    {
+      "id": "weighted_inventory",
+      "function": "weighted_inventory",
+      "prompt": "Implement weighted_inventory(events). events is a list of (key, delta) tuples; keys are strings and deltas are integers. Sum all deltas for each key. Return a list of (key, total) tuples for keys whose FINAL total is nonzero, ordered by each key's first appearance in events. A running total reaching zero does not reset that ordering. Empty events gives [].",
+      "reference_solution": "def weighted_inventory(events):\n    totals = {}\n    for key, delta in events:\n        totals[key] = totals.get(key, 0) + delta\n    return [(key, total) for key, total in totals.items() if total != 0]\n",
+      "tests": [
+        {"label": "empty", "code": "assert weighted_inventory([]) == []"},
+        {"label": "zero_crossing_order", "code": "assert weighted_inventory([('a',2),('b',3),('a',-2),('c',1),('a',4)]) == [('a',4),('b',3),('c',1)]"},
+        {"label": "omit_final_zero", "code": "assert weighted_inventory([('x',2),('y',-1),('x',-2)]) == [('y',-1)]"},
+        {"label": "initial_zero_counts_for_order", "code": "assert weighted_inventory([('z',0),('a',5),('z',2)]) == [('z',2),('a',5)]"},
+        {"label": "all_cancel", "code": "assert weighted_inventory([('x',-3),('x',3),('y',0)]) == []"},
+        {"label": "case_sensitive", "code": "assert weighted_inventory([('a',1),('A',2),('a',3)]) == [('a',4),('A',2)]"},
+        {"label": "empty_string_key", "code": "assert weighted_inventory([('',-2),('q',1),('',1)]) == [('',-1),('q',1)]"},
+        {"label": "no_mutation", "code": "xs = [('z',2),('a',1),('z',-1)]\nassert weighted_inventory(xs) == [('z',1),('a',1)]\nassert xs == [('z',2),('a',1),('z',-1)]"}
+      ]
+    },
+    {
+      "id": "streak_spans",
+      "function": "streak_spans",
+      "prompt": "Implement streak_spans(values) for a list of integers. Find each maximal consecutive run of equal values whose length is at least 2. Return a list of (value, start, end) tuples in input order, where start is the zero-based first index and end is the index just after the run. Omit length-1 runs. Empty input gives [].",
+      "reference_solution": "def streak_spans(values):\n    out = []\n    start = 0\n    while start < len(values):\n        end = start + 1\n        while end < len(values) and values[end] == values[start]:\n            end += 1\n        if end - start >= 2:\n            out.append((values[start], start, end))\n        start = end\n    return out\n",
+      "tests": [
+        {"label": "empty", "code": "assert streak_spans([]) == []"},
+        {"label": "single", "code": "assert streak_spans([4]) == []"},
+        {"label": "mixed_runs", "code": "assert streak_spans([1,1,2,3,3,3,1]) == [(1,0,2),(3,3,6)]"},
+        {"label": "whole_run", "code": "assert streak_spans([7,7,7,7]) == [(7,0,4)]"},
+        {"label": "suffix_run", "code": "assert streak_spans([8,2,2]) == [(2,1,3)]"},
+        {"label": "separated_same_value", "code": "assert streak_spans([0,0,1,0,0]) == [(0,0,2),(0,3,5)]"},
+        {"label": "no_runs", "code": "assert streak_spans([-1,0,-1,0]) == []"},
+        {"label": "no_mutation", "code": "xs = [-3,-3,2,2]\nassert streak_spans(xs) == [(-3,0,2),(2,2,4)]\nassert xs == [-3,-3,2,2]"}
+      ]
+    },
+    {
+      "id": "ring_slice",
+      "function": "ring_slice",
+      "prompt": "Implement ring_slice(items, start, count). items is a list of integers or strings; start and count are integers. If items is empty or count <= 0, return []. Otherwise return a new list of exactly count items, taking indices start, start+1, and so on modulo len(items). Negative start is allowed. Do not change items.",
+      "reference_solution": "def ring_slice(items, start, count):\n    if not items or count <= 0:\n        return []\n    return [items[(start + i) % len(items)] for i in range(count)]\n",
+      "tests": [
+        {"label": "empty", "code": "assert ring_slice([], 100, 4) == []"},
+        {"label": "negative_start", "code": "assert ring_slice(['a','b','c'], -4, 5) == ['c','a','b','c','a']"},
+        {"label": "wrap_twice", "code": "assert ring_slice([0,1], 1, 5) == [1,0,1,0,1]"},
+        {"label": "zero_count", "code": "assert ring_slice([2,3], 0, 0) == []"},
+        {"label": "negative_count", "code": "assert ring_slice([2,3], -2, -3) == []"},
+        {"label": "large_start", "code": "assert ring_slice([5,6,7], 10**20, 3) == [6,7,5]"},
+        {"label": "singleton", "code": "assert ring_slice(['q'], -9, 4) == ['q','q','q','q']"},
+        {"label": "fresh_list_no_mutation", "code": "xs = [1,2,3]\ny = ring_slice(xs, 0, 3)\nassert y == xs and y is not xs\ny[0] = 9\nassert xs == [1,2,3]"}
+      ]
+    },
+    {
+      "id": "interleave_tail",
+      "function": "interleave_tail",
+      "prompt": "Implement interleave_tail(a, b). a and b are lists of integers. Return a new list alternating one item from a then one from b, starting at index 0. Once either list runs out, append all remaining items from the other list in their original order. Either or both inputs may be empty. Do not change a or b.",
+      "reference_solution": "def interleave_tail(a, b):\n    out = []\n    for i in range(max(len(a), len(b))):\n        if i < len(a):\n            out.append(a[i])\n        if i < len(b):\n            out.append(b[i])\n    return out\n",
+      "tests": [
+        {"label": "both_empty", "code": "assert interleave_tail([], []) == []"},
+        {"label": "left_empty", "code": "assert interleave_tail([], [1,2]) == [1,2]"},
+        {"label": "right_empty", "code": "assert interleave_tail([3,4], []) == [3,4]"},
+        {"label": "equal_lengths", "code": "assert interleave_tail([1,2], [8,9]) == [1,8,2,9]"},
+        {"label": "longer_left", "code": "assert interleave_tail([1,2,3,4], [8]) == [1,8,2,3,4]"},
+        {"label": "longer_right", "code": "assert interleave_tail([1], [8,9,10,11]) == [1,8,9,10,11]"},
+        {"label": "duplicates_and_zero", "code": "assert interleave_tail([0,0,-1], [0,-1]) == [0,0,0,-1,-1]"},
+        {"label": "fresh_list_no_mutation", "code": "a,b = [1,2], []\ny = interleave_tail(a,b)\nassert y == [1,2] and y is not a and y is not b\ny.append(4)\nassert a == [1,2] and b == []"}
+      ]
+    },
+    {
+      "id": "stable_top_counts",
+      "function": "stable_top_counts",
+      "prompt": "Implement stable_top_counts(words, k). words is a list of case-sensitive strings and k is an integer. Order the distinct strings by decreasing occurrence count, breaking equal-count ties by FIRST appearance in words. For k > 0 return the first min(k, number of distinct strings) strings as a list. Return strings only, not counts. If k <= 0 or words is empty, return [].",
+      "reference_solution": "def stable_top_counts(words, k):\n    if k <= 0:\n        return []\n    counts = {}\n    for word in words:\n        counts[word] = counts.get(word, 0) + 1\n    return sorted(counts, key=lambda word: -counts[word])[:k]\n",
+      "tests": [
+        {"label": "empty", "code": "assert stable_top_counts([], 3) == []"},
+        {"label": "tie_first_appearance", "code": "assert stable_top_counts(['b','a','a','b','c'], 2) == ['b','a']"},
+        {"label": "frequency_dominates", "code": "assert stable_top_counts(['x','y','y','z','z','z'], 3) == ['z','y','x']"},
+        {"label": "negative_k", "code": "assert stable_top_counts(['a','b'], -1) == []"},
+        {"label": "zero_k", "code": "assert stable_top_counts(['a'], 0) == []"},
+        {"label": "oversized_k", "code": "assert stable_top_counts(['z','b','z','a','b'], 8) == ['z','b','a']"},
+        {"label": "case_and_empty_string", "code": "assert stable_top_counts(['','A','a','','a'], 3) == ['', 'a', 'A']"},
+        {"label": "no_mutation", "code": "xs = ['c','b','b','a']\nassert stable_top_counts(xs, 2) == ['b','c']\nassert xs == ['c','b','b','a']"}
+      ]
+    },
+    {
+      "id": "coalesce_touching",
+      "function": "coalesce_touching",
+      "prompt": "Implement coalesce_touching(spans). spans is a list of pairs of integer endpoints. Normalize every pair (a,b) to (min(a,b),max(a,b)), then merge intervals that overlap OR share an endpoint. Return a new list of (start,end) tuples sorted by start. Keep isolated zero-length intervals. Empty input gives []. Do not change spans.",
+      "reference_solution": "def coalesce_touching(spans):\n    out = []\n    for a, b in sorted((min(a,b), max(a,b)) for a,b in spans):\n        if out and a <= out[-1][1]:\n            out[-1] = (out[-1][0], max(b, out[-1][1]))\n        else:\n            out.append((a,b))\n    return out\n",
+      "tests": [
+        {"label": "empty", "code": "assert coalesce_touching([]) == []"},
+        {"label": "reverse_and_touch", "code": "assert coalesce_touching([(5,3),(1,3),(8,8),(9,8)]) == [(1,5),(8,9)]"},
+        {"label": "nested", "code": "assert coalesce_touching([(0,9),(2,3),(4,8)]) == [(0,9)]"},
+        {"label": "isolated_points", "code": "assert coalesce_touching([(3,3),(1,1),(3,3)]) == [(1,1),(3,3)]"},
+        {"label": "touching_chain", "code": "assert coalesce_touching([(4,5),(1,2),(2,4)]) == [(1,5)]"},
+        {"label": "negative", "code": "assert coalesce_touching([(-1,-5),(-3,0),(2,4)]) == [(-5,0),(2,4)]"},
+        {"label": "unsorted_disjoint", "code": "assert coalesce_touching([(9,8),(3,1),(6,5)]) == [(1,3),(5,6),(8,9)]"},
+        {"label": "fresh_list_no_mutation", "code": "xs = [(4,2),(0,1)]\ny = coalesce_touching(xs)\nassert y == [(0,1),(2,4)] and y is not xs\nassert xs == [(4,2),(0,1)]"}
+      ]
+    },
+    {
+      "id": "alternating_checksum",
+      "function": "alternating_checksum",
+      "prompt": "Implement alternating_checksum(text) for a string. Keep only ASCII digits '0' through '9', ignoring every other character, including non-ASCII numerals. Starting with the rightmost retained digit, multiply successive digits by weights 1,3,1,3,... . Return the sum modulo 10 as an integer. An input with no ASCII digits returns 0.",
+      "reference_solution": "def alternating_checksum(text):\n    digits = [int(c) for c in text if '0' <= c <= '9']\n    return sum(d * (1 if i % 2 == 0 else 3) for i,d in enumerate(reversed(digits))) % 10\n",
+      "tests": [
+        {"label": "empty", "code": "assert alternating_checksum('') == 0"},
+        {"label": "no_digits", "code": "assert alternating_checksum('abc-!?') == 0"},
+        {"label": "single_digit", "code": "assert alternating_checksum('x7y') == 7"},
+        {"label": "ignore_separators", "code": "assert alternating_checksum('a1b2c3') == 0"},
+        {"label": "right_to_left", "code": "assert alternating_checksum('1234') == 8"},
+        {"label": "ascii_only", "code": "assert alternating_checksum('١2²') == 2"},
+        {"label": "leading_zeros", "code": "assert alternating_checksum('00012') == 5"},
+        {"label": "punctuation_not_positions", "code": "assert alternating_checksum('9--8 7:6/5') == 3"}
+      ]
+    }
+  ]
+}

@@ -6,7 +6,48 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 if(MSVC)
-    add_compile_options(/FS /EHsc)
+    add_compile_options(/FS /EHsc /utf-8)
+endif()
+
+include(CTest)
+option(COGNOS_TESTS_ONLY "Build focused regression tests without SWI-Prolog, ProbLog, SQLite or model files" OFF)
+
+if(BUILD_TESTING)
+    add_executable(cognos_command_catalog_test tests/command_catalog_test.cpp
+        src/common/command_catalog.cpp src/common/text_utils.cpp src/common/storage_paths.cpp)
+    target_include_directories(cognos_command_catalog_test PRIVATE src)
+    add_test(NAME cognos_command_catalog_test COMMAND cognos_command_catalog_test)
+    set_tests_properties(cognos_command_catalog_test PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+
+    add_executable(cognos_evidence_fusion_test
+        tests/evidence_fusion_test.cpp src/orchestration/evidence_fusion.cpp)
+    target_include_directories(cognos_evidence_fusion_test PRIVATE src)
+    add_test(NAME cognos_evidence_fusion_test COMMAND cognos_evidence_fusion_test)
+
+    add_executable(cognos_local_model_output_test
+        tests/local_model_output_test.cpp src/runtime/local_model_output.cpp)
+    target_include_directories(cognos_local_model_output_test PRIVATE src)
+    add_test(NAME cognos_local_model_output_test COMMAND cognos_local_model_output_test)
+
+    add_executable(cognos_json_utils_test tests/json_utils_test.cpp)
+    target_include_directories(cognos_json_utils_test PRIVATE src)
+    add_test(NAME cognos_json_utils_test COMMAND cognos_json_utils_test)
+
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME cognos_setup_local_llm_test
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_setup_local_llm.py")
+    else()
+        message(STATUS "Python3 is unavailable; skipping offline model-setup regression tests")
+    endif()
+endif()
+
+if(COGNOS_TESTS_ONLY)
+    if(NOT BUILD_TESTING)
+        message(FATAL_ERROR "COGNOS_TESTS_ONLY requires BUILD_TESTING=ON")
+    endif()
+    return()
 endif()
 
 find_program(SWIPL_CLI_EXECUTABLE NAMES swipl.exe swipl REQUIRED)
@@ -175,6 +216,7 @@ add_library(cognos_core
     src/orchestration/consciousness.cpp
     src/orchestration/evidence_fusion.cpp
     src/orchestration/team_orchestrator.cpp
+    src/runtime/local_model_output.cpp
     src/runtime/local_model_runtime.cpp
     src/training/adapter_manager.cpp
     src/training/corpus_audit.cpp
@@ -201,6 +243,12 @@ add_executable(cognos_orchestration_demo tests/main.cpp)
 target_link_libraries(cognos_orchestration_demo PRIVATE cognos_core)
 cognos_prepare_runtime(cognos_orchestration_demo)
 
+# Optional real-model experiment driver. It is not a CTest case and never
+# downloads weights or starts inference during an ordinary build/test run.
+add_executable(cognos_coding_benchmark tools/coding_benchmark.cpp)
+target_link_libraries(cognos_coding_benchmark PRIVATE cognos_core)
+cognos_prepare_runtime(cognos_coding_benchmark)
+
 add_executable(cognos_training_demo tests/train.cpp)
 target_link_libraries(cognos_training_demo PRIVATE cognos_core)
 cognos_prepare_runtime(cognos_training_demo)
@@ -209,9 +257,10 @@ add_executable(cognos_roadmap_smoke tests/roadmap_smoke.cpp)
 target_link_libraries(cognos_roadmap_smoke PRIVATE cognos_core)
 cognos_prepare_runtime(cognos_roadmap_smoke)
 
-enable_testing()
-add_test(NAME cognos_roadmap_smoke COMMAND cognos_roadmap_smoke)
-if(WIN32)
+if(BUILD_TESTING)
+    add_test(NAME cognos_roadmap_smoke COMMAND cognos_roadmap_smoke)
+endif()
+if(WIN32 AND BUILD_TESTING)
     set(_cognos_test_env "PATH=path_list_prepend:${SWIPL_BIN_DIR}")
     if(NOT SQLITE3_PACKAGE_DIR STREQUAL "")
         set(_cognos_test_env "${_cognos_test_env};PATH=path_list_prepend:${SQLITE3_PACKAGE_DIR}/bin")

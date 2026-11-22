@@ -1,4 +1,5 @@
 #include "runtime/local_model_runtime.h"
+#include "runtime/local_model_output.h"
 
 #include "common/text_utils.h"
 #include "training/adapter_manager.h"
@@ -22,13 +23,6 @@ namespace {
 
 constexpr std::size_t kFallbackEmbeddingDim = 128;
 std::atomic<std::uint64_t> g_prompt_file_counter{0};
-
-std::string lowercase(std::string value) {
-    std::transform(value.begin(), value.end(), value.begin(), [](unsigned char ch) {
-        return static_cast<char>(std::tolower(ch));
-    });
-    return value;
-}
 
 std::string read_pipe_output(FILE* pipe) {
     if (pipe == nullptr) {
@@ -61,11 +55,6 @@ FILE* open_pipe(const std::string& command) {
 #endif
 }
 
-bool looks_like_valid_output(const std::string& text) {
-    const std::string cleaned = trim(text);
-    return cleaned.size() >= 4;
-}
-
 std::string read_text_file(const fs::path& path) {
     std::ifstream in(path);
     if (!in.is_open()) {
@@ -79,72 +68,6 @@ std::string unique_temp_suffix() {
         std::chrono::steady_clock::now().time_since_epoch().count());
     const auto counter = g_prompt_file_counter.fetch_add(1, std::memory_order_relaxed);
     return std::to_string(tick) + "_" + std::to_string(counter);
-}
-
-std::string sanitize_llama_output(const std::string& text) {
-    std::istringstream iss(text);
-    std::ostringstream cleaned;
-    std::string line;
-    bool skipping_command_block = false;
-    bool saw_content = false;
-
-    while (std::getline(iss, line)) {
-        const std::string trimmed_line = trim(line);
-        if (trimmed_line.empty()) {
-            if (skipping_command_block) {
-                skipping_command_block = false;
-            }
-            continue;
-        }
-
-        if (trimmed_line == "available commands:" ||
-            trimmed_line == "using custom system prompt" ||
-            trimmed_line == "Exiting..." ||
-            trimmed_line.rfind("Loading model", 0) == 0 ||
-            trimmed_line.rfind("build      :", 0) == 0 ||
-            trimmed_line.rfind("model      :", 0) == 0 ||
-            trimmed_line.rfind("modalities :", 0) == 0 ||
-            trimmed_line.rfind("[ Prompt:", 0) == 0 ||
-            trimmed_line == "/exit or Ctrl+C     stop or exit" ||
-            trimmed_line == "/regen              regenerate the last response" ||
-            trimmed_line == "/clear              clear the chat history" ||
-            trimmed_line == "/read <file>        add a text file" ||
-            trimmed_line == "/glob <pattern>     add text files using globbing pattern" ||
-            trimmed_line.find("▄▄") != std::string::npos ||
-            trimmed_line.find("██") != std::string::npos) {
-            continue;
-        }
-
-        if (!trimmed_line.empty() && trimmed_line.front() == '>') {
-            skipping_command_block = true;
-            continue;
-        }
-        if (skipping_command_block) {
-            continue;
-        }
-
-        if (saw_content) {
-            cleaned << '\n';
-        }
-        cleaned << trimmed_line;
-        saw_content = true;
-    }
-
-    const std::string normalized = trim(cleaned.str());
-    const std::string lowered = lowercase(normalized);
-
-    if (const std::size_t verdict_pos = lowered.find("verdict:"); verdict_pos != std::string::npos) {
-        return trim(normalized.substr(verdict_pos));
-    }
-    if (const std::size_t final_pos = lowered.rfind("final:"); final_pos != std::string::npos) {
-        const std::string suffix = trim(normalized.substr(final_pos + 6));
-        if (!suffix.empty()) {
-            return suffix;
-        }
-        return trim(normalized.substr(0, final_pos));
-    }
-
-    return normalized;
 }
 
 } // namespace
@@ -231,7 +154,7 @@ ChatResponse LlamaCppRuntime::chat(const std::vector<ChatMessage>& messages,
     command << shell_escape(llama_cli_path_.string())
             << " --log-disable"
             << " -m " << shell_escape(model_path_.string())
-            << " --conversation --single-turn --simple-io --reasoning off"
+            << " --single-turn --simple-io --reasoning off"
             << " --no-display-prompt --no-show-timings --no-warmup"
             << " -sysf " << shell_escape(system_file.string())
             << " -f " << shell_escape(prompt_file.string())
@@ -241,16 +164,20 @@ ChatResponse LlamaCppRuntime::chat(const std::vector<ChatMessage>& messages,
     if (!adapter_path_.empty()) {
         command << " --lora " << shell_escape(adapter_path_.string());
     }
+#ifdef _WIN32
+    command << " 2>NUL";
+#else
     command << " 2>/dev/null";
+#endif
 
     FILE* pipe = open_pipe(command.str());
-    response.text = sanitize_llama_output(read_pipe_output(pipe));
+    response.text = clean_llama_cli_output(read_pipe_output(pipe), user_prompt.str());
     const int status = close_pipe(pipe);
     std::error_code ec;
     fs::remove(prompt_file, ec);
     fs::remove(system_file, ec);
 
-    if (status != 0 || !looks_like_valid_output(response.text)) {
+    if (status != 0 || !has_usable_llama_output(response.text)) {
         response.error_message = response.text.empty()
             ? "llama-cli did not return usable output"
             : "llama-cli returned unusable output";

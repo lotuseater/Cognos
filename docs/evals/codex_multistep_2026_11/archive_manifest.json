@@ -1,0 +1,12 @@
+{
+  "study": "codex_multistep_2026_11",
+  "archive": "evidence.tar.gz",
+  "archive_sha256": "6cf584169281b049dbc41589d82f54a79cdb9047f913591dbe50b3c474243f8f",
+  "archive_bytes": 9857851,
+  "files": 8522,
+  "uncompressed_bytes": 115363368,
+  "unique_content_entries": 3534,
+  "hardlinked_duplicate_entries": 4988,
+  "omitted_upstream_copies": 2220,
+  "all_archive_entries_verified": true
+}

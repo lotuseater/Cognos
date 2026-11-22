@@ -1,0 +1,255 @@
+--- a/src/mcp/wizard_db_working_memory.py
++++ b/src/mcp/wizard_db_working_memory.py
+@@ -8,88 +8,25 @@
+ GetDbFn = Callable[[str | None], Any]
+ 
+ 
+-def wm_load(
+-    get_db: GetDbFn,
+-    session_id: str,
+-    memory_id: int | None = None,
+-    content: str | None = None,
+-    relevance: float = 1.0,
+-    db_path: str | None = None,
+-) -> int:
+-    """Load an item into working memory and enforce the 7-item limit."""
+-    now = int(time.time() * 1000)
++def wm_load(get_db, session_id, memory_id=None, content=None, relevance=1.0, db_path=None):
++    if not content and not memory_id:
++        return -1
+     if not content and memory_id:
+         with get_db(db_path) as conn:
+-            row = conn.execute(
+-                "SELECT title, content FROM structured_memory WHERE id = ?",
+-                (memory_id,),
+-            ).fetchone()
+-            if row:
+-                content = f"{row['title']}: {row['content'][:300]}"
+-    if not content:
+-        return -1
+-
+-    with get_db(db_path) as conn:
+-        cursor = conn.execute(
+-            "INSERT INTO working_memory (session_id, memory_id, content, relevance, added_at) "
+-            "VALUES (?, ?, ?, ?, ?)",
+-            (session_id, memory_id, content, relevance, now),
+-        )
+-        wm_id = cursor.lastrowid
+-        conn.execute(
+-            "DELETE FROM working_memory WHERE session_id = ? AND id NOT IN "
+-            "(SELECT id FROM working_memory WHERE session_id = ? "
+-            "ORDER BY relevance DESC, added_at DESC LIMIT 7)",
+-            (session_id, session_id),
+-        )
+-        return wm_id
++            if not conn.execute("SELECT id FROM structured_memory WHERE id=?", (memory_id,)).fetchone():
++                return -1
++    return wm_batch(get_db, session_id, [{"op": "load", "memory_id": memory_id,
++        "content": content or None, "relevance": relevance}], db_path)["operation_ids"][0]
+ 
+ 
+-def wm_set(
+-    get_db: GetDbFn,
+-    session_id: str,
+-    key: str,
+-    value: str,
+-    relevance: float = 1.0,
+-    db_path: str | None = None,
+-) -> int:
+-    """Set a key-value pair in working memory with upsert semantics."""
+-    now = int(time.time() * 1000)
+-    content_json = json.dumps({"key": key, "value": value})
+-    key_pattern = f'"key": "{key}"'
+-
+-    with get_db(db_path) as conn:
+-        existing = conn.execute(
+-            "SELECT id FROM working_memory "
+-            "WHERE session_id = ? AND content LIKE ?",
+-            (session_id, f"%{key_pattern}%"),
+-        ).fetchone()
+-
+-        if existing:
+-            conn.execute(
+-                "UPDATE working_memory SET content = ?, relevance = ?, added_at = ? "
+-                "WHERE id = ?",
+-                (content_json, relevance, now, existing["id"]),
+-            )
+-            return existing["id"]
+-
+-        cursor = conn.execute(
+-            "INSERT INTO working_memory (session_id, memory_id, content, relevance, added_at) "
+-            "VALUES (?, NULL, ?, ?, ?)",
+-            (session_id, content_json, relevance, now),
+-        )
+-        return cursor.lastrowid
++def wm_set(get_db, session_id, key, value, relevance=1.0, db_path=None):
++    return wm_batch(get_db, session_id, [{"op": "set", "key": key, "value": value,
++        "relevance": relevance}], db_path)["operation_ids"][0]
+ 
+ 
+-def wm_get(get_db: GetDbFn, session_id: str, db_path: str | None = None) -> list[dict]:
+-    """Get current working-memory contents for a session."""
++def wm_get(get_db, session_id, db_path=None):
+     with get_db(db_path) as conn:
+-        rows = conn.execute(
+-            "SELECT * FROM working_memory WHERE session_id = ? "
+-            "ORDER BY relevance DESC, added_at DESC",
+-            (session_id,),
+-        ).fetchall()
+-        return [dict(r) for r in rows]
++        return _ordered_rows(conn, session_id)
+ 
+ 
+ def wm_clear(get_db: GetDbFn, session_id: str, db_path: str | None = None):
+@@ -113,3 +50,93 @@
+     """Update relevance of a working-memory item."""
+     with get_db(db_path) as conn:
+         conn.execute("UPDATE working_memory SET relevance = ? WHERE id = ?", (relevance, wm_id))
++
++
++def _key_of(row):
++    """Recognize the historical JSON representation of infrastructure entries."""
++    if row["memory_id"] is not None:
++        return None
++    try:
++        value = json.loads(row["content"])
++    except (TypeError, ValueError):
++        return None
++    if (isinstance(value, dict) and isinstance(value.get("key"), str)
++            and value["key"] and isinstance(value.get("value"), str)):
++        return value["key"]
++    return None
++
++
++def _ordered_rows(conn, session_id):
++    return [dict(row) for row in conn.execute(
++        "SELECT * FROM working_memory WHERE session_id = ? "
++        "ORDER BY relevance DESC, added_at DESC, id DESC", (session_id,)).fetchall()]
++
++
++def wm_batch(get_db, session_id, operations, db_path=None):
++    """Apply one session's ordered edits atomically and prune once at the end."""
++    import math
++    if not isinstance(session_id, str) or not session_id.strip():
++        raise ValueError("session_id must be a nonblank string")
++    if not isinstance(operations, list):
++        raise ValueError("operations must be a list")
++    now = int(time.time() * 1000)
++    ids = []
++    with get_db(db_path) as conn:
++        conn.execute("BEGIN IMMEDIATE")
++        for operation in operations:
++            if not isinstance(operation, dict):
++                raise ValueError("each operation must be an object")
++            kind = operation.get("op")
++            if kind not in ("load", "set", "remove"):
++                raise ValueError("op must be load, set, or remove")
++            if kind == "remove":
++                wm_id = operation.get("wm_id")
++                if type(wm_id) is not int or wm_id <= 0:
++                    raise ValueError("wm_id must be a positive integer")
++                cursor = conn.execute("DELETE FROM working_memory WHERE id = ? AND session_id = ?", (wm_id, session_id))
++                if cursor.rowcount != 1:
++                    raise ValueError("working-memory item does not belong to this session")
++                ids.append(wm_id)
++                continue
++            relevance = operation.get("relevance", 1.0)
++            if (isinstance(relevance, bool) or not isinstance(relevance, (int, float))
++                    or (isinstance(relevance, float) and not math.isfinite(relevance)) or not 0 <= relevance <= 1):
++                raise ValueError("relevance must be a finite number from 0 to 1")
++            memory_id = None
++            if kind == "set":
++                key, value = operation.get("key"), operation.get("value")
++                if not isinstance(key, str) or not key or not isinstance(value, str):
++                    raise ValueError("set requires a nonempty string key and a string value")
++                content = json.dumps({"key": key, "value": value})
++                matches = sorted(row["id"] for row in _ordered_rows(conn, session_id) if _key_of(row) == key)
++                if matches:
++                    wm_id = matches[0]
++                    conn.execute("UPDATE working_memory SET content=?, relevance=?, added_at=? WHERE id=?", (content, relevance, now, wm_id))
++                    for duplicate in matches[1:]:
++                        conn.execute("DELETE FROM working_memory WHERE id=?", (duplicate,))
++                    ids.append(wm_id)
++                    continue
++            else:
++                content, memory_id = operation.get("content"), operation.get("memory_id")
++                memory = None
++                if memory_id is not None:
++                    if type(memory_id) is not int or memory_id <= 0:
++                        raise ValueError("memory_id must be a positive integer")
++                    memory = conn.execute("SELECT title, content FROM structured_memory WHERE id=?", (memory_id,)).fetchone()
++                    if memory is None:
++                        raise ValueError("memory_id does not exist")
++                if content is None and memory is not None:
++                    content = f"{memory['title']}: {memory['content'][:300]}"
++                if not isinstance(content, str) or not content:
++                    raise ValueError("load requires nonempty content or an existing memory_id")
++            cursor = conn.execute("INSERT INTO working_memory (session_id,memory_id,content,relevance,added_at) VALUES (?,?,?,?,?)",
++                                  (session_id, memory_id, content, relevance, now))
++            ids.append(cursor.lastrowid)
++        evicted = []
++        if operations:
++            ordinary = [row for row in _ordered_rows(conn, session_id) if _key_of(row) is None]
++            evicted = sorted(row["id"] for row in ordinary[7:])
++            for wm_id in evicted:
++                conn.execute("DELETE FROM working_memory WHERE id=?", (wm_id,))
++        items = _ordered_rows(conn, session_id)
++    return {"operation_ids": ids, "items": items, "evicted_ids": evicted}
+--- a/src/mcp/wizard_db.py
++++ b/src/mcp/wizard_db.py
+@@ -2564,6 +2564,11 @@
+     )
+ 
+ 
++def wm_batch(session_id, operations, db_path=None):
++    """Apply ordered working-memory operations in a single transaction."""
++    return wizard_db_working_memory.wm_batch(get_db, session_id, operations, db_path=db_path)
++
++
+ def wm_get(session_id: str, db_path: str = None) -> list[dict]:
+     """Get current working memory contents for a session."""
+     return wizard_db_working_memory.wm_get(get_db, session_id, db_path=db_path)
+--- a/src/mcp/wizard_mcp_server.py
++++ b/src/mcp/wizard_mcp_server.py
+@@ -2317,8 +2317,40 @@
+       ["session_id"])
+ def tool_wm_get(args):
+     items = db().wm_get(args["session_id"])
++    keyed = 0
++    for item in items:
++        if item.get("memory_id") is not None:
++            continue
++        try:
++            value = json.loads(item["content"])
++        except (TypeError, ValueError):
++            continue
++        if (isinstance(value, dict) and isinstance(value.get("key"), str)
++                and value["key"] and isinstance(value.get("value"), str)):
++            keyed += 1
+     return {"status": "ok", "items": items, "count": len(items),
+-            "capacity": f"{len(items)}/7"}
++            "capacity": f"{len(items)-keyed}/7", "keyed_count": keyed}
++
++
++@tool("working_memory_batch",
++      "Atomically apply ordered session working-memory load, set, and remove operations.",
++      {"session_id": {"type": "string"},
++       "operations": {"type": "array", "items": {"type": "object",
++           "properties": {"op": {"type": "string", "enum": ["load", "set", "remove"]},
++                          "content": {"type": "string"}, "memory_id": {"type": "integer"},
++                          "key": {"type": "string"}, "value": {"type": "string"},
++                          "relevance": {"type": "number", "minimum": 0, "maximum": 1},
++                          "wm_id": {"type": "integer"}}, "required": ["op"]}}},
++      ["session_id", "operations"])
++def tool_wm_batch(args):
++    try:
++        result = db().wm_batch(args.get("session_id"), args.get("operations"))
++    except Exception as exc:
++        return {"status": "error", "error": str(exc)}
++    response = {"status": "ok", **result}
++    if args["operations"]:
++        response["cache_invalidation"] = _invalidate_current_project_memory_cache()
++    return response
+ 
+ 
+ @tool("working_memory_clear",

@@ -1,0 +1,11 @@
+--- a/src/mcp/wizard_db_working_memory.py
++++ b/src/mcp/wizard_db_working_memory.py
+@@ -132,6 +132,8 @@
+             cursor = conn.execute("INSERT INTO working_memory (session_id,memory_id,content,relevance,added_at) VALUES (?,?,?,?,?)",
+                                   (session_id, memory_id, content, relevance, now))
+             ids.append(cursor.lastrowid)
++            for early in [row for row in _ordered_rows(conn, session_id) if _key_of(row) is None][7:]:
++                conn.execute("DELETE FROM working_memory WHERE id=?", (early["id"],))
+         evicted = []
+         if operations:
+             ordinary = [row for row in _ordered_rows(conn, session_id) if _key_of(row) is None]

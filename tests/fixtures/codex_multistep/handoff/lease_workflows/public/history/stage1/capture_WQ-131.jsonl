@@ -1,0 +1,10 @@
+{"args": ["flow", [{"id": "urgent", "priority": 5}, {"id": "ordinary"}, {"depends": ["ordinary"], "id": "child"}]], "capture": "WQ-131", "kwargs": {}, "method": "submit"}
+{"capture": "WQ-131", "response": {"ok": true, "result": {"jobs": ["urgent", "ordinary", "child"], "workflow": "flow"}}}
+{"args": ["worker", 0], "capture": "WQ-131", "kwargs": {}, "method": "claim"}
+{"capture": "WQ-131", "response": {"ok": true, "result": [{"attempt": 1, "job": "ordinary", "payload": null, "token": "WyJmbG93Iiwib3JkaW5hcnkiLDEsMV0", "worker": "worker", "workflow": "flow"}]}}
+{"args": ["WyJmbG93Iiwib3JkaW5hcnkiLDEsMV0", "failed upstream", 1], "capture": "WQ-131", "kwargs": {}, "method": "fail"}
+{"capture": "WQ-131", "response": {"ok": true, "result": {"active": null, "attempts": 1, "available_at": 0, "depends": [], "id": "ordinary", "last_error": "failed upstream", "max_attempts": 1, "payload": null, "priority": 0, "resources": {"cpu": 1}, "result": null, "retry_delay": 0, "status": "failed", "workflow": "flow"}}}
+{"args": ["worker", 1], "capture": "WQ-131", "kwargs": {}, "method": "claim"}
+{"capture": "WQ-131", "response": {"ok": true, "result": [{"attempt": 1, "job": "child", "payload": null, "token": "WyJmbG93IiwiY2hpbGQiLDEsMl0", "worker": "worker", "workflow": "flow"}]}}
+{"args": [], "capture": "WQ-131", "kwargs": {}, "method": "summary"}
+{"capture": "WQ-131", "response": {"ok": true, "result": {"clock": 1, "events": {"claimed": 2, "failed": 1, "submitted": 3}, "resources": {"available": {"cpu": 1}, "capacity": {"cpu": 2}, "used": {"cpu": 1}}, "states": {"cancelled": 0, "failed": 1, "pending": 1, "running": 1, "succeeded": 0}, "workflows": 1}}}

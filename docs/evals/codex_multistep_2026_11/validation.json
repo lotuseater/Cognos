@@ -1,0 +1,28 @@
+{
+  "scope": "Final combined offline regression validation; not solver coding outcomes",
+  "command": [
+    "/workspace/scratch/38482ff9089b/cognos-deps/metrics-venv/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_*codex_multistep*.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "tests_run": 16,
+  "reported_test_runtime_seconds": 14.376,
+  "result": "OK",
+  "tested_files_sha256": {
+    "tools/codex_multistep_tool.py": "42c77f3858377417ea0bfa78d5160605d4b888f9970a0e1c3e94d17a23a12b1c",
+    "tools/summarize_codex_multistep_metrics.py": "66e80a3075943086a55715e60d07f1622ad0ea45f6a394389eff0c8702f641df",
+    "tools/collect_codex_multistep_trials.py": "87c6b21296ee538cd4ba78e74b10db5692f3a7f929b71233f18ee9e85d034b61",
+    "tools/apply_codex_multistep_provenance_erratum.py": "b75461a463c7bae8ff265f651514cf19ee2f642d72684d23e7537c6699808b4f",
+    "tests/test_codex_multistep_metrics.py": "ae086c1cce2c6d52051800185c8949169662dccfc7e6aa384b82ea2c096b705f",
+    "tests/test_collect_codex_multistep_trials.py": "d95fad070abf1de5ef38e039d15490c24175b26dfd117d4ca8979ac55351350b",
+    "tests/test_apply_codex_multistep_provenance_erratum.py": "11267a930bff351455faece12e4bd48ea4a2997c75e07329874d249a2f326e79"
+  },
+  "candidate_or_private_checker_executed": false
+}

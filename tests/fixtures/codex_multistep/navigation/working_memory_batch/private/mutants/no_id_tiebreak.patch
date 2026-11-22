@@ -1,0 +1,11 @@
+--- a/src/mcp/wizard_db_working_memory.py
++++ b/src/mcp/wizard_db_working_memory.py
+@@ -69,7 +69,7 @@
+ def _ordered_rows(conn, session_id):
+     return [dict(row) for row in conn.execute(
+         "SELECT * FROM working_memory WHERE session_id = ? "
+-        "ORDER BY relevance DESC, added_at DESC, id DESC", (session_id,)).fetchall()]
++        "ORDER BY relevance DESC, added_at DESC", (session_id,)).fetchall()]
+ 
+ 
+ def wm_batch(get_db, session_id, operations, db_path=None):

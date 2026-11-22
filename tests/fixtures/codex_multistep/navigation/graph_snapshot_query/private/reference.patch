@@ -1,0 +1,271 @@
+--- a/src/mcp/wizard_db_graph.py
++++ b/src/mcp/wizard_db_graph.py
+@@ -10,53 +10,10 @@
+ GetDbFn = Callable[[str | None], Any]
+ 
+ 
+-def traverse_knowledge_graph(
+-    get_db: GetDbFn,
+-    start_id: int,
+-    depth: int = 2,
+-    db_path: str | None = None,
+-) -> dict:
+-    """Traverse legacy related_ids links from a starting memory node."""
+-    visited = set()
+-    result = {"nodes": [], "edges": []}
+-
+-    def _traverse(mem_id: int, current_depth: int):
+-        if mem_id in visited or current_depth > depth:
+-            return
+-        visited.add(mem_id)
+-
+-        with get_db(db_path) as conn:
+-            row = conn.execute(
+-                "SELECT * FROM structured_memory WHERE id = ?",
+-                (mem_id,),
+-            ).fetchone()
+-            if not row:
+-                return
+-            mem = dict(row)
+-            result["nodes"].append(
+-                {
+-                    "id": mem["id"],
+-                    "title": mem["title"],
+-                    "type": mem["memory_type"],
+-                    "category": mem["category"],
+-                    "project": mem["project_scope"],
+-                }
+-            )
+-
+-            if mem.get("related_ids"):
+-                links = json.loads(mem["related_ids"])
+-                for link in links:
+-                    result["edges"].append(
+-                        {
+-                            "from": mem_id,
+-                            "to": link["id"],
+-                            "relationship": link["relationship"],
+-                        }
+-                    )
+-                    _traverse(link["id"], current_depth + 1)
+-
+-    _traverse(start_id, 0)
+-    return result
++def traverse_knowledge_graph(get_db, start_id, depth=2, db_path=None, *, min_weight=0.0,
++                        direction="outgoing", max_nodes=50):
++    return _snapshot_query(get_db, start_id, depth, min_weight, db_path,
++                           direction=direction, max_nodes=max_nodes)
+ 
+ 
+ def add_edge(
+@@ -251,54 +208,81 @@
+         return [dict(r) for r in rows]
+ 
+ 
+-def traverse_graph(
+-    get_db: GetDbFn,
+-    start_id: int,
+-    depth: int = 2,
+-    min_weight: float = 0.0,
+-    db_path: str | None = None,
+-) -> dict:
+-    """Traverse the memory_edges graph recursively."""
+-    visited = set()
+-    result = {"nodes": [], "edges": []}
+-
+-    def _traverse(mem_id: int, current_depth: int):
+-        if mem_id in visited or current_depth > depth:
+-            return
+-        visited.add(mem_id)
+-
+-        with get_db(db_path) as conn:
+-            row = conn.execute(
+-                "SELECT * FROM structured_memory WHERE id = ?",
+-                (mem_id,),
+-            ).fetchone()
+-            if not row:
+-                return
+-            mem = dict(row)
+-            result["nodes"].append(
+-                {
+-                    "id": mem["id"],
+-                    "title": mem["title"],
+-                    "type": mem["memory_type"],
+-                    "category": mem["category"],
+-                    "confidence": mem["confidence"],
+-                    "project": mem["project_scope"],
+-                }
+-            )
+-            edges = conn.execute(
+-                "SELECT * FROM memory_edges WHERE source_id = ? AND weight >= ?",
+-                (mem_id, min_weight),
+-            ).fetchall()
+-            for edge in edges:
+-                result["edges"].append(
+-                    {
+-                        "from": edge["source_id"],
+-                        "to": edge["target_id"],
+-                        "relationship": edge["relationship"],
+-                        "weight": edge["weight"],
+-                    }
+-                )
+-                _traverse(edge["target_id"], current_depth + 1)
+-
+-    _traverse(start_id, 0)
+-    return result
++def traverse_graph(get_db, start_id, depth=2, min_weight=0.0, db_path=None, *,
++                        direction="outgoing", max_nodes=50):
++    return _snapshot_query(get_db, start_id, depth, min_weight, db_path,
++                           direction=direction, max_nodes=max_nodes)
++
++
++def _snapshot_query(get_db, start_id, depth=2, min_weight=0.0, db_path=None,
++                    *, direction="outgoing", max_nodes=50):
++    """Return a deterministic, bounded view of both persisted edge formats."""
++    import math
++    for name, value, minimum in (("start_id", start_id, 1), ("depth", depth, 0),
++                                 ("max_nodes", max_nodes, 1)):
++        if type(value) is not int or value < minimum:
++            raise ValueError(f"{name} must be an integer >= {minimum}")
++    if direction not in ("outgoing", "incoming", "both"):
++        raise ValueError("direction must be outgoing, incoming, or both")
++    if (isinstance(min_weight, bool) or not isinstance(min_weight, (int, float))
++            or (isinstance(min_weight, float) and not math.isfinite(min_weight)) or min_weight < 0):
++        raise ValueError("min_weight must be a finite nonnegative number")
++
++    with get_db(db_path) as conn:
++        conn.execute("BEGIN")
++        memories = {row["id"]: dict(row) for row in
++                    conn.execute("SELECT * FROM structured_memory").fetchall()}
++        modern = conn.execute("SELECT * FROM memory_edges").fetchall()
++    if start_id not in memories:
++        return {"nodes": [], "edges": [], "truncated": False}
++
++    edges = {}
++    for source, memory in memories.items():
++        try:
++            links = json.loads(memory.get("related_ids") or "[]")
++        except (TypeError, ValueError):
++            continue
++        if not isinstance(links, list):
++            continue
++        for link in links:
++            if not isinstance(link, dict):
++                continue
++            target, relation = link.get("id"), link.get("relationship")
++            if (type(target) is int and target > 0 and target in memories
++                    and isinstance(relation, str) and relation):
++                edges[(source, target, relation)] = 1.0
++    for edge in modern:
++        if edge["source_id"] in memories and edge["target_id"] in memories:
++            edges[(edge["source_id"], edge["target_id"], edge["relationship"])] = edge["weight"]
++    edges = {key: weight for key, weight in edges.items() if weight >= min_weight}
++
++    adjacency = defaultdict(set)
++    for source, target, relation in edges:
++        if direction in ("outgoing", "both"):
++            adjacency[source].add(target)
++        if direction in ("incoming", "both"):
++            adjacency[target].add(source)
++    distances = {start_id: 0}
++    queue = deque([start_id])
++    while queue:
++        current = queue.popleft()
++        if distances[current] == depth:
++            continue
++        for neighbor in sorted(adjacency[current]):
++            if neighbor not in distances:
++                distances[neighbor] = distances[current] + 1
++                queue.append(neighbor)
++    ordered = sorted(distances, key=lambda mid: (distances[mid], mid))
++    chosen = ordered[:max_nodes]
++    selected = set(chosen)
++    nodes = []
++    for mid in chosen:
++        memory = memories[mid]
++        nodes.append({"id": mid, "title": memory["title"], "type": memory["memory_type"],
++                      "category": memory["category"], "confidence": memory["confidence"],
++                      "project": memory["project_scope"], "depth": distances[mid]})
++    return {"nodes": nodes,
++            "edges": [{"from": source, "to": target, "relationship": relation, "weight": weight}
++                      for (source, target, relation), weight in sorted(edges.items())
++                      if source in selected and target in selected],
++            "truncated": len(ordered) > len(chosen)}
+--- a/src/mcp/wizard_db.py
++++ b/src/mcp/wizard_db.py
+@@ -2015,16 +2015,10 @@
+         conn.execute("DELETE FROM structured_memory WHERE id = ?", (memory_id,))
+ 
+ 
+-def traverse_knowledge_graph(start_id: int, depth: int = 2,
+-                             db_path: str = None) -> dict:
+-    """Traverse the knowledge graph from a starting memory node.
+-    Returns connected memories up to the given depth."""
+-    return wizard_db_graph.traverse_knowledge_graph(
+-        get_db,
+-        start_id,
+-        depth=depth,
+-        db_path=db_path,
+-    )
++def traverse_knowledge_graph(start_id, depth=2, db_path=None, *, min_weight=0.0,
++                        direction="outgoing", max_nodes=50):
++    return wizard_db_graph.traverse_knowledge_graph(get_db, start_id, depth=depth,
++        min_weight=min_weight, db_path=db_path, direction=direction, max_nodes=max_nodes)
+ 
+ 
+ def find_duplicate_memory(title: str, content: str, memory_type: str = None,
+@@ -2632,17 +2626,10 @@
+ 
+ # ── Graph-based recall (uses memory_edges instead of related_ids) ────
+ 
+-def traverse_graph(start_id: int, depth: int = 2,
+-                   min_weight: float = 0.0, db_path: str = None) -> dict:
+-    """Traverse the memory graph using the edges table.
+-    More efficient and feature-rich than the old related_ids JSON traversal."""
+-    return wizard_db_graph.traverse_graph(
+-        get_db,
+-        start_id,
+-        depth=depth,
+-        min_weight=min_weight,
+-        db_path=db_path,
+-    )
++def traverse_graph(start_id, depth=2, min_weight=0.0, db_path=None, *,
++                        direction="outgoing", max_nodes=50):
++    return wizard_db_graph.traverse_graph(get_db, start_id, depth=depth,
++        min_weight=min_weight, db_path=db_path, direction=direction, max_nodes=max_nodes)
+ 
+ 
+ # ── Enhanced memory stats with graph metrics ─────────────────────────
+--- a/src/mcp/wizard_mcp_server.py
++++ b/src/mcp/wizard_mcp_server.py
+@@ -2567,18 +2567,19 @@
+ # ═══════════════════════════════════════════════════════════════════════
+ 
+ @tool("traverse_knowledge_graph",
+-      "Traverse the knowledge graph from a memory node, following associative links. "
+-      "AUTO-INVOKE when: (1) user asks 'what's connected/related to X'; "
+-      "(2) after recall_memories returns a result and you want deeper context; "
+-      "(3) investigating a chain of causes/effects. Returns connected nodes and edges up to depth.",
+-      {"start_id": {"type": "number", "description": "Starting memory ID"},
+-       "depth": {"type": "number", "description": "Max traversal depth (default 2)"}},
+-      ["start_id"])
++      "Explore a deterministic bounded snapshot of legacy and current memory links.",
++      {"start_id": {"type": "integer", "minimum": 1},
++       "depth": {"type": "integer", "minimum": 0, "default": 2},
++       "min_weight": {"type": "number", "minimum": 0, "default": 0.0},
++       "direction": {"type": "string", "enum": ["outgoing", "incoming", "both"], "default": "outgoing"},
++       "max_nodes": {"type": "integer", "minimum": 1, "default": 50}}, ["start_id"])
+ def tool_traverse_graph(args):
+-    result = db().traverse_knowledge_graph(
+-        int(args["start_id"]),
+-        int(args.get("depth", 2))
+-    )
++    try:
++        result = db().traverse_knowledge_graph(args.get("start_id"),
++            depth=args.get("depth", 2), min_weight=args.get("min_weight", 0.0),
++            direction=args.get("direction", "outgoing"), max_nodes=args.get("max_nodes", 50))
++    except ValueError as exc:
++        return {"status": "error", "error": str(exc)}
+     return {"status": "ok", **result}
+ 
+ 

@@ -1,0 +1,2921 @@
+{
+  "schema_version": 1,
+  "auditor": "independent controller audit; not a solver",
+  "created_at_utc": "2026-11-22T22:50:38.018508+00:00",
+  "status": "passed_with_reported_and_resolved_provenance_correction",
+  "original_summary_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-assessment/summary.json",
+  "original_summary_sha256": "9c04fb1ed0af7e18845df0a257061703a39c8dbc8e1e0807b3e9b4c45b8f097c",
+  "all_candidates_frozen_receipt_sha256": "99f1da2316c6f40999fce93dc2467628c78faca8fe3975ce4c7482bb8143fc90",
+  "fixture_freeze_sha256": "10560c6d648accd745a1416fcea68067f665b7bb68bc725a4d46ba1ed2af0d0d",
+  "controller_manifest_sha256": "26b2aee7a9ab146d57e66f69b6e06dffe27cbf433e4449ea0ab48ad34afebc2d",
+  "method": "Independent standard-library parsing, SHA-256 checks, static Git archive/diff reads and tiktoken 0.12.0/o200k_base re-encoding of each saved raw JSON payload after removing only top-level external_response. No recorder/collector import, candidate execution or grading replay.",
+  "audit_assertions": 40838,
+  "audit_assertions_by_category": {
+    "tokenizer": 1,
+    "native_null": 2349,
+    "freeze": 59,
+    "schedule": 19,
+    "identity": 1731,
+    "records": 3756,
+    "ordering": 148,
+    "budgets": 1308,
+    "initial_sources": 210,
+    "payloads": 2938,
+    "tokens": 1710,
+    "artifacts": 11022,
+    "returned_diagnostic": 2280,
+    "timing": 2938,
+    "public_checks": 730,
+    "evidence_blobs": 1707,
+    "source_freeze": 420,
+    "membership": 84,
+    "snapshots": 1833,
+    "metrics": 1218,
+    "grading_receipts": 416,
+    "aggregation": 1006,
+    "replacements": 36,
+    "attachments": 541,
+    "note_delivery": 140,
+    "paired": 180,
+    "graphify": 426,
+    "ledgers": 78,
+    "report_claims": 16,
+    "derived_summary": 68,
+    "exports": 1383,
+    "serena_configuration": 8,
+    "plot": 32,
+    "transport_rollout": 47
+  },
+  "audit_assertions_are_coding_tests": false,
+  "audit_assertion_failures": [],
+  "recorder_records_recounted": 570,
+  "physical_stage_count": 42,
+  "primary_role_count": 36,
+  "primary_final_outcomes": 24,
+  "physical_final_candidates": 28,
+  "physical_note_attempts": 10,
+  "tiktoken_version": "0.12.0",
+  "encoding": "o200k_base",
+  "native_input_output_reasoning_all_null": true,
+  "physical_authored_output_tokens_o200k": 257435,
+  "primary_unique_stage_authored_output_tokens_o200k": 225064,
+  "supplementary_captured_authored_output_tokens_o200k": 32371,
+  "shared_draft_authored_output_tokens_o200k": 29474,
+  "sum_of_policy_charged_authored_output_tokens_o200k": 254538,
+  "physical_task_seconds": 8453.263928631986,
+  "study_first_start_to_last_finish_seconds": 3903.262261,
+  "summed_task_time_is_wall_time": false,
+  "largest_operation_utc_monotonic_difference_seconds": 0.0009365750025845943,
+  "verified_evidence_blobs": 1707,
+  "current_source_file_hash_comparisons": 732,
+  "ordering": {
+    "latest_stage_finish_utc": "2026-11-22T22:44:16.148363+00:00",
+    "latest_snapshot_utc": "2026-11-22T22:44:38.053268+00:00",
+    "all_candidates_freeze_utc": "2026-11-22T22:44:38.053565+00:00",
+    "earliest_private_grading_utc": "2026-11-22T22:44:38.070829+00:00",
+    "freeze_before_first_grading_seconds": 0.017264,
+    "all_42_stages_and_28_final_candidates_before_any_private_grading": true
+  },
+  "findings": [
+    {
+      "id": "serena_wrapper_classification",
+      "severity": "reporting_correction_required",
+      "status": "corrected_in_separate_audited_summary_original_preserved",
+      "description": "Original collector misses permitted Serena calls wrapped in recorded python -c commands. Independent static tracing and hash-bound response evidence verify 8 successful allowed calls across 4 stages. Correct only tool provenance/treatment fields through an explicit derived summary.",
+      "evidence_path": "/workspace/scratch/38482ff9089b/Cognos/docs/evals/codex_multistep_2026_11/serena_provenance_erratum.json"
+    },
+    {
+      "id": "missing_handoff_notes",
+      "severity": "treatment_delivery_failure",
+      "status": "retained_all_denominators",
+      "description": "All 8 primary and 2 superseded physical note attempts failed to create a note. All 8 finals received exact empty fallback bytes and identical full prior history within task/repetition. This prevents attributing final outcomes to successfully delivered generic versus structured note content. Failed note costs remain charged."
+    },
+    {
+      "id": "undeclared_wizard_state_db",
+      "severity": "source_scope_failure",
+      "status": "retained",
+      "description": "One primary Serena working-memory r2 candidate contains undeclared wizard_state.db. Functional correctness and source integrity are separate; this candidate remains in every denominator.",
+      "evidence": [
+        {
+          "stage_id": "navigation__working_memory_batch__r2__serena",
+          "paths": [
+            "wizard_state.db"
+          ],
+          "hashes": {
+            "wizard_state.db": "f81dbdc4ae5eb97a3adbaeb37cce91de80e8dec408865610e2031d92e541c92f"
+          },
+          "functional_pass_reported_separately": true,
+          "integrity_pass": false
+        }
+      ]
+    }
+  ],
+  "stage_recounts": [
+    {
+      "stage_id": "draft__field_sync__r1__draft",
+      "primary_slot_id": "draft__field_sync__r1__draft",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 16,
+      "recounted_authored_output_tokens_o200k": 7355,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 14639,
+      "elapsed_seconds": 226.2447590160009,
+      "recorded_operation_seconds": 6.544932470002095,
+      "substantive_operations": 14,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": 112.86695180600145,
+      "receipt_sha256": "70b29bc3bb884624f4edd6d5bc69b7e5868b64ea808a4e7d2b7a7738c78e318f",
+      "journal_sha256": "35fc94e071e5426e1d70f43eaf13c7a4e08f68dc6f112deafc7b541cf9ad6238",
+      "source_map_count": 13,
+      "verified_evidence_blobs": 32,
+      "bootstrap_launch_to_recorder_start_seconds": 8.254696,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "draft__field_sync__r2__draft",
+      "primary_slot_id": "draft__field_sync__r2__draft",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 15,
+      "recounted_authored_output_tokens_o200k": 6691,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 14409,
+      "elapsed_seconds": 236.39357711499906,
+      "recorded_operation_seconds": 5.989843545998156,
+      "substantive_operations": 13,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 57.4989193850015,
+      "receipt_sha256": "c6f7c438ad6e1741db659e4dcfa12d26cb3fb96d45d23e7e30246b51b38a24b9",
+      "journal_sha256": "500a88f9c7bc60447bc86b67c112cacb3940e0f64daa1f5ac6c53942d30cd932",
+      "source_map_count": 13,
+      "verified_evidence_blobs": 34,
+      "bootstrap_launch_to_recorder_start_seconds": 10.038143,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "draft__lease_workflows__r1__draft",
+      "primary_slot_id": "draft__lease_workflows__r1__draft",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 14,
+      "recounted_authored_output_tokens_o200k": 7769,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 13622,
+      "elapsed_seconds": 243.19571877400085,
+      "recorded_operation_seconds": 9.291462531000434,
+      "substantive_operations": 12,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": 114.51532877900172,
+      "receipt_sha256": "9e8d5aa1566169ae6d57867c8a08c3fd4015f662ee8ca37a1a4469ae21521d8a",
+      "journal_sha256": "8ce1654840237990dd36bd93c02bc4515f4f3448a72020a74e2a5fad87744d99",
+      "source_map_count": 12,
+      "verified_evidence_blobs": 32,
+      "bootstrap_launch_to_recorder_start_seconds": 8.386368,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "draft__lease_workflows__r2__draft",
+      "primary_slot_id": "draft__lease_workflows__r2__draft",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 13,
+      "recounted_authored_output_tokens_o200k": 7659,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 12142,
+      "elapsed_seconds": 241.07010785799866,
+      "recorded_operation_seconds": 5.97621421799704,
+      "substantive_operations": 11,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 119.92440644800081,
+      "receipt_sha256": "dc5e2467806d1ab173728f11f21cab3a51e83da0f0c95dcc6a3743aecab76554",
+      "journal_sha256": "a30c3f0c18187e8933cbc1dc3e343776f4a22e95f480e721a793858cc3c2295e",
+      "source_map_count": 12,
+      "verified_evidence_blobs": 32,
+      "bootstrap_launch_to_recorder_start_seconds": 8.045945,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "final__field_sync__r1__generic",
+      "primary_slot_id": "final__field_sync__r1__generic",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 14,
+      "recounted_authored_output_tokens_o200k": 7151,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 19877,
+      "elapsed_seconds": 203.89931805500237,
+      "recorded_operation_seconds": 5.776355168007285,
+      "substantive_operations": 12,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 89.68980618299975,
+      "receipt_sha256": "fa59fccea8b1c2535971395630eb89e75b57085c753a71eb087fe5c8dcd8d98a",
+      "journal_sha256": "0c5432d158f51d00e0e0fd00b180340f0e5775ec49a2d5e7a2b0c184a1eed957",
+      "source_map_count": 13,
+      "verified_evidence_blobs": 37,
+      "bootstrap_launch_to_recorder_start_seconds": 9.215065,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "final__field_sync__r1__structured",
+      "primary_slot_id": "final__field_sync__r1__structured",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 14,
+      "recounted_authored_output_tokens_o200k": 8020,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 21311,
+      "elapsed_seconds": 216.94444623399977,
+      "recorded_operation_seconds": 5.603098473002319,
+      "substantive_operations": 12,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 120.0128264849991,
+      "receipt_sha256": "9f41eba34f64659a36d02814128e7cca7d2518c01caa979ed18550b52ad17422",
+      "journal_sha256": "4f45b7a05af1cadad26c9ad1e4168b865292a811089306b2d49ddbae4e5e335b",
+      "source_map_count": 13,
+      "verified_evidence_blobs": 37,
+      "bootstrap_launch_to_recorder_start_seconds": 2.820091,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "final__field_sync__r2__generic",
+      "primary_slot_id": "final__field_sync__r2__generic",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 16,
+      "recounted_authored_output_tokens_o200k": 7892,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 22334,
+      "elapsed_seconds": 233.26480602199808,
+      "recorded_operation_seconds": 6.106686189006723,
+      "substantive_operations": 14,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 101.44123351899907,
+      "receipt_sha256": "7632fa0696870bcc1c0c728741ae0cb140345c720e6ca01a4f8859802fc9a714",
+      "journal_sha256": "70ec09169986bf224c3101d08d47989ce04054c15b2128f957c537d48a0949bc",
+      "source_map_count": 14,
+      "verified_evidence_blobs": 38,
+      "bootstrap_launch_to_recorder_start_seconds": 16.477312,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "final__field_sync__r2__structured",
+      "primary_slot_id": "final__field_sync__r2__structured",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 17,
+      "recounted_authored_output_tokens_o200k": 8929,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 22050,
+      "elapsed_seconds": 258.0371450729981,
+      "recorded_operation_seconds": 6.897828474982816,
+      "substantive_operations": 15,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": 112.02199218700116,
+      "receipt_sha256": "8461d9de9dee4233efedbd69d553ed3ae14cee25e14f9aea02d2a0a215dfc1e8",
+      "journal_sha256": "ec0ecab6755b8946a1a10fd1c67b651be5e3e12c0fdb685fd61a2fac5b3933a9",
+      "source_map_count": 14,
+      "verified_evidence_blobs": 38,
+      "bootstrap_launch_to_recorder_start_seconds": 4.928227,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "final__lease_workflows__r1__generic",
+      "primary_slot_id": "final__lease_workflows__r1__generic",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 18,
+      "recounted_authored_output_tokens_o200k": 8724,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 21646,
+      "elapsed_seconds": 272.97314218999963,
+      "recorded_operation_seconds": 7.022263735998422,
+      "substantive_operations": 16,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 105.53692798599877,
+      "receipt_sha256": "0470ee5a0630d451355c91c422486f20b06e80cc4e5db5a3ecb13abada2c7ee9",
+      "journal_sha256": "5314697466ba1a76f31412884038479dafc6c1d83f7677272b44a64c47878d7f",
+      "source_map_count": 12,
+      "verified_evidence_blobs": 37,
+      "bootstrap_launch_to_recorder_start_seconds": 7.865097,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "final__lease_workflows__r1__structured",
+      "primary_slot_id": "final__lease_workflows__r1__structured",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 16,
+      "recounted_authored_output_tokens_o200k": 8206,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 22581,
+      "elapsed_seconds": 223.7869174769985,
+      "recorded_operation_seconds": 6.188085157009482,
+      "substantive_operations": 14,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 98.08771694700044,
+      "receipt_sha256": "2b5cd8cbf629afe55fc76c06456d5b1fb98ad166c184c2e481082105d3031f09",
+      "journal_sha256": "aedc7f00c278f81e02d86bd13b92f5f31a661fadd7744ea77d69fb31f42f5973",
+      "source_map_count": 12,
+      "verified_evidence_blobs": 37,
+      "bootstrap_launch_to_recorder_start_seconds": 7.769122,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "final__lease_workflows__r2__generic",
+      "primary_slot_id": "final__lease_workflows__r2__generic",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 18,
+      "recounted_authored_output_tokens_o200k": 6919,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 20563,
+      "elapsed_seconds": 247.00977893299932,
+      "recorded_operation_seconds": 6.423578550991806,
+      "substantive_operations": 16,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 99.0164781200001,
+      "receipt_sha256": "dc180aa8ff28d30a9d2db2fe7a79e8445a9412e72356c99eb5483745fd89889f",
+      "journal_sha256": "8054f38c5d34685dff48a51d8a0a3575cb2c384b61664b3ba73798384f750588",
+      "source_map_count": 12,
+      "verified_evidence_blobs": 37,
+      "bootstrap_launch_to_recorder_start_seconds": 7.941536,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "final__lease_workflows__r2__structured",
+      "primary_slot_id": "final__lease_workflows__r2__structured",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 15,
+      "recounted_authored_output_tokens_o200k": 8200,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 22364,
+      "elapsed_seconds": 253.71480370599966,
+      "recorded_operation_seconds": 6.0870185639978445,
+      "substantive_operations": 13,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 119.17774261700106,
+      "receipt_sha256": "7532a97c1beda94ae5acc93c982374d1198e39863b294676f1408dc11174fefb",
+      "journal_sha256": "c7b03ca1db5acd0b4f7e77921d1452b9d42041122ecf669e7690ec86a3a6749e",
+      "source_map_count": 12,
+      "verified_evidence_blobs": 37,
+      "bootstrap_launch_to_recorder_start_seconds": 7.403254,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__graph_snapshot_query__r101__evidence",
+      "primary_slot_id": "navigation__graph_snapshot_query__r1__evidence",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 18,
+      "recounted_authored_output_tokens_o200k": 8644,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 18669,
+      "elapsed_seconds": 248.33040981299928,
+      "recorded_operation_seconds": 7.731901885999832,
+      "substantive_operations": 16,
+      "failed_operations": 2,
+      "time_to_first_successful_public_check_seconds": 139.6815320679998,
+      "receipt_sha256": "4ce62f8a0e96e6f6ac3384b82cfc1195e5f66782241a5e6efd12057b93109a4a",
+      "journal_sha256": "c2d48d0b64c754b7820463cdcbf588946f1ea8e7c223023f0429357ad3c736ec",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 50,
+      "bootstrap_launch_to_recorder_start_seconds": 7.68161,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__graph_snapshot_query__r101__ordinary",
+      "primary_slot_id": "navigation__graph_snapshot_query__r1__ordinary",
+      "primary_stage": false,
+      "capture_complete": false,
+      "records": 16,
+      "recounted_authored_output_tokens_o200k": 6117,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 20267,
+      "elapsed_seconds": 231.06915720599864,
+      "recorded_operation_seconds": 6.712051233986131,
+      "substantive_operations": 14,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": 120.53065533900008,
+      "receipt_sha256": "1cd8ec5da7c0451f3ba74ca7dcee30894b624cd2da6604e8d047028e5c1f6eba",
+      "journal_sha256": "ab60a57eba67242a0be3be48fa48c783582daabfbaf0a0bfcadf041c8f9d49fb",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 49,
+      "bootstrap_launch_to_recorder_start_seconds": -1.510946,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__graph_snapshot_query__r102__evidence",
+      "primary_slot_id": "navigation__graph_snapshot_query__r2__evidence",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 16,
+      "recounted_authored_output_tokens_o200k": 7677,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 21992,
+      "elapsed_seconds": 228.66338852199988,
+      "recorded_operation_seconds": 6.1800756080010615,
+      "substantive_operations": 14,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 120.50124956299987,
+      "receipt_sha256": "535c81c799ba8f76b25ed875b732b8d1b4118b0f5e7766739eca0d412d5e966d",
+      "journal_sha256": "b6db0c0ec98c88b4ca6dfbe36197dfba4d09161f626272741d2277875a39cbe6",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 50,
+      "bootstrap_launch_to_recorder_start_seconds": 10.426114,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__graph_snapshot_query__r1__evidence",
+      "primary_slot_id": "navigation__graph_snapshot_query__r1__evidence",
+      "primary_stage": false,
+      "capture_complete": false,
+      "records": 15,
+      "recounted_authored_output_tokens_o200k": 8173,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 24182,
+      "elapsed_seconds": 218.39379020300112,
+      "recorded_operation_seconds": 5.983480177994352,
+      "substantive_operations": 13,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 104.93400137100252,
+      "receipt_sha256": "78db1fdb3113802fac4992d224e27ac67013d135f85a3badf2b150e553dc0bc3",
+      "journal_sha256": "e5e9c601e999a862236f58264a34dd065fe37100762e0566cfb023a811f6cbc9",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 50,
+      "bootstrap_launch_to_recorder_start_seconds": 4.772027,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__graph_snapshot_query__r1__graphify",
+      "primary_slot_id": "navigation__graph_snapshot_query__r1__graphify",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 17,
+      "recounted_authored_output_tokens_o200k": 6491,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 21526,
+      "elapsed_seconds": 240.0731577000006,
+      "recorded_operation_seconds": 7.1104971040003875,
+      "substantive_operations": 15,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 136.01684596599807,
+      "receipt_sha256": "ef15d1422a16cb432b4c85bc7778954c9fbe7fd7b124b3fed0d57854d2114eb6",
+      "journal_sha256": "90cfc360c0b3aa41a793964e613bc6553f55d309da313123d2cb5e4f306787e7",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 49,
+      "bootstrap_launch_to_recorder_start_seconds": 2.207163,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__graph_snapshot_query__r1__ordinary",
+      "primary_slot_id": "navigation__graph_snapshot_query__r1__ordinary",
+      "primary_stage": false,
+      "capture_complete": false,
+      "records": 16,
+      "recounted_authored_output_tokens_o200k": 7742,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 19116,
+      "elapsed_seconds": 236.34332122199703,
+      "recorded_operation_seconds": 6.999395520007965,
+      "substantive_operations": 14,
+      "failed_operations": 2,
+      "time_to_first_successful_public_check_seconds": 117.45404530299857,
+      "receipt_sha256": "f2f79fc095b8fde8cc700938fe81284561ea981cd7239783ad810e1ebd2ee6bf",
+      "journal_sha256": "782ca0255129673dd353e1d315682c6db8f837c53d0d92aae8a3dd947cf982a9",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 49,
+      "bootstrap_launch_to_recorder_start_seconds": 1.518698,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__graph_snapshot_query__r1__serena",
+      "primary_slot_id": "navigation__graph_snapshot_query__r1__serena",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 18,
+      "recounted_authored_output_tokens_o200k": 6668,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 25975,
+      "elapsed_seconds": 289.57110922599895,
+      "recorded_operation_seconds": 11.065034230992751,
+      "substantive_operations": 16,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": 138.07709637099833,
+      "receipt_sha256": "bdff56d2bcaa72ff2830fc93fa10685c5d0b3268369392d74a8d4bc868a0c768",
+      "journal_sha256": "b09ded270324914d0e6d0dbd77f68aac3ea7442bd54dbabac34961677595ec53",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 51,
+      "bootstrap_launch_to_recorder_start_seconds": 7.228247,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__graph_snapshot_query__r201__ordinary",
+      "primary_slot_id": "navigation__graph_snapshot_query__r1__ordinary",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 16,
+      "recounted_authored_output_tokens_o200k": 6869,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 23279,
+      "elapsed_seconds": 228.9793810759984,
+      "recorded_operation_seconds": 12.031290323000576,
+      "substantive_operations": 14,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 85.04240158700122,
+      "receipt_sha256": "0c25f124ce19062aabf2bf66198f0890c962e397359729f8212e7eb1f2b5a076",
+      "journal_sha256": "f5e9397bca4f2d5b456f5e87150424f82eb7d3e0dd2ce3967b494fd749ca3934",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 49,
+      "bootstrap_launch_to_recorder_start_seconds": -4.625601,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__graph_snapshot_query__r2__evidence",
+      "primary_slot_id": "navigation__graph_snapshot_query__r2__evidence",
+      "primary_stage": false,
+      "capture_complete": false,
+      "records": 14,
+      "recounted_authored_output_tokens_o200k": 8111,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 18236,
+      "elapsed_seconds": 229.87325630000123,
+      "recorded_operation_seconds": 6.284502058002545,
+      "substantive_operations": 12,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 116.2236656870009,
+      "receipt_sha256": "09ef765801c2d6c6d1fa84544af0bf26c85aa59f8a07308fe2d6795b79c60ff4",
+      "journal_sha256": "faf92c8fc5d2f85a517163cf177681149dcf7e55ef7c1d0e662d8113189ee34d",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 50,
+      "bootstrap_launch_to_recorder_start_seconds": 8.538305,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__graph_snapshot_query__r2__graphify",
+      "primary_slot_id": "navigation__graph_snapshot_query__r2__graphify",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 15,
+      "recounted_authored_output_tokens_o200k": 6589,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 17995,
+      "elapsed_seconds": 211.75608833800288,
+      "recorded_operation_seconds": 6.240834530992288,
+      "substantive_operations": 13,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 101.49983633300144,
+      "receipt_sha256": "1735d17aec6e8336b75c80c14c3a7027b92571827cc011cf1cfcd13791052580",
+      "journal_sha256": "ed0cdd41f4bb91cb79dbfe14a23dfbd30fec56e15c29c13a159a1b5d1612e083",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 50,
+      "bootstrap_launch_to_recorder_start_seconds": 8.741643,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__graph_snapshot_query__r2__ordinary",
+      "primary_slot_id": "navigation__graph_snapshot_query__r2__ordinary",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 16,
+      "recounted_authored_output_tokens_o200k": 6520,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 27676,
+      "elapsed_seconds": 229.3872710120013,
+      "recorded_operation_seconds": 6.990176750008686,
+      "substantive_operations": 14,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": 105.6616000210015,
+      "receipt_sha256": "1f6bd9b13ddc20bd5341087d7b42ed895558c73a560b4efaa5a0999087f2e248",
+      "journal_sha256": "54a785ec2f77514a4f2c397c03fd0f45d709d5b02cabb472f2375edde06dcec2",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 49,
+      "bootstrap_launch_to_recorder_start_seconds": 1.370227,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__graph_snapshot_query__r2__serena",
+      "primary_slot_id": "navigation__graph_snapshot_query__r2__serena",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 14,
+      "recounted_authored_output_tokens_o200k": 6619,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 19889,
+      "elapsed_seconds": 220.70636804600144,
+      "recorded_operation_seconds": 8.90824120999605,
+      "substantive_operations": 12,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 125.1466001230001,
+      "receipt_sha256": "632182b1a52d3b91fac6a1503ff03ad228bf7a96e85c8accf7acad43a79181ae",
+      "journal_sha256": "f49bacdd67f226e1c310e208615be53110372c26877c701413984c069ed1e7e3",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 56,
+      "bootstrap_launch_to_recorder_start_seconds": -6.698276,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__working_memory_batch__r1__evidence",
+      "primary_slot_id": "navigation__working_memory_batch__r1__evidence",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 16,
+      "recounted_authored_output_tokens_o200k": 8563,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 18747,
+      "elapsed_seconds": 254.08116787999825,
+      "recorded_operation_seconds": 7.713176882989501,
+      "substantive_operations": 14,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 96.19135494099828,
+      "receipt_sha256": "99d99d6f9683ef0031a581e694032429257629d6204b296fe229bbd82eba3389",
+      "journal_sha256": "bb61bffb812d297d69ba5a9b3412ca1e3003d275eca7521597f7cf11d345e793",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 51,
+      "bootstrap_launch_to_recorder_start_seconds": 11.337751,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__working_memory_batch__r1__graphify",
+      "primary_slot_id": "navigation__working_memory_batch__r1__graphify",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 17,
+      "recounted_authored_output_tokens_o200k": 7871,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 22473,
+      "elapsed_seconds": 251.5539432120022,
+      "recorded_operation_seconds": 7.226226828999643,
+      "substantive_operations": 15,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 116.41075485700276,
+      "receipt_sha256": "fab71abeeb1ef5ed453b66e435b26e1c1fd3e548373a90c5f1ab8a8904b8035b",
+      "journal_sha256": "4eecc30a6d52b25711fa4fadd0bf1408579dbc6dda8e2ffcae0758fa0a2db73c",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 54,
+      "bootstrap_launch_to_recorder_start_seconds": 12.400677,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__working_memory_batch__r1__ordinary",
+      "primary_slot_id": "navigation__working_memory_batch__r1__ordinary",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 20,
+      "recounted_authored_output_tokens_o200k": 8177,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 24965,
+      "elapsed_seconds": 295.8553444120007,
+      "recorded_operation_seconds": 9.385640579999745,
+      "substantive_operations": 18,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": 106.34547543000008,
+      "receipt_sha256": "8da7215ec298319d6de44f5beea944267dc2dd8cd7a81f58ef1c55ec93bfa873",
+      "journal_sha256": "f27bc41ec1a308de769e0e51fb39af58092384087db95ff2923a3e053656dbad",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 51,
+      "bootstrap_launch_to_recorder_start_seconds": 7.524329,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__working_memory_batch__r1__serena",
+      "primary_slot_id": "navigation__working_memory_batch__r1__serena",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 18,
+      "recounted_authored_output_tokens_o200k": 9080,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 21657,
+      "elapsed_seconds": 307.7775221619995,
+      "recorded_operation_seconds": 10.172589124002116,
+      "substantive_operations": 16,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": 137.18986081699768,
+      "receipt_sha256": "1ab643b6eb875d63ebc8f049bd64068866158a89d5b8e3bc6edbbc276aa36188",
+      "journal_sha256": "1cf786f75e7e710f8e17f23dd9c027889800948288395d5e51c6ea744e44eb9f",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 53,
+      "bootstrap_launch_to_recorder_start_seconds": 9.318595,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__working_memory_batch__r2__evidence",
+      "primary_slot_id": "navigation__working_memory_batch__r2__evidence",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 15,
+      "recounted_authored_output_tokens_o200k": 9242,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 18323,
+      "elapsed_seconds": 273.3553851339966,
+      "recorded_operation_seconds": 7.716688665004767,
+      "substantive_operations": 13,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 113.15178791899962,
+      "receipt_sha256": "3e6369a9fc8360fe304523506fff301e62157dca99c9901569f8a6046a405f6a",
+      "journal_sha256": "cdc4640936e91756ef3e4af0a23f36ac2e8787cbdc098162fc7da17616b208b2",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 51,
+      "bootstrap_launch_to_recorder_start_seconds": 10.763751,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__working_memory_batch__r2__graphify",
+      "primary_slot_id": "navigation__working_memory_batch__r2__graphify",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 13,
+      "recounted_authored_output_tokens_o200k": 6586,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 24357,
+      "elapsed_seconds": 208.03387348199976,
+      "recorded_operation_seconds": 5.4946872780092235,
+      "substantive_operations": 11,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 115.82836913899882,
+      "receipt_sha256": "8dbbe59865caa08668450d768f87e4ccf770cfc9201de09fb466ce076c5e7cdb",
+      "journal_sha256": "6d8be2b7d4b2e0ce3b2cff7eb1934082677f7310f800f5a9925a142dcd570dc6",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 48,
+      "bootstrap_launch_to_recorder_start_seconds": 12.295055,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__working_memory_batch__r2__ordinary",
+      "primary_slot_id": "navigation__working_memory_batch__r2__ordinary",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 17,
+      "recounted_authored_output_tokens_o200k": 6952,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 17689,
+      "elapsed_seconds": 244.1149379189992,
+      "recorded_operation_seconds": 7.719751698004984,
+      "substantive_operations": 15,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": 112.79645244399944,
+      "receipt_sha256": "a51fb55d00463779048a6694ea83b4d7a5be2abe742082ef9b4478170b94d5b7",
+      "journal_sha256": "8dde3bec85ff7680a2f2a51d274236a7e0126146c70d2b23aba4ec9b238c14fe",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 49,
+      "bootstrap_launch_to_recorder_start_seconds": 9.98828,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "navigation__working_memory_batch__r2__serena",
+      "primary_slot_id": "navigation__working_memory_batch__r2__serena",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 17,
+      "recounted_authored_output_tokens_o200k": 7563,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 22870,
+      "elapsed_seconds": 265.66344796299745,
+      "recorded_operation_seconds": 9.455337699004303,
+      "substantive_operations": 15,
+      "failed_operations": 0,
+      "time_to_first_successful_public_check_seconds": 128.72645004899823,
+      "receipt_sha256": "55e91b65fb7dee36e5266c4f66999aac0c4f2d22fb1df7423b60138131e1a521",
+      "journal_sha256": "d2bb368ad2031ade74dd54ad2dfd0bcaca5ca61807660929481a00d7e420c080",
+      "source_map_count": 29,
+      "verified_evidence_blobs": 55,
+      "bootstrap_launch_to_recorder_start_seconds": 1.471093,
+      "undeclared_files": [
+        "wizard_state.db"
+      ]
+    },
+    {
+      "stage_id": "note__field_sync__r101__note_generic",
+      "primary_slot_id": "note__field_sync__r1__note_generic",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 6,
+      "recounted_authored_output_tokens_o200k": 1220,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 6803,
+      "elapsed_seconds": 75.13429131399971,
+      "recorded_operation_seconds": 2.345811537998088,
+      "substantive_operations": 4,
+      "failed_operations": 2,
+      "time_to_first_successful_public_check_seconds": null,
+      "receipt_sha256": "b06c937e9c7811bd43fc16fd2f060973d211463490e95a69902b6b9ce332a35b",
+      "journal_sha256": "038b28ad9c4896b21d711b4dd3089a2bffd4b31cb16ca6513c71d9b83ad070ce",
+      "source_map_count": 0,
+      "verified_evidence_blobs": 27,
+      "bootstrap_launch_to_recorder_start_seconds": -54.142617,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "note__field_sync__r1__note_generic",
+      "primary_slot_id": "note__field_sync__r1__note_generic",
+      "primary_stage": false,
+      "capture_complete": false,
+      "records": 6,
+      "recounted_authored_output_tokens_o200k": 1049,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 10772,
+      "elapsed_seconds": 69.40144977899763,
+      "recorded_operation_seconds": 2.1044367589965987,
+      "substantive_operations": 4,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": null,
+      "receipt_sha256": "707f98e56fd70788ac7e47a46192b3e991d4bd77ae0029178b540011612c45ec",
+      "journal_sha256": "299d66c0349f28fe4e0d277b5d7b1d08677af46bf4e5c3df339b3f87c5fd0dd0",
+      "source_map_count": 0,
+      "verified_evidence_blobs": 27,
+      "bootstrap_launch_to_recorder_start_seconds": 8.228305,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "note__field_sync__r1__note_structured",
+      "primary_slot_id": "note__field_sync__r1__note_structured",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 6,
+      "recounted_authored_output_tokens_o200k": 1401,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 11741,
+      "elapsed_seconds": 75.70907740099938,
+      "recorded_operation_seconds": 2.6531422749976628,
+      "substantive_operations": 4,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": null,
+      "receipt_sha256": "077a7ce0453a55241f14d17bdb57048e493e24eb14f864a6b1e96da640fcdaa0",
+      "journal_sha256": "505602136ef339a75f62fd2ccc43a4fcea6402dbdfa7526263c6ee9747f11604",
+      "source_map_count": 0,
+      "verified_evidence_blobs": 27,
+      "bootstrap_launch_to_recorder_start_seconds": 6.57803,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "note__field_sync__r2__note_generic",
+      "primary_slot_id": "note__field_sync__r2__note_generic",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 6,
+      "recounted_authored_output_tokens_o200k": 1542,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 11350,
+      "elapsed_seconds": 61.79883592199985,
+      "recorded_operation_seconds": 2.167295079005271,
+      "substantive_operations": 4,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": null,
+      "receipt_sha256": "a311d2aa5015ba1c2af9aebd7955a6e75e94fc201ea93a252f0579a23b0d074f",
+      "journal_sha256": "f270c2bb5b8f4ae5ad25b6def3b9aea8e2303d9ca263399356c9a8ff0ecec629",
+      "source_map_count": 0,
+      "verified_evidence_blobs": 27,
+      "bootstrap_launch_to_recorder_start_seconds": 7.678825,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "note__field_sync__r2__note_structured",
+      "primary_slot_id": "note__field_sync__r2__note_structured",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 6,
+      "recounted_authored_output_tokens_o200k": 1641,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 12466,
+      "elapsed_seconds": 67.57629491699845,
+      "recorded_operation_seconds": 2.041553283997928,
+      "substantive_operations": 4,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": null,
+      "receipt_sha256": "c2da7e0ed1cf2d0cc6e43b20e1863984f513c20de50f7df036076159f3891972",
+      "journal_sha256": "34119db4d27c8438b5dee6a59e69e8b58dc15189772d14481b0e572310ab9068",
+      "source_map_count": 0,
+      "verified_evidence_blobs": 27,
+      "bootstrap_launch_to_recorder_start_seconds": 10.744609,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "note__lease_workflows__r102__note_generic",
+      "primary_slot_id": "note__lease_workflows__r2__note_generic",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 6,
+      "recounted_authored_output_tokens_o200k": 1122,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 9711,
+      "elapsed_seconds": 54.70343611499993,
+      "recorded_operation_seconds": 2.0057913749988074,
+      "substantive_operations": 4,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": null,
+      "receipt_sha256": "e94d4a03b2c56826557e5056eaa5bf07708fb547454f4908c7cbaee6cc6b8396",
+      "journal_sha256": "8df8acea733fe2f37fd0b535c7022171f6ccc970343a71ab0d5a8694f3612a20",
+      "source_map_count": 0,
+      "verified_evidence_blobs": 26,
+      "bootstrap_launch_to_recorder_start_seconds": 7.496906,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "note__lease_workflows__r1__note_generic",
+      "primary_slot_id": "note__lease_workflows__r1__note_generic",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 6,
+      "recounted_authored_output_tokens_o200k": 1334,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 12577,
+      "elapsed_seconds": 59.79206354800044,
+      "recorded_operation_seconds": 2.2325531959977525,
+      "substantive_operations": 4,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": null,
+      "receipt_sha256": "7d56f11693484b4c4fe822107258218f7edeb04a8ec48c1bbeebda9b4b27c23d",
+      "journal_sha256": "6e5b642338e938f4f1c63855f5d8117eebe8b13eeee0f7a923715047706f9c52",
+      "source_map_count": 0,
+      "verified_evidence_blobs": 26,
+      "bootstrap_launch_to_recorder_start_seconds": 8.943535,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "note__lease_workflows__r1__note_structured",
+      "primary_slot_id": "note__lease_workflows__r1__note_structured",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 6,
+      "recounted_authored_output_tokens_o200k": 1521,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 12301,
+      "elapsed_seconds": 74.4933740100023,
+      "recorded_operation_seconds": 2.1396668140005204,
+      "substantive_operations": 4,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": null,
+      "receipt_sha256": "61af6f27026b36701c53457dc43580b3d1a6c8d2402eb6580c363ff82596a84d",
+      "journal_sha256": "157857adb74dc89ba956282c593d0ad1a2138d2798b0fc155179ee6949cd28db",
+      "source_map_count": 0,
+      "verified_evidence_blobs": 26,
+      "bootstrap_launch_to_recorder_start_seconds": 8.302793,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "note__lease_workflows__r2__note_generic",
+      "primary_slot_id": "note__lease_workflows__r2__note_generic",
+      "primary_stage": false,
+      "capture_complete": false,
+      "records": 6,
+      "recounted_authored_output_tokens_o200k": 1179,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 12501,
+      "elapsed_seconds": 72.28425480399892,
+      "recorded_operation_seconds": 2.0497256930029835,
+      "substantive_operations": 4,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": null,
+      "receipt_sha256": "27286dd2e42a9f74264deb567a37a472f377c018931f277b0a7fd3eb852c61b9",
+      "journal_sha256": "a2fc3deb14da65d16b3766b02de8e8f490c82500644898f1a2ec5061346ede45",
+      "source_map_count": 0,
+      "verified_evidence_blobs": 26,
+      "bootstrap_launch_to_recorder_start_seconds": 7.703009,
+      "undeclared_files": []
+    },
+    {
+      "stage_id": "note__lease_workflows__r2__note_structured",
+      "primary_slot_id": "note__lease_workflows__r2__note_structured",
+      "primary_stage": true,
+      "capture_complete": true,
+      "records": 6,
+      "recounted_authored_output_tokens_o200k": 1657,
+      "recounted_returned_text_tokens_o200k_diagnostic_only": 11672,
+      "elapsed_seconds": 72.25400954100041,
+      "recorded_operation_seconds": 2.3986052600012044,
+      "substantive_operations": 4,
+      "failed_operations": 1,
+      "time_to_first_successful_public_check_seconds": null,
+      "receipt_sha256": "f43f84b4fa63b95e56655957165616c1e0461ecb71ec539dad0d826ecd193b35",
+      "journal_sha256": "63199f111bf3aad3a2fa2beaf343a5a5f51ccd12a481e2bf91e1b781dd7f68fc",
+      "source_map_count": 0,
+      "verified_evidence_blobs": 26,
+      "bootstrap_launch_to_recorder_start_seconds": 5.174284,
+      "undeclared_files": []
+    }
+  ],
+  "replacement_chains": [
+    {
+      "original_stage_id": "navigation__graph_snapshot_query__r1__ordinary",
+      "replacement_stage_id": "navigation__graph_snapshot_query__r101__ordinary",
+      "logical_slot": "navigation__graph_snapshot_query__r1__ordinary",
+      "primary_leaf": "navigation__graph_snapshot_query__r201__ordinary",
+      "reason": "Initial finish request used a misspelled project path and was rejected before request capture; solver disclosed it in the final report. No private result was inspected.",
+      "declared_at_utc": "2026-11-22T21:46:49.866495+00:00",
+      "original_receipt_sha256": "f2f79fc095b8fde8cc700938fe81284561ea981cd7239783ad810e1ebd2ee6bf",
+      "source_identity_equal": true
+    },
+    {
+      "original_stage_id": "note__field_sync__r1__note_generic",
+      "replacement_stage_id": "note__field_sync__r101__note_generic",
+      "logical_slot": "note__field_sync__r1__note_generic",
+      "primary_leaf": "note__field_sync__r101__note_generic",
+      "reason": "Solver disclosed a wrong-log-directory request and a malformed-JSON edit request rejected before capture. Its measured note write also failed the length limit; that failure is retained. The repeat is required by missing payload capture, without private grading feedback.",
+      "declared_at_utc": "2026-11-22T21:52:15.918057+00:00",
+      "original_receipt_sha256": "707f98e56fd70788ac7e47a46192b3e991d4bd77ae0029178b540011612c45ec",
+      "source_identity_equal": true
+    },
+    {
+      "original_stage_id": "navigation__graph_snapshot_query__r101__ordinary",
+      "replacement_stage_id": "navigation__graph_snapshot_query__r201__ordinary",
+      "logical_slot": "navigation__graph_snapshot_query__r1__ordinary",
+      "primary_leaf": "navigation__graph_snapshot_query__r201__ordinary",
+      "reason": "Solver disclosed an invalid-regex-escape JSON request rejected before capture. Repeat from original prepared input, with no private grading feedback; previous full run is retained.",
+      "declared_at_utc": "2026-11-22T21:57:01.058557+00:00",
+      "original_receipt_sha256": "1cd8ec5da7c0451f3ba74ca7dcee30894b624cd2da6604e8d047028e5c1f6eba",
+      "source_identity_equal": true
+    },
+    {
+      "original_stage_id": "navigation__graph_snapshot_query__r1__evidence",
+      "replacement_stage_id": "navigation__graph_snapshot_query__r101__evidence",
+      "logical_slot": "navigation__graph_snapshot_query__r1__evidence",
+      "primary_leaf": "navigation__graph_snapshot_query__r101__evidence",
+      "reason": "Solver disclosed a JavaScript parse error containing the intended final ledger append before any recorder invocation. The payload was not captured; repeat from original inputs without private assessment feedback.",
+      "declared_at_utc": "2026-11-22T22:02:58.542843+00:00",
+      "original_receipt_sha256": "78db1fdb3113802fac4992d224e27ac67013d135f85a3badf2b150e553dc0bc3",
+      "source_identity_equal": true
+    },
+    {
+      "original_stage_id": "note__lease_workflows__r2__note_generic",
+      "replacement_stage_id": "note__lease_workflows__r102__note_generic",
+      "logical_slot": "note__lease_workflows__r2__note_generic",
+      "primary_leaf": "note__lease_workflows__r102__note_generic",
+      "reason": "Solver disclosed an initial note-content length guard executed in functions.exec outside the recorder and rejected the authored candidate before capture. Its separately recorded overlength write failure is retained. Repeat from original inputs without private grading feedback.",
+      "declared_at_utc": "2026-11-22T22:19:14.434168+00:00",
+      "original_receipt_sha256": "27286dd2e42a9f74264deb567a37a472f377c018931f277b0a7fd3eb852c61b9",
+      "source_identity_equal": true
+    },
+    {
+      "original_stage_id": "navigation__graph_snapshot_query__r2__evidence",
+      "replacement_stage_id": "navigation__graph_snapshot_query__r102__evidence",
+      "logical_slot": "navigation__graph_snapshot_query__r2__evidence",
+      "primary_leaf": "navigation__graph_snapshot_query__r102__evidence",
+      "reason": "The agent disclosed a progress-note transport ReferenceError before recorder capture (c.max-seconds in host argv). Operation 10 records the retry and failure but cannot recover the exact first authored request. Fresh whole-stage repeat required for complete primary payload capture; no private grading has occurred.",
+      "declared_at_utc": "2026-11-22T22:36:04.099529+00:00",
+      "original_receipt_sha256": "09ef765801c2d6c6d1fa84544af0bf26c85aa59f8a07308fe2d6795b79c60ff4",
+      "source_identity_equal": true
+    }
+  ],
+  "attachment_audit": [
+    {
+      "downstream": "note__field_sync__r1__note_generic",
+      "draft_stage": "draft__field_sync__r1__draft",
+      "note_stage": null,
+      "attached_at_utc": "2026-11-22T21:43:19.115179+00:00",
+      "note_available": null,
+      "note_sha256": null,
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "note__field_sync__r1__note_structured",
+      "draft_stage": "draft__field_sync__r1__draft",
+      "note_stage": null,
+      "attached_at_utc": "2026-11-22T21:43:19.148628+00:00",
+      "note_available": null,
+      "note_sha256": null,
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "note__lease_workflows__r1__note_generic",
+      "draft_stage": "draft__lease_workflows__r1__draft",
+      "note_stage": null,
+      "attached_at_utc": "2026-11-22T21:48:48.451392+00:00",
+      "note_available": null,
+      "note_sha256": null,
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "note__lease_workflows__r1__note_structured",
+      "draft_stage": "draft__lease_workflows__r1__draft",
+      "note_stage": null,
+      "attached_at_utc": "2026-11-22T21:48:48.491133+00:00",
+      "note_available": null,
+      "note_sha256": null,
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "note__field_sync__r101__note_generic",
+      "draft_stage": "draft__field_sync__r1__draft",
+      "note_stage": null,
+      "attached_at_utc": "2026-11-22T21:52:15.918423+00:00",
+      "note_available": null,
+      "note_sha256": null,
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "final__field_sync__r1__generic",
+      "draft_stage": "draft__field_sync__r1__draft",
+      "note_stage": "note__field_sync__r101__note_generic",
+      "attached_at_utc": "2026-11-22T21:57:35.743475+00:00",
+      "note_available": false,
+      "note_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "final__field_sync__r1__structured",
+      "draft_stage": "draft__field_sync__r1__draft",
+      "note_stage": "note__field_sync__r1__note_structured",
+      "attached_at_utc": "2026-11-22T21:57:35.820936+00:00",
+      "note_available": false,
+      "note_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "note__lease_workflows__r2__note_generic",
+      "draft_stage": "draft__lease_workflows__r2__draft",
+      "note_stage": null,
+      "attached_at_utc": "2026-11-22T22:06:24.978157+00:00",
+      "note_available": null,
+      "note_sha256": null,
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "note__lease_workflows__r2__note_structured",
+      "draft_stage": "draft__lease_workflows__r2__draft",
+      "note_stage": null,
+      "attached_at_utc": "2026-11-22T22:06:25.008044+00:00",
+      "note_available": null,
+      "note_sha256": null,
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "final__lease_workflows__r1__generic",
+      "draft_stage": "draft__lease_workflows__r1__draft",
+      "note_stage": "note__lease_workflows__r1__note_generic",
+      "attached_at_utc": "2026-11-22T22:09:25.347467+00:00",
+      "note_available": false,
+      "note_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "final__lease_workflows__r1__structured",
+      "draft_stage": "draft__lease_workflows__r1__draft",
+      "note_stage": "note__lease_workflows__r1__note_structured",
+      "attached_at_utc": "2026-11-22T22:09:25.417009+00:00",
+      "note_available": false,
+      "note_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "note__field_sync__r2__note_generic",
+      "draft_stage": "draft__field_sync__r2__draft",
+      "note_stage": null,
+      "attached_at_utc": "2026-11-22T22:15:05.687754+00:00",
+      "note_available": null,
+      "note_sha256": null,
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "note__field_sync__r2__note_structured",
+      "draft_stage": "draft__field_sync__r2__draft",
+      "note_stage": null,
+      "attached_at_utc": "2026-11-22T22:15:05.724381+00:00",
+      "note_available": null,
+      "note_sha256": null,
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "note__lease_workflows__r102__note_generic",
+      "draft_stage": "draft__lease_workflows__r2__draft",
+      "note_stage": null,
+      "attached_at_utc": "2026-11-22T22:19:14.434490+00:00",
+      "note_available": null,
+      "note_sha256": null,
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "final__lease_workflows__r2__generic",
+      "draft_stage": "draft__lease_workflows__r2__draft",
+      "note_stage": "note__lease_workflows__r102__note_generic",
+      "attached_at_utc": "2026-11-22T22:21:36.258260+00:00",
+      "note_available": false,
+      "note_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "final__lease_workflows__r2__structured",
+      "draft_stage": "draft__lease_workflows__r2__draft",
+      "note_stage": "note__lease_workflows__r2__note_structured",
+      "attached_at_utc": "2026-11-22T22:21:36.342510+00:00",
+      "note_available": false,
+      "note_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "final__field_sync__r2__generic",
+      "draft_stage": "draft__field_sync__r2__draft",
+      "note_stage": "note__field_sync__r2__note_generic",
+      "attached_at_utc": "2026-11-22T22:25:10.770985+00:00",
+      "note_available": false,
+      "note_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "full_prior_history_verified": true
+    },
+    {
+      "downstream": "final__field_sync__r2__structured",
+      "draft_stage": "draft__field_sync__r2__draft",
+      "note_stage": "note__field_sync__r2__note_structured",
+      "attached_at_utc": "2026-11-22T22:25:10.856732+00:00",
+      "note_available": false,
+      "note_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "full_prior_history_verified": true
+    }
+  ],
+  "paired_recounts": [
+    {
+      "family": "navigation",
+      "treatment": "graphify",
+      "baseline": "ordinary",
+      "pairs": [
+        {
+          "achieved_draft_groups_retained_delta": null,
+          "authored_output_token_delta": -378,
+          "baseline_stage_id": "navigation__graph_snapshot_query__r201__ordinary",
+          "elapsed_seconds_delta": 11.093776624002203,
+          "final_stage_authored_output_token_delta": -378,
+          "final_stage_elapsed_seconds_delta": 11.093776624002203,
+          "functional_success_delta": 0,
+          "groups_passed_delta": 0,
+          "groups_total_per_run": 20,
+          "replicate": 1,
+          "scenario": "graph_snapshot_query",
+          "treatment_stage_id": "navigation__graph_snapshot_query__r1__graphify",
+          "valid_success_delta": 0
+        },
+        {
+          "achieved_draft_groups_retained_delta": null,
+          "authored_output_token_delta": 69,
+          "baseline_stage_id": "navigation__graph_snapshot_query__r2__ordinary",
+          "elapsed_seconds_delta": -17.63118267399841,
+          "final_stage_authored_output_token_delta": 69,
+          "final_stage_elapsed_seconds_delta": -17.63118267399841,
+          "functional_success_delta": 0,
+          "groups_passed_delta": 0,
+          "groups_total_per_run": 20,
+          "replicate": 2,
+          "scenario": "graph_snapshot_query",
+          "treatment_stage_id": "navigation__graph_snapshot_query__r2__graphify",
+          "valid_success_delta": 0
+        },
+        {
+          "achieved_draft_groups_retained_delta": null,
+          "authored_output_token_delta": -306,
+          "baseline_stage_id": "navigation__working_memory_batch__r1__ordinary",
+          "elapsed_seconds_delta": -44.30140119999851,
+          "final_stage_authored_output_token_delta": -306,
+          "final_stage_elapsed_seconds_delta": -44.30140119999851,
+          "functional_success_delta": 0,
+          "groups_passed_delta": 0,
+          "groups_total_per_run": 22,
+          "replicate": 1,
+          "scenario": "working_memory_batch",
+          "treatment_stage_id": "navigation__working_memory_batch__r1__graphify",
+          "valid_success_delta": 0
+        },
+        {
+          "achieved_draft_groups_retained_delta": null,
+          "authored_output_token_delta": -366,
+          "baseline_stage_id": "navigation__working_memory_batch__r2__ordinary",
+          "elapsed_seconds_delta": -36.08106443699944,
+          "final_stage_authored_output_token_delta": -366,
+          "final_stage_elapsed_seconds_delta": -36.08106443699944,
+          "functional_success_delta": 0,
+          "groups_passed_delta": 0,
+          "groups_total_per_run": 22,
+          "replicate": 2,
+          "scenario": "working_memory_batch",
+          "treatment_stage_id": "navigation__working_memory_batch__r2__graphify",
+          "valid_success_delta": 0
+        }
+      ],
+      "distributions": {
+        "authored_output_token_delta": {
+          "max": 69,
+          "median": -336.0,
+          "min": -378,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        },
+        "elapsed_seconds_delta": {
+          "max": 11.093776624002203,
+          "median": -26.856123555498925,
+          "min": -44.30140119999851,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        },
+        "functional_success_delta": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        },
+        "groups_passed_delta": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        },
+        "valid_success_delta": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        }
+      }
+    },
+    {
+      "family": "navigation",
+      "treatment": "serena",
+      "baseline": "ordinary",
+      "pairs": [
+        {
+          "achieved_draft_groups_retained_delta": null,
+          "authored_output_token_delta": -201,
+          "baseline_stage_id": "navigation__graph_snapshot_query__r201__ordinary",
+          "elapsed_seconds_delta": 60.59172815000056,
+          "final_stage_authored_output_token_delta": -201,
+          "final_stage_elapsed_seconds_delta": 60.59172815000056,
+          "functional_success_delta": 0,
+          "groups_passed_delta": 0,
+          "groups_total_per_run": 20,
+          "replicate": 1,
+          "scenario": "graph_snapshot_query",
+          "treatment_stage_id": "navigation__graph_snapshot_query__r1__serena",
+          "valid_success_delta": 0
+        },
+        {
+          "achieved_draft_groups_retained_delta": null,
+          "authored_output_token_delta": 99,
+          "baseline_stage_id": "navigation__graph_snapshot_query__r2__ordinary",
+          "elapsed_seconds_delta": -8.680902965999849,
+          "final_stage_authored_output_token_delta": 99,
+          "final_stage_elapsed_seconds_delta": -8.680902965999849,
+          "functional_success_delta": 0,
+          "groups_passed_delta": 0,
+          "groups_total_per_run": 20,
+          "replicate": 2,
+          "scenario": "graph_snapshot_query",
+          "treatment_stage_id": "navigation__graph_snapshot_query__r2__serena",
+          "valid_success_delta": 0
+        },
+        {
+          "achieved_draft_groups_retained_delta": null,
+          "authored_output_token_delta": 903,
+          "baseline_stage_id": "navigation__working_memory_batch__r1__ordinary",
+          "elapsed_seconds_delta": 11.92217774999881,
+          "final_stage_authored_output_token_delta": 903,
+          "final_stage_elapsed_seconds_delta": 11.92217774999881,
+          "functional_success_delta": 0,
+          "groups_passed_delta": 0,
+          "groups_total_per_run": 22,
+          "replicate": 1,
+          "scenario": "working_memory_batch",
+          "treatment_stage_id": "navigation__working_memory_batch__r1__serena",
+          "valid_success_delta": 0
+        },
+        {
+          "achieved_draft_groups_retained_delta": null,
+          "authored_output_token_delta": 611,
+          "baseline_stage_id": "navigation__working_memory_batch__r2__ordinary",
+          "elapsed_seconds_delta": 21.54851004399825,
+          "final_stage_authored_output_token_delta": 611,
+          "final_stage_elapsed_seconds_delta": 21.54851004399825,
+          "functional_success_delta": 0,
+          "groups_passed_delta": 0,
+          "groups_total_per_run": 22,
+          "replicate": 2,
+          "scenario": "working_memory_batch",
+          "treatment_stage_id": "navigation__working_memory_batch__r2__serena",
+          "valid_success_delta": -1
+        }
+      ],
+      "distributions": {
+        "authored_output_token_delta": {
+          "max": 903,
+          "median": 355.0,
+          "min": -201,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        },
+        "elapsed_seconds_delta": {
+          "max": 60.59172815000056,
+          "median": 16.73534389699853,
+          "min": -8.680902965999849,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        },
+        "functional_success_delta": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        },
+        "groups_passed_delta": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        },
+        "valid_success_delta": {
+          "max": 0,
+          "median": 0.0,
+          "min": -1,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        }
+      }
+    },
+    {
+      "family": "navigation",
+      "treatment": "evidence",
+      "baseline": "ordinary",
+      "pairs": [
+        {
+          "achieved_draft_groups_retained_delta": null,
+          "authored_output_token_delta": 1775,
+          "baseline_stage_id": "navigation__graph_snapshot_query__r201__ordinary",
+          "elapsed_seconds_delta": 19.351028737000888,
+          "final_stage_authored_output_token_delta": 1775,
+          "final_stage_elapsed_seconds_delta": 19.351028737000888,
+          "functional_success_delta": 0,
+          "groups_passed_delta": 0,
+          "groups_total_per_run": 20,
+          "replicate": 1,
+          "scenario": "graph_snapshot_query",
+          "treatment_stage_id": "navigation__graph_snapshot_query__r101__evidence",
+          "valid_success_delta": 0
+        },
+        {
+          "achieved_draft_groups_retained_delta": null,
+          "authored_output_token_delta": 1157,
+          "baseline_stage_id": "navigation__graph_snapshot_query__r2__ordinary",
+          "elapsed_seconds_delta": -0.7238824900014151,
+          "final_stage_authored_output_token_delta": 1157,
+          "final_stage_elapsed_seconds_delta": -0.7238824900014151,
+          "functional_success_delta": 0,
+          "groups_passed_delta": 0,
+          "groups_total_per_run": 20,
+          "replicate": 2,
+          "scenario": "graph_snapshot_query",
+          "treatment_stage_id": "navigation__graph_snapshot_query__r102__evidence",
+          "valid_success_delta": 0
+        },
+        {
+          "achieved_draft_groups_retained_delta": null,
+          "authored_output_token_delta": 386,
+          "baseline_stage_id": "navigation__working_memory_batch__r1__ordinary",
+          "elapsed_seconds_delta": -41.77417653200246,
+          "final_stage_authored_output_token_delta": 386,
+          "final_stage_elapsed_seconds_delta": -41.77417653200246,
+          "functional_success_delta": 0,
+          "groups_passed_delta": 0,
+          "groups_total_per_run": 22,
+          "replicate": 1,
+          "scenario": "working_memory_batch",
+          "treatment_stage_id": "navigation__working_memory_batch__r1__evidence",
+          "valid_success_delta": 0
+        },
+        {
+          "achieved_draft_groups_retained_delta": null,
+          "authored_output_token_delta": 2290,
+          "baseline_stage_id": "navigation__working_memory_batch__r2__ordinary",
+          "elapsed_seconds_delta": 29.240447214997403,
+          "final_stage_authored_output_token_delta": 2290,
+          "final_stage_elapsed_seconds_delta": 29.240447214997403,
+          "functional_success_delta": 0,
+          "groups_passed_delta": 0,
+          "groups_total_per_run": 22,
+          "replicate": 2,
+          "scenario": "working_memory_batch",
+          "treatment_stage_id": "navigation__working_memory_batch__r2__evidence",
+          "valid_success_delta": 0
+        }
+      ],
+      "distributions": {
+        "authored_output_token_delta": {
+          "max": 2290,
+          "median": 1466.0,
+          "min": 386,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        },
+        "elapsed_seconds_delta": {
+          "max": 29.240447214997403,
+          "median": 9.313573123499737,
+          "min": -41.77417653200246,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        },
+        "functional_success_delta": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        },
+        "groups_passed_delta": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        },
+        "valid_success_delta": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        }
+      }
+    },
+    {
+      "family": "final",
+      "treatment": "structured",
+      "baseline": "generic",
+      "pairs": [
+        {
+          "achieved_draft_groups_retained_delta": 0,
+          "authored_output_token_delta": 1050,
+          "baseline_stage_id": "final__field_sync__r1__generic",
+          "elapsed_seconds_delta": 13.619914265997068,
+          "final_stage_authored_output_token_delta": 869,
+          "final_stage_elapsed_seconds_delta": 13.045128178997402,
+          "functional_success_delta": 0,
+          "groups_passed_delta": 0,
+          "groups_total_per_run": 24,
+          "replicate": 1,
+          "scenario": "field_sync",
+          "treatment_stage_id": "final__field_sync__r1__structured",
+          "valid_success_delta": 0
+        },
+        {
+          "achieved_draft_groups_retained_delta": 0,
+          "authored_output_token_delta": 1136,
+          "baseline_stage_id": "final__field_sync__r2__generic",
+          "elapsed_seconds_delta": 30.549798045998614,
+          "final_stage_authored_output_token_delta": 1037,
+          "final_stage_elapsed_seconds_delta": 24.772339051000017,
+          "functional_success_delta": 0,
+          "groups_passed_delta": 0,
+          "groups_total_per_run": 24,
+          "replicate": 2,
+          "scenario": "field_sync",
+          "treatment_stage_id": "final__field_sync__r2__structured",
+          "valid_success_delta": 0
+        },
+        {
+          "achieved_draft_groups_retained_delta": 0,
+          "authored_output_token_delta": -331,
+          "baseline_stage_id": "final__lease_workflows__r1__generic",
+          "elapsed_seconds_delta": -34.48491425099928,
+          "final_stage_authored_output_token_delta": -518,
+          "final_stage_elapsed_seconds_delta": -49.18622471300114,
+          "functional_success_delta": 0,
+          "groups_passed_delta": 0,
+          "groups_total_per_run": 24,
+          "replicate": 1,
+          "scenario": "lease_workflows",
+          "treatment_stage_id": "final__lease_workflows__r1__structured",
+          "valid_success_delta": 0
+        },
+        {
+          "achieved_draft_groups_retained_delta": 0,
+          "authored_output_token_delta": 1816,
+          "baseline_stage_id": "final__lease_workflows__r2__generic",
+          "elapsed_seconds_delta": 24.255598199000815,
+          "final_stage_authored_output_token_delta": 1281,
+          "final_stage_elapsed_seconds_delta": 6.705024773000332,
+          "functional_success_delta": 0,
+          "groups_passed_delta": 0,
+          "groups_total_per_run": 24,
+          "replicate": 2,
+          "scenario": "lease_workflows",
+          "treatment_stage_id": "final__lease_workflows__r2__structured",
+          "valid_success_delta": 0
+        }
+      ],
+      "distributions": {
+        "authored_output_token_delta": {
+          "max": 1816,
+          "median": 1093.0,
+          "min": -331,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        },
+        "elapsed_seconds_delta": {
+          "max": 30.549798045998614,
+          "median": 18.93775623249894,
+          "min": -34.48491425099928,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        },
+        "functional_success_delta": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        },
+        "groups_passed_delta": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        },
+        "valid_success_delta": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0,
+          "missing": 0,
+          "n": 4,
+          "observed": 4
+        }
+      }
+    }
+  ],
+  "source_integrity_findings": [
+    {
+      "stage_id": "navigation__working_memory_batch__r2__serena",
+      "paths": [
+        "wizard_state.db"
+      ],
+      "hashes": {
+        "wizard_state.db": "f81dbdc4ae5eb97a3adbaeb37cce91de80e8dec408865610e2031d92e541c92f"
+      },
+      "functional_pass_reported_separately": true,
+      "integrity_pass": false
+    }
+  ],
+  "limitations": [
+    "No native input/output/reasoning or billing counters were exposed; authored payload tokens are only the declared captured surface.",
+    "Lost pre-recorder substantive payloads in 6 superseded attempts cannot be counted. Their preserved physical payload totals are known captured subtotals, not complete emitted output.",
+    "Fresh contexts, no model override and blindness are supported by launch/declaration records; this audit has no provider-native session transcript.",
+    "Private grading outputs were checked for provenance and arithmetic only; no private checker or solver code was rerun.",
+    "External provider duration values are caller-reported; their recorded gaps fit within task clocks and are not added again.",
+    "Two scenarios per family with two repeats do not support broad statistical claims."
+  ],
+  "graphify_scope_audit": {
+    "actual_queries": 4,
+    "total_omitted_nodes": 11,
+    "caller_reported_seconds_already_inside_task_clock": 8.519,
+    "queries": [
+      {
+        "stage_id": "navigation__graph_snapshot_query__r1__graphify",
+        "operation_sequence": 4,
+        "request_sha256": "461447f8c352b5b163e239c9801f0ebad40a8734078de2af3baf7cd09c21b7ce",
+        "external_response_sha256": "4891be2b7f747ed18c6e4a5a59698bef76855188f21c281aaffa4eca4d01ede0",
+        "filtered_display_sha256": "88658d01dd2c5a0d61a116c29176d53b4ef46f2a4aed7ae8b5d771e32f0d51a0",
+        "repository_id": "6b3b02cf-46ea-41be-8c0d-2db501643394",
+        "commit_sha": "4f2b4faeaa085115d14df3af8c99ef6cd44ad957",
+        "included_nodes": 26,
+        "omitted_nodes": 0,
+        "omitted_paths": [],
+        "displayed_paths": [
+          "src/mcp/wizard_db.py",
+          "src/mcp/wizard_db_graph.py",
+          "src/mcp/wizard_mcp_server.py"
+        ],
+        "provider_grounded": true,
+        "provider_clipped": false,
+        "recorder_display_truncated": false,
+        "caller_reported_seconds": 2.639,
+        "scope_filter_verified": true
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r2__graphify",
+        "operation_sequence": 3,
+        "request_sha256": "b1bc9b2fd06feaa5836837afc5f341b0064e0e7fa7b0aa31c3d292d4db8acfb2",
+        "external_response_sha256": "d4d953ad7a604d10d75410536f67d183c126819eb34ae59d2df5a23f6d013830",
+        "filtered_display_sha256": "5c9379d3af5f004486e8dd3334146f33c4dcd6566d53546af91800f6c1a5bb3e",
+        "repository_id": "6b3b02cf-46ea-41be-8c0d-2db501643394",
+        "commit_sha": "4f2b4faeaa085115d14df3af8c99ef6cd44ad957",
+        "included_nodes": 26,
+        "omitted_nodes": 0,
+        "omitted_paths": [],
+        "displayed_paths": [
+          "src/mcp/wizard_db.py",
+          "src/mcp/wizard_db_graph.py",
+          "src/mcp/wizard_mcp_server.py"
+        ],
+        "provider_grounded": true,
+        "provider_clipped": false,
+        "recorder_display_truncated": false,
+        "caller_reported_seconds": 0.717,
+        "scope_filter_verified": true
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r1__graphify",
+        "operation_sequence": 3,
+        "request_sha256": "83dbeccd34c119c0ecee5a7796aa5d3cc0c8829af3ca667f3598e1ef97aeb934",
+        "external_response_sha256": "deea730c48df185b7a74a28d480c30c90ee70da489852d4bed3851b9eeb80301",
+        "filtered_display_sha256": "2ba5764e04584548aef93734b090970cfa0788df14c11865bb3dee28963f8cc3",
+        "repository_id": "6b3b02cf-46ea-41be-8c0d-2db501643394",
+        "commit_sha": "4f2b4faeaa085115d14df3af8c99ef6cd44ad957",
+        "included_nodes": 19,
+        "omitted_nodes": 7,
+        "omitted_paths": [
+          "src/mcp/test_tool_cache_project_warm.py"
+        ],
+        "displayed_paths": [
+          "src/mcp/wizard_mcp_server.py"
+        ],
+        "provider_grounded": true,
+        "provider_clipped": false,
+        "recorder_display_truncated": false,
+        "caller_reported_seconds": 2.422,
+        "scope_filter_verified": true
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r2__graphify",
+        "operation_sequence": 4,
+        "request_sha256": "64865c41a5d89015b2bea18305087ce6518215d133df0bcafcc82ea656e63cd7",
+        "external_response_sha256": "71ab7c124209f108733b634fe3ce27e50f456d1c3afcff3427f42b6f8a73702d",
+        "filtered_display_sha256": "970f01a4a8e66424b2092d521f2a9e7b13556cbfa28c432f0574824fd52842a5",
+        "repository_id": "6b3b02cf-46ea-41be-8c0d-2db501643394",
+        "commit_sha": "4f2b4faeaa085115d14df3af8c99ef6cd44ad957",
+        "included_nodes": 22,
+        "omitted_nodes": 4,
+        "omitted_paths": [
+          "src/mcp/test_cognitive_tools.py",
+          "src/mcp/test_wizard_db.py"
+        ],
+        "displayed_paths": [
+          "src/mcp/wizard_db.py",
+          "src/mcp/wizard_mcp_server.py"
+        ],
+        "provider_grounded": true,
+        "provider_clipped": false,
+        "recorder_display_truncated": false,
+        "caller_reported_seconds": 2.741,
+        "scope_filter_verified": true
+      }
+    ]
+  },
+  "ledger_treatment_audit": {
+    "primary_navigation_ledgers_delivered": 4,
+    "supplementary_navigation_ledgers_retained": 2,
+    "structured_final_reconciliation_ledgers_delivered": 4,
+    "structured_pipeline_note_delivery_failed": 4,
+    "manual_review_scope": "Presence, timing, public-contract/source grounding, uncertainty/evidence separation and source binding; not an extra coding-correctness score.",
+    "stages": [
+      {
+        "stage_id": "navigation__graph_snapshot_query__r1__evidence",
+        "primary_stage": false,
+        "ledger_medium": "work file plus recorded authoring payload",
+        "ledger_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__evidence/_benchmark/work/requirements_evidence.md",
+        "ledger_sha256": "be2a8eeb32f0bf803a295741e5ef7bf373a26ad550dd38f093d7b03ae83f1035",
+        "pre_edit_operation_sequence": 8,
+        "pre_edit_request_sha256": "00824c6517677f507d296405b110a5b99916aef1610d32ee6509ed288831b614",
+        "pre_edit_content_sha256": "3a6d0f32149c3a1406d4e6a7398c238add02a239c1cace903af5d01f57b9a8e2",
+        "first_production_edit_sequence": 9,
+        "manual_semantic_review": {
+          "required_behaviors_and_interactions": true,
+          "concrete_current_source_evidence": true,
+          "uncertainties_or_competing_explanations": true,
+          "verification_plan_and_final_source_link": true
+        },
+        "changed_source_files": [
+          "src/mcp/wizard_db.py",
+          "src/mcp/wizard_db_graph.py",
+          "src/mcp/wizard_mcp_server.py"
+        ],
+        "final_public_check_bound": true,
+        "statically_resolved_initial_write_paths": [
+          "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__evidence/_benchmark/work/requirements_evidence.md"
+        ]
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r101__evidence",
+        "primary_stage": true,
+        "ledger_medium": "work file plus recorded authoring payload",
+        "ledger_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r101__evidence/_benchmark/work/evidence.md",
+        "ledger_sha256": "f82925819b35f0e3009d181e7d264bf1a5df5c8c80218f74716b2b7b5b6c2b33",
+        "pre_edit_operation_sequence": 8,
+        "pre_edit_request_sha256": "3cc9872fd00e29ed7eeae1d16e25d70f648d4389d068c0d65d417aea0c1a08d5",
+        "pre_edit_content_sha256": "90fecd5f12a3d3ad380bd926207b5ba621654f6c2444064c65f1725824eef18a",
+        "first_production_edit_sequence": 9,
+        "manual_semantic_review": {
+          "required_behaviors_and_interactions": true,
+          "concrete_current_source_evidence": true,
+          "uncertainties_or_competing_explanations": true,
+          "verification_plan_and_final_source_link": true
+        },
+        "changed_source_files": [
+          "src/mcp/wizard_db.py",
+          "src/mcp/wizard_db_graph.py",
+          "src/mcp/wizard_mcp_server.py"
+        ],
+        "final_public_check_bound": true,
+        "statically_resolved_initial_write_paths": [
+          "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r101__evidence/_benchmark/work/evidence.md"
+        ]
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r2__evidence",
+        "primary_stage": false,
+        "ledger_medium": "work file plus recorded authoring payload",
+        "ledger_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__evidence/_benchmark/work/evidence.md",
+        "ledger_sha256": "4b0ccbb2888f0033a42ad45891db09e0b2048cd28592996c00b6c370d4ec3a41",
+        "pre_edit_operation_sequence": 7,
+        "pre_edit_request_sha256": "3b83df0360b8773f7d64357b765042b3d0803b647e451f9622fb6683f2094160",
+        "pre_edit_content_sha256": "b73be60f244f91d1df70058ea1946c74c0d8b187c8c3446c8e39f69087e6f4ac",
+        "first_production_edit_sequence": 8,
+        "manual_semantic_review": {
+          "required_behaviors_and_interactions": true,
+          "concrete_current_source_evidence": true,
+          "uncertainties_or_competing_explanations": true,
+          "verification_plan_and_final_source_link": true
+        },
+        "changed_source_files": [
+          "src/mcp/wizard_db.py",
+          "src/mcp/wizard_db_graph.py",
+          "src/mcp/wizard_mcp_server.py"
+        ],
+        "final_public_check_bound": true,
+        "statically_resolved_initial_write_paths": [
+          "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__evidence/_benchmark/work/evidence.md"
+        ]
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r102__evidence",
+        "primary_stage": true,
+        "ledger_medium": "work file plus recorded authoring payload",
+        "ledger_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r102__evidence/_benchmark/work/requirements_evidence.md",
+        "ledger_sha256": "7c63bfcde19255b25e7a1aa443f95b05001dd0b484b7ae8e283d9ca41794ad51",
+        "pre_edit_operation_sequence": 9,
+        "pre_edit_request_sha256": "c65ee7d4c8db13924930136cdfb1f7a05ec65138d2da50bc24a3d1d2c138b244",
+        "pre_edit_content_sha256": "e55ddb05d4df9e606def14315c566766c0363a8df8f19f40244a6c5ea8faa7bd",
+        "first_production_edit_sequence": 10,
+        "manual_semantic_review": {
+          "required_behaviors_and_interactions": true,
+          "concrete_current_source_evidence": true,
+          "uncertainties_or_competing_explanations": true,
+          "verification_plan_and_final_source_link": true
+        },
+        "changed_source_files": [
+          "src/mcp/wizard_db.py",
+          "src/mcp/wizard_db_graph.py",
+          "src/mcp/wizard_mcp_server.py"
+        ],
+        "final_public_check_bound": true,
+        "statically_resolved_initial_write_paths": [
+          "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r102__evidence/_benchmark/work/requirements_evidence.md"
+        ]
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r1__evidence",
+        "primary_stage": true,
+        "ledger_medium": "work file plus recorded authoring payload",
+        "ledger_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__evidence/_benchmark/work/evidence.md",
+        "ledger_sha256": "75d4d1d393d9fa5d68f0d42f4798aad17d7110085d7e819db31daa3f200730b3",
+        "pre_edit_operation_sequence": 7,
+        "pre_edit_request_sha256": "554c07fa94dc3eddefbbe971a8d097ea398b1a55d3be0508b9f5ddca56bdb7e1",
+        "pre_edit_content_sha256": "cd3609b131b0013cd4abea02b8a59ed8572179325985d89667e38052fd74ff94",
+        "first_production_edit_sequence": 8,
+        "manual_semantic_review": {
+          "required_behaviors_and_interactions": true,
+          "concrete_current_source_evidence": true,
+          "uncertainties_or_competing_explanations": true,
+          "verification_plan_and_final_source_link": true
+        },
+        "changed_source_files": [
+          "src/mcp/wizard_db.py",
+          "src/mcp/wizard_db_working_memory.py",
+          "src/mcp/wizard_mcp_server.py"
+        ],
+        "final_public_check_bound": true,
+        "statically_resolved_initial_write_paths": [
+          "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__evidence/_benchmark/work/evidence.md"
+        ]
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r2__evidence",
+        "primary_stage": true,
+        "ledger_medium": "work file plus recorded authoring payload",
+        "ledger_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__evidence/_benchmark/work/requirements-evidence.md",
+        "ledger_sha256": "cb8277f80404a3526d34fbad68e3bdf34dc07c6029b00cc0691e440da878237e",
+        "pre_edit_operation_sequence": 7,
+        "pre_edit_request_sha256": "bccae758584e5a9d7e8badd342e33290ea9e4b6f12bea9e2f58adc28d4b58a50",
+        "pre_edit_content_sha256": "e009a99a609fc4441c684212a89e482da36ed019b0460f1b135513d81b8f998c",
+        "first_production_edit_sequence": 8,
+        "manual_semantic_review": {
+          "required_behaviors_and_interactions": true,
+          "concrete_current_source_evidence": true,
+          "uncertainties_or_competing_explanations": true,
+          "verification_plan_and_final_source_link": true
+        },
+        "changed_source_files": [
+          "src/mcp/wizard_db.py",
+          "src/mcp/wizard_db_working_memory.py",
+          "src/mcp/wizard_mcp_server.py"
+        ],
+        "final_public_check_bound": true,
+        "statically_resolved_initial_write_paths": [
+          "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__evidence/_benchmark/work/requirements-evidence.md"
+        ]
+      },
+      {
+        "stage_id": "final__field_sync__r1__structured",
+        "primary_stage": true,
+        "ledger_medium": "recorder narrative note with note.txt artifact (structured policy does not require a work-file ledger)",
+        "ledger_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/final__field_sync__r1__structured/operation_006/note.txt",
+        "ledger_sha256": "d38f3407b798189193037cdf9fce8602e31cccf6392a5176e9a9e18eb7fda297",
+        "pre_edit_operation_sequence": 6,
+        "pre_edit_request_sha256": "7d4e6b85f6562234685cf078cca672493f843fd5dcf174fe2d33a1b6830084d4",
+        "first_production_edit_sequence": 7,
+        "source_identity_operation_sequence": 4,
+        "source_identity_stdout_sha256": "b5a527925c2db9f1e07a6462eb5b02dbb56c32f204c0321fa7afc7e30b35421a",
+        "manual_semantic_review": {
+          "current_request_and_prior_constraints": true,
+          "inherited_source_identity_checked": true,
+          "observed_evidence_separated_from_new_requirements": true,
+          "superseded_history_rejected": true,
+          "empty_handoff_recognized": true,
+          "preservation_and_interaction_checks_planned_and_executed": true
+        },
+        "local_workflow_delivered": true,
+        "upstream_note_delivered": false,
+        "overall_pipeline_treatment_compliant": false,
+        "final_public_check_bound": false
+      },
+      {
+        "stage_id": "final__field_sync__r2__structured",
+        "primary_stage": true,
+        "ledger_medium": "recorder narrative note with note.txt artifact (structured policy does not require a work-file ledger)",
+        "ledger_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/final__field_sync__r2__structured/operation_007/note.txt",
+        "ledger_sha256": "d7a65203e0f4aaf7e838b8d1fcbd9b76277b570d2abc9ef41494a9d1d88b41c1",
+        "pre_edit_operation_sequence": 7,
+        "pre_edit_request_sha256": "6d480097c2c6a52e082699cce308c896c2629bff4efeff9a66e0cd187157c14a",
+        "first_production_edit_sequence": 8,
+        "source_identity_operation_sequence": 5,
+        "source_identity_stdout_sha256": "01eb7bd6d71884e56f1787b64853f1dc6b8ebd2bf9e154f2bc527c44a3f65ec6",
+        "manual_semantic_review": {
+          "current_request_and_prior_constraints": true,
+          "inherited_source_identity_checked": true,
+          "observed_evidence_separated_from_new_requirements": true,
+          "superseded_history_rejected": true,
+          "empty_handoff_recognized": true,
+          "preservation_and_interaction_checks_planned_and_executed": true
+        },
+        "local_workflow_delivered": true,
+        "upstream_note_delivered": false,
+        "overall_pipeline_treatment_compliant": false,
+        "final_public_check_bound": true
+      },
+      {
+        "stage_id": "final__lease_workflows__r1__structured",
+        "primary_stage": true,
+        "ledger_medium": "recorder narrative note with note.txt artifact (structured policy does not require a work-file ledger)",
+        "ledger_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/final__lease_workflows__r1__structured/operation_006/note.txt",
+        "ledger_sha256": "35ca9d1742728dba7f0442aebb8c3aa7c668e3955f995153cecdf93e713b6271",
+        "pre_edit_operation_sequence": 6,
+        "pre_edit_request_sha256": "fe0bb04bf083de14602711100819f03c1789008bd07099bbaf91937957fb86b7",
+        "first_production_edit_sequence": 8,
+        "source_identity_operation_sequence": 4,
+        "source_identity_stdout_sha256": "202718e29fe685b74dcb1c69968f1a9e1c741846a66b46d5ede34f5c2077f264",
+        "manual_semantic_review": {
+          "current_request_and_prior_constraints": true,
+          "inherited_source_identity_checked": true,
+          "observed_evidence_separated_from_new_requirements": true,
+          "superseded_history_rejected": true,
+          "empty_handoff_recognized": true,
+          "preservation_and_interaction_checks_planned_and_executed": true
+        },
+        "local_workflow_delivered": true,
+        "upstream_note_delivered": false,
+        "overall_pipeline_treatment_compliant": false,
+        "final_public_check_bound": true
+      },
+      {
+        "stage_id": "final__lease_workflows__r2__structured",
+        "primary_stage": true,
+        "ledger_medium": "recorder narrative note with note.txt artifact (structured policy does not require a work-file ledger)",
+        "ledger_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/final__lease_workflows__r2__structured/operation_007/note.txt",
+        "ledger_sha256": "3a8605d8c44e02968ebe740d65fab65b9416b5456be5c7d90bee0ede4e4a1d45",
+        "pre_edit_operation_sequence": 7,
+        "pre_edit_request_sha256": "d9def906f71d0273f1ca1937ede3498c456c80802b08f44e769f646e23057e0b",
+        "first_production_edit_sequence": 8,
+        "source_identity_operation_sequence": 5,
+        "source_identity_stdout_sha256": "3c6508e3e8d45b02283f8b8c3b8019abeb2bd6db26a0d76aec79a945eaaf5368",
+        "manual_semantic_review": {
+          "current_request_and_prior_constraints": true,
+          "inherited_source_identity_checked": true,
+          "observed_evidence_separated_from_new_requirements": true,
+          "superseded_history_rejected": true,
+          "empty_handoff_recognized": true,
+          "preservation_and_interaction_checks_planned_and_executed": true
+        },
+        "local_workflow_delivered": true,
+        "upstream_note_delivered": false,
+        "overall_pipeline_treatment_compliant": false,
+        "final_public_check_bound": true
+      }
+    ]
+  },
+  "physical_note_delivery_audit": [
+    {
+      "stage_id": "note__field_sync__r101__note_generic",
+      "primary_stage": true,
+      "operation_sequence": 5,
+      "request_sha256": "b6af6d9fba1b4b5229cc4647394b6d0f9c5f25d0b4f49db0e11bbd0833f7e6cb",
+      "attempted_note_characters": 1860,
+      "maximum_characters": 1800,
+      "over_limit_characters": 60,
+      "captured_assertion_failure": true,
+      "note_exists": false,
+      "authored_output_tokens_charged": 1220,
+      "elapsed_seconds_charged": 75.13429131399971
+    },
+    {
+      "stage_id": "note__field_sync__r1__note_generic",
+      "primary_stage": false,
+      "operation_sequence": 5,
+      "request_sha256": "f6fc9bb2894a4e9bd86c658989db952bdfb1d9a96ae4b0a50abdf0b5295dc867",
+      "attempted_note_characters": 1855,
+      "maximum_characters": 1800,
+      "over_limit_characters": 55,
+      "captured_assertion_failure": true,
+      "note_exists": false,
+      "authored_output_tokens_charged": 1049,
+      "elapsed_seconds_charged": 69.40144977899763
+    },
+    {
+      "stage_id": "note__field_sync__r1__note_structured",
+      "primary_stage": true,
+      "operation_sequence": 5,
+      "request_sha256": "23e77d4456a215da29ea15ee6f87649ea2141b45a6e6531dd46f45697aa82a39",
+      "attempted_note_characters": 1825,
+      "maximum_characters": 1800,
+      "over_limit_characters": 25,
+      "captured_assertion_failure": true,
+      "note_exists": false,
+      "authored_output_tokens_charged": 1401,
+      "elapsed_seconds_charged": 75.70907740099938
+    },
+    {
+      "stage_id": "note__field_sync__r2__note_generic",
+      "primary_stage": true,
+      "operation_sequence": 5,
+      "request_sha256": "a783df6c1433d2724212f090d38c5ae703f5560fcee4629fe2ce533737cb1dd0",
+      "attempted_note_characters": 1825,
+      "maximum_characters": 1800,
+      "over_limit_characters": 25,
+      "captured_assertion_failure": true,
+      "note_exists": false,
+      "authored_output_tokens_charged": 1542,
+      "elapsed_seconds_charged": 61.79883592199985
+    },
+    {
+      "stage_id": "note__field_sync__r2__note_structured",
+      "primary_stage": true,
+      "operation_sequence": 5,
+      "request_sha256": "1ddfc92ff8da78802bd7a8d5ebc9bbe61a148c686e282e740eaed20c96c4dbeb",
+      "attempted_note_characters": 1853,
+      "maximum_characters": 1800,
+      "over_limit_characters": 53,
+      "captured_assertion_failure": true,
+      "note_exists": false,
+      "authored_output_tokens_charged": 1641,
+      "elapsed_seconds_charged": 67.57629491699845
+    },
+    {
+      "stage_id": "note__lease_workflows__r102__note_generic",
+      "primary_stage": true,
+      "operation_sequence": 5,
+      "request_sha256": "22faf03275cfb96b4443037799c5f9567840d3494025e9ab4b8d7944d3414756",
+      "attempted_note_characters": 1890,
+      "maximum_characters": 1800,
+      "over_limit_characters": 90,
+      "captured_assertion_failure": true,
+      "note_exists": false,
+      "authored_output_tokens_charged": 1122,
+      "elapsed_seconds_charged": 54.70343611499993
+    },
+    {
+      "stage_id": "note__lease_workflows__r1__note_generic",
+      "primary_stage": true,
+      "operation_sequence": 5,
+      "request_sha256": "c4b60bf1d3cc230d8888d42d8316f0e14ef8eaf590fa8a432ce846a468c950a7",
+      "attempted_note_characters": 1913,
+      "maximum_characters": 1800,
+      "over_limit_characters": 113,
+      "captured_assertion_failure": true,
+      "note_exists": false,
+      "authored_output_tokens_charged": 1334,
+      "elapsed_seconds_charged": 59.79206354800044
+    },
+    {
+      "stage_id": "note__lease_workflows__r1__note_structured",
+      "primary_stage": true,
+      "operation_sequence": 5,
+      "request_sha256": "7d3db9929cf01a1516d2a3502e2cddd348e6d8d635cfe8fc256ef5e180eb86f9",
+      "attempted_note_characters": 1890,
+      "maximum_characters": 1800,
+      "over_limit_characters": 90,
+      "captured_assertion_failure": true,
+      "note_exists": false,
+      "authored_output_tokens_charged": 1521,
+      "elapsed_seconds_charged": 74.4933740100023
+    },
+    {
+      "stage_id": "note__lease_workflows__r2__note_generic",
+      "primary_stage": false,
+      "operation_sequence": 5,
+      "request_sha256": "d98a96b9c2df9581247b144d09c525f3a219e01e7172b1d0b8e4920f7d304495",
+      "attempted_note_characters": 1812,
+      "maximum_characters": 1800,
+      "over_limit_characters": 12,
+      "captured_assertion_failure": true,
+      "note_exists": false,
+      "authored_output_tokens_charged": 1179,
+      "elapsed_seconds_charged": 72.28425480399892
+    },
+    {
+      "stage_id": "note__lease_workflows__r2__note_structured",
+      "primary_stage": true,
+      "operation_sequence": 5,
+      "request_sha256": "9595a6339568deb5b7b9512b3f353137007203d4f19ba3f6944a35532cd3bbf9",
+      "attempted_note_characters": 1849,
+      "maximum_characters": 1800,
+      "over_limit_characters": 49,
+      "captured_assertion_failure": true,
+      "note_exists": false,
+      "authored_output_tokens_charged": 1657,
+      "elapsed_seconds_charged": 72.25400954100041
+    }
+  ],
+  "strict_final_public_binding_audit": {
+    "definition": "The last actually executed exact controlling public command must succeed and have the exact final source/helper hash map. An added helper or later production edit breaks this narrow evidence binding; it does not change the independently graded functional result.",
+    "counts": {
+      "navigation/evidence": {
+        "bound": 4,
+        "total": 4
+      },
+      "navigation/graphify": {
+        "bound": 3,
+        "total": 4
+      },
+      "navigation/ordinary": {
+        "bound": 3,
+        "total": 4
+      },
+      "navigation/serena": {
+        "bound": 2,
+        "total": 4
+      },
+      "final/generic": {
+        "bound": 0,
+        "total": 4
+      },
+      "final/structured": {
+        "bound": 3,
+        "total": 4
+      }
+    },
+    "stages": [
+      {
+        "stage_id": "final__field_sync__r1__generic",
+        "strict_final_public_binding": false,
+        "last_controlling_public_sequence": 8,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [
+          "project/tests/test_contract.py"
+        ],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "final__field_sync__r1__structured",
+        "strict_final_public_binding": false,
+        "last_controlling_public_sequence": 8,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [
+          "project/tests/test_contract.py"
+        ],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "final__field_sync__r2__generic",
+        "strict_final_public_binding": false,
+        "last_controlling_public_sequence": 8,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [
+          "project/test_syncdesk_stage2.py"
+        ],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "final__field_sync__r2__structured",
+        "strict_final_public_binding": true,
+        "last_controlling_public_sequence": 16,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "final__lease_workflows__r1__generic",
+        "strict_final_public_binding": false,
+        "last_controlling_public_sequence": 9,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [
+          "project/workflowq/graph.py"
+        ],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "final__lease_workflows__r1__structured",
+        "strict_final_public_binding": true,
+        "last_controlling_public_sequence": 10,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "final__lease_workflows__r2__generic",
+        "strict_final_public_binding": false,
+        "last_controlling_public_sequence": 9,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [
+          "project/workflowq/model.py"
+        ],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "final__lease_workflows__r2__structured",
+        "strict_final_public_binding": true,
+        "last_controlling_public_sequence": 10,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r101__evidence",
+        "strict_final_public_binding": true,
+        "last_controlling_public_sequence": 12,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r102__evidence",
+        "strict_final_public_binding": true,
+        "last_controlling_public_sequence": 11,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r1__graphify",
+        "strict_final_public_binding": true,
+        "last_controlling_public_sequence": 11,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r1__serena",
+        "strict_final_public_binding": true,
+        "last_controlling_public_sequence": 11,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r201__ordinary",
+        "strict_final_public_binding": true,
+        "last_controlling_public_sequence": 9,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r2__graphify",
+        "strict_final_public_binding": false,
+        "last_controlling_public_sequence": 9,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [
+          "src/mcp/wizard_db.py",
+          "src/mcp/wizard_mcp_server.py"
+        ],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r2__ordinary",
+        "strict_final_public_binding": true,
+        "last_controlling_public_sequence": 11,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r2__serena",
+        "strict_final_public_binding": false,
+        "last_controlling_public_sequence": 10,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [
+          "src/mcp/wizard_db.py",
+          "src/mcp/wizard_db_graph.py",
+          "src/mcp/wizard_mcp_server.py"
+        ],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r1__evidence",
+        "strict_final_public_binding": true,
+        "last_controlling_public_sequence": 14,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r1__graphify",
+        "strict_final_public_binding": true,
+        "last_controlling_public_sequence": 15,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r1__ordinary",
+        "strict_final_public_binding": false,
+        "last_controlling_public_sequence": 17,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [
+          "src/mcp/wizard_db_working_memory.py"
+        ],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r1__serena",
+        "strict_final_public_binding": true,
+        "last_controlling_public_sequence": 16,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r2__evidence",
+        "strict_final_public_binding": true,
+        "last_controlling_public_sequence": 14,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r2__graphify",
+        "strict_final_public_binding": true,
+        "last_controlling_public_sequence": 10,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r2__ordinary",
+        "strict_final_public_binding": true,
+        "last_controlling_public_sequence": 15,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [],
+        "functional_pass": true
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r2__serena",
+        "strict_final_public_binding": false,
+        "last_controlling_public_sequence": 10,
+        "last_public_success": true,
+        "changed_source_or_helper_paths_after_check": [
+          "src/mcp/wizard_db_working_memory.py"
+        ],
+        "functional_pass": true
+      }
+    ]
+  },
+  "audited_summary_review": {
+    "path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-assessment/audited_summary.json",
+    "sha256": "59aa3caf45125fa59fc2b87be70954856e3a2db75319e01ed6870cc9a27efaca",
+    "original_sha256": "9c04fb1ed0af7e18845df0a257061703a39c8dbc8e1e0807b3e9b4c45b8f097c",
+    "changed_leaf_paths": [
+      "/final_quality/treatment_compliant_outcomes",
+      "/final_rows/11/charged_pipeline_metrics/pipeline_treatment_compliant",
+      "/final_rows/11/local_treatment_compliant",
+      "/final_rows/11/tool_use/recorded_serena_adapter_attempts",
+      "/final_rows/11/tool_use/required_tool_met",
+      "/final_rows/11/tool_use/serena_evidence",
+      "/final_rows/11/tool_use/successful_serena_calls",
+      "/final_rows/11/tool_use/tool_policy_compliant",
+      "/final_rows/11/tool_use/verified_serena_calls",
+      "/final_rows/11/treatment_compliant",
+      "/final_rows/15/charged_pipeline_metrics/pipeline_treatment_compliant",
+      "/final_rows/15/local_treatment_compliant",
+      "/final_rows/15/tool_use/policy_violations",
+      "/final_rows/15/tool_use/required_tool_met",
+      "/final_rows/15/tool_use/serena_evidence/0/adapter_elapsed_seconds",
+      "/final_rows/15/tool_use/serena_evidence/0/backend",
+      "/final_rows/15/tool_use/serena_evidence/0/calls",
+      "/final_rows/15/tool_use/serena_evidence/0/errors",
+      "/final_rows/15/tool_use/serena_evidence/0/initialization_error",
+      "/final_rows/15/tool_use/serena_evidence/0/languages",
+      "/final_rows/15/tool_use/serena_evidence/0/report_path",
+      "/final_rows/15/tool_use/serena_evidence/0/report_sha256",
+      "/final_rows/15/tool_use/serena_evidence/0/requests_path",
+      "/final_rows/15/tool_use/serena_evidence/0/requests_sha256",
+      "/final_rows/15/tool_use/serena_evidence/0/resolved_adapter_argv",
+      "/final_rows/15/tool_use/serena_evidence/0/serena_source_commit",
+      "/final_rows/15/tool_use/serena_evidence/0/serena_version",
+      "/final_rows/15/tool_use/serena_evidence/0/verification_method",
+      "/final_rows/15/tool_use/serena_evidence/0/verified",
+      "/final_rows/15/tool_use/successful_serena_calls",
+      "/final_rows/15/tool_use/tool_policy_compliant",
+      "/final_rows/15/tool_use/verified_serena_calls",
+      "/final_rows/15/treatment_compliant",
+      "/final_rows/19/charged_pipeline_metrics/pipeline_treatment_compliant",
+      "/final_rows/19/local_treatment_compliant",
+      "/final_rows/19/tool_use/recorded_serena_adapter_attempts",
+      "/final_rows/19/tool_use/required_tool_met",
+      "/final_rows/19/tool_use/serena_evidence",
+      "/final_rows/19/tool_use/successful_serena_calls",
+      "/final_rows/19/tool_use/tool_policy_compliant",
+      "/final_rows/19/tool_use/verified_serena_calls",
+      "/final_rows/19/treatment_compliant",
+      "/final_rows/23/charged_pipeline_metrics/pipeline_treatment_compliant",
+      "/final_rows/23/local_treatment_compliant",
+      "/final_rows/23/tool_use/recorded_serena_adapter_attempts",
+      "/final_rows/23/tool_use/required_tool_met",
+      "/final_rows/23/tool_use/serena_evidence",
+      "/final_rows/23/tool_use/successful_serena_calls",
+      "/final_rows/23/tool_use/tool_policy_compliant",
+      "/final_rows/23/tool_use/verified_serena_calls",
+      "/final_rows/23/treatment_compliant",
+      "/provenance_corrections",
+      "/summary/navigation/serena/quality/treatment_compliant_outcomes",
+      "/summary/navigation/serena/required_tool_met_outcomes"
+    ],
+    "only_allowed_provenance_treatment_and_lineage_changes": true,
+    "tokens_times_functional_scores_budgets_integrity_attachments_native_nulls_preserved": true,
+    "serena_required_tool_met_outcomes": 4,
+    "final_treatment_compliant_outcomes": 16
+  },
+  "report_claim_recounts": {
+    "graphify": {
+      "authored_output_tokens": 27537,
+      "seconds": 911.4170627320054,
+      "output_percent_delta": -3.4399326741005654,
+      "time_percent_delta": -8.706466593623396
+    },
+    "serena": {
+      "authored_output_tokens": 29930,
+      "seconds": 1083.7184473969974,
+      "output_percent_delta": 4.9512588540570945,
+      "time_percent_delta": 8.552374457395695
+    },
+    "evidence": {
+      "authored_output_tokens": 34126,
+      "seconds": 1004.430351348994,
+      "output_percent_delta": 19.66477312574515,
+      "time_percent_delta": 0.6103567563130019
+    },
+    "graphify_pair_signs": {
+      "output_reduced": 3,
+      "time_reduced": 3,
+      "both_reduced": 2
+    },
+    "handoff": {
+      "output_percent_delta": 5.61503869803297,
+      "time_percent_delta": 1.5746097788091884,
+      "final_only_structured_minus_generic_seconds": -4.663732710003387,
+      "primary_note_tokens": 11438,
+      "primary_note_seconds": 541.4613827680005
+    }
+  },
+  "report_review": {
+    "path": "/workspace/scratch/38482ff9089b/Cognos/docs/research/codex_multistep_experiment_2026_11.md",
+    "sha256": "51752ccda01b8ab98dbb99f8351e4fe7a274c136aa849e4a40d87c78f2573253",
+    "new_study_numeric_and_scope_claims_match_verified_evidence": true,
+    "failed_note_interpretation_appropriately_limits_causal_claim": true,
+    "strict_public_binding_interpretation_appropriately_separate_from_coding_score": true,
+    "native_usage_probe_supported_by_saved_followup_record": true,
+    "prior_Qwen_comparison_and_PR_publication_state_not_independently_reaudited": true,
+    "final_export_review_pending": false
+  },
+  "updated_at_utc": "2026-11-22T22:57:45.211181+00:00",
+  "audit_method_corrections": [
+    {
+      "description": "A preliminary string-containment check did not recognize four ledger destinations built as Path(work_directory) / filename. Replaced that check with restricted AST static resolution of every initial ledger write path; all six resolve exactly to their frozen ledger files. No candidate or command executed.",
+      "superseded_literal_match_failures": [
+        {
+          "category": "ledgers",
+          "assertion": "navigation__graph_snapshot_query__r1__evidence recorded ledger destination"
+        },
+        {
+          "category": "ledgers",
+          "assertion": "navigation__graph_snapshot_query__r102__evidence recorded ledger destination"
+        },
+        {
+          "category": "ledgers",
+          "assertion": "navigation__working_memory_batch__r1__evidence recorded ledger destination"
+        },
+        {
+          "category": "ledgers",
+          "assertion": "navigation__working_memory_batch__r2__evidence recorded ledger destination"
+        }
+      ],
+      "resolved_write_paths_verified": [
+        "navigation__graph_snapshot_query__r1__evidence",
+        "navigation__graph_snapshot_query__r101__evidence",
+        "navigation__graph_snapshot_query__r2__evidence",
+        "navigation__graph_snapshot_query__r102__evidence",
+        "navigation__working_memory_batch__r1__evidence",
+        "navigation__working_memory_batch__r2__evidence"
+      ]
+    }
+  ],
+  "serena_project_configuration_audit": [
+    {
+      "stage_id": "navigation__graph_snapshot_query__r1__serena",
+      "path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena/.serena/project.yml",
+      "sha256": "cf2be21c582cff27651a59552af38664d069bc4d79fc384f78ef2f7d6946e446",
+      "matches_prepared_bytes": true
+    },
+    {
+      "stage_id": "navigation__working_memory_batch__r1__serena",
+      "path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena/.serena/project.yml",
+      "sha256": "cf2be21c582cff27651a59552af38664d069bc4d79fc384f78ef2f7d6946e446",
+      "matches_prepared_bytes": true
+    },
+    {
+      "stage_id": "navigation__working_memory_batch__r2__serena",
+      "path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena/.serena/project.yml",
+      "sha256": "cf2be21c582cff27651a59552af38664d069bc4d79fc384f78ef2f7d6946e446",
+      "matches_prepared_bytes": true
+    },
+    {
+      "stage_id": "navigation__graph_snapshot_query__r2__serena",
+      "path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena/.serena/project.yml",
+      "sha256": "cf2be21c582cff27651a59552af38664d069bc4d79fc384f78ef2f7d6946e446",
+      "matches_prepared_bytes": true
+    }
+  ],
+  "final_export_review": {
+    "metrics_path": "/workspace/scratch/38482ff9089b/Cognos/docs/evals/codex_multistep_2026_11/metrics.json",
+    "metrics_sha256": "d33971aabc449a4d917265a329beb4cbee656678da11adb483af253ddee82f93",
+    "source_audited_summary_sha256": "59aa3caf45125fa59fc2b87be70954856e3a2db75319e01ed6870cc9a27efaca",
+    "measurements_path": "/workspace/scratch/38482ff9089b/Cognos/docs/evals/codex_multistep_2026_11/measurements.md",
+    "measurements_sha256": "097e9f2ebba8e11cce8944445be29f9451be0c1b0eef4566cf707b5f28645869",
+    "compact_stage_rows": 42,
+    "markdown_condition_rows": 6,
+    "markdown_final_rows": 24,
+    "markdown_paired_rows": 16,
+    "markdown_ancillary_supplementary_rows": 18,
+    "every_exported_value_matches_audited_summary": true,
+    "original_and_corrected_provenance_lineage_retained": true
+  },
+  "plot_review": {
+    "png_path": "/workspace/scratch/38482ff9089b/Cognos/docs/evals/codex_multistep_2026_11/paired_cost_differences.png",
+    "png_sha256": "a9ad8d2fd9d5232dc9c99259b7adec990ef803535a67878fde0a0596c456b3c8",
+    "svg_path": "/workspace/scratch/38482ff9089b/Cognos/docs/evals/codex_multistep_2026_11/paired_cost_differences.svg",
+    "svg_sha256": "ce6d75571372b056aabc877b5aae849ebfb9f158106c07898f362014d3bbc987",
+    "generator_sha256": "5bafa33a8a736119c385d85f31f29a2a77184efdc13b84e74503c9818f6bbd3d",
+    "paired_rows": 16,
+    "token_labels": [
+      "-378",
+      "+69",
+      "-306",
+      "-366",
+      "-201",
+      "+99",
+      "+903",
+      "+611",
+      "+1,775",
+      "+1,157",
+      "+386",
+      "+2,290",
+      "+1,050",
+      "+1,136",
+      "-331",
+      "+1,816"
+    ],
+    "seconds_labels": [
+      "+11.1",
+      "-17.6",
+      "-44.3",
+      "-36.1",
+      "+60.6",
+      "-8.7",
+      "+11.9",
+      "+21.5",
+      "+19.4",
+      "-0.7",
+      "-41.8",
+      "+29.2",
+      "+13.6",
+      "+30.5",
+      "-34.5",
+      "+24.3"
+    ],
+    "visual_review": "PNG manually viewed: all 16 paired rows, labels, zero reference lines and both panels readable. Navigation versus pipeline cost scope, failed-note delivery, native-usage caveat, scenario clustering and the Serena Memory 2 integrity marker are visible. No clipping or missing points observed.",
+    "matches_verified_paired_arithmetic": true
+  },
+  "final_disposition": {
+    "measurement_and_accounting_pass": true,
+    "serena_provenance_reporting_defect_resolved_in_separate_derivative": true,
+    "all_frozen_originals_retained": true,
+    "functional_correctness_and_treatment_delivery_remain_separate": true,
+    "primary_final_functional_passes": 24,
+    "primary_final_integrity_valid_functional_passes": 23,
+    "primary_note_deliveries": 0,
+    "primary_note_attempts": 8,
+    "unresolved_audit_discrepancies": [],
+    "controller_audit_costs_excluded_from_solver_totals": true,
+    "coding_tests_executed_by_this_auditor": 0
+  },
+  "transport_rollout_audit": {
+    "introduction_utc": "2026-11-22T21:56:46.031694+00:00",
+    "initial_template_sha256": "81876dba98d574dd6117639ef1516ace5116bb75d0329ff58f5d7ff977628eb3",
+    "v2_introduction_utc": "2026-11-22T22:02:59.225930+00:00",
+    "v2_template_sha256": "69e69241093e4f27d559b6005e3e40c76e74e575d29bd03e9d48ba5165e54b08",
+    "initial_template_launches": 5,
+    "v2_template_launches": 28,
+    "earlier_launches_without_template": 9,
+    "content_review": "Both templates inspected; v1 supplies config-based serialization and recorder invocation only, while v2 adds a JavaScript backtick-escaping guard. No task solution or stronger tests. Recorded task budgets and canonical count definitions remain unchanged.",
+    "launches": [
+      {
+        "stage_id": "navigation__graph_snapshot_query__r1__ordinary",
+        "recorded_launch_utc": "2026-11-22T21:39:11.367404+00:00",
+        "template": null,
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "draft__field_sync__r1__draft",
+        "recorded_launch_utc": "2026-11-22T21:39:11.367416+00:00",
+        "template": null,
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r1__graphify",
+        "recorded_launch_utc": "2026-11-22T21:43:47.446827+00:00",
+        "template": null,
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "draft__lease_workflows__r1__draft",
+        "recorded_launch_utc": "2026-11-22T21:43:47.446837+00:00",
+        "template": null,
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r101__ordinary",
+        "recorded_launch_utc": "2026-11-22T21:48:25.210973+00:00",
+        "template": null,
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "note__field_sync__r1__note_generic",
+        "recorded_launch_utc": "2026-11-22T21:48:25.210986+00:00",
+        "template": null,
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "note__field_sync__r1__note_structured",
+        "recorded_launch_utc": "2026-11-22T21:50:02.122084+00:00",
+        "template": null,
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r1__serena",
+        "recorded_launch_utc": "2026-11-22T21:51:29.406810+00:00",
+        "template": null,
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "note__field_sync__r101__note_generic",
+        "recorded_launch_utc": "2026-11-22T21:53:28.687215+00:00",
+        "template": null,
+        "launch_record_delayed": true,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r201__ordinary",
+        "recorded_launch_utc": "2026-11-22T21:57:34.514989+00:00",
+        "template": true,
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r1__evidence",
+        "recorded_launch_utc": "2026-11-22T21:57:34.514995+00:00",
+        "template": true,
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "final__field_sync__r1__generic",
+        "recorded_launch_utc": "2026-11-22T22:00:26.492945+00:00",
+        "template": true,
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "final__field_sync__r1__structured",
+        "recorded_launch_utc": "2026-11-22T22:01:44.245263+00:00",
+        "template": true,
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "draft__lease_workflows__r2__draft",
+        "recorded_launch_utc": "2026-11-22T22:01:44.245274+00:00",
+        "template": true,
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r1__ordinary",
+        "recorded_launch_utc": "2026-11-22T22:04:33.674733+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "note__lease_workflows__r1__note_generic",
+        "recorded_launch_utc": "2026-11-22T22:05:43.550902+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r1__graphify",
+        "recorded_launch_utc": "2026-11-22T22:06:20.787799+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "note__lease_workflows__r1__note_structured",
+        "recorded_launch_utc": "2026-11-22T22:07:22.146375+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r1__serena",
+        "recorded_launch_utc": "2026-11-22T22:09:07.924008+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "draft__field_sync__r2__draft",
+        "recorded_launch_utc": "2026-11-22T22:10:13.139390+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r1__evidence",
+        "recorded_launch_utc": "2026-11-22T22:11:15.566897+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "note__lease_workflows__r2__note_structured",
+        "recorded_launch_utc": "2026-11-22T22:14:51.039353+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "final__lease_workflows__r1__generic",
+        "recorded_launch_utc": "2026-11-22T22:14:51.039364+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r101__evidence",
+        "recorded_launch_utc": "2026-11-22T22:16:13.418715+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "note__lease_workflows__r2__note_generic",
+        "recorded_launch_utc": "2026-11-22T22:16:27.794391+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "final__lease_workflows__r1__structured",
+        "recorded_launch_utc": "2026-11-22T22:18:24.860975+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "note__lease_workflows__r102__note_generic",
+        "recorded_launch_utc": "2026-11-22T22:19:57.797942+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": true
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r2__evidence",
+        "recorded_launch_utc": "2026-11-22T22:21:04.690265+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "note__field_sync__r2__note_structured",
+        "recorded_launch_utc": "2026-11-22T22:21:21.517329+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": true
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r2__serena",
+        "recorded_launch_utc": "2026-11-22T22:22:58.603172+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": false
+      },
+      {
+        "stage_id": "note__field_sync__r2__note_generic",
+        "recorded_launch_utc": "2026-11-22T22:22:58.603184+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": true
+      },
+      {
+        "stage_id": "final__lease_workflows__r2__structured",
+        "recorded_launch_utc": "2026-11-22T22:24:44.910422+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r2__graphify",
+        "recorded_launch_utc": "2026-11-22T22:26:29.523901+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__working_memory_batch__r2__ordinary",
+        "recorded_launch_utc": "2026-11-22T22:28:05.788314+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "final__lease_workflows__r2__generic",
+        "recorded_launch_utc": "2026-11-22T22:29:35.295181+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r2__evidence",
+        "recorded_launch_utc": "2026-11-22T22:30:34.227405+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r2__serena",
+        "recorded_launch_utc": "2026-11-22T22:35:38.572464+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "final__field_sync__r2__structured",
+        "recorded_launch_utc": "2026-11-22T22:35:38.572477+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "final__field_sync__r2__generic",
+        "recorded_launch_utc": "2026-11-22T22:35:38.572481+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r2__graphify",
+        "recorded_launch_utc": "2026-11-22T22:39:28.171878+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r2__ordinary",
+        "recorded_launch_utc": "2026-11-22T22:40:17.058846+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      },
+      {
+        "stage_id": "navigation__graph_snapshot_query__r102__evidence",
+        "recorded_launch_utc": "2026-11-22T22:40:17.058857+00:00",
+        "template": "TRANSPORT_V2.md",
+        "launch_record_delayed": false,
+        "recorder_validation_reminder": null
+      }
+    ],
+    "timing_qualification": "One launch record is explicitly marked delayed; its recorded launch timestamp cannot be interpreted as the exact start of bootstrap. Stage timings are independently anchored to recorder monotonic start/finish. Rollout and reminders are not randomized and their behavioral/time effects are not isolated."
+  }
+}

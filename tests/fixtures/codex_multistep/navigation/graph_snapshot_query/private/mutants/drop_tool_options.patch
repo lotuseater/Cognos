@@ -1,0 +1,11 @@
+--- a/src/mcp/wizard_mcp_server.py
++++ b/src/mcp/wizard_mcp_server.py
+@@ -2577,7 +2577,7 @@
+     try:
+         result = db().traverse_knowledge_graph(args.get("start_id"),
+             depth=args.get("depth", 2), min_weight=args.get("min_weight", 0.0),
+-            direction=args.get("direction", "outgoing"), max_nodes=args.get("max_nodes", 50))
++            direction="outgoing", max_nodes=50)
+     except ValueError as exc:
+         return {"status": "error", "error": str(exc)}
+     return {"status": "ok", **result}

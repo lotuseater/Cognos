@@ -1,0 +1,64 @@
+{
+  "capacity": {
+    "cpu": 1
+  },
+  "clock": 100,
+  "events": [
+    {
+      "at": 0,
+      "attempt": 0,
+      "details": {},
+      "job": "work",
+      "sequence": 1,
+      "type": "submitted",
+      "workflow": "old-export"
+    },
+    {
+      "at": 0,
+      "attempt": 1,
+      "details": {
+        "token": "WyJvbGQtZXhwb3J0Iiwid29yayIsMSwxXQ",
+        "worker": "old-worker"
+      },
+      "job": "work",
+      "sequence": 2,
+      "type": "claimed",
+      "workflow": "old-export"
+    }
+  ],
+  "next_order": 1,
+  "next_token": 2,
+  "outcomes": {},
+  "schema": 1,
+  "workflows": {
+    "old-export": {
+      "jobs": {
+        "work": {
+          "active": {
+            "claimed_at": 0,
+            "token": "WyJvbGQtZXhwb3J0Iiwid29yayIsMSwxXQ",
+            "worker": "old-worker"
+          },
+          "attempts": 1,
+          "available_at": 0,
+          "depends": [],
+          "id": "work",
+          "last_error": null,
+          "max_attempts": 2,
+          "order": 0,
+          "payload": {
+            "source": "legacy worker"
+          },
+          "priority": 0,
+          "resources": {
+            "cpu": 1
+          },
+          "result": null,
+          "retry_delay": 4,
+          "status": "running",
+          "workflow": "old-export"
+        }
+      }
+    }
+  }
+}

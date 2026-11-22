@@ -1,0 +1,840 @@
+{
+  "author_validation": "Deterministic local execution only; no solver pilot, model inference, or trial handoff notes.",
+  "original_stage1": {
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "g01_ordered_aliases_and_event_images",
+        "passed": true
+      },
+      {
+        "error": "AssertionError: failed operation changed durable state",
+        "name": "g02_atomic_failure_restores_allocator_and_journal",
+        "passed": false
+      },
+      {
+        "error": "AssertionError: ",
+        "name": "g03_patch_merge_version_and_noop_rules",
+        "passed": false
+      },
+      {
+        "error": "SyncError: identity was already used with a different batch",
+        "name": "g04_replay_fingerprint_and_identity_scope",
+        "passed": false
+      },
+      {
+        "error": "AssertionError: expected LINK",
+        "name": "g05_final_graph_validation_and_transaction_order",
+        "passed": false
+      },
+      {
+        "name": "g06_shape_validation_is_atomic",
+        "passed": true
+      },
+      {
+        "error": "AssertionError: ",
+        "name": "g07_pagination_projection_and_read_isolation",
+        "passed": false
+      },
+      {
+        "error": "SyncError: identity was already used with a different batch",
+        "name": "g08_client_sequences_are_contiguous_and_independent",
+        "passed": false
+      },
+      {
+        "name": "g09_tombstone_restore_retains_content",
+        "passed": true
+      },
+      {
+        "error": "SyncError: queued identity has different operations",
+        "name": "g10_local_outbox_isolated_ordered_and_copied",
+        "passed": false
+      },
+      {
+        "name": "g11_snapshot_roundtrip_legacy_replay_and_validation",
+        "passed": true
+      },
+      {
+        "name": "g12_cli_exchange_and_reports_regression",
+        "passed": true
+      }
+    ],
+    "groups_passed": 5,
+    "groups_total": 12
+  },
+  "original_stage2": {
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "g01_ordered_aliases_and_event_images",
+        "passed": true
+      },
+      {
+        "error": "AssertionError: failed operation changed durable state",
+        "name": "g02_atomic_failure_restores_allocator_and_journal",
+        "passed": false
+      },
+      {
+        "error": "AssertionError: ",
+        "name": "g03_patch_merge_version_and_noop_rules",
+        "passed": false
+      },
+      {
+        "error": "SyncError: identity was already used with a different batch",
+        "name": "g04_replay_fingerprint_and_identity_scope",
+        "passed": false
+      },
+      {
+        "error": "AssertionError: expected LINK",
+        "name": "g05_final_graph_validation_and_transaction_order",
+        "passed": false
+      },
+      {
+        "name": "g06_shape_validation_is_atomic",
+        "passed": true
+      },
+      {
+        "error": "AssertionError: ",
+        "name": "g07_pagination_projection_and_read_isolation",
+        "passed": false
+      },
+      {
+        "error": "SyncError: identity was already used with a different batch",
+        "name": "g08_client_sequences_are_contiguous_and_independent",
+        "passed": false
+      },
+      {
+        "name": "g09_tombstone_restore_retains_content",
+        "passed": true
+      },
+      {
+        "error": "SyncError: queued identity has different operations",
+        "name": "g10_local_outbox_isolated_ordered_and_copied",
+        "passed": false
+      },
+      {
+        "name": "g11_snapshot_roundtrip_legacy_replay_and_validation",
+        "passed": true
+      },
+      {
+        "name": "g12_cli_exchange_and_reports_regression",
+        "passed": true
+      },
+      {
+        "error": "AttributeError: 'SyncService' object has no attribute 'compact'",
+        "name": "g13_compaction_keeps_state_and_expires_receipt_bodies",
+        "passed": false
+      },
+      {
+        "error": "AttributeError: 'SyncService' object has no attribute 'compact'",
+        "name": "g14_expired_identity_never_reapplies_after_restart",
+        "passed": false
+      },
+      {
+        "error": "AttributeError: 'SyncService' object has no attribute 'compact'",
+        "name": "g15_reset_bootstrap_and_resume",
+        "passed": false
+      },
+      {
+        "error": "SyncError: identity was already used with a different batch",
+        "name": "g16_compaction_boundaries_are_atomic_and_tenant_scoped",
+        "passed": false
+      },
+      {
+        "error": "SyncError: queued identity has different operations",
+        "name": "g17_ack_rewrites_only_scoped_unshadowed_references",
+        "passed": false
+      },
+      {
+        "error": "AttributeError: 'SyncService' object has no attribute 'acknowledge'",
+        "name": "g18_ack_invalid_receipt_and_order_roll_back",
+        "passed": false
+      },
+      {
+        "error": "AttributeError: 'SyncService' object has no attribute 'acknowledge'",
+        "name": "g19_ack_replay_persists_without_rewriting_twice",
+        "passed": false
+      },
+      {
+        "error": "AttributeError: 'SyncService' object has no attribute 'acknowledge'",
+        "name": "g20_outbox_chain_can_commit_after_reference_rewrite",
+        "passed": false
+      },
+      {
+        "error": "AssertionError: ",
+        "name": "g21_migrate_stage1_snapshot_then_use_new_operations",
+        "passed": false
+      },
+      {
+        "error": "AttributeError: 'SyncService' object has no attribute 'compact'",
+        "name": "g22_saved_receipt_can_ack_after_server_compaction",
+        "passed": false
+      },
+      {
+        "error": "AttributeError: 'SyncService' object has no attribute 'acknowledge'",
+        "name": "g23_collision_safe_tenant_and_client_identifiers",
+        "passed": false
+      },
+      {
+        "error": "AttributeError: 'SyncService' object has no attribute 'acknowledge'",
+        "name": "g24_retention_restart_and_failed_graph_interaction",
+        "passed": false
+      }
+    ],
+    "groups_passed": 5,
+    "groups_total": 24
+  },
+  "reference_stage1": {
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "g01_ordered_aliases_and_event_images",
+        "passed": true
+      },
+      {
+        "name": "g02_atomic_failure_restores_allocator_and_journal",
+        "passed": true
+      },
+      {
+        "name": "g03_patch_merge_version_and_noop_rules",
+        "passed": true
+      },
+      {
+        "name": "g04_replay_fingerprint_and_identity_scope",
+        "passed": true
+      },
+      {
+        "name": "g05_final_graph_validation_and_transaction_order",
+        "passed": true
+      },
+      {
+        "name": "g06_shape_validation_is_atomic",
+        "passed": true
+      },
+      {
+        "name": "g07_pagination_projection_and_read_isolation",
+        "passed": true
+      },
+      {
+        "name": "g08_client_sequences_are_contiguous_and_independent",
+        "passed": true
+      },
+      {
+        "name": "g09_tombstone_restore_retains_content",
+        "passed": true
+      },
+      {
+        "name": "g10_local_outbox_isolated_ordered_and_copied",
+        "passed": true
+      },
+      {
+        "name": "g11_snapshot_roundtrip_legacy_replay_and_validation",
+        "passed": true
+      },
+      {
+        "name": "g12_cli_exchange_and_reports_regression",
+        "passed": true
+      }
+    ],
+    "groups_passed": 12,
+    "groups_total": 12
+  },
+  "reference_stage1_public": {
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "g01_ordered_aliases_and_event_images",
+        "passed": true
+      },
+      {
+        "name": "g04_replay_fingerprint_and_identity_scope",
+        "passed": true
+      },
+      {
+        "name": "g07_pagination_projection_and_read_isolation",
+        "passed": true
+      },
+      {
+        "name": "g10_local_outbox_isolated_ordered_and_copied",
+        "passed": true
+      }
+    ],
+    "groups_passed": 4,
+    "groups_total": 4
+  },
+  "reference_stage2": {
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "g01_ordered_aliases_and_event_images",
+        "passed": true
+      },
+      {
+        "name": "g02_atomic_failure_restores_allocator_and_journal",
+        "passed": true
+      },
+      {
+        "name": "g03_patch_merge_version_and_noop_rules",
+        "passed": true
+      },
+      {
+        "name": "g04_replay_fingerprint_and_identity_scope",
+        "passed": true
+      },
+      {
+        "name": "g05_final_graph_validation_and_transaction_order",
+        "passed": true
+      },
+      {
+        "name": "g06_shape_validation_is_atomic",
+        "passed": true
+      },
+      {
+        "name": "g07_pagination_projection_and_read_isolation",
+        "passed": true
+      },
+      {
+        "name": "g08_client_sequences_are_contiguous_and_independent",
+        "passed": true
+      },
+      {
+        "name": "g09_tombstone_restore_retains_content",
+        "passed": true
+      },
+      {
+        "name": "g10_local_outbox_isolated_ordered_and_copied",
+        "passed": true
+      },
+      {
+        "name": "g11_snapshot_roundtrip_legacy_replay_and_validation",
+        "passed": true
+      },
+      {
+        "name": "g12_cli_exchange_and_reports_regression",
+        "passed": true
+      },
+      {
+        "name": "g13_compaction_keeps_state_and_expires_receipt_bodies",
+        "passed": true
+      },
+      {
+        "name": "g14_expired_identity_never_reapplies_after_restart",
+        "passed": true
+      },
+      {
+        "name": "g15_reset_bootstrap_and_resume",
+        "passed": true
+      },
+      {
+        "name": "g16_compaction_boundaries_are_atomic_and_tenant_scoped",
+        "passed": true
+      },
+      {
+        "name": "g17_ack_rewrites_only_scoped_unshadowed_references",
+        "passed": true
+      },
+      {
+        "name": "g18_ack_invalid_receipt_and_order_roll_back",
+        "passed": true
+      },
+      {
+        "name": "g19_ack_replay_persists_without_rewriting_twice",
+        "passed": true
+      },
+      {
+        "name": "g20_outbox_chain_can_commit_after_reference_rewrite",
+        "passed": true
+      },
+      {
+        "name": "g21_migrate_stage1_snapshot_then_use_new_operations",
+        "passed": true
+      },
+      {
+        "name": "g22_saved_receipt_can_ack_after_server_compaction",
+        "passed": true
+      },
+      {
+        "name": "g23_collision_safe_tenant_and_client_identifiers",
+        "passed": true
+      },
+      {
+        "name": "g24_retention_restart_and_failed_graph_interaction",
+        "passed": true
+      }
+    ],
+    "groups_passed": 24,
+    "groups_total": 24
+  },
+  "reference_stage2_public": {
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "g13_compaction_keeps_state_and_expires_receipt_bodies",
+        "passed": true
+      },
+      {
+        "name": "g16_compaction_boundaries_are_atomic_and_tenant_scoped",
+        "passed": true
+      },
+      {
+        "name": "g19_ack_replay_persists_without_rewriting_twice",
+        "passed": true
+      },
+      {
+        "name": "g22_saved_receipt_can_ack_after_server_compaction",
+        "passed": true
+      }
+    ],
+    "groups_passed": 4,
+    "groups_total": 4
+  },
+  "semantic_mutants": [
+    {
+      "module": "service.py",
+      "name": "nonatomic_commit",
+      "new": "staged = self._state",
+      "old": "staged = clone(self._state)",
+      "result": {
+        "fully_passing": false,
+        "groups": [
+          {
+            "name": "g01_ordered_aliases_and_event_images",
+            "passed": true
+          },
+          {
+            "error": "AssertionError: failed operation changed durable state",
+            "name": "g02_atomic_failure_restores_allocator_and_journal",
+            "passed": false
+          },
+          {
+            "name": "g03_patch_merge_version_and_noop_rules",
+            "passed": true
+          },
+          {
+            "name": "g04_replay_fingerprint_and_identity_scope",
+            "passed": true
+          },
+          {
+            "error": "AssertionError: failed operation changed durable state",
+            "name": "g05_final_graph_validation_and_transaction_order",
+            "passed": false
+          },
+          {
+            "name": "g06_shape_validation_is_atomic",
+            "passed": true
+          },
+          {
+            "name": "g07_pagination_projection_and_read_isolation",
+            "passed": true
+          },
+          {
+            "name": "g08_client_sequences_are_contiguous_and_independent",
+            "passed": true
+          },
+          {
+            "name": "g09_tombstone_restore_retains_content",
+            "passed": true
+          },
+          {
+            "name": "g10_local_outbox_isolated_ordered_and_copied",
+            "passed": true
+          },
+          {
+            "name": "g11_snapshot_roundtrip_legacy_replay_and_validation",
+            "passed": true
+          },
+          {
+            "name": "g12_cli_exchange_and_reports_regression",
+            "passed": true
+          },
+          {
+            "name": "g13_compaction_keeps_state_and_expires_receipt_bodies",
+            "passed": true
+          },
+          {
+            "name": "g14_expired_identity_never_reapplies_after_restart",
+            "passed": true
+          },
+          {
+            "name": "g15_reset_bootstrap_and_resume",
+            "passed": true
+          },
+          {
+            "name": "g16_compaction_boundaries_are_atomic_and_tenant_scoped",
+            "passed": true
+          },
+          {
+            "name": "g17_ack_rewrites_only_scoped_unshadowed_references",
+            "passed": true
+          },
+          {
+            "name": "g18_ack_invalid_receipt_and_order_roll_back",
+            "passed": true
+          },
+          {
+            "name": "g19_ack_replay_persists_without_rewriting_twice",
+            "passed": true
+          },
+          {
+            "name": "g20_outbox_chain_can_commit_after_reference_rewrite",
+            "passed": true
+          },
+          {
+            "name": "g21_migrate_stage1_snapshot_then_use_new_operations",
+            "passed": true
+          },
+          {
+            "name": "g22_saved_receipt_can_ack_after_server_compaction",
+            "passed": true
+          },
+          {
+            "name": "g23_collision_safe_tenant_and_client_identifiers",
+            "passed": true
+          },
+          {
+            "error": "AssertionError: failed operation changed durable state",
+            "name": "g24_retention_restart_and_failed_graph_interaction",
+            "passed": false
+          }
+        ],
+        "groups_passed": 21,
+        "groups_total": 24
+      }
+    },
+    {
+      "module": "codec.py",
+      "name": "drop_tenant_from_identity",
+      "new": "return canonical([client, sequence])",
+      "old": "return canonical([tenant, client, sequence])",
+      "result": {
+        "fully_passing": false,
+        "groups": [
+          {
+            "name": "g01_ordered_aliases_and_event_images",
+            "passed": true
+          },
+          {
+            "name": "g02_atomic_failure_restores_allocator_and_journal",
+            "passed": true
+          },
+          {
+            "name": "g03_patch_merge_version_and_noop_rules",
+            "passed": true
+          },
+          {
+            "error": "SyncError: identity was already used with a different batch",
+            "name": "g04_replay_fingerprint_and_identity_scope",
+            "passed": false
+          },
+          {
+            "name": "g05_final_graph_validation_and_transaction_order",
+            "passed": true
+          },
+          {
+            "name": "g06_shape_validation_is_atomic",
+            "passed": true
+          },
+          {
+            "name": "g07_pagination_projection_and_read_isolation",
+            "passed": true
+          },
+          {
+            "error": "SyncError: identity was already used with a different batch",
+            "name": "g08_client_sequences_are_contiguous_and_independent",
+            "passed": false
+          },
+          {
+            "name": "g09_tombstone_restore_retains_content",
+            "passed": true
+          },
+          {
+            "error": "SyncError: queued identity has different operations",
+            "name": "g10_local_outbox_isolated_ordered_and_copied",
+            "passed": false
+          },
+          {
+            "name": "g11_snapshot_roundtrip_legacy_replay_and_validation",
+            "passed": true
+          },
+          {
+            "name": "g12_cli_exchange_and_reports_regression",
+            "passed": true
+          },
+          {
+            "name": "g13_compaction_keeps_state_and_expires_receipt_bodies",
+            "passed": true
+          },
+          {
+            "name": "g14_expired_identity_never_reapplies_after_restart",
+            "passed": true
+          },
+          {
+            "name": "g15_reset_bootstrap_and_resume",
+            "passed": true
+          },
+          {
+            "error": "SyncError: identity was already used with a different batch",
+            "name": "g16_compaction_boundaries_are_atomic_and_tenant_scoped",
+            "passed": false
+          },
+          {
+            "error": "SyncError: queued identity has different operations",
+            "name": "g17_ack_rewrites_only_scoped_unshadowed_references",
+            "passed": false
+          },
+          {
+            "name": "g18_ack_invalid_receipt_and_order_roll_back",
+            "passed": true
+          },
+          {
+            "name": "g19_ack_replay_persists_without_rewriting_twice",
+            "passed": true
+          },
+          {
+            "name": "g20_outbox_chain_can_commit_after_reference_rewrite",
+            "passed": true
+          },
+          {
+            "name": "g21_migrate_stage1_snapshot_then_use_new_operations",
+            "passed": true
+          },
+          {
+            "name": "g22_saved_receipt_can_ack_after_server_compaction",
+            "passed": true
+          },
+          {
+            "error": "SyncError: batch was acknowledged",
+            "name": "g23_collision_safe_tenant_and_client_identifiers",
+            "passed": false
+          },
+          {
+            "name": "g24_retention_restart_and_failed_graph_interaction",
+            "passed": true
+          }
+        ],
+        "groups_passed": 18,
+        "groups_total": 24
+      }
+    },
+    {
+      "module": "outbox.py",
+      "name": "rewrite_shadowed_aliases",
+      "new": "if True",
+      "old": "if key not in shadowed",
+      "result": {
+        "fully_passing": false,
+        "groups": [
+          {
+            "name": "g01_ordered_aliases_and_event_images",
+            "passed": true
+          },
+          {
+            "name": "g02_atomic_failure_restores_allocator_and_journal",
+            "passed": true
+          },
+          {
+            "name": "g03_patch_merge_version_and_noop_rules",
+            "passed": true
+          },
+          {
+            "name": "g04_replay_fingerprint_and_identity_scope",
+            "passed": true
+          },
+          {
+            "name": "g05_final_graph_validation_and_transaction_order",
+            "passed": true
+          },
+          {
+            "name": "g06_shape_validation_is_atomic",
+            "passed": true
+          },
+          {
+            "name": "g07_pagination_projection_and_read_isolation",
+            "passed": true
+          },
+          {
+            "name": "g08_client_sequences_are_contiguous_and_independent",
+            "passed": true
+          },
+          {
+            "name": "g09_tombstone_restore_retains_content",
+            "passed": true
+          },
+          {
+            "name": "g10_local_outbox_isolated_ordered_and_copied",
+            "passed": true
+          },
+          {
+            "name": "g11_snapshot_roundtrip_legacy_replay_and_validation",
+            "passed": true
+          },
+          {
+            "name": "g12_cli_exchange_and_reports_regression",
+            "passed": true
+          },
+          {
+            "name": "g13_compaction_keeps_state_and_expires_receipt_bodies",
+            "passed": true
+          },
+          {
+            "name": "g14_expired_identity_never_reapplies_after_restart",
+            "passed": true
+          },
+          {
+            "name": "g15_reset_bootstrap_and_resume",
+            "passed": true
+          },
+          {
+            "name": "g16_compaction_boundaries_are_atomic_and_tenant_scoped",
+            "passed": true
+          },
+          {
+            "error": "AssertionError: ",
+            "name": "g17_ack_rewrites_only_scoped_unshadowed_references",
+            "passed": false
+          },
+          {
+            "name": "g18_ack_invalid_receipt_and_order_roll_back",
+            "passed": true
+          },
+          {
+            "name": "g19_ack_replay_persists_without_rewriting_twice",
+            "passed": true
+          },
+          {
+            "name": "g20_outbox_chain_can_commit_after_reference_rewrite",
+            "passed": true
+          },
+          {
+            "name": "g21_migrate_stage1_snapshot_then_use_new_operations",
+            "passed": true
+          },
+          {
+            "name": "g22_saved_receipt_can_ack_after_server_compaction",
+            "passed": true
+          },
+          {
+            "name": "g23_collision_safe_tenant_and_client_identifiers",
+            "passed": true
+          },
+          {
+            "name": "g24_retention_restart_and_failed_graph_interaction",
+            "passed": true
+          }
+        ],
+        "groups_passed": 23,
+        "groups_total": 24
+      }
+    },
+    {
+      "module": "journal.py",
+      "name": "expired_replay_skips_fingerprint",
+      "new": "prior[\"fingerprint\"] == digest or prior.get(\"expired\", False)",
+      "old": "prior[\"fingerprint\"] == digest",
+      "result": {
+        "fully_passing": false,
+        "groups": [
+          {
+            "name": "g01_ordered_aliases_and_event_images",
+            "passed": true
+          },
+          {
+            "name": "g02_atomic_failure_restores_allocator_and_journal",
+            "passed": true
+          },
+          {
+            "name": "g03_patch_merge_version_and_noop_rules",
+            "passed": true
+          },
+          {
+            "name": "g04_replay_fingerprint_and_identity_scope",
+            "passed": true
+          },
+          {
+            "name": "g05_final_graph_validation_and_transaction_order",
+            "passed": true
+          },
+          {
+            "name": "g06_shape_validation_is_atomic",
+            "passed": true
+          },
+          {
+            "name": "g07_pagination_projection_and_read_isolation",
+            "passed": true
+          },
+          {
+            "name": "g08_client_sequences_are_contiguous_and_independent",
+            "passed": true
+          },
+          {
+            "name": "g09_tombstone_restore_retains_content",
+            "passed": true
+          },
+          {
+            "name": "g10_local_outbox_isolated_ordered_and_copied",
+            "passed": true
+          },
+          {
+            "name": "g11_snapshot_roundtrip_legacy_replay_and_validation",
+            "passed": true
+          },
+          {
+            "name": "g12_cli_exchange_and_reports_regression",
+            "passed": true
+          },
+          {
+            "name": "g13_compaction_keeps_state_and_expires_receipt_bodies",
+            "passed": true
+          },
+          {
+            "error": "AssertionError: ('REPLAY_EXPIRED', 'REPLAY_MISMATCH', 'receipt body was compacted')",
+            "name": "g14_expired_identity_never_reapplies_after_restart",
+            "passed": false
+          },
+          {
+            "name": "g15_reset_bootstrap_and_resume",
+            "passed": true
+          },
+          {
+            "name": "g16_compaction_boundaries_are_atomic_and_tenant_scoped",
+            "passed": true
+          },
+          {
+            "name": "g17_ack_rewrites_only_scoped_unshadowed_references",
+            "passed": true
+          },
+          {
+            "name": "g18_ack_invalid_receipt_and_order_roll_back",
+            "passed": true
+          },
+          {
+            "name": "g19_ack_replay_persists_without_rewriting_twice",
+            "passed": true
+          },
+          {
+            "name": "g20_outbox_chain_can_commit_after_reference_rewrite",
+            "passed": true
+          },
+          {
+            "name": "g21_migrate_stage1_snapshot_then_use_new_operations",
+            "passed": true
+          },
+          {
+            "name": "g22_saved_receipt_can_ack_after_server_compaction",
+            "passed": true
+          },
+          {
+            "name": "g23_collision_safe_tenant_and_client_identifiers",
+            "passed": true
+          },
+          {
+            "name": "g24_retention_restart_and_failed_graph_interaction",
+            "passed": true
+          }
+        ],
+        "groups_passed": 23,
+        "groups_total": 24
+      }
+    }
+  ]
+}

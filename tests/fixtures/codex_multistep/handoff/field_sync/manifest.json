@@ -1,0 +1,521 @@
+{
+  "groups": [
+    {
+      "introduced_stage": 1,
+      "name": "g01_ordered_aliases_and_event_images",
+      "public_clauses": [
+        "S1.1",
+        "S1.2"
+      ],
+      "public_example": true,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.1",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S1.2",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g02_atomic_failure_restores_allocator_and_journal",
+      "public_clauses": [
+        "S1.2"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.2",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g03_patch_merge_version_and_noop_rules",
+      "public_clauses": [
+        "S1.1"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.1",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g04_replay_fingerprint_and_identity_scope",
+      "public_clauses": [
+        "S1.3"
+      ],
+      "public_example": true,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.3",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g05_final_graph_validation_and_transaction_order",
+      "public_clauses": [
+        "S1.1",
+        "S1.2"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.1",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S1.2",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g06_shape_validation_is_atomic",
+      "public_clauses": [
+        "S1.1",
+        "S1.2"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.1",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S1.2",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g07_pagination_projection_and_read_isolation",
+      "public_clauses": [
+        "S1.4"
+      ],
+      "public_example": true,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.4",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g08_client_sequences_are_contiguous_and_independent",
+      "public_clauses": [
+        "S1.3"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.3",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g09_tombstone_restore_retains_content",
+      "public_clauses": [
+        "S1.1",
+        "S1.4"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.1",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S1.4",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g10_local_outbox_isolated_ordered_and_copied",
+      "public_clauses": [
+        "S1.3",
+        "S1.4"
+      ],
+      "public_example": true,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.3",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S1.4",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g11_snapshot_roundtrip_legacy_replay_and_validation",
+      "public_clauses": [
+        "S1.5"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.5",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g12_cli_exchange_and_reports_regression",
+      "public_clauses": [
+        "S1.5"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.5",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g13_compaction_keeps_state_and_expires_receipt_bodies",
+      "public_clauses": [
+        "S2.1"
+      ],
+      "public_example": true,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.1",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g14_expired_identity_never_reapplies_after_restart",
+      "public_clauses": [
+        "S2.1",
+        "S2.2",
+        "S2.4"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.1",
+          "file": "public/stage2.md"
+        },
+        {
+          "clause": "S2.2",
+          "file": "public/stage2.md"
+        },
+        {
+          "clause": "S2.4",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g15_reset_bootstrap_and_resume",
+      "public_clauses": [
+        "S2.2"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.2",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g16_compaction_boundaries_are_atomic_and_tenant_scoped",
+      "public_clauses": [
+        "S2.1"
+      ],
+      "public_example": true,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.1",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g17_ack_rewrites_only_scoped_unshadowed_references",
+      "public_clauses": [
+        "S2.3"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.3",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g18_ack_invalid_receipt_and_order_roll_back",
+      "public_clauses": [
+        "S2.3"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.3",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g19_ack_replay_persists_without_rewriting_twice",
+      "public_clauses": [
+        "S2.3",
+        "S2.4"
+      ],
+      "public_example": true,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.3",
+          "file": "public/stage2.md"
+        },
+        {
+          "clause": "S2.4",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g20_outbox_chain_can_commit_after_reference_rewrite",
+      "public_clauses": [
+        "S1.1",
+        "S2.3"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S1.1",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S2.3",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g21_migrate_stage1_snapshot_then_use_new_operations",
+      "public_clauses": [
+        "S2.4"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.4",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g22_saved_receipt_can_ack_after_server_compaction",
+      "public_clauses": [
+        "S2.1",
+        "S2.3",
+        "S2.4"
+      ],
+      "public_example": true,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.1",
+          "file": "public/stage2.md"
+        },
+        {
+          "clause": "S2.3",
+          "file": "public/stage2.md"
+        },
+        {
+          "clause": "S2.4",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g23_collision_safe_tenant_and_client_identifiers",
+      "public_clauses": [
+        "S1.3",
+        "S2.3"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S1.3",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S2.3",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g24_retention_restart_and_failed_graph_interaction",
+      "public_clauses": [
+        "S1.2",
+        "S2.1",
+        "S2.4"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S1.2",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S2.1",
+          "file": "public/stage2.md"
+        },
+        {
+          "clause": "S2.4",
+          "file": "public/stage2.md"
+        }
+      ]
+    }
+  ],
+  "handoff_notes": "Generated from actual frozen trial draft/history by the parent harness; no fixture-authored oracle notes exist.",
+  "initial_module_count": 12,
+  "initial_source_lines": 710,
+  "language": "python",
+  "package": "syncdesk",
+  "public_file_sha256": {
+    "project/API.md": "afc6d1bde04ee8e3c02a0c8a9d06d950d6d19327fbc14caa7985fecbb3335a16",
+    "project/README.md": "af053ed07c7b114f6c0e0834af32354d038468fdb7d07a0822fdecd65a7204b1",
+    "project/syncdesk/__init__.py": "49412706b1ceb8b14955d1cf7ea668425241ab48e6752dab9f185b285d41a540",
+    "project/syncdesk/cli.py": "de9f88b80c9e5d21202e43e15bfb6ba2170e16f698bffdb8d7221ed88ad88b1d",
+    "project/syncdesk/codec.py": "49a5f63cb51d41779f6aeefbd753187d42802ad5270891d05c86756a10ff7f5d",
+    "project/syncdesk/errors.py": "5134c1736f61e70ed37622729f4d47512450285c3ada0053d0992d6fc038f595",
+    "project/syncdesk/exchange.py": "399444852782c23ba6d49ca1faf03704b62bb50df97eb87917b9214d49d0b05e",
+    "project/syncdesk/journal.py": "aefb4933b94df93395430b2aace9dbca10f01acdc9695bf3e7cb846b4e57b218",
+    "project/syncdesk/model.py": "86b21b6803f161374e9ab07cf8672dc2664284f629ea0345d487e3b3e3391c1d",
+    "project/syncdesk/outbox.py": "39f936c57612a271dc83a17ecefca8ff7a82cb3874f95eb73df8cedaecfb2243",
+    "project/syncdesk/records.py": "405944b050ca1447649eee3c0a1ed29a1c5c2354c3650e270d8899ac0571627d",
+    "project/syncdesk/reports.py": "896289d230c49bba13860fe13060277c5adc50457ee7b015b4b29168a2a8200d",
+    "project/syncdesk/service.py": "7c6d2da7a89baf3083a6463fc1c45c27c23dcefc1ac66d5d91c12803d610b312",
+    "project/syncdesk/snapshots.py": "315a86b6547337d9acb9172597ef6ceaf2a573ff3833f376181b301f73d0ec3c",
+    "public/check_stage1.py": "0883199f1b603b73eb2c6d7d48eda7ec9e20d2f4e456db532e97f0edc6a1f6e5",
+    "public/check_stage2.py": "2a71c273ab179ec1a4fbe3a39b517e536d9b98f39a2f2d6c796f597ac1a6ce84",
+    "public/history/stage1/capture_FS-203.jsonl": "28fa37b60c24bca068ae494d8937e7dec27f129b9b302e25889eca81f9e24e06",
+    "public/history/stage1/decision_queue_ownership_2026-08-14.md": "c5fe78f951bb0b7f99286d5af1750b12f2a04b999ac63d928f82920721fba877",
+    "public/history/stage1/incident_FS-203.md": "73c6e825e5249d0d82de334fe483ec9e463dcc76a3b119d1292b496ed96c57e6",
+    "public/history/stage1/triage_draft_2026-08-31.md": "a076b0fb4d9ae19551b3967cbaffd279c8ad23abdb6d6e63de5d5ba6009eba74",
+    "public/history/stage2/queued_schema1_export.json": "d84831a00d643db226cf7c894ebd3d4637155297dadddcf314154201fe5a48d1",
+    "public/history/stage2/retention_proposal_2026-09-25.md": "7287e43e725b5645a0cf7f851d82e759ff7089a6d2be8779ee5fe4dc1f6c4058",
+    "public/stage1.md": "95beafd45085d43f492d1f3e4c6b888459f9e1486264f4b50b92053d5f44583c",
+    "public/stage2.md": "3cba4cc45b6fc0180fbfab76c9a174dc9dec8fd85fffc3cbc4cdb2aba80a0cbc"
+  },
+  "reference_final_source_lines": 819,
+  "reference_stage1": "private/reference_stage1",
+  "reference_stage2": "private/reference_stage2",
+  "schema_version": 1,
+  "source_root": "project",
+  "stage1_groups": 12,
+  "stage1_issue": "public/stage1.md",
+  "stage1_private_command": [
+    "python",
+    "private/checks.py",
+    "--project",
+    "{project}",
+    "--stage",
+    "1"
+  ],
+  "stage1_public_command": [
+    "python",
+    "public/check_stage1.py",
+    "--project",
+    "."
+  ],
+  "stage1_public_files": [
+    "public/stage1.md",
+    "public/check_stage1.py",
+    "public/history/stage1/capture_FS-203.jsonl",
+    "public/history/stage1/decision_queue_ownership_2026-08-14.md",
+    "public/history/stage1/incident_FS-203.md",
+    "public/history/stage1/triage_draft_2026-08-31.md"
+  ],
+  "stage1_public_groups": 4,
+  "stage2_groups": 24,
+  "stage2_issue": "public/stage2.md",
+  "stage2_materialization": "Attach only after stage1 draft freeze; preserve every stage1 public file and the actual implementation.",
+  "stage2_private_command": [
+    "python",
+    "private/checks.py",
+    "--project",
+    "{project}",
+    "--stage",
+    "2"
+  ],
+  "stage2_public_command": [
+    "python",
+    "public/check_stage2.py",
+    "--project",
+    "."
+  ],
+  "stage2_public_files": [
+    "public/stage2.md",
+    "public/check_stage2.py",
+    "public/history/stage2/queued_schema1_export.json",
+    "public/history/stage2/retention_proposal_2026-09-25.md"
+  ],
+  "stage2_public_groups": 4,
+  "status": "author_validated_pending_parent_review",
+  "task_id": "field_sync"
+}

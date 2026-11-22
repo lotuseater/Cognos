@@ -1,0 +1,11 @@
+--- a/src/mcp/wizard_db_graph.py
++++ b/src/mcp/wizard_db_graph.py
+@@ -253,7 +253,7 @@
+                 edges[(source, target, relation)] = 1.0
+     for edge in modern:
+         if edge["source_id"] in memories and edge["target_id"] in memories:
+-            edges[(edge["source_id"], edge["target_id"], edge["relationship"])] = edge["weight"]
++            edges.setdefault((edge["source_id"], edge["target_id"], edge["relationship"]), edge["weight"])
+     edges = {key: weight for key, weight in edges.items() if weight >= min_weight}
+ 
+     adjacency = defaultdict(set)

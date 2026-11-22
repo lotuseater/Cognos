@@ -1,0 +1,11 @@
+--- a/src/mcp/wizard_db_working_memory.py
++++ b/src/mcp/wizard_db_working_memory.py
+@@ -108,7 +108,7 @@
+                 if not isinstance(key, str) or not key or not isinstance(value, str):
+                     raise ValueError("set requires a nonempty string key and a string value")
+                 content = json.dumps({"key": key, "value": value})
+-                matches = sorted(row["id"] for row in _ordered_rows(conn, session_id) if _key_of(row) == key)
++                matches = sorted(row["id"] for row in _ordered_rows(conn, session_id) if _key_of(row) is not None and __import__("re").fullmatch(__import__("re").escape(key).replace("%", ".*").replace("_", "."), _key_of(row)))
+                 if matches:
+                     wm_id = matches[0]
+                     conn.execute("UPDATE working_memory SET content=?, relevance=?, added_at=? WHERE id=?", (content, relevance, now, wm_id))

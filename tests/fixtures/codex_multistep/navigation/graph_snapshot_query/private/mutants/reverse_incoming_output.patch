@@ -1,0 +1,11 @@
+--- a/src/mcp/wizard_db_graph.py
++++ b/src/mcp/wizard_db_graph.py
+@@ -282,7 +282,7 @@
+                       "category": memory["category"], "confidence": memory["confidence"],
+                       "project": memory["project_scope"], "depth": distances[mid]})
+     return {"nodes": nodes,
+-            "edges": [{"from": source, "to": target, "relationship": relation, "weight": weight}
++            "edges": [{"from": target if direction == "incoming" else source, "to": source if direction == "incoming" else target, "relationship": relation, "weight": weight}
+                       for (source, target, relation), weight in sorted(edges.items())
+                       if source in selected and target in selected],
+             "truncated": len(ordered) > len(chosen)}

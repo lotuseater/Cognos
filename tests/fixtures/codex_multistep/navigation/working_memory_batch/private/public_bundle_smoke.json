@@ -1,0 +1,42 @@
+{
+  "task_id": "working_memory_batch",
+  "copied_public_checker_sha256": "5e295245a6741629bb71ff53ed73781b5fdfbf0fcc9f0857c48a4b14c959842e",
+  "command": [
+    "python",
+    "_benchmark/public_check.py",
+    "--project",
+    "."
+  ],
+  "working_directory": "/workspace/scratch/38482ff9089b/cognos-multistep-navigation-author/public_bundle_smoke_v2/working_memory_batch",
+  "exact_public_file_membership_verified": true,
+  "private_material_copied": false,
+  "file_count": 44,
+  "result": {
+    "fully_passing": true,
+    "groups": [
+      {
+        "id": "W01",
+        "name": "test_W01_public_batch_through_registered_tool",
+        "passed": true
+      },
+      {
+        "id": "W02",
+        "name": "test_W02_public_exact_keys_and_stable_ids",
+        "passed": true
+      },
+      {
+        "id": "W03",
+        "name": "test_W03_public_end_of_batch_capacity",
+        "passed": true
+      },
+      {
+        "id": "W04",
+        "name": "test_W04_public_rollback_and_no_invalidation",
+        "passed": true
+      }
+    ],
+    "groups_passed": 4,
+    "groups_total": 4,
+    "task_id": "working_memory_batch"
+  }
+}

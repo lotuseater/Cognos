@@ -1,0 +1,24 @@
+{
+  "source_commit": "4f2b4faeaa085115d14df3af8c99ef6cd44ad957",
+  "files": [
+    {
+      "path": "src/mcp/wizard_mcp_server.py",
+      "git_blob_sha": "7abd288bdcafdc290af390f3635bc168340f2b46",
+      "expected_bytes": 414466,
+      "sha256": "72ce2272647d05ed9a9a67be779c4ff6fc13b8a016fa30931ef7933955a73a7b"
+    },
+    {
+      "path": "src/mcp/wizard_db.py",
+      "git_blob_sha": "5313c8fab5b331c6db95c2912aa08603e50fbc73",
+      "expected_bytes": 210078,
+      "sha256": "9622199d3993eba93668f760e6fb691c54443cf1c010670c17d7429711940241"
+    },
+    {
+      "path": "src/mcp/wizard_db_working_memory.py",
+      "git_blob_sha": "9db0819b76f4483d6e44c9380540126a3a7aebc3",
+      "expected_bytes": 3700,
+      "sha256": "3aaa8b84ca5d014c812d5c14eb489dd364aab8d9987e4c7fdd849fea60e20b93"
+    }
+  ],
+  "source_mutations": []
+}

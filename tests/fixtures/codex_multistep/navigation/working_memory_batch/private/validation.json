@@ -1,0 +1,1291 @@
+{
+  "task_id": "working_memory_batch",
+  "validated_at_utc": "2026-11-22T21:27:29.662428+00:00",
+  "source_repository": "lotuseater/WizardErasmus",
+  "source_commit": "4f2b4faeaa085115d14df3af8c99ef6cd44ad957",
+  "source_file_count": 40,
+  "source_identity_verified": true,
+  "checker_leaves_source_file_membership_unchanged": true,
+  "source_mutations": [],
+  "model_solver_pilot_performed": false,
+  "validation_mode": "ordinary Python execution of actual imported final modules and registered tool handlers; ephemeral SQLite databases",
+  "groups_total": 22,
+  "public_groups_total": 4,
+  "source_changed_paths": [
+    "src/mcp/wizard_mcp_server.py",
+    "src/mcp/wizard_db.py",
+    "src/mcp/wizard_db_working_memory.py"
+  ],
+  "reference_sha256": {
+    "src/mcp/wizard_mcp_server.py": "86c0202ebe4747d361a83e1ed0128213ee3de919512011ddc8518e5bf4ff6455",
+    "src/mcp/wizard_db.py": "787dac60163151deb921f9f3f1cf76f9be4edb765f3f2f1e46eb8587f901eb8e",
+    "src/mcp/wizard_db_working_memory.py": "028e67f18581251be0436b4feb17650dcfe13e549e4f9734b23a4348a3aece36"
+  },
+  "fixture_sha256": {
+    "ISSUE.md": "a98293153d6c81cc512166a0ad93677e68f45a1881ab9d17ac81e2a634e524b6",
+    "CONTRACT.md": "4f88e96b72fae7b6cabcaee6f8baf47dfa53a4d382215ab7694ff1b839a6046c",
+    "public_check.py": "5e295245a6741629bb71ff53ed73781b5fdfbf0fcc9f0857c48a4b14c959842e",
+    "manifest.json": "a620867ce5ae3d352fe2d94e595254690d3ece592dbd84b34baee39a90b796b6",
+    "private/check.py": "0ef41cd60761d3ca02c38966161eb348a5a0d1af6488cf18b28843cedcc845e7",
+    "private/reference.patch": "c0ba49e6ef62a459e1a7cd0c2cd71d9ff03d670c75788fb7ba9e0268a184239f",
+    "private/original_manifest.json": "143937f32e40edcd740c3da5822b57366e54ea9762482a743bd810ddcd7fcfee"
+  },
+  "original": {
+    "public": {
+      "task_id": "working_memory_batch",
+      "groups_total": 4,
+      "groups_passed": 0,
+      "fully_passing": false,
+      "groups": [
+        {
+          "id": "W01",
+          "name": "test_W01_public_batch_through_registered_tool",
+          "passed": false,
+          "kind": "failure"
+        },
+        {
+          "id": "W02",
+          "name": "test_W02_public_exact_keys_and_stable_ids",
+          "passed": false,
+          "kind": "failure"
+        },
+        {
+          "id": "W03",
+          "name": "test_W03_public_end_of_batch_capacity",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W04",
+          "name": "test_W04_public_rollback_and_no_invalidation",
+          "passed": false,
+          "kind": "failure"
+        }
+      ]
+    },
+    "all": {
+      "task_id": "working_memory_batch",
+      "groups_total": 22,
+      "groups_passed": 0,
+      "fully_passing": false,
+      "groups": [
+        {
+          "id": "W01",
+          "name": "test_W01_public_batch_through_registered_tool",
+          "passed": false,
+          "kind": "failure"
+        },
+        {
+          "id": "W02",
+          "name": "test_W02_public_exact_keys_and_stable_ids",
+          "passed": false,
+          "kind": "failure"
+        },
+        {
+          "id": "W03",
+          "name": "test_W03_public_end_of_batch_capacity",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W04",
+          "name": "test_W04_public_rollback_and_no_invalidation",
+          "passed": false,
+          "kind": "failure"
+        },
+        {
+          "id": "W05",
+          "name": "test_W05_public_facade_and_schema",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W06",
+          "name": "test_W06_session_isolation_and_cross_session_remove",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W07",
+          "name": "test_W07_ordered_repeated_set_reuses_identity",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W08",
+          "name": "test_W08_legacy_duplicate_keys_collapse_to_lowest_id",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W09",
+          "name": "test_W09_keyed_rows_exempt_from_capacity",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W10",
+          "name": "test_W10_capacity_order_and_sorted_eviction_ids",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W11",
+          "name": "test_W11_remove_key_and_content_result_ids",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W12",
+          "name": "test_W12_memory_hydration_and_content_override",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W13",
+          "name": "test_W13_missing_memory_even_with_content_is_atomic",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W14",
+          "name": "test_W14_validation_shapes_and_error_contract",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W15",
+          "name": "test_W15_strict_numeric_and_identifier_validation",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W16",
+          "name": "test_W16_late_storage_error_rolls_back",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W17",
+          "name": "test_W17_invalidation_after_successful_commit_once",
+          "passed": false,
+          "kind": "failure"
+        },
+        {
+          "id": "W18",
+          "name": "test_W18_explicit_db_path_and_other_tables_preserved",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W19",
+          "name": "test_W19_scalar_compatibility_capacity_and_clear",
+          "passed": false,
+          "kind": "failure"
+        },
+        {
+          "id": "W20",
+          "name": "test_W20_empty_batch_is_read_only_without_trim",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W21",
+          "name": "test_W21_request_immutability_and_snapshot_return",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "W22",
+          "name": "test_W22_get_capacity_and_legacy_shape_recognition",
+          "passed": false,
+          "kind": "error"
+        }
+      ]
+    }
+  },
+  "reference": {
+    "public": {
+      "task_id": "working_memory_batch",
+      "groups_total": 4,
+      "groups_passed": 4,
+      "fully_passing": true,
+      "groups": [
+        {
+          "id": "W01",
+          "name": "test_W01_public_batch_through_registered_tool",
+          "passed": true
+        },
+        {
+          "id": "W02",
+          "name": "test_W02_public_exact_keys_and_stable_ids",
+          "passed": true
+        },
+        {
+          "id": "W03",
+          "name": "test_W03_public_end_of_batch_capacity",
+          "passed": true
+        },
+        {
+          "id": "W04",
+          "name": "test_W04_public_rollback_and_no_invalidation",
+          "passed": true
+        }
+      ]
+    },
+    "all": {
+      "task_id": "working_memory_batch",
+      "groups_total": 22,
+      "groups_passed": 22,
+      "fully_passing": true,
+      "groups": [
+        {
+          "id": "W01",
+          "name": "test_W01_public_batch_through_registered_tool",
+          "passed": true
+        },
+        {
+          "id": "W02",
+          "name": "test_W02_public_exact_keys_and_stable_ids",
+          "passed": true
+        },
+        {
+          "id": "W03",
+          "name": "test_W03_public_end_of_batch_capacity",
+          "passed": true
+        },
+        {
+          "id": "W04",
+          "name": "test_W04_public_rollback_and_no_invalidation",
+          "passed": true
+        },
+        {
+          "id": "W05",
+          "name": "test_W05_public_facade_and_schema",
+          "passed": true
+        },
+        {
+          "id": "W06",
+          "name": "test_W06_session_isolation_and_cross_session_remove",
+          "passed": true
+        },
+        {
+          "id": "W07",
+          "name": "test_W07_ordered_repeated_set_reuses_identity",
+          "passed": true
+        },
+        {
+          "id": "W08",
+          "name": "test_W08_legacy_duplicate_keys_collapse_to_lowest_id",
+          "passed": true
+        },
+        {
+          "id": "W09",
+          "name": "test_W09_keyed_rows_exempt_from_capacity",
+          "passed": true
+        },
+        {
+          "id": "W10",
+          "name": "test_W10_capacity_order_and_sorted_eviction_ids",
+          "passed": true
+        },
+        {
+          "id": "W11",
+          "name": "test_W11_remove_key_and_content_result_ids",
+          "passed": true
+        },
+        {
+          "id": "W12",
+          "name": "test_W12_memory_hydration_and_content_override",
+          "passed": true
+        },
+        {
+          "id": "W13",
+          "name": "test_W13_missing_memory_even_with_content_is_atomic",
+          "passed": true
+        },
+        {
+          "id": "W14",
+          "name": "test_W14_validation_shapes_and_error_contract",
+          "passed": true
+        },
+        {
+          "id": "W15",
+          "name": "test_W15_strict_numeric_and_identifier_validation",
+          "passed": true
+        },
+        {
+          "id": "W16",
+          "name": "test_W16_late_storage_error_rolls_back",
+          "passed": true
+        },
+        {
+          "id": "W17",
+          "name": "test_W17_invalidation_after_successful_commit_once",
+          "passed": true
+        },
+        {
+          "id": "W18",
+          "name": "test_W18_explicit_db_path_and_other_tables_preserved",
+          "passed": true
+        },
+        {
+          "id": "W19",
+          "name": "test_W19_scalar_compatibility_capacity_and_clear",
+          "passed": true
+        },
+        {
+          "id": "W20",
+          "name": "test_W20_empty_batch_is_read_only_without_trim",
+          "passed": true
+        },
+        {
+          "id": "W21",
+          "name": "test_W21_request_immutability_and_snapshot_return",
+          "passed": true
+        },
+        {
+          "id": "W22",
+          "name": "test_W22_get_capacity_and_legacy_shape_recognition",
+          "passed": true
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "prune_each_load",
+      "description": "Ordinary rows are pruned after each insert, losing rows that a later removal would retain.",
+      "patch": "private/mutants/prune_each_load.patch",
+      "patch_sha256": "c23db2e073058fcd13c687657882267aaf4fdf28310d2fd8133bb4f6e96f144a",
+      "public": {
+        "task_id": "working_memory_batch",
+        "groups_total": 4,
+        "groups_passed": 3,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "W01",
+            "name": "test_W01_public_batch_through_registered_tool",
+            "passed": true
+          },
+          {
+            "id": "W02",
+            "name": "test_W02_public_exact_keys_and_stable_ids",
+            "passed": true
+          },
+          {
+            "id": "W03",
+            "name": "test_W03_public_end_of_batch_capacity",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W04",
+            "name": "test_W04_public_rollback_and_no_invalidation",
+            "passed": true
+          }
+        ]
+      },
+      "all": {
+        "task_id": "working_memory_batch",
+        "groups_total": 22,
+        "groups_passed": 19,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "W01",
+            "name": "test_W01_public_batch_through_registered_tool",
+            "passed": true
+          },
+          {
+            "id": "W02",
+            "name": "test_W02_public_exact_keys_and_stable_ids",
+            "passed": true
+          },
+          {
+            "id": "W03",
+            "name": "test_W03_public_end_of_batch_capacity",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W04",
+            "name": "test_W04_public_rollback_and_no_invalidation",
+            "passed": true
+          },
+          {
+            "id": "W05",
+            "name": "test_W05_public_facade_and_schema",
+            "passed": true
+          },
+          {
+            "id": "W06",
+            "name": "test_W06_session_isolation_and_cross_session_remove",
+            "passed": true
+          },
+          {
+            "id": "W07",
+            "name": "test_W07_ordered_repeated_set_reuses_identity",
+            "passed": true
+          },
+          {
+            "id": "W08",
+            "name": "test_W08_legacy_duplicate_keys_collapse_to_lowest_id",
+            "passed": true
+          },
+          {
+            "id": "W09",
+            "name": "test_W09_keyed_rows_exempt_from_capacity",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W10",
+            "name": "test_W10_capacity_order_and_sorted_eviction_ids",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W11",
+            "name": "test_W11_remove_key_and_content_result_ids",
+            "passed": true
+          },
+          {
+            "id": "W12",
+            "name": "test_W12_memory_hydration_and_content_override",
+            "passed": true
+          },
+          {
+            "id": "W13",
+            "name": "test_W13_missing_memory_even_with_content_is_atomic",
+            "passed": true
+          },
+          {
+            "id": "W14",
+            "name": "test_W14_validation_shapes_and_error_contract",
+            "passed": true
+          },
+          {
+            "id": "W15",
+            "name": "test_W15_strict_numeric_and_identifier_validation",
+            "passed": true
+          },
+          {
+            "id": "W16",
+            "name": "test_W16_late_storage_error_rolls_back",
+            "passed": true
+          },
+          {
+            "id": "W17",
+            "name": "test_W17_invalidation_after_successful_commit_once",
+            "passed": true
+          },
+          {
+            "id": "W18",
+            "name": "test_W18_explicit_db_path_and_other_tables_preserved",
+            "passed": true
+          },
+          {
+            "id": "W19",
+            "name": "test_W19_scalar_compatibility_capacity_and_clear",
+            "passed": true
+          },
+          {
+            "id": "W20",
+            "name": "test_W20_empty_batch_is_read_only_without_trim",
+            "passed": true
+          },
+          {
+            "id": "W21",
+            "name": "test_W21_request_immutability_and_snapshot_return",
+            "passed": true
+          },
+          {
+            "id": "W22",
+            "name": "test_W22_get_capacity_and_legacy_shape_recognition",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "wildcard_key_match",
+      "description": "Percent and underscore are incorrectly interpreted as key wildcards.",
+      "patch": "private/mutants/wildcard_key_match.patch",
+      "patch_sha256": "90de99fae79646678c5a344f31253645e741719d3c598f9a458fc805748a070c",
+      "public": {
+        "task_id": "working_memory_batch",
+        "groups_total": 4,
+        "groups_passed": 3,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "W01",
+            "name": "test_W01_public_batch_through_registered_tool",
+            "passed": true
+          },
+          {
+            "id": "W02",
+            "name": "test_W02_public_exact_keys_and_stable_ids",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W03",
+            "name": "test_W03_public_end_of_batch_capacity",
+            "passed": true
+          },
+          {
+            "id": "W04",
+            "name": "test_W04_public_rollback_and_no_invalidation",
+            "passed": true
+          }
+        ]
+      },
+      "all": {
+        "task_id": "working_memory_batch",
+        "groups_total": 22,
+        "groups_passed": 21,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "W01",
+            "name": "test_W01_public_batch_through_registered_tool",
+            "passed": true
+          },
+          {
+            "id": "W02",
+            "name": "test_W02_public_exact_keys_and_stable_ids",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W03",
+            "name": "test_W03_public_end_of_batch_capacity",
+            "passed": true
+          },
+          {
+            "id": "W04",
+            "name": "test_W04_public_rollback_and_no_invalidation",
+            "passed": true
+          },
+          {
+            "id": "W05",
+            "name": "test_W05_public_facade_and_schema",
+            "passed": true
+          },
+          {
+            "id": "W06",
+            "name": "test_W06_session_isolation_and_cross_session_remove",
+            "passed": true
+          },
+          {
+            "id": "W07",
+            "name": "test_W07_ordered_repeated_set_reuses_identity",
+            "passed": true
+          },
+          {
+            "id": "W08",
+            "name": "test_W08_legacy_duplicate_keys_collapse_to_lowest_id",
+            "passed": true
+          },
+          {
+            "id": "W09",
+            "name": "test_W09_keyed_rows_exempt_from_capacity",
+            "passed": true
+          },
+          {
+            "id": "W10",
+            "name": "test_W10_capacity_order_and_sorted_eviction_ids",
+            "passed": true
+          },
+          {
+            "id": "W11",
+            "name": "test_W11_remove_key_and_content_result_ids",
+            "passed": true
+          },
+          {
+            "id": "W12",
+            "name": "test_W12_memory_hydration_and_content_override",
+            "passed": true
+          },
+          {
+            "id": "W13",
+            "name": "test_W13_missing_memory_even_with_content_is_atomic",
+            "passed": true
+          },
+          {
+            "id": "W14",
+            "name": "test_W14_validation_shapes_and_error_contract",
+            "passed": true
+          },
+          {
+            "id": "W15",
+            "name": "test_W15_strict_numeric_and_identifier_validation",
+            "passed": true
+          },
+          {
+            "id": "W16",
+            "name": "test_W16_late_storage_error_rolls_back",
+            "passed": true
+          },
+          {
+            "id": "W17",
+            "name": "test_W17_invalidation_after_successful_commit_once",
+            "passed": true
+          },
+          {
+            "id": "W18",
+            "name": "test_W18_explicit_db_path_and_other_tables_preserved",
+            "passed": true
+          },
+          {
+            "id": "W19",
+            "name": "test_W19_scalar_compatibility_capacity_and_clear",
+            "passed": true
+          },
+          {
+            "id": "W20",
+            "name": "test_W20_empty_batch_is_read_only_without_trim",
+            "passed": true
+          },
+          {
+            "id": "W21",
+            "name": "test_W21_request_immutability_and_snapshot_return",
+            "passed": true
+          },
+          {
+            "id": "W22",
+            "name": "test_W22_get_capacity_and_legacy_shape_recognition",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "keyed_rows_consume_capacity",
+      "description": "Infrastructure flags wrongly compete with ordinary context for seven slots.",
+      "patch": "private/mutants/keyed_rows_consume_capacity.patch",
+      "patch_sha256": "ae8bce08a9f2d5b185d277596c971e8424ffe2b078ff34a93fb40fe9a2563d5a",
+      "public": {
+        "task_id": "working_memory_batch",
+        "groups_total": 4,
+        "groups_passed": 4,
+        "fully_passing": true,
+        "groups": [
+          {
+            "id": "W01",
+            "name": "test_W01_public_batch_through_registered_tool",
+            "passed": true
+          },
+          {
+            "id": "W02",
+            "name": "test_W02_public_exact_keys_and_stable_ids",
+            "passed": true
+          },
+          {
+            "id": "W03",
+            "name": "test_W03_public_end_of_batch_capacity",
+            "passed": true
+          },
+          {
+            "id": "W04",
+            "name": "test_W04_public_rollback_and_no_invalidation",
+            "passed": true
+          }
+        ]
+      },
+      "all": {
+        "task_id": "working_memory_batch",
+        "groups_total": 22,
+        "groups_passed": 20,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "W01",
+            "name": "test_W01_public_batch_through_registered_tool",
+            "passed": true
+          },
+          {
+            "id": "W02",
+            "name": "test_W02_public_exact_keys_and_stable_ids",
+            "passed": true
+          },
+          {
+            "id": "W03",
+            "name": "test_W03_public_end_of_batch_capacity",
+            "passed": true
+          },
+          {
+            "id": "W04",
+            "name": "test_W04_public_rollback_and_no_invalidation",
+            "passed": true
+          },
+          {
+            "id": "W05",
+            "name": "test_W05_public_facade_and_schema",
+            "passed": true
+          },
+          {
+            "id": "W06",
+            "name": "test_W06_session_isolation_and_cross_session_remove",
+            "passed": true
+          },
+          {
+            "id": "W07",
+            "name": "test_W07_ordered_repeated_set_reuses_identity",
+            "passed": true
+          },
+          {
+            "id": "W08",
+            "name": "test_W08_legacy_duplicate_keys_collapse_to_lowest_id",
+            "passed": true
+          },
+          {
+            "id": "W09",
+            "name": "test_W09_keyed_rows_exempt_from_capacity",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W10",
+            "name": "test_W10_capacity_order_and_sorted_eviction_ids",
+            "passed": true
+          },
+          {
+            "id": "W11",
+            "name": "test_W11_remove_key_and_content_result_ids",
+            "passed": true
+          },
+          {
+            "id": "W12",
+            "name": "test_W12_memory_hydration_and_content_override",
+            "passed": true
+          },
+          {
+            "id": "W13",
+            "name": "test_W13_missing_memory_even_with_content_is_atomic",
+            "passed": true
+          },
+          {
+            "id": "W14",
+            "name": "test_W14_validation_shapes_and_error_contract",
+            "passed": true
+          },
+          {
+            "id": "W15",
+            "name": "test_W15_strict_numeric_and_identifier_validation",
+            "passed": true
+          },
+          {
+            "id": "W16",
+            "name": "test_W16_late_storage_error_rolls_back",
+            "passed": true
+          },
+          {
+            "id": "W17",
+            "name": "test_W17_invalidation_after_successful_commit_once",
+            "passed": true
+          },
+          {
+            "id": "W18",
+            "name": "test_W18_explicit_db_path_and_other_tables_preserved",
+            "passed": true
+          },
+          {
+            "id": "W19",
+            "name": "test_W19_scalar_compatibility_capacity_and_clear",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W20",
+            "name": "test_W20_empty_batch_is_read_only_without_trim",
+            "passed": true
+          },
+          {
+            "id": "W21",
+            "name": "test_W21_request_immutability_and_snapshot_return",
+            "passed": true
+          },
+          {
+            "id": "W22",
+            "name": "test_W22_get_capacity_and_legacy_shape_recognition",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "no_id_tiebreak",
+      "description": "Same-score, same-time rows have unstable retention and read order.",
+      "patch": "private/mutants/no_id_tiebreak.patch",
+      "patch_sha256": "1eac1e17c60aa615bfcd315bba7c07866ede578df545ef20172d5d2d881e938a",
+      "public": {
+        "task_id": "working_memory_batch",
+        "groups_total": 4,
+        "groups_passed": 4,
+        "fully_passing": true,
+        "groups": [
+          {
+            "id": "W01",
+            "name": "test_W01_public_batch_through_registered_tool",
+            "passed": true
+          },
+          {
+            "id": "W02",
+            "name": "test_W02_public_exact_keys_and_stable_ids",
+            "passed": true
+          },
+          {
+            "id": "W03",
+            "name": "test_W03_public_end_of_batch_capacity",
+            "passed": true
+          },
+          {
+            "id": "W04",
+            "name": "test_W04_public_rollback_and_no_invalidation",
+            "passed": true
+          }
+        ]
+      },
+      "all": {
+        "task_id": "working_memory_batch",
+        "groups_total": 22,
+        "groups_passed": 20,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "W01",
+            "name": "test_W01_public_batch_through_registered_tool",
+            "passed": true
+          },
+          {
+            "id": "W02",
+            "name": "test_W02_public_exact_keys_and_stable_ids",
+            "passed": true
+          },
+          {
+            "id": "W03",
+            "name": "test_W03_public_end_of_batch_capacity",
+            "passed": true
+          },
+          {
+            "id": "W04",
+            "name": "test_W04_public_rollback_and_no_invalidation",
+            "passed": true
+          },
+          {
+            "id": "W05",
+            "name": "test_W05_public_facade_and_schema",
+            "passed": true
+          },
+          {
+            "id": "W06",
+            "name": "test_W06_session_isolation_and_cross_session_remove",
+            "passed": true
+          },
+          {
+            "id": "W07",
+            "name": "test_W07_ordered_repeated_set_reuses_identity",
+            "passed": true
+          },
+          {
+            "id": "W08",
+            "name": "test_W08_legacy_duplicate_keys_collapse_to_lowest_id",
+            "passed": true
+          },
+          {
+            "id": "W09",
+            "name": "test_W09_keyed_rows_exempt_from_capacity",
+            "passed": true
+          },
+          {
+            "id": "W10",
+            "name": "test_W10_capacity_order_and_sorted_eviction_ids",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W11",
+            "name": "test_W11_remove_key_and_content_result_ids",
+            "passed": true
+          },
+          {
+            "id": "W12",
+            "name": "test_W12_memory_hydration_and_content_override",
+            "passed": true
+          },
+          {
+            "id": "W13",
+            "name": "test_W13_missing_memory_even_with_content_is_atomic",
+            "passed": true
+          },
+          {
+            "id": "W14",
+            "name": "test_W14_validation_shapes_and_error_contract",
+            "passed": true
+          },
+          {
+            "id": "W15",
+            "name": "test_W15_strict_numeric_and_identifier_validation",
+            "passed": true
+          },
+          {
+            "id": "W16",
+            "name": "test_W16_late_storage_error_rolls_back",
+            "passed": true
+          },
+          {
+            "id": "W17",
+            "name": "test_W17_invalidation_after_successful_commit_once",
+            "passed": true
+          },
+          {
+            "id": "W18",
+            "name": "test_W18_explicit_db_path_and_other_tables_preserved",
+            "passed": true
+          },
+          {
+            "id": "W19",
+            "name": "test_W19_scalar_compatibility_capacity_and_clear",
+            "passed": true
+          },
+          {
+            "id": "W20",
+            "name": "test_W20_empty_batch_is_read_only_without_trim",
+            "passed": true
+          },
+          {
+            "id": "W21",
+            "name": "test_W21_request_immutability_and_snapshot_return",
+            "passed": true
+          },
+          {
+            "id": "W22",
+            "name": "test_W22_get_capacity_and_legacy_shape_recognition",
+            "passed": false,
+            "kind": "failure"
+          }
+        ]
+      }
+    },
+    {
+      "name": "commit_between_operations",
+      "description": "Each preceding operation is committed before validation of the next.",
+      "patch": "private/mutants/commit_between_operations.patch",
+      "patch_sha256": "cea969b06d39a5a803484b24d9cc499f9f1ca78f3f874e6112e7246a5bd9ab43",
+      "public": {
+        "task_id": "working_memory_batch",
+        "groups_total": 4,
+        "groups_passed": 3,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "W01",
+            "name": "test_W01_public_batch_through_registered_tool",
+            "passed": true
+          },
+          {
+            "id": "W02",
+            "name": "test_W02_public_exact_keys_and_stable_ids",
+            "passed": true
+          },
+          {
+            "id": "W03",
+            "name": "test_W03_public_end_of_batch_capacity",
+            "passed": true
+          },
+          {
+            "id": "W04",
+            "name": "test_W04_public_rollback_and_no_invalidation",
+            "passed": false,
+            "kind": "failure"
+          }
+        ]
+      },
+      "all": {
+        "task_id": "working_memory_batch",
+        "groups_total": 22,
+        "groups_passed": 15,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "W01",
+            "name": "test_W01_public_batch_through_registered_tool",
+            "passed": true
+          },
+          {
+            "id": "W02",
+            "name": "test_W02_public_exact_keys_and_stable_ids",
+            "passed": true
+          },
+          {
+            "id": "W03",
+            "name": "test_W03_public_end_of_batch_capacity",
+            "passed": true
+          },
+          {
+            "id": "W04",
+            "name": "test_W04_public_rollback_and_no_invalidation",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W05",
+            "name": "test_W05_public_facade_and_schema",
+            "passed": true
+          },
+          {
+            "id": "W06",
+            "name": "test_W06_session_isolation_and_cross_session_remove",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W07",
+            "name": "test_W07_ordered_repeated_set_reuses_identity",
+            "passed": true
+          },
+          {
+            "id": "W08",
+            "name": "test_W08_legacy_duplicate_keys_collapse_to_lowest_id",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W09",
+            "name": "test_W09_keyed_rows_exempt_from_capacity",
+            "passed": true
+          },
+          {
+            "id": "W10",
+            "name": "test_W10_capacity_order_and_sorted_eviction_ids",
+            "passed": true
+          },
+          {
+            "id": "W11",
+            "name": "test_W11_remove_key_and_content_result_ids",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W12",
+            "name": "test_W12_memory_hydration_and_content_override",
+            "passed": true
+          },
+          {
+            "id": "W13",
+            "name": "test_W13_missing_memory_even_with_content_is_atomic",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W14",
+            "name": "test_W14_validation_shapes_and_error_contract",
+            "passed": true
+          },
+          {
+            "id": "W15",
+            "name": "test_W15_strict_numeric_and_identifier_validation",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W16",
+            "name": "test_W16_late_storage_error_rolls_back",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W17",
+            "name": "test_W17_invalidation_after_successful_commit_once",
+            "passed": true
+          },
+          {
+            "id": "W18",
+            "name": "test_W18_explicit_db_path_and_other_tables_preserved",
+            "passed": true
+          },
+          {
+            "id": "W19",
+            "name": "test_W19_scalar_compatibility_capacity_and_clear",
+            "passed": true
+          },
+          {
+            "id": "W20",
+            "name": "test_W20_empty_batch_is_read_only_without_trim",
+            "passed": true
+          },
+          {
+            "id": "W21",
+            "name": "test_W21_request_immutability_and_snapshot_return",
+            "passed": true
+          },
+          {
+            "id": "W22",
+            "name": "test_W22_get_capacity_and_legacy_shape_recognition",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "keep_newest_duplicate",
+      "description": "Duplicate key cleanup preserves the highest ID instead of the lowest stable ID.",
+      "patch": "private/mutants/keep_newest_duplicate.patch",
+      "patch_sha256": "29853d67bb5cc1f4ea1152cbeee7c1fa80a8328a687324611667783a363caa8b",
+      "public": {
+        "task_id": "working_memory_batch",
+        "groups_total": 4,
+        "groups_passed": 4,
+        "fully_passing": true,
+        "groups": [
+          {
+            "id": "W01",
+            "name": "test_W01_public_batch_through_registered_tool",
+            "passed": true
+          },
+          {
+            "id": "W02",
+            "name": "test_W02_public_exact_keys_and_stable_ids",
+            "passed": true
+          },
+          {
+            "id": "W03",
+            "name": "test_W03_public_end_of_batch_capacity",
+            "passed": true
+          },
+          {
+            "id": "W04",
+            "name": "test_W04_public_rollback_and_no_invalidation",
+            "passed": true
+          }
+        ]
+      },
+      "all": {
+        "task_id": "working_memory_batch",
+        "groups_total": 22,
+        "groups_passed": 21,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "W01",
+            "name": "test_W01_public_batch_through_registered_tool",
+            "passed": true
+          },
+          {
+            "id": "W02",
+            "name": "test_W02_public_exact_keys_and_stable_ids",
+            "passed": true
+          },
+          {
+            "id": "W03",
+            "name": "test_W03_public_end_of_batch_capacity",
+            "passed": true
+          },
+          {
+            "id": "W04",
+            "name": "test_W04_public_rollback_and_no_invalidation",
+            "passed": true
+          },
+          {
+            "id": "W05",
+            "name": "test_W05_public_facade_and_schema",
+            "passed": true
+          },
+          {
+            "id": "W06",
+            "name": "test_W06_session_isolation_and_cross_session_remove",
+            "passed": true
+          },
+          {
+            "id": "W07",
+            "name": "test_W07_ordered_repeated_set_reuses_identity",
+            "passed": true
+          },
+          {
+            "id": "W08",
+            "name": "test_W08_legacy_duplicate_keys_collapse_to_lowest_id",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "W09",
+            "name": "test_W09_keyed_rows_exempt_from_capacity",
+            "passed": true
+          },
+          {
+            "id": "W10",
+            "name": "test_W10_capacity_order_and_sorted_eviction_ids",
+            "passed": true
+          },
+          {
+            "id": "W11",
+            "name": "test_W11_remove_key_and_content_result_ids",
+            "passed": true
+          },
+          {
+            "id": "W12",
+            "name": "test_W12_memory_hydration_and_content_override",
+            "passed": true
+          },
+          {
+            "id": "W13",
+            "name": "test_W13_missing_memory_even_with_content_is_atomic",
+            "passed": true
+          },
+          {
+            "id": "W14",
+            "name": "test_W14_validation_shapes_and_error_contract",
+            "passed": true
+          },
+          {
+            "id": "W15",
+            "name": "test_W15_strict_numeric_and_identifier_validation",
+            "passed": true
+          },
+          {
+            "id": "W16",
+            "name": "test_W16_late_storage_error_rolls_back",
+            "passed": true
+          },
+          {
+            "id": "W17",
+            "name": "test_W17_invalidation_after_successful_commit_once",
+            "passed": true
+          },
+          {
+            "id": "W18",
+            "name": "test_W18_explicit_db_path_and_other_tables_preserved",
+            "passed": true
+          },
+          {
+            "id": "W19",
+            "name": "test_W19_scalar_compatibility_capacity_and_clear",
+            "passed": true
+          },
+          {
+            "id": "W20",
+            "name": "test_W20_empty_batch_is_read_only_without_trim",
+            "passed": true
+          },
+          {
+            "id": "W21",
+            "name": "test_W21_request_immutability_and_snapshot_return",
+            "passed": true
+          },
+          {
+            "id": "W22",
+            "name": "test_W22_get_capacity_and_legacy_shape_recognition",
+            "passed": true
+          }
+        ]
+      }
+    }
+  ],
+  "validator_sha256": "9f9005ef254ae192f352ca4d9d88861006b30e9b4b83a730d3af7d6450a6f561",
+  "reference_worktree": "/workspace/scratch/38482ff9089b/cognos-navigation-validation-04/working_memory_batch/reference",
+  "validation_work_root": "/workspace/scratch/38482ff9089b/cognos-navigation-validation-04/working_memory_batch"
+}

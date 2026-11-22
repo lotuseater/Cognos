@@ -116,8 +116,11 @@ def measure_task(project: Path, logdir: Path, base_commit: str | None = None,
                 deleted += int(d) if d.isdigit() else 0
         new = sorted(scope-original)
         for path in new:
-            files.append(path)
-            added += len((project/path).read_text().splitlines())
+            # Git already counts staged new files; only untracked files need
+            # their complete line count added here.
+            if path not in files:
+                files.append(path)
+                added += len((project/path).read_text().splitlines())
         metrics["patch_size"] = {"changed_files": len(set(files)), "paths": sorted(set(files)),
                                   "lines_added": added, "lines_deleted": deleted,
                                   "new_production_files": new,

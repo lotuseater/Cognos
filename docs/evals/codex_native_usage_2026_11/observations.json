@@ -1,0 +1,63 @@
+{
+  "observed_at_utc": "2026-11-22T20:39:25.429168+00:00",
+  "codex_version": "codex-cli 0.172.0-alpha.2",
+  "codex_home": "/home/agent/.codex",
+  "codex_home_is_read_only_filesystem": true,
+  "installation_id_exists": false,
+  "mounts": [
+    {
+      "mount_point": "/home/agent/.codex",
+      "mount_options": "ro,nosuid,nodev,relatime"
+    },
+    {
+      "mount_point": "/home/agent/.codex/config.toml",
+      "mount_options": "ro,nosuid,nodev,relatime"
+    },
+    {
+      "mount_point": "/home/agent/.codex/skills",
+      "mount_options": "ro,nosuid,nodev,relatime"
+    },
+    {
+      "mount_point": "/home/agent/.codex/plugins",
+      "mount_options": "ro,nosuid,nodev,relatime"
+    },
+    {
+      "mount_point": "/home/agent/.codex/tmp",
+      "mount_options": "rw,nosuid,nodev,relatime"
+    }
+  ],
+  "native_usage_obtained": false,
+  "diagnostic_observations": {
+    "note": "These are selected fields transcribed from the completed, redacted codex doctor --json tool result; they are not the raw report.",
+    "doctor_exit_code": 0,
+    "background_server": "not running",
+    "active_rollout_files": 0,
+    "archived_rollout_files": 0,
+    "state_db": "missing",
+    "thread_history_db": "missing",
+    "log_db": "missing",
+    "auth_summary": "auth is configured",
+    "responses_websocket_handshake": "HTTP 101 Switching Protocols",
+    "config_parse": "ok",
+    "runtime_commit": "unknown"
+  },
+  "daemon_version_probe": {
+    "command": "/opt/codex/bin/codex app-server daemon version",
+    "exit_code": 1,
+    "error": "failed to connect to /home/agent/.codex/app-server-control/app-server-control.sock; Operation not permitted (os error 1)"
+  },
+  "prior_parent_probe": {
+    "description": "Parent supplied evidence: default and sqlite_home/log_dir-redirected exec smoke tests both failed during initialization.",
+    "error": "failed to initialize in-process app-server client: Read-only file system (os error 30)",
+    "exact_failing_syscall_observed": false
+  },
+  "schema_generation": {
+    "command": "/opt/codex/bin/codex app-server generate-json-schema --out <scratch directory>",
+    "exit_code": 0,
+    "inference_required": false,
+    "retained_extract": "installed_usage_schema_extract.json"
+  },
+  "conclusion": "No supported local counter source or permitted initialization fix found. The read-only Codex home conflicts with required runtime-state initialization; exact failing syscall was not traced. Do not equate unavailable usage with zero tokens.",
+  "additional_codex_exec_smoke_attempted_by_this_investigation": false,
+  "doctor_network_checks": "Doctor made provider route and WebSocket handshake diagnostics. No model turn or provider token-usage record was observed; these checks do not establish a provider-side billing total."
+}

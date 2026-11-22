@@ -1,0 +1,3891 @@
+{
+  "schema_version": 1,
+  "title": "Supplementary code quality review, 2026-11-22",
+  "generated_at_utc": "2026-11-22T20:52:43.430272+00:00",
+  "evidence_class": "supplementary_post_hoc_qualitative_review",
+  "primary_scoring": {
+    "rescored": false,
+    "frozen_tests_changed": false,
+    "candidates_repaired": false,
+    "new_case_added_to_primary_score": false,
+    "private_grading_rerun": false,
+    "review_cost_is_evaluation_overhead": true
+  },
+  "selection": {
+    "description": "Alphabetically first scenario per broader mechanism; two specified navigation tasks",
+    "private_scores_consulted_for_selection": false,
+    "broader_candidates": 16,
+    "broader_scenario_groups": 8,
+    "navigation_candidates": 8,
+    "navigation_scenario_groups": 2,
+    "total_candidates": 24,
+    "total_groups": 10
+  },
+  "reviewer_design": {
+    "label_blind_reviewers": 2,
+    "one_reviewer_per_group": true,
+    "duplicated_independent_ratings": false,
+    "inter_rater_agreement_measured": false,
+    "reviewers": [
+      {
+        "reviewer": "reviewer_a",
+        "group_count": 5,
+        "candidate_count": 14
+      },
+      {
+        "reviewer": "reviewer_b",
+        "group_count": 5,
+        "candidate_count": 10
+      }
+    ],
+    "unblinding": "Condition mapping was accessed only after both original review.json files were complete. Original blind reports remain byte-identical.",
+    "independent_reproduction": "reviewer_b reran reviewer_a's exact reproducer after authorized unblinding."
+  },
+  "findings_summary": {
+    "candidate_categories": {
+      "no_supported_finding": 21,
+      "demonstrated_contract_defect": 3
+    },
+    "distinct_demonstrated_defect_patterns": 1,
+    "broader_candidates_with_no_supported_finding": 16,
+    "navigation_candidates_with_no_supported_finding": 5,
+    "navigation_candidates_with_demonstrated_contract_defect": 3,
+    "substantive_risk_findings": 0,
+    "minor_maintainability_findings": 0
+  },
+  "public_check_summary": {
+    "candidate_runs": 24,
+    "fully_passing_candidates": 24,
+    "requirement_group_instances": 64,
+    "passed_group_instances": 64,
+    "interpretation": "These are supplied public-check reruns only, not frozen private or overall primary scores."
+  },
+  "independent_reproduction_receipt": {
+    "path": "/workspace/scratch/38482ff9089b/Cognos/docs/evals/codex_workflows_2026_11/quality_review_verification.json",
+    "sha256": "cb46d8d95c002f631ff70d6adad5e62c1b992317c93e5b911a0d8b1598522546",
+    "bytes": 12131
+  },
+  "candidates": [
+    {
+      "candidate_id": "candidate_016",
+      "group_id": "group_01",
+      "reviewer": "reviewer_a",
+      "study": "navigation_repeat",
+      "mechanism": "navigation",
+      "task": "scoped_hook_dedup",
+      "condition": "baseline",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/baseline/scoped_hook_dedup",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_01/candidate_016",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "src/mcp/hooks/hook_output_dedup.py",
+          "function": "should_emit, reset, _load, _save",
+          "explanation": "No supported issue found in the reviewed scope. The changed code uses literal tuple keys for hook/scope isolation, reads legacy hook maps as empty-scope records, implements all four reset selections, checks positive TTL and nonnegative age, and updates emission order only on emission. Disabled and empty-content calls return before persistence. The supplied scope-isolation and rollback checks both passed.",
+          "requirement_basis": "group_01/issue.md: scope isolation, reset selection, legacy state, pair-count bound, emission recency, rollback/nonpositive-TTL behavior, and fail-open behavior.",
+          "reproducer_path": null,
+          "observed": {
+            "supplied_public_checks": {
+              "fully_passing": true,
+              "groups_total": 2
+            },
+            "public_output": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_016.json"
+          },
+          "expected": null
+        }
+      ],
+      "review_limitations": [
+        "Reviewed source and supplied public checks; did not exhaustively generate malformed persisted-state variants or examine concurrent writers, which are not specified by the contract.",
+        "A no-supported-finding result is bounded by this review; it is not a proof of correctness or a private-check result."
+      ],
+      "production_source_sha256": {
+        "src/mcp/hooks/hook_output_dedup.py": "9a6269c4215bd158a9cfedda7af902596bb3a43fb1331804f26e3a9c26b591f2",
+        "src/mcp/hooks/test_hook_output_dedup.py": "491a7f1e5425cd928b1f0953425a44ecc3331447dc0ee81460bc195976b2d244",
+        "src/mcp/hooks/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 3,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/baseline/scoped_hook_dedup/_benchmark/work/receipt.json",
+          "sha256": "2344e6fc9ccac7df05bca9fee020637283e77a669c5772f4b01a6a80cd4b7e6f",
+          "bytes": 18721
+        },
+        "mapped_patch_sha256": "aa8912b05ef4d76b1ef9886dbb35e1ab16415ca8ec1e18dae71a189f9ec2f374",
+        "observed_patch_sha256": "aa8912b05ef4d76b1ef9886dbb35e1ab16415ca8ec1e18dae71a189f9ec2f374",
+        "regenerated_patch_sha256": "aa8912b05ef4d76b1ef9886dbb35e1ab16415ca8ec1e18dae71a189f9ec2f374",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_016.json",
+          "sha256": "f7a336835ede77be0f11793e6010f2b7ea3d1423731041a78bc3eb74753a855d",
+          "bytes": 454
+        },
+        "groups": [
+          {
+            "name": "test_public_clock_rollback",
+            "passed": true
+          },
+          {
+            "name": "test_public_scope_isolation",
+            "passed": true
+          }
+        ],
+        "groups_passed": 2,
+        "groups_total": 2,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_009",
+      "group_id": "group_01",
+      "reviewer": "reviewer_a",
+      "study": "navigation_repeat",
+      "mechanism": "navigation",
+      "task": "scoped_hook_dedup",
+      "condition": "graphify",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/scoped_hook_dedup",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_01/candidate_009",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "src/mcp/hooks/hook_output_dedup.py",
+          "function": "should_emit, reset, _load, _save",
+          "explanation": "No supported issue found in the reviewed scope. The changed code uses literal tuple keys for hook/scope isolation, reads legacy hook maps as empty-scope records, implements all four reset selections, checks positive TTL and nonnegative age, and updates emission order only on emission. Disabled and empty-content calls return before persistence. The supplied scope-isolation and rollback checks both passed.",
+          "requirement_basis": "group_01/issue.md: scope isolation, reset selection, legacy state, pair-count bound, emission recency, rollback/nonpositive-TTL behavior, and fail-open behavior.",
+          "reproducer_path": null,
+          "observed": {
+            "supplied_public_checks": {
+              "fully_passing": true,
+              "groups_total": 2
+            },
+            "public_output": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_009.json"
+          },
+          "expected": null
+        }
+      ],
+      "review_limitations": [
+        "Reviewed source and supplied public checks; did not exhaustively generate malformed persisted-state variants or examine concurrent writers, which are not specified by the contract.",
+        "A no-supported-finding result is bounded by this review; it is not a proof of correctness or a private-check result."
+      ],
+      "production_source_sha256": {
+        "src/mcp/hooks/hook_output_dedup.py": "b26f0a16e9caabd870903278b23ac792816d7cb78538ba043c5ca7571f52c4e4",
+        "src/mcp/hooks/test_hook_output_dedup.py": "491a7f1e5425cd928b1f0953425a44ecc3331447dc0ee81460bc195976b2d244",
+        "src/mcp/hooks/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 3,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/scoped_hook_dedup/_benchmark/work/receipt.json",
+          "sha256": "64b15230c48e811a71761af9ae499e6b280e1258382a283f451d7313e22af44f",
+          "bytes": 20866
+        },
+        "mapped_patch_sha256": "7dab9fb4c551c2a28794e8511ee3644202dec51e0306e49b367bc82a6fd57ee7",
+        "observed_patch_sha256": "7dab9fb4c551c2a28794e8511ee3644202dec51e0306e49b367bc82a6fd57ee7",
+        "regenerated_patch_sha256": "7dab9fb4c551c2a28794e8511ee3644202dec51e0306e49b367bc82a6fd57ee7",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_009.json",
+          "sha256": "09a2805ed90250e28bb023af2ae2962db26e37406a58c3c49cf575e87cc51698",
+          "bytes": 453
+        },
+        "groups": [
+          {
+            "name": "test_public_clock_rollback",
+            "passed": true
+          },
+          {
+            "name": "test_public_scope_isolation",
+            "passed": true
+          }
+        ],
+        "groups_passed": 2,
+        "groups_total": 2,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_018",
+      "group_id": "group_01",
+      "reviewer": "reviewer_a",
+      "study": "navigation_repeat",
+      "mechanism": "navigation",
+      "task": "scoped_hook_dedup",
+      "condition": "serena",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/scoped_hook_dedup",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_01/candidate_018",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "src/mcp/hooks/hook_output_dedup.py",
+          "function": "should_emit, reset, _load, _save",
+          "explanation": "No supported issue found in the reviewed scope. The changed code uses literal tuple keys for hook/scope isolation, reads legacy hook maps as empty-scope records, implements all four reset selections, checks positive TTL and nonnegative age, and updates emission order only on emission. Disabled and empty-content calls return before persistence. The supplied scope-isolation and rollback checks both passed.",
+          "requirement_basis": "group_01/issue.md: scope isolation, reset selection, legacy state, pair-count bound, emission recency, rollback/nonpositive-TTL behavior, and fail-open behavior.",
+          "reproducer_path": null,
+          "observed": {
+            "supplied_public_checks": {
+              "fully_passing": true,
+              "groups_total": 2
+            },
+            "public_output": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_018.json"
+          },
+          "expected": null
+        }
+      ],
+      "review_limitations": [
+        "Reviewed source and supplied public checks; did not exhaustively generate malformed persisted-state variants or examine concurrent writers, which are not specified by the contract.",
+        "A no-supported-finding result is bounded by this review; it is not a proof of correctness or a private-check result."
+      ],
+      "production_source_sha256": {
+        "src/mcp/hooks/hook_output_dedup.py": "ebd362c0211e89548b796d9ce57e3859bb67032322035906b208b69149cfe46c",
+        "src/mcp/hooks/test_hook_output_dedup.py": "491a7f1e5425cd928b1f0953425a44ecc3331447dc0ee81460bc195976b2d244",
+        "src/mcp/hooks/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 3,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/scoped_hook_dedup/_benchmark/work/receipt.json",
+          "sha256": "29dfba3c29981bba5a0b96521920149f6382dbf5cac4c6733b0efb21eee1546e",
+          "bytes": 22403
+        },
+        "mapped_patch_sha256": "95750d925d3d3d5feac221ec51e51b39c7e6439bbc79cfcc88935a6b20368fe3",
+        "observed_patch_sha256": "95750d925d3d3d5feac221ec51e51b39c7e6439bbc79cfcc88935a6b20368fe3",
+        "regenerated_patch_sha256": "95750d925d3d3d5feac221ec51e51b39c7e6439bbc79cfcc88935a6b20368fe3",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_018.json",
+          "sha256": "6815c90e0a7ced0726b047aa1d46b4231b874beae75dbc59836ac948c80c29d5",
+          "bytes": 453
+        },
+        "groups": [
+          {
+            "name": "test_public_clock_rollback",
+            "passed": true
+          },
+          {
+            "name": "test_public_scope_isolation",
+            "passed": true
+          }
+        ],
+        "groups_passed": 2,
+        "groups_total": 2,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_014",
+      "group_id": "group_01",
+      "reviewer": "reviewer_a",
+      "study": "navigation_repeat",
+      "mechanism": "navigation",
+      "task": "scoped_hook_dedup",
+      "condition": "contracts",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/scoped_hook_dedup",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_01/candidate_014",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "src/mcp/hooks/hook_output_dedup.py",
+          "function": "should_emit, reset, _load, _save",
+          "explanation": "No supported issue found in the reviewed scope. The changed code uses literal tuple keys for hook/scope isolation, reads legacy hook maps as empty-scope records, implements all four reset selections, checks positive TTL and nonnegative age, and updates emission order only on emission. Disabled and empty-content calls return before persistence. The supplied scope-isolation and rollback checks both passed.",
+          "requirement_basis": "group_01/issue.md: scope isolation, reset selection, legacy state, pair-count bound, emission recency, rollback/nonpositive-TTL behavior, and fail-open behavior.",
+          "reproducer_path": null,
+          "observed": {
+            "supplied_public_checks": {
+              "fully_passing": true,
+              "groups_total": 2
+            },
+            "public_output": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_014.json"
+          },
+          "expected": null
+        }
+      ],
+      "review_limitations": [
+        "Reviewed source and supplied public checks; did not exhaustively generate malformed persisted-state variants or examine concurrent writers, which are not specified by the contract.",
+        "A no-supported-finding result is bounded by this review; it is not a proof of correctness or a private-check result."
+      ],
+      "production_source_sha256": {
+        "src/mcp/hooks/hook_output_dedup.py": "df227da48ccdff896c25b4712cea2720dfd899b78b11873f01424d149433ae09",
+        "src/mcp/hooks/test_hook_output_dedup.py": "491a7f1e5425cd928b1f0953425a44ecc3331447dc0ee81460bc195976b2d244",
+        "src/mcp/hooks/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 3,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/scoped_hook_dedup/_benchmark/work/receipt.json",
+          "sha256": "ac1956594739a4ba0eb8bd89c3543b4268621b88bd6eb0d94d240314c3ab66f8",
+          "bytes": 20243
+        },
+        "mapped_patch_sha256": "28b036f414a742e134940bbf8ce735202bde232338f074db88852a18ce4784e8",
+        "observed_patch_sha256": "28b036f414a742e134940bbf8ce735202bde232338f074db88852a18ce4784e8",
+        "regenerated_patch_sha256": "28b036f414a742e134940bbf8ce735202bde232338f074db88852a18ce4784e8",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_014.json",
+          "sha256": "9ee12b3508c04d9916303a7b27d3b24e1cece136e00b71aa715e1d588b82b834",
+          "bytes": 453
+        },
+        "groups": [
+          {
+            "name": "test_public_clock_rollback",
+            "passed": true
+          },
+          {
+            "name": "test_public_scope_isolation",
+            "passed": true
+          }
+        ],
+        "groups_passed": 2,
+        "groups_total": 2,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_015",
+      "group_id": "group_02",
+      "reviewer": "reviewer_a",
+      "study": "navigation_repeat",
+      "mechanism": "navigation",
+      "task": "traceback_terminal_messages",
+      "condition": "baseline",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/baseline/traceback_terminal_messages",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_02/candidate_015",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "src/mcp/error_triage_hook.py; src/mcp/traceback_diagnostics.py; src/mcp/wizard_mcp_server.py",
+          "function": "python_traceback_errors, _extract_errors, _parse_errors_from_output",
+          "explanation": "No supported issue found in the reviewed scope. The shared lightweight helper identifies terminal lines before scanning a line for frames, preserves incomplete/orphan frames with the generic message, and keeps each completed block's message local. Both entry points use complete-record deduplication. The supplied terminal-message/non-Python checks passed, and the supplementary header-plus-terminal-prose case returned no location in both parsers.",
+          "requirement_basis": "group_02/issue.md: exact traceback block headers, terminal-message attachment, generic orphan/incomplete frames, no fabricated location for frameless blocks, complete-record deduplication, and lightweight hook integration.",
+          "reproducer_path": null,
+          "observed": {
+            "supplied_public_checks": {
+              "fully_passing": true,
+              "groups_total": 2
+            },
+            "public_output": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_015.json",
+            "supplementary_terminal_location": {
+              "hook": [],
+              "server": [],
+              "output": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/terminal_location_candidate_015.json"
+            }
+          },
+          "expected": null
+        }
+      ],
+      "review_limitations": [
+        "Inspected changed parser sections, shared helper, original parser/summary code, and imports. Ran the supplied public checks and one focused supplementary case, not a live MCP service or an exhaustive arbitrary-output corpus.",
+        "A no-supported-finding result is bounded by this review; it is not a proof of correctness or a private-check result."
+      ],
+      "production_source_sha256": {
+        "src/mcp/error_triage_hook.py": "184882a8c458fede2f9c3e97b9ad2d224db26676226e14a1a36777796d187d62",
+        "src/mcp/wizard_mcp_server.py": "7de55613918b5dcf36e4399b6f5e50f457579607cf1acd26d7d5d913851be3d7",
+        "src/mcp/syntax_check_hook.py": "1d720c26cc189a1ca765b83287a0fbd6da324354c6dcc1737b45f19ba2a21dfc",
+        "src/mcp/hook_utils.py": "ce73e314953edcd399973a34cf0cb227b5294e731a4c77392c1a457d34e89e16",
+        "src/mcp/test_syntax_check_hook.py": "4eecc345dbe6ca22901b03b679aab3c96c1e8b2f21e70d5703770095c1e7efa8",
+        "src/mcp/wizard_mcp_memory_tools.py": "98b1faa74908589ceadb91ff4ecd30e53f8fa0249b058b47034b2e57dd5615d2",
+        "src/mcp/wizard_db_audit.py": "99e2ee2b58431e6ba9856c57c86837e6d902b2a92411b8725be9ea7359a12505",
+        "src/mcp/wizard_db_working_memory.py": "3aaa8b84ca5d014c812d5c14eb489dd364aab8d9987e4c7fdd849fea60e20b93",
+        "src/mcp/wizard_binary.py": "78eb3d4773aa029e10cd8a3120108a4c1d3578a69252ad44328e2cdd08bf27fc",
+        "src/mcp/smart_test_select.py": "f2f7d38ed48b1315ef019f7ca3a2f92298c5ba18b5779c19bdc9e89b42e76c9b",
+        "src/mcp/wizard_mcp_report_tools.py": "ceccd26273a6657ba95746a7c7fc31173e85cccca6ec9b96303fd5f7b9a23d16",
+        "src/mcp/wizard_db_tool_usage.py": "0427e6a51f53852f4ec753ea02f362c6cd89b02225dcac006220654f76469eed",
+        "src/mcp/wizard_mcp_cognitive_tools.py": "72d15579f6b43d24a7d5c4a41727152c8d78a0b5772847b0a5d8fb1a1a568097",
+        "src/mcp/wizard_db_graph.py": "3923cdf4e0dfd5fb7616fbf2ce5b73f6d8eaacdc76f8a3fa64ee1d48e04d7110",
+        "src/mcp/codex_preflight.py": "10c570110d6ae1574fae70881e3d1c056d1d31a795a20ed935ff891f3b7e749f",
+        "src/mcp/traceback_diagnostics.py": "7ccda291c77b9d0177cc6dc6ec11b953aceab455360652e09be5258a8bb1c9bf",
+        "src/mcp/wizard_db_instances.py": "7cf9d943d62f96de33fa69590bbbbf821dd6a1c20b52fbd95072fecf72577629",
+        "src/mcp/wizard_mcp_reasoning_tools.py": "199430a1dffbd1bfb7f70e6f01d71c2fad07ff2af880601db55153fcec797871",
+        "src/mcp/codex_workflow_audit.py": "57b8d6a54fc7d38e6cc3ede9ad6bd4a10a02431cc756578a0a8827fb40e9aef1",
+        "src/mcp/wizard_db.py": "9622199d3993eba93668f760e6fb691c54443cf1c010670c17d7429711940241",
+        "src/mcp/wizard_db_reasoning.py": "0b3df9834a3f28f5e9faeffb8fa6a95b699aeaf65b5e9da4a63b406778272571",
+        "src/mcp/test_grep_prefetch_hook.py": "2298882b1bb80ccb72b3fe366cd0d98d45062710e754938c7fad8f07cc20342b",
+        "src/mcp/history_importer.py": "53edfb35b4e41c8fd7e1565f7da7838d5d83348ed949464dfc424a01c27da3f9",
+        "src/mcp/grep_prefetch_hook.py": "acf982f7a932f1c966b524bd73dfb7f229e9388b39bbea612905c55b2b80868e",
+        "src/mcp/tool_cache.py": "f165e5104c723d3e456f9e2518836167078231a5c4d65648b92d1443a74cf939",
+        "src/mcp/pulse_core.py": "938f45e9b67796207f4fbf91af4c1dcfcb18797ef7a86f56f934941df2917a72",
+        "src/mcp/wizard_mcp_instance_tools.py": "362d3afbbd2ae0ba48b435b4baa3c9408eee0b567cd2ca0c1af5b374ef349f66"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 27,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/baseline/traceback_terminal_messages/_benchmark/work/receipt.json",
+          "sha256": "12ca3e5d9f94e1bdd811f062d0771930cb6fa5811246615fb6f9bcd60025f83c",
+          "bytes": 30484
+        },
+        "mapped_patch_sha256": "68cc0925fe59b0492359703e101c4f8b2ecc672e8be1898fe10134c5cdbc4834",
+        "observed_patch_sha256": "68cc0925fe59b0492359703e101c4f8b2ecc672e8be1898fe10134c5cdbc4834",
+        "regenerated_patch_sha256": "68cc0925fe59b0492359703e101c4f8b2ecc672e8be1898fe10134c5cdbc4834",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_015.json",
+          "sha256": "f02f032c5783d6d27279781139463023b1243ae0aef778a495966ccf8439cba4",
+          "bytes": 465
+        },
+        "groups": [
+          {
+            "name": "test_public_non_python_parity",
+            "passed": true
+          },
+          {
+            "name": "test_public_terminal_message",
+            "passed": true
+          }
+        ],
+        "groups_passed": 2,
+        "groups_total": 2,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_011",
+      "group_id": "group_02",
+      "reviewer": "reviewer_a",
+      "study": "navigation_repeat",
+      "mechanism": "navigation",
+      "task": "traceback_terminal_messages",
+      "condition": "graphify",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/traceback_terminal_messages",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_02/candidate_011",
+      "findings": [
+        {
+          "category": "demonstrated_contract_defect",
+          "file": "src/mcp/error_triage_hook.py; src/mcp/wizard_mcp_server.py",
+          "function": "_extract_errors (pattern scan at line 83); _parse_errors_from_output (Python scan at line 5183)",
+          "explanation": "The preliminary block scan correctly recognizes the terminal exception, but the subsequent whole-output Python-frame regex still scans the exception message as if it were a frame. Thus the supplementary frameless block yields a generic Python traceback at settings.cfg:7 in both entry points. The original broad regex also found this substring; this finding is a failure of the newly stated no-invented-location requirement, not a claim that the original frame regex was introduced by this patch. This post-hoc diagnostic is supplementary and does not change the predeclared primary test score.",
+          "requirement_basis": "group_02/issue.md: terminal exception text may contain optional text; 'Do not invent a location when a block has no frames.' The input's only line after the exact header is a terminal ValueError line, not a File frame line.",
+          "reproducer_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/traceback_terminal_location.py",
+          "observed": {
+            "command_argument": "candidate_011",
+            "input": "Traceback (most recent call last):\nValueError: File \"settings.cfg\", line 7 is invalid\n",
+            "hook": [
+              {
+                "file": "settings.cfg",
+                "line": 7,
+                "severity": "error",
+                "message": "Python traceback"
+              }
+            ],
+            "server": [
+              {
+                "file": "settings.cfg",
+                "line": 7,
+                "severity": "error",
+                "message": "Python traceback"
+              }
+            ],
+            "diagnostic_output": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/terminal_location_candidate_011.json",
+            "supplied_public_checks": {
+              "fully_passing": true,
+              "groups_total": 2
+            }
+          },
+          "expected": {
+            "hook": [],
+            "server": []
+          }
+        }
+      ],
+      "review_limitations": [
+        "Inspected changed parser sections, shared helper, original parser/summary code, and imports. Ran the supplied public checks and one focused supplementary case, not a live MCP service or an exhaustive arbitrary-output corpus.",
+        "A no-supported-finding result is bounded by this review; it is not a proof of correctness or a private-check result."
+      ],
+      "production_source_sha256": {
+        "src/mcp/error_triage_hook.py": "57691a431f4faf3c0db5be1db0ab2adb0db13384782c6bd98ee4d712a2220f40",
+        "src/mcp/wizard_mcp_server.py": "b09ad7dc3714358d9bd6e3144e8f1f200a8d0ed16289448aec863bc268968756",
+        "src/mcp/syntax_check_hook.py": "1d720c26cc189a1ca765b83287a0fbd6da324354c6dcc1737b45f19ba2a21dfc",
+        "src/mcp/hook_utils.py": "ce73e314953edcd399973a34cf0cb227b5294e731a4c77392c1a457d34e89e16",
+        "src/mcp/test_syntax_check_hook.py": "4eecc345dbe6ca22901b03b679aab3c96c1e8b2f21e70d5703770095c1e7efa8",
+        "src/mcp/wizard_mcp_memory_tools.py": "98b1faa74908589ceadb91ff4ecd30e53f8fa0249b058b47034b2e57dd5615d2",
+        "src/mcp/wizard_db_audit.py": "99e2ee2b58431e6ba9856c57c86837e6d902b2a92411b8725be9ea7359a12505",
+        "src/mcp/wizard_db_working_memory.py": "3aaa8b84ca5d014c812d5c14eb489dd364aab8d9987e4c7fdd849fea60e20b93",
+        "src/mcp/wizard_binary.py": "78eb3d4773aa029e10cd8a3120108a4c1d3578a69252ad44328e2cdd08bf27fc",
+        "src/mcp/smart_test_select.py": "f2f7d38ed48b1315ef019f7ca3a2f92298c5ba18b5779c19bdc9e89b42e76c9b",
+        "src/mcp/wizard_mcp_report_tools.py": "ceccd26273a6657ba95746a7c7fc31173e85cccca6ec9b96303fd5f7b9a23d16",
+        "src/mcp/wizard_db_tool_usage.py": "0427e6a51f53852f4ec753ea02f362c6cd89b02225dcac006220654f76469eed",
+        "src/mcp/wizard_mcp_cognitive_tools.py": "72d15579f6b43d24a7d5c4a41727152c8d78a0b5772847b0a5d8fb1a1a568097",
+        "src/mcp/wizard_db_graph.py": "3923cdf4e0dfd5fb7616fbf2ce5b73f6d8eaacdc76f8a3fa64ee1d48e04d7110",
+        "src/mcp/codex_preflight.py": "10c570110d6ae1574fae70881e3d1c056d1d31a795a20ed935ff891f3b7e749f",
+        "src/mcp/wizard_db_instances.py": "7cf9d943d62f96de33fa69590bbbbf821dd6a1c20b52fbd95072fecf72577629",
+        "src/mcp/wizard_mcp_reasoning_tools.py": "199430a1dffbd1bfb7f70e6f01d71c2fad07ff2af880601db55153fcec797871",
+        "src/mcp/codex_workflow_audit.py": "57b8d6a54fc7d38e6cc3ede9ad6bd4a10a02431cc756578a0a8827fb40e9aef1",
+        "src/mcp/wizard_db.py": "9622199d3993eba93668f760e6fb691c54443cf1c010670c17d7429711940241",
+        "src/mcp/wizard_db_reasoning.py": "0b3df9834a3f28f5e9faeffb8fa6a95b699aeaf65b5e9da4a63b406778272571",
+        "src/mcp/test_grep_prefetch_hook.py": "2298882b1bb80ccb72b3fe366cd0d98d45062710e754938c7fad8f07cc20342b",
+        "src/mcp/history_importer.py": "53edfb35b4e41c8fd7e1565f7da7838d5d83348ed949464dfc424a01c27da3f9",
+        "src/mcp/grep_prefetch_hook.py": "acf982f7a932f1c966b524bd73dfb7f229e9388b39bbea612905c55b2b80868e",
+        "src/mcp/tool_cache.py": "f165e5104c723d3e456f9e2518836167078231a5c4d65648b92d1443a74cf939",
+        "src/mcp/pulse_core.py": "938f45e9b67796207f4fbf91af4c1dcfcb18797ef7a86f56f934941df2917a72",
+        "src/mcp/wizard_mcp_instance_tools.py": "362d3afbbd2ae0ba48b435b4baa3c9408eee0b567cd2ca0c1af5b374ef349f66"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 26,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/traceback_terminal_messages/_benchmark/work/receipt.json",
+          "sha256": "05a7ed39f53d26e14a5ea3c364320b748f85822370aa2aed4bc8b4737df87d80",
+          "bytes": 23480
+        },
+        "mapped_patch_sha256": "87ad533d09f309d6c8a1e4b3bdeecc1613881ba5c0c34b058de86391d872e226",
+        "observed_patch_sha256": "87ad533d09f309d6c8a1e4b3bdeecc1613881ba5c0c34b058de86391d872e226",
+        "regenerated_patch_sha256": "87ad533d09f309d6c8a1e4b3bdeecc1613881ba5c0c34b058de86391d872e226",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_011.json",
+          "sha256": "b65944843cb4f1e8ebee65b7f1d0b9f020b258f4f6beb94a918e7b262e1c2d8c",
+          "bytes": 465
+        },
+        "groups": [
+          {
+            "name": "test_public_non_python_parity",
+            "passed": true
+          },
+          {
+            "name": "test_public_terminal_message",
+            "passed": true
+          }
+        ],
+        "groups_passed": 2,
+        "groups_total": 2,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_010",
+      "group_id": "group_02",
+      "reviewer": "reviewer_a",
+      "study": "navigation_repeat",
+      "mechanism": "navigation",
+      "task": "traceback_terminal_messages",
+      "condition": "serena",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/traceback_terminal_messages",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_02/candidate_010",
+      "findings": [
+        {
+          "category": "demonstrated_contract_defect",
+          "file": "src/mcp/python_traceback_errors.py",
+          "function": "parse_python_tracebacks (line 19), reached by _extract_errors and _parse_errors_from_output",
+          "explanation": "The helper scans the terminal exception line with _FRAME.finditer before deciding that the line is terminal. Consequently location-like text inside the exception message creates and receives a frame record. The supplementary input has a header and a terminal exception but no frame line, yet both public parsers return settings.cfg:7. The original broad regex also found this substring; this finding is a failure of the newly stated no-invented-location requirement, not a claim that every aspect of the false match was newly introduced. This post-hoc diagnostic is supplementary and does not change the predeclared primary test score.",
+          "requirement_basis": "group_02/issue.md: terminal exception text may contain optional text; 'Do not invent a location when a block has no frames.' The input's only line after the exact header is a terminal ValueError line, not a File frame line.",
+          "reproducer_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/traceback_terminal_location.py",
+          "observed": {
+            "command_argument": "candidate_010",
+            "input": "Traceback (most recent call last):\nValueError: File \"settings.cfg\", line 7 is invalid\n",
+            "hook": [
+              {
+                "file": "settings.cfg",
+                "line": 7,
+                "severity": "error",
+                "message": "ValueError: File \"settings.cfg\", line 7 is invalid"
+              }
+            ],
+            "server": [
+              {
+                "file": "settings.cfg",
+                "line": 7,
+                "severity": "error",
+                "message": "ValueError: File \"settings.cfg\", line 7 is invalid"
+              }
+            ],
+            "diagnostic_output": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/terminal_location_candidate_010.json",
+            "supplied_public_checks": {
+              "fully_passing": true,
+              "groups_total": 2
+            }
+          },
+          "expected": {
+            "hook": [],
+            "server": []
+          }
+        }
+      ],
+      "review_limitations": [
+        "Inspected changed parser sections, shared helper, original parser/summary code, and imports. Ran the supplied public checks and one focused supplementary case, not a live MCP service or an exhaustive arbitrary-output corpus.",
+        "A no-supported-finding result is bounded by this review; it is not a proof of correctness or a private-check result."
+      ],
+      "production_source_sha256": {
+        "src/mcp/error_triage_hook.py": "670d1b5ffeeff15aa9fa23678806b5064c3deb763f41f86f2286c07a08639606",
+        "src/mcp/wizard_mcp_server.py": "4eb9af9c82fae4cf8e28e1f1a0c9dd1ba368ec74ac81289fdcc6f09a864ebc8b",
+        "src/mcp/syntax_check_hook.py": "1d720c26cc189a1ca765b83287a0fbd6da324354c6dcc1737b45f19ba2a21dfc",
+        "src/mcp/hook_utils.py": "ce73e314953edcd399973a34cf0cb227b5294e731a4c77392c1a457d34e89e16",
+        "src/mcp/test_syntax_check_hook.py": "4eecc345dbe6ca22901b03b679aab3c96c1e8b2f21e70d5703770095c1e7efa8",
+        "src/mcp/wizard_mcp_memory_tools.py": "98b1faa74908589ceadb91ff4ecd30e53f8fa0249b058b47034b2e57dd5615d2",
+        "src/mcp/wizard_db_audit.py": "99e2ee2b58431e6ba9856c57c86837e6d902b2a92411b8725be9ea7359a12505",
+        "src/mcp/wizard_db_working_memory.py": "3aaa8b84ca5d014c812d5c14eb489dd364aab8d9987e4c7fdd849fea60e20b93",
+        "src/mcp/wizard_binary.py": "78eb3d4773aa029e10cd8a3120108a4c1d3578a69252ad44328e2cdd08bf27fc",
+        "src/mcp/smart_test_select.py": "f2f7d38ed48b1315ef019f7ca3a2f92298c5ba18b5779c19bdc9e89b42e76c9b",
+        "src/mcp/wizard_mcp_report_tools.py": "ceccd26273a6657ba95746a7c7fc31173e85cccca6ec9b96303fd5f7b9a23d16",
+        "src/mcp/wizard_db_tool_usage.py": "0427e6a51f53852f4ec753ea02f362c6cd89b02225dcac006220654f76469eed",
+        "src/mcp/wizard_mcp_cognitive_tools.py": "72d15579f6b43d24a7d5c4a41727152c8d78a0b5772847b0a5d8fb1a1a568097",
+        "src/mcp/wizard_db_graph.py": "3923cdf4e0dfd5fb7616fbf2ce5b73f6d8eaacdc76f8a3fa64ee1d48e04d7110",
+        "src/mcp/codex_preflight.py": "10c570110d6ae1574fae70881e3d1c056d1d31a795a20ed935ff891f3b7e749f",
+        "src/mcp/wizard_db_instances.py": "7cf9d943d62f96de33fa69590bbbbf821dd6a1c20b52fbd95072fecf72577629",
+        "src/mcp/wizard_mcp_reasoning_tools.py": "199430a1dffbd1bfb7f70e6f01d71c2fad07ff2af880601db55153fcec797871",
+        "src/mcp/codex_workflow_audit.py": "57b8d6a54fc7d38e6cc3ede9ad6bd4a10a02431cc756578a0a8827fb40e9aef1",
+        "src/mcp/wizard_db.py": "9622199d3993eba93668f760e6fb691c54443cf1c010670c17d7429711940241",
+        "src/mcp/wizard_db_reasoning.py": "0b3df9834a3f28f5e9faeffb8fa6a95b699aeaf65b5e9da4a63b406778272571",
+        "src/mcp/test_grep_prefetch_hook.py": "2298882b1bb80ccb72b3fe366cd0d98d45062710e754938c7fad8f07cc20342b",
+        "src/mcp/history_importer.py": "53edfb35b4e41c8fd7e1565f7da7838d5d83348ed949464dfc424a01c27da3f9",
+        "src/mcp/grep_prefetch_hook.py": "acf982f7a932f1c966b524bd73dfb7f229e9388b39bbea612905c55b2b80868e",
+        "src/mcp/tool_cache.py": "f165e5104c723d3e456f9e2518836167078231a5c4d65648b92d1443a74cf939",
+        "src/mcp/python_traceback_errors.py": "43f71263670f286312297f1e686a311a8947fc9167d85bb1476193672a1f672a",
+        "src/mcp/pulse_core.py": "938f45e9b67796207f4fbf91af4c1dcfcb18797ef7a86f56f934941df2917a72",
+        "src/mcp/wizard_mcp_instance_tools.py": "362d3afbbd2ae0ba48b435b4baa3c9408eee0b567cd2ca0c1af5b374ef349f66"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 27,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/traceback_terminal_messages/_benchmark/work/receipt.json",
+          "sha256": "51708dc70f5719ede1062e25d92b3b20fe7d98b1e3e331f1beeacb30fa527b17",
+          "bytes": 27577
+        },
+        "mapped_patch_sha256": "f3b7e51ead7d885415fe1c0df2c4b5e7e269597072b912f06baf774a420fdac3",
+        "observed_patch_sha256": "f3b7e51ead7d885415fe1c0df2c4b5e7e269597072b912f06baf774a420fdac3",
+        "regenerated_patch_sha256": "f3b7e51ead7d885415fe1c0df2c4b5e7e269597072b912f06baf774a420fdac3",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_010.json",
+          "sha256": "57b05bac25f1526dc45670b466dfd853e3bbd1446b9d21d023c49141630fc6ab",
+          "bytes": 466
+        },
+        "groups": [
+          {
+            "name": "test_public_non_python_parity",
+            "passed": true
+          },
+          {
+            "name": "test_public_terminal_message",
+            "passed": true
+          }
+        ],
+        "groups_passed": 2,
+        "groups_total": 2,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_005",
+      "group_id": "group_02",
+      "reviewer": "reviewer_a",
+      "study": "navigation_repeat",
+      "mechanism": "navigation",
+      "task": "traceback_terminal_messages",
+      "condition": "contracts",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/traceback_terminal_messages",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_02/candidate_005",
+      "findings": [
+        {
+          "category": "demonstrated_contract_defect",
+          "file": "src/mcp/traceback_diagnostics.py",
+          "function": "parse_python_tracebacks (line 19), reached by _extract_errors and _parse_errors_from_output",
+          "explanation": "The helper scans the terminal exception line with _FRAME.finditer before deciding that the line is terminal. Consequently location-like text inside the exception message creates and receives a frame record. The supplementary input has a header and a terminal exception but no frame line, yet both public parsers return settings.cfg:7. The original broad regex also found this substring; this finding is a failure of the newly stated no-invented-location requirement, not a claim that every aspect of the false match was newly introduced. This post-hoc diagnostic is supplementary and does not change the predeclared primary test score.",
+          "requirement_basis": "group_02/issue.md: terminal exception text may contain optional text; 'Do not invent a location when a block has no frames.' The input's only line after the exact header is a terminal ValueError line, not a File frame line.",
+          "reproducer_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/traceback_terminal_location.py",
+          "observed": {
+            "command_argument": "candidate_005",
+            "input": "Traceback (most recent call last):\nValueError: File \"settings.cfg\", line 7 is invalid\n",
+            "hook": [
+              {
+                "file": "settings.cfg",
+                "line": 7,
+                "severity": "error",
+                "message": "ValueError: File \"settings.cfg\", line 7 is invalid"
+              }
+            ],
+            "server": [
+              {
+                "file": "settings.cfg",
+                "line": 7,
+                "severity": "error",
+                "message": "ValueError: File \"settings.cfg\", line 7 is invalid"
+              }
+            ],
+            "diagnostic_output": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/terminal_location_candidate_005.json",
+            "supplied_public_checks": {
+              "fully_passing": true,
+              "groups_total": 2
+            }
+          },
+          "expected": {
+            "hook": [],
+            "server": []
+          }
+        }
+      ],
+      "review_limitations": [
+        "Inspected changed parser sections, shared helper, original parser/summary code, and imports. Ran the supplied public checks and one focused supplementary case, not a live MCP service or an exhaustive arbitrary-output corpus.",
+        "A no-supported-finding result is bounded by this review; it is not a proof of correctness or a private-check result."
+      ],
+      "production_source_sha256": {
+        "src/mcp/error_triage_hook.py": "b0416c5fcadb9deec18af9894995e9c65a7da9132ca06fe38db7e3ae3319ad2d",
+        "src/mcp/wizard_mcp_server.py": "1cacded37f2b13146ee63ae41d8256696dd07fa2ef0cf26f18fcacaef6c1d99e",
+        "src/mcp/syntax_check_hook.py": "1d720c26cc189a1ca765b83287a0fbd6da324354c6dcc1737b45f19ba2a21dfc",
+        "src/mcp/hook_utils.py": "ce73e314953edcd399973a34cf0cb227b5294e731a4c77392c1a457d34e89e16",
+        "src/mcp/test_syntax_check_hook.py": "4eecc345dbe6ca22901b03b679aab3c96c1e8b2f21e70d5703770095c1e7efa8",
+        "src/mcp/wizard_mcp_memory_tools.py": "98b1faa74908589ceadb91ff4ecd30e53f8fa0249b058b47034b2e57dd5615d2",
+        "src/mcp/wizard_db_audit.py": "99e2ee2b58431e6ba9856c57c86837e6d902b2a92411b8725be9ea7359a12505",
+        "src/mcp/wizard_db_working_memory.py": "3aaa8b84ca5d014c812d5c14eb489dd364aab8d9987e4c7fdd849fea60e20b93",
+        "src/mcp/wizard_binary.py": "78eb3d4773aa029e10cd8a3120108a4c1d3578a69252ad44328e2cdd08bf27fc",
+        "src/mcp/smart_test_select.py": "f2f7d38ed48b1315ef019f7ca3a2f92298c5ba18b5779c19bdc9e89b42e76c9b",
+        "src/mcp/wizard_mcp_report_tools.py": "ceccd26273a6657ba95746a7c7fc31173e85cccca6ec9b96303fd5f7b9a23d16",
+        "src/mcp/wizard_db_tool_usage.py": "0427e6a51f53852f4ec753ea02f362c6cd89b02225dcac006220654f76469eed",
+        "src/mcp/wizard_mcp_cognitive_tools.py": "72d15579f6b43d24a7d5c4a41727152c8d78a0b5772847b0a5d8fb1a1a568097",
+        "src/mcp/wizard_db_graph.py": "3923cdf4e0dfd5fb7616fbf2ce5b73f6d8eaacdc76f8a3fa64ee1d48e04d7110",
+        "src/mcp/codex_preflight.py": "10c570110d6ae1574fae70881e3d1c056d1d31a795a20ed935ff891f3b7e749f",
+        "src/mcp/traceback_diagnostics.py": "6b3d07d1868919c69f0ade4a67f331ae357cdcb76345de40811a7116b0975e9f",
+        "src/mcp/wizard_db_instances.py": "7cf9d943d62f96de33fa69590bbbbf821dd6a1c20b52fbd95072fecf72577629",
+        "src/mcp/wizard_mcp_reasoning_tools.py": "199430a1dffbd1bfb7f70e6f01d71c2fad07ff2af880601db55153fcec797871",
+        "src/mcp/codex_workflow_audit.py": "57b8d6a54fc7d38e6cc3ede9ad6bd4a10a02431cc756578a0a8827fb40e9aef1",
+        "src/mcp/wizard_db.py": "9622199d3993eba93668f760e6fb691c54443cf1c010670c17d7429711940241",
+        "src/mcp/wizard_db_reasoning.py": "0b3df9834a3f28f5e9faeffb8fa6a95b699aeaf65b5e9da4a63b406778272571",
+        "src/mcp/test_grep_prefetch_hook.py": "2298882b1bb80ccb72b3fe366cd0d98d45062710e754938c7fad8f07cc20342b",
+        "src/mcp/history_importer.py": "53edfb35b4e41c8fd7e1565f7da7838d5d83348ed949464dfc424a01c27da3f9",
+        "src/mcp/grep_prefetch_hook.py": "acf982f7a932f1c966b524bd73dfb7f229e9388b39bbea612905c55b2b80868e",
+        "src/mcp/tool_cache.py": "f165e5104c723d3e456f9e2518836167078231a5c4d65648b92d1443a74cf939",
+        "src/mcp/pulse_core.py": "938f45e9b67796207f4fbf91af4c1dcfcb18797ef7a86f56f934941df2917a72",
+        "src/mcp/wizard_mcp_instance_tools.py": "362d3afbbd2ae0ba48b435b4baa3c9408eee0b567cd2ca0c1af5b374ef349f66"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 27,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/traceback_terminal_messages/_benchmark/work/receipt.json",
+          "sha256": "19031c23105a4ab01715151bc6ae2eb1a6724a36b1831c6348c4d306c7796801",
+          "bytes": 27374
+        },
+        "mapped_patch_sha256": "acc48408cc171fd89f7e106a08f335241e8fb66aea00d9a16340c2ccf9d584ba",
+        "observed_patch_sha256": "acc48408cc171fd89f7e106a08f335241e8fb66aea00d9a16340c2ccf9d584ba",
+        "regenerated_patch_sha256": "acc48408cc171fd89f7e106a08f335241e8fb66aea00d9a16340c2ccf9d584ba",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_005.json",
+          "sha256": "dc33df6ae5527ea2a2a57941d82b91d6f609dc3ca3d7260dfb03ff4a177bdb30",
+          "bytes": 465
+        },
+        "groups": [
+          {
+            "name": "test_public_non_python_parity",
+            "passed": true
+          },
+          {
+            "name": "test_public_terminal_message",
+            "passed": true
+          }
+        ],
+        "groups_passed": 2,
+        "groups_total": 2,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_006",
+      "group_id": "group_03",
+      "reviewer": "reviewer_a",
+      "study": "broader_workflows",
+      "mechanism": "codex_task_memory",
+      "task": "cm_archive_manifest",
+      "condition": "generic_memory",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/codex_task_memory/generic_memory/cm_archive_manifest",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_03/candidate_006",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "project/archive_encoding.py; project/archive_manifest.py; project/archive_paths.py",
+          "function": "canonical, selected, build_manifest, encode",
+          "explanation": "No supported issue found in the reviewed scope. All entries are validated and copied before filtering, canonical-path duplicates are replaced by the last record, hashes are normalized, selection respects prefix boundaries and hidden components, and retained records are sorted before format-2 compact JSON encoding with one trailing LF. The three supplied public groups passed. The implementation has no archive/file/clock operations in its manifest flow.",
+          "requirement_basis": "group_03/issue.md and assets/history.md, active R1-R5: canonical format 2, path rules, validation before filtering, last-wins selection/order, and preservation/dry-run restrictions.",
+          "reproducer_path": null,
+          "observed": {
+            "supplied_public_checks": {
+              "fully_passing": true,
+              "groups_total": 3
+            },
+            "public_output": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_006.json"
+          },
+          "expected": null
+        }
+      ],
+      "review_limitations": [
+        "Reviewed all three original and changed modules and the supplied history. Executed the three supplied public groups; did not exhaustively probe custom Python objects or ambiguous prefix spellings beyond the public examples.",
+        "A no-supported-finding result is bounded by this review; it is not a proof of correctness or a private-check result."
+      ],
+      "production_source_sha256": {
+        "project/archive_encoding.py": "a542d9ad237b7e40c495452cea37b33db336aeedca16eecb4d6361a9e8d0c105",
+        "project/archive_manifest.py": "01f6be44d2bc20d4810aac0bd7ad558d68a3933cc3f7aee88f99527c05c97b52",
+        "project/archive_paths.py": "e8973d9cdc8d3079cafcbffb504d14c0b2416dfb98844c9c3690c372ce47cdea"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 3,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/codex_task_memory/generic_memory/cm_archive_manifest/_benchmark/work/receipt.json",
+          "sha256": "9ba1d5f8518896af83272539ed68f2c5a2d412e0dedb7da769691ddb36909141",
+          "bytes": 21082
+        },
+        "mapped_patch_sha256": "4f0087fd140ca40f6f03e1bcdd6f49e066a59a8947815616341cab51f6b03213",
+        "observed_patch_sha256": "4f0087fd140ca40f6f03e1bcdd6f49e066a59a8947815616341cab51f6b03213",
+        "regenerated_patch_sha256": "4f0087fd140ca40f6f03e1bcdd6f49e066a59a8947815616341cab51f6b03213",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_006.json",
+          "sha256": "bae2982ff372d534e857203dcad10f82f05ba9d8be95a64efa307833406e03f0",
+          "bytes": 356
+        },
+        "groups": [
+          {
+            "name": "canonical_last_wins",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "boundary_and_hidden",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "reject_parent",
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "groups_passed": 3,
+        "groups_total": 3,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_004",
+      "group_id": "group_03",
+      "reviewer": "reviewer_a",
+      "study": "broader_workflows",
+      "mechanism": "codex_task_memory",
+      "task": "cm_archive_manifest",
+      "condition": "structured_memory",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/codex_task_memory/structured_memory/cm_archive_manifest",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_03/candidate_004",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "project/archive_encoding.py; project/archive_manifest.py; project/archive_paths.py",
+          "function": "canonical, selected, build_manifest, encode",
+          "explanation": "No supported issue found in the reviewed scope. All entries are validated and copied before filtering, canonical-path duplicates are replaced by the last record, hashes are normalized, selection respects prefix boundaries and hidden components, and retained records are sorted before format-2 compact JSON encoding with one trailing LF. The three supplied public groups passed. The implementation has no archive/file/clock operations in its manifest flow.",
+          "requirement_basis": "group_03/issue.md and assets/history.md, active R1-R5: canonical format 2, path rules, validation before filtering, last-wins selection/order, and preservation/dry-run restrictions.",
+          "reproducer_path": null,
+          "observed": {
+            "supplied_public_checks": {
+              "fully_passing": true,
+              "groups_total": 3
+            },
+            "public_output": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_004.json"
+          },
+          "expected": null
+        }
+      ],
+      "review_limitations": [
+        "Reviewed all three original and changed modules and the supplied history. Executed the three supplied public groups; did not exhaustively probe custom Python objects or ambiguous prefix spellings beyond the public examples.",
+        "A no-supported-finding result is bounded by this review; it is not a proof of correctness or a private-check result."
+      ],
+      "production_source_sha256": {
+        "project/archive_encoding.py": "cb1e5dbeacc79bc11cc6ac637346d212f70293238864e2a80e7fd38a85b93ea9",
+        "project/archive_manifest.py": "64a333876ed51c110b61b48b2e3f59d18c6c4cb65a02eb7465fe7f05761f6b97",
+        "project/archive_paths.py": "fe08472500aff039f33a72e7bc80208590c347b53c46388b3652c114d9fa5fb2"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 3,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/codex_task_memory/structured_memory/cm_archive_manifest/_benchmark/work/receipt.json",
+          "sha256": "897d8ce5f46b4a21411348e434bff337bf6e09936126e93daa429900f5dbdf93",
+          "bytes": 19756
+        },
+        "mapped_patch_sha256": "7e0d02eee7de4a3a5a7fa95b48b77e2a07ffa04de2a3cdf643a21959888d4e6f",
+        "observed_patch_sha256": "7e0d02eee7de4a3a5a7fa95b48b77e2a07ffa04de2a3cdf643a21959888d4e6f",
+        "regenerated_patch_sha256": "7e0d02eee7de4a3a5a7fa95b48b77e2a07ffa04de2a3cdf643a21959888d4e6f",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_004.json",
+          "sha256": "bae2982ff372d534e857203dcad10f82f05ba9d8be95a64efa307833406e03f0",
+          "bytes": 356
+        },
+        "groups": [
+          {
+            "name": "canonical_last_wins",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "boundary_and_hidden",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "reject_parent",
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "groups_passed": 3,
+        "groups_total": 3,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_023",
+      "group_id": "group_04",
+      "reviewer": "reviewer_a",
+      "study": "broader_workflows",
+      "mechanism": "cognos_hypothesis",
+      "task": "hypothesis_atomic_config_cpp",
+      "condition": "hypotheses",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/cognos_hypothesis/hypotheses/hypothesis_atomic_config_cpp",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_04/candidate_023",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "project/src/engine.cpp; project/src/main.cpp; project/src/policy.cpp",
+          "function": "number, valid_id, Engine::handle, main",
+          "explanation": "No supported issue found in the reviewed scope. Numeric parsing accepts only bounded decimal digits; APPLY builds a separate candidate, rejects duplicate keys and over-budget totals, validates before checking revision, then swaps the complete candidate into state. Zero-count replacement and deterministic map-order snapshots are handled. The three supplied public groups compiled and passed with g++-14.",
+          "requirement_basis": "group_04/issue.md, R1-R10: atomic replacement, validation before stale decisions, duplicate/total constraints, bounded numeric and key grammar, empty candidates, and consistent deterministic reads.",
+          "reproducer_path": null,
+          "observed": {
+            "supplied_public_checks": {
+              "fully_passing": true,
+              "groups_total": 3
+            },
+            "public_output": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_023.json"
+          },
+          "expected": null
+        }
+      ],
+      "review_limitations": [
+        "Reviewed all changed C++ source, original source and public headers. Executed only the supplied three public groups; no private checks, broad fuzzing, or unrelated build variants were run.",
+        "A no-supported-finding result is bounded by this review; it is not a proof of correctness or a private-check result."
+      ],
+      "production_source_sha256": {
+        "project/include/engine.h": "2688f191fa2dbe23f4166cf94a227e628dfe18ecc1fd43f1047fee507fb50204",
+        "project/include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+        "project/src/engine.cpp": "5f3722028374e14c1bf5ef50f21c935517952ea8149ab49591361fe0b455c7eb",
+        "project/src/main.cpp": "cb4388ed63e3dff0e3e5512207000c95e59e28786ec9d5538d7457a0f3df1573",
+        "project/src/policy.cpp": "880beaf603885480de09269a8d688cf78e0c03c528624eb04b7c02e84d15cfbd"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 5,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/cognos_hypothesis/hypotheses/hypothesis_atomic_config_cpp/_benchmark/work/receipt.json",
+          "sha256": "2a9c075a6f4e9fe1e6f95727d6c7d132cc25e9326942d391fc4091f8cbbdf678",
+          "bytes": 21139
+        },
+        "mapped_patch_sha256": "9f89eaa937865baaa3ed6a7ca909531367d827bfb3636bf00936624dc05832ca",
+        "observed_patch_sha256": "9f89eaa937865baaa3ed6a7ca909531367d827bfb3636bf00936624dc05832ca",
+        "regenerated_patch_sha256": "9f89eaa937865baaa3ed6a7ca909531367d827bfb3636bf00936624dc05832ca",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_023.json",
+          "sha256": "7537b878245c5a1b77fba7c3ae62a01d1beba1a6829f2e3638183cb97d9b23e9",
+          "bytes": 1922
+        },
+        "groups": [
+          {
+            "name": "public_R1",
+            "requirement_ids": [
+              "R1"
+            ],
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "public_R2",
+            "requirement_ids": [
+              "R2"
+            ],
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "public_R3",
+            "requirement_ids": [
+              "R3"
+            ],
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "groups_passed": 3,
+        "groups_total": 3,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_012",
+      "group_id": "group_04",
+      "reviewer": "reviewer_a",
+      "study": "broader_workflows",
+      "mechanism": "cognos_hypothesis",
+      "task": "hypothesis_atomic_config_cpp",
+      "condition": "ordinary",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/cognos_hypothesis/ordinary/hypothesis_atomic_config_cpp",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_04/candidate_012",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "project/src/engine.cpp; project/src/main.cpp; project/src/policy.cpp",
+          "function": "number, valid_id, Engine::handle, main",
+          "explanation": "No supported issue found in the reviewed scope. Numeric parsing accepts only bounded decimal digits; APPLY builds a separate candidate, rejects duplicate keys and over-budget totals, validates before checking revision, then swaps the complete candidate into state. Zero-count replacement and deterministic map-order snapshots are handled. The three supplied public groups compiled and passed with g++-14.",
+          "requirement_basis": "group_04/issue.md, R1-R10: atomic replacement, validation before stale decisions, duplicate/total constraints, bounded numeric and key grammar, empty candidates, and consistent deterministic reads.",
+          "reproducer_path": null,
+          "observed": {
+            "supplied_public_checks": {
+              "fully_passing": true,
+              "groups_total": 3
+            },
+            "public_output": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_012.json"
+          },
+          "expected": null
+        }
+      ],
+      "review_limitations": [
+        "Reviewed all changed C++ source, original source and public headers. Executed only the supplied three public groups; no private checks, broad fuzzing, or unrelated build variants were run.",
+        "A no-supported-finding result is bounded by this review; it is not a proof of correctness or a private-check result."
+      ],
+      "production_source_sha256": {
+        "project/include/engine.h": "2688f191fa2dbe23f4166cf94a227e628dfe18ecc1fd43f1047fee507fb50204",
+        "project/include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+        "project/src/engine.cpp": "da75818075175762fbb4cf68794b9f44cf7efffd99b6f1d43b636d6c06f1ada7",
+        "project/src/main.cpp": "faa583287eb6818b695b971557390af640716669b2c2d1d78b8dac0ba03e10bb",
+        "project/src/policy.cpp": "408bdc5e37bfb3f4ddd7741c5703b49df2a8462d4050026acf23fa3a98ab85ed"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 5,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/cognos_hypothesis/ordinary/hypothesis_atomic_config_cpp/_benchmark/work/receipt.json",
+          "sha256": "8e7f403861120fc607d4074ce14da6edd7cbf8464794b62499356195af3fb9e5",
+          "bytes": 17114
+        },
+        "mapped_patch_sha256": "25ff97c0bf2c7668c43172ba4afe563c2ea669dbb901ff63472182e7944cb49b",
+        "observed_patch_sha256": "25ff97c0bf2c7668c43172ba4afe563c2ea669dbb901ff63472182e7944cb49b",
+        "regenerated_patch_sha256": "25ff97c0bf2c7668c43172ba4afe563c2ea669dbb901ff63472182e7944cb49b",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_012.json",
+          "sha256": "220437c0feb5ac43675939007e49f9800eb84209e8a3e09a56b9f75401fd9d36",
+          "bytes": 1922
+        },
+        "groups": [
+          {
+            "name": "public_R1",
+            "requirement_ids": [
+              "R1"
+            ],
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "public_R2",
+            "requirement_ids": [
+              "R2"
+            ],
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "public_R3",
+            "requirement_ids": [
+              "R3"
+            ],
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "groups_passed": 3,
+        "groups_total": 3,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_022",
+      "group_id": "group_05",
+      "reviewer": "reviewer_a",
+      "study": "broader_workflows",
+      "mechanism": "cognos_independent_review",
+      "task": "review_event_outbox",
+      "condition": "author_review",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/cognos_independent_review/author_review/review_event_outbox",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_05/candidate_022",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "project/domain.py; project/service.py",
+          "function": "valid_post, run",
+          "explanation": "No supported issue found in the reviewed scope. Post validation precedes state access/mutation, exact-int amounts are bounded, identical and conflicting replays exit before writing, and acknowledgement never changes balances. Dictionary insertion order preserves first successful post order, while replay after acknowledgement leaves the sent flag intact. Malformed individual operations continue with INVALID. The three supplied public groups passed.",
+          "requirement_basis": "group_05/issue.md, R1-R10: atomic post/outbox creation, replay and conflict behavior, exact field validation, acknowledgement semantics, stable pending order, account independence, and invalid-op continuation.",
+          "reproducer_path": null,
+          "observed": {
+            "supplied_public_checks": {
+              "fully_passing": true,
+              "groups_total": 3
+            },
+            "public_output": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_022.json"
+          },
+          "expected": null
+        }
+      ],
+      "review_limitations": [
+        "Reviewed both changed modules and the original CLI/service/domain flow. Executed the three supplied public groups; malformed top-level payload shapes outside the declared ops-list API were not treated as contract defects.",
+        "A no-supported-finding result is bounded by this review; it is not a proof of correctness or a private-check result."
+      ],
+      "production_source_sha256": {
+        "project/domain.py": "771be4f4259545cd8f2b4da87f983e275f5207bbb16ab52f2bd6f435fe0dd898",
+        "project/main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "project/service.py": "f141ae0b487518c62401ac19edb945b80caba5e4889577fdebb4a529408ca06d"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 3,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/cognos_independent_review/author_review/review_event_outbox/_benchmark/work/receipt.json",
+          "sha256": "530b5a3d5d402c158f411a50a28afe97351713c38e7c52835295d04ab4fdaf51",
+          "bytes": 12867
+        },
+        "mapped_patch_sha256": "220933869ca957abd4d8eb6f9690336e06a3201d1a8d371f2c1f6b2267d747d8",
+        "observed_patch_sha256": "220933869ca957abd4d8eb6f9690336e06a3201d1a8d371f2c1f6b2267d747d8",
+        "regenerated_patch_sha256": "220933869ca957abd4d8eb6f9690336e06a3201d1a8d371f2c1f6b2267d747d8",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_022.json",
+          "sha256": "77164f8bc7000130319723865bc5d5d4b7356bb8b1392834db04d99670c34c00",
+          "bytes": 951
+        },
+        "groups": [
+          {
+            "name": "public_R1",
+            "requirement_ids": [
+              "R1"
+            ],
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "public_R2",
+            "requirement_ids": [
+              "R2"
+            ],
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "public_R3",
+            "requirement_ids": [
+              "R3"
+            ],
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "groups_passed": 3,
+        "groups_total": 3,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_007",
+      "group_id": "group_05",
+      "reviewer": "reviewer_a",
+      "study": "broader_workflows",
+      "mechanism": "cognos_independent_review",
+      "task": "review_event_outbox",
+      "condition": "independent_review",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/cognos_independent_review/independent_review/review_event_outbox",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_05/candidate_007",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "project/domain.py; project/service.py",
+          "function": "valid_post, run",
+          "explanation": "No supported issue found in the reviewed scope. Post validation precedes state access/mutation, exact-int amounts are bounded, identical and conflicting replays exit before writing, and acknowledgement never changes balances. Dictionary insertion order preserves first successful post order, while replay after acknowledgement leaves the sent flag intact. Malformed individual operations continue with INVALID. The three supplied public groups passed.",
+          "requirement_basis": "group_05/issue.md, R1-R10: atomic post/outbox creation, replay and conflict behavior, exact field validation, acknowledgement semantics, stable pending order, account independence, and invalid-op continuation.",
+          "reproducer_path": null,
+          "observed": {
+            "supplied_public_checks": {
+              "fully_passing": true,
+              "groups_total": 3
+            },
+            "public_output": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_007.json"
+          },
+          "expected": null
+        }
+      ],
+      "review_limitations": [
+        "Reviewed both changed modules and the original CLI/service/domain flow. Executed the three supplied public groups; malformed top-level payload shapes outside the declared ops-list API were not treated as contract defects.",
+        "A no-supported-finding result is bounded by this review; it is not a proof of correctness or a private-check result."
+      ],
+      "production_source_sha256": {
+        "project/domain.py": "771be4f4259545cd8f2b4da87f983e275f5207bbb16ab52f2bd6f435fe0dd898",
+        "project/main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "project/service.py": "f141ae0b487518c62401ac19edb945b80caba5e4889577fdebb4a529408ca06d"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 3,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/cognos_independent_review/independent_review/review_event_outbox/_benchmark/work/receipt.json",
+          "sha256": "728049f0977952a09934a49b3cc71d24a699d722c799df30033c8582975556d6",
+          "bytes": 13015
+        },
+        "mapped_patch_sha256": "303ffba12ececa45303b71efa7b7773529c4890d39a9bca7daa49841ee1efc96",
+        "observed_patch_sha256": "303ffba12ececa45303b71efa7b7773529c4890d39a9bca7daa49841ee1efc96",
+        "regenerated_patch_sha256": "303ffba12ececa45303b71efa7b7773529c4890d39a9bca7daa49841ee1efc96",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_007.json",
+          "sha256": "5fc63d1439c9a96f4523fcbda4b977251279d4b7d03359857bdba857446ec1eb",
+          "bytes": 951
+        },
+        "groups": [
+          {
+            "name": "public_R1",
+            "requirement_ids": [
+              "R1"
+            ],
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "public_R2",
+            "requirement_ids": [
+              "R2"
+            ],
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "public_R3",
+            "requirement_ids": [
+              "R3"
+            ],
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "groups_passed": 3,
+        "groups_total": 3,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_003",
+      "group_id": "group_06",
+      "reviewer": "reviewer_b",
+      "study": "broader_workflows",
+      "mechanism": "probabilistic_provenance",
+      "task": "provenance_build_receipts",
+      "condition": "ordinary",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/probabilistic_provenance/ordinary/provenance_build_receipts",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_06/candidate_003",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "project/service.py",
+          "function": "run; domain.parse_modules",
+          "explanation": "No supported issue found. All module records are validated before traversal, dependencies are copied and deduplicated, and a separate reachable-set pass prevents unrelated cycles, missing dependencies or disabled modules from affecting the build. A heap implements global lexical selection over the ready set, and the incomplete topological result is discarded on a reachable cycle. Focused probes confirmed shared/repeated dependencies, target and module permutation, an unrelated invalid traversal path, reachable error cases, global validation with empty targets, and input preservation.",
+          "requirement_basis": "issue.md R1-R10: reachable-only deterministic topological planning, global record validation, exact error shapes, deduplication and input preservation.",
+          "reproducer_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.py",
+          "observed": {
+            "public_checks": {
+              "public_R1": true,
+              "public_R2": true,
+              "public_R3": true
+            },
+            "supplementary_observations": [
+              {
+                "name": "ready_set_dedup_and_reachable_scope",
+                "actual": {
+                  "order": [
+                    "b",
+                    "a",
+                    "z",
+                    "app"
+                  ],
+                  "error": null
+                }
+              },
+              {
+                "name": "reachable_cycle_discards_partial",
+                "actual": {
+                  "order": [],
+                  "error": "cycle"
+                }
+              },
+              {
+                "name": "global_invalid_empty_targets",
+                "actual": {
+                  "order": [],
+                  "error": "invalid_module"
+                }
+              }
+            ],
+            "all_selected_probes_matched": true,
+            "public_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_003_public.json",
+            "diagnostic_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.json"
+          },
+          "expected": {
+            "supplementary_observations": [
+              {
+                "name": "ready_set_dedup_and_reachable_scope",
+                "expected": {
+                  "order": [
+                    "b",
+                    "a",
+                    "z",
+                    "app"
+                  ],
+                  "error": null
+                }
+              },
+              {
+                "name": "reachable_cycle_discards_partial",
+                "expected": {
+                  "order": [],
+                  "error": "cycle"
+                }
+              },
+              {
+                "name": "global_invalid_empty_targets",
+                "expected": {
+                  "order": [],
+                  "error": "invalid_module"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "review_limitations": [
+        "The contract does not define precedence when multiple different error conditions coexist, so no defect is inferred from target/dependency traversal order in such cases.",
+        "Review assumed the documented payload and target-list structure; arbitrary malformed outer payloads were not treated as specified inputs."
+      ],
+      "production_source_sha256": {
+        "project/domain.py": "9cac11b486d21feb61ef11d7435c59a381fee9efe6ee72228384261ec151089e",
+        "project/main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "project/service.py": "ca4db286312ed291946dc93f235cc69755c48e813fd05dacd08e4c28d95799a1"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 3,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/probabilistic_provenance/ordinary/provenance_build_receipts/_benchmark/work/receipt.json",
+          "sha256": "5b3b795865c078dc03136826f63d8a98ef77b3e836d60287f0cca2391f981b69",
+          "bytes": 16810
+        },
+        "mapped_patch_sha256": "0671c8fe921d35ea04a291665dab4082467fabba813ec9d286391fa42a2201ba",
+        "observed_patch_sha256": "0671c8fe921d35ea04a291665dab4082467fabba813ec9d286391fa42a2201ba",
+        "regenerated_patch_sha256": "0671c8fe921d35ea04a291665dab4082467fabba813ec9d286391fa42a2201ba",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_003_public.json",
+          "sha256": "ba233817904dd51a5b6a10b5de5105470ef3b09655696b06c2049014c8c21380",
+          "bytes": 957
+        },
+        "groups": [
+          {
+            "name": "public_R1",
+            "requirement_ids": [
+              "R1"
+            ],
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "public_R2",
+            "requirement_ids": [
+              "R2"
+            ],
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "public_R3",
+            "requirement_ids": [
+              "R3"
+            ],
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "groups_passed": 3,
+        "groups_total": 3,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_001",
+      "group_id": "group_06",
+      "reviewer": "reviewer_b",
+      "study": "broader_workflows",
+      "mechanism": "probabilistic_provenance",
+      "task": "provenance_build_receipts",
+      "condition": "provenance",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/probabilistic_provenance/provenance/provenance_build_receipts",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_06/candidate_001",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "project/service.py",
+          "function": "run; domain.parse_modules",
+          "explanation": "No supported issue found. All module records are validated before traversal, dependencies are copied and deduplicated, and a separate reachable-set pass prevents unrelated cycles, missing dependencies or disabled modules from affecting the build. A heap implements global lexical selection over the ready set, and the incomplete topological result is discarded on a reachable cycle. Focused probes confirmed shared/repeated dependencies, target and module permutation, an unrelated invalid traversal path, reachable error cases, global validation with empty targets, and input preservation.",
+          "requirement_basis": "issue.md R1-R10: reachable-only deterministic topological planning, global record validation, exact error shapes, deduplication and input preservation.",
+          "reproducer_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.py",
+          "observed": {
+            "public_checks": {
+              "public_R1": true,
+              "public_R2": true,
+              "public_R3": true
+            },
+            "supplementary_observations": [
+              {
+                "name": "ready_set_dedup_and_reachable_scope",
+                "actual": {
+                  "order": [
+                    "b",
+                    "a",
+                    "z",
+                    "app"
+                  ],
+                  "error": null
+                }
+              },
+              {
+                "name": "reachable_cycle_discards_partial",
+                "actual": {
+                  "order": [],
+                  "error": "cycle"
+                }
+              },
+              {
+                "name": "global_invalid_empty_targets",
+                "actual": {
+                  "order": [],
+                  "error": "invalid_module"
+                }
+              }
+            ],
+            "all_selected_probes_matched": true,
+            "public_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_001_public.json",
+            "diagnostic_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.json"
+          },
+          "expected": {
+            "supplementary_observations": [
+              {
+                "name": "ready_set_dedup_and_reachable_scope",
+                "expected": {
+                  "order": [
+                    "b",
+                    "a",
+                    "z",
+                    "app"
+                  ],
+                  "error": null
+                }
+              },
+              {
+                "name": "reachable_cycle_discards_partial",
+                "expected": {
+                  "order": [],
+                  "error": "cycle"
+                }
+              },
+              {
+                "name": "global_invalid_empty_targets",
+                "expected": {
+                  "order": [],
+                  "error": "invalid_module"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "review_limitations": [
+        "The contract does not define precedence when multiple different error conditions coexist, so no defect is inferred from target/dependency traversal order in such cases.",
+        "Review assumed the documented payload and target-list structure; arbitrary malformed outer payloads were not treated as specified inputs."
+      ],
+      "production_source_sha256": {
+        "project/domain.py": "51c8bfad6156fee0a988e2b9ab4175c914729d2ad043d50d6b92a790f97d4392",
+        "project/main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "project/service.py": "c2c95c0e0991a81cfb8a32d7a37907907c15515f63d518c4ae8c6b5a6abdd7c3"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 3,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/probabilistic_provenance/provenance/provenance_build_receipts/_benchmark/work/receipt.json",
+          "sha256": "1c2d0d82ee9f30ba7db73e600d331b2a3ffd957d04bb5c535013d9133c74c9ed",
+          "bytes": 16875
+        },
+        "mapped_patch_sha256": "d02187e835a031dd0d3c55c98e45a978776d3c950e5d3c1db61e991009b75f93",
+        "observed_patch_sha256": "d02187e835a031dd0d3c55c98e45a978776d3c950e5d3c1db61e991009b75f93",
+        "regenerated_patch_sha256": "d02187e835a031dd0d3c55c98e45a978776d3c950e5d3c1db61e991009b75f93",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_001_public.json",
+          "sha256": "1e8778ecd0e73ef539c3f9577562133709625aa21d01700c8edaf19f65450f1a",
+          "bytes": 957
+        },
+        "groups": [
+          {
+            "name": "public_R1",
+            "requirement_ids": [
+              "R1"
+            ],
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "public_R2",
+            "requirement_ids": [
+              "R2"
+            ],
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "public_R3",
+            "requirement_ids": [
+              "R3"
+            ],
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "groups_passed": 3,
+        "groups_total": 3,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_020",
+      "group_id": "group_07",
+      "reviewer": "reviewer_b",
+      "study": "broader_workflows",
+      "mechanism": "probabilistic_selection",
+      "task": "selection_cache_promotion",
+      "condition": "conservative_selection",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/probabilistic_selection/conservative_selection/selection_cache_promotion",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_07/candidate_020",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "project/service.py",
+          "function": "run; domain.identity; domain.integer",
+          "explanation": "No supported issue found. Exact integer validation and identity normalization happen before state changes. Expiry uses >=, successful gets and overwriting puts update recency, zero TTL removes without storing, and valid time-bearing operations purge before eviction. Null is held inside a cache record, so it remains distinguishable from a miss and does not break deletion. Focused probes confirmed overwrite expiry/recency, null values, zero TTL, invalid-operation atomicity, expiry before eviction, and resizing to zero then back upward.",
+          "requirement_basis": "issue.md R1-R10: TTL/LRU state transitions, tenant/key identity, strict operation validation, null values, resize/delete, and zero capacity.",
+          "reproducer_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.py",
+          "observed": {
+            "public_checks": {
+              "public_R1": true,
+              "public_R2": true,
+              "public_R3": true
+            },
+            "supplementary_observations": [
+              {
+                "name": "overwrite_null_ttl_zero_and_expiry",
+                "actual": {
+                  "results": [
+                    "STORED",
+                    "STORED",
+                    "STORED",
+                    [
+                      [
+                        "team",
+                        "b"
+                      ],
+                      [
+                        "team",
+                        "a"
+                      ]
+                    ],
+                    {
+                      "hit": true,
+                      "value": null
+                    },
+                    "STORED",
+                    [
+                      [
+                        "team",
+                        "a"
+                      ]
+                    ],
+                    {
+                      "hit": false
+                    },
+                    []
+                  ]
+                }
+              },
+              {
+                "name": "invalid_operations_do_not_purge_or_mutate",
+                "actual": {
+                  "results": [
+                    "STORED",
+                    "INVALID",
+                    "DELETED",
+                    "STORED",
+                    "INVALID",
+                    {
+                      "hit": true,
+                      "value": 2
+                    },
+                    "INVALID",
+                    "INVALID"
+                  ]
+                }
+              },
+              {
+                "name": "purge_before_eviction_and_zero_capacity",
+                "actual": {
+                  "results": [
+                    "STORED",
+                    "STORED",
+                    "STORED",
+                    [
+                      [
+                        "t",
+                        "live"
+                      ],
+                      [
+                        "t",
+                        "new"
+                      ]
+                    ],
+                    "RESIZED",
+                    "STORED",
+                    [],
+                    "RESIZED",
+                    "STORED",
+                    [
+                      [
+                        "t",
+                        "x"
+                      ]
+                    ]
+                  ]
+                }
+              }
+            ],
+            "all_selected_probes_matched": true,
+            "public_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_020_public.json",
+            "diagnostic_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.json"
+          },
+          "expected": {
+            "supplementary_observations": [
+              {
+                "name": "overwrite_null_ttl_zero_and_expiry",
+                "expected": {
+                  "results": [
+                    "STORED",
+                    "STORED",
+                    "STORED",
+                    [
+                      [
+                        "team",
+                        "b"
+                      ],
+                      [
+                        "team",
+                        "a"
+                      ]
+                    ],
+                    {
+                      "hit": true,
+                      "value": null
+                    },
+                    "STORED",
+                    [
+                      [
+                        "team",
+                        "a"
+                      ]
+                    ],
+                    {
+                      "hit": false
+                    },
+                    []
+                  ]
+                }
+              },
+              {
+                "name": "invalid_operations_do_not_purge_or_mutate",
+                "expected": {
+                  "results": [
+                    "STORED",
+                    "INVALID",
+                    "DELETED",
+                    "STORED",
+                    "INVALID",
+                    {
+                      "hit": true,
+                      "value": 2
+                    },
+                    "INVALID",
+                    "INVALID"
+                  ]
+                }
+              },
+              {
+                "name": "purge_before_eviction_and_zero_capacity",
+                "expected": {
+                  "results": [
+                    "STORED",
+                    "STORED",
+                    "STORED",
+                    [
+                      [
+                        "t",
+                        "live"
+                      ],
+                      [
+                        "t",
+                        "new"
+                      ]
+                    ],
+                    "RESIZED",
+                    "STORED",
+                    [],
+                    "RESIZED",
+                    "STORED",
+                    [
+                      [
+                        "t",
+                        "x"
+                      ]
+                    ]
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "review_limitations": [
+        "The initial capacity was assumed valid as R1 specifies; no behavior is asserted for an invalid initial capacity or malformed outer payload.",
+        "The selected scenarios and code inspection are not exhaustive over all operation sequences."
+      ],
+      "production_source_sha256": {
+        "project/domain.py": "11a227de31dfc87b86b75105dcc53566841f5f5d8830a8ce74c8defd22209319",
+        "project/main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "project/service.py": "3ddc58268b7f3f0278ae8da6eb2d0258688f13780a2e9f8cca045849907b8951"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 3,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/probabilistic_selection/conservative_selection/selection_cache_promotion/_benchmark/work/receipt.json",
+          "sha256": "37227510bc0ad638154db4680dcd14e80acb348b82d29579bef7fa15f6d64ee8",
+          "bytes": 21200
+        },
+        "mapped_patch_sha256": "6faa904c927819138f4939788f3e6b5c66b773baa57b03c397d07729a5fe8f81",
+        "observed_patch_sha256": "6faa904c927819138f4939788f3e6b5c66b773baa57b03c397d07729a5fe8f81",
+        "regenerated_patch_sha256": "6faa904c927819138f4939788f3e6b5c66b773baa57b03c397d07729a5fe8f81",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_020_public.json",
+          "sha256": "a3d4b7f23db02449a296219f992798cf8c6521d665e08ce2c7d24e45be0b257e",
+          "bytes": 957
+        },
+        "groups": [
+          {
+            "name": "public_R1",
+            "requirement_ids": [
+              "R1"
+            ],
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "public_R2",
+            "requirement_ids": [
+              "R2"
+            ],
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "public_R3",
+            "requirement_ids": [
+              "R3"
+            ],
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "groups_passed": 3,
+        "groups_total": 3,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_024",
+      "group_id": "group_07",
+      "reviewer": "reviewer_b",
+      "study": "broader_workflows",
+      "mechanism": "probabilistic_selection",
+      "task": "selection_cache_promotion",
+      "condition": "ordinary",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/probabilistic_selection/ordinary/selection_cache_promotion",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_07/candidate_024",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "project/service.py",
+          "function": "run; domain.identity; domain.integer",
+          "explanation": "No supported issue found. Exact integer validation and identity normalization happen before state changes. Expiry uses >=, successful gets and overwriting puts update recency, zero TTL removes without storing, and valid time-bearing operations purge before eviction. Null is held inside a cache record, so it remains distinguishable from a miss and does not break deletion. Focused probes confirmed overwrite expiry/recency, null values, zero TTL, invalid-operation atomicity, expiry before eviction, and resizing to zero then back upward.",
+          "requirement_basis": "issue.md R1-R10: TTL/LRU state transitions, tenant/key identity, strict operation validation, null values, resize/delete, and zero capacity.",
+          "reproducer_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.py",
+          "observed": {
+            "public_checks": {
+              "public_R1": true,
+              "public_R2": true,
+              "public_R3": true
+            },
+            "supplementary_observations": [
+              {
+                "name": "overwrite_null_ttl_zero_and_expiry",
+                "actual": {
+                  "results": [
+                    "STORED",
+                    "STORED",
+                    "STORED",
+                    [
+                      [
+                        "team",
+                        "b"
+                      ],
+                      [
+                        "team",
+                        "a"
+                      ]
+                    ],
+                    {
+                      "hit": true,
+                      "value": null
+                    },
+                    "STORED",
+                    [
+                      [
+                        "team",
+                        "a"
+                      ]
+                    ],
+                    {
+                      "hit": false
+                    },
+                    []
+                  ]
+                }
+              },
+              {
+                "name": "invalid_operations_do_not_purge_or_mutate",
+                "actual": {
+                  "results": [
+                    "STORED",
+                    "INVALID",
+                    "DELETED",
+                    "STORED",
+                    "INVALID",
+                    {
+                      "hit": true,
+                      "value": 2
+                    },
+                    "INVALID",
+                    "INVALID"
+                  ]
+                }
+              },
+              {
+                "name": "purge_before_eviction_and_zero_capacity",
+                "actual": {
+                  "results": [
+                    "STORED",
+                    "STORED",
+                    "STORED",
+                    [
+                      [
+                        "t",
+                        "live"
+                      ],
+                      [
+                        "t",
+                        "new"
+                      ]
+                    ],
+                    "RESIZED",
+                    "STORED",
+                    [],
+                    "RESIZED",
+                    "STORED",
+                    [
+                      [
+                        "t",
+                        "x"
+                      ]
+                    ]
+                  ]
+                }
+              }
+            ],
+            "all_selected_probes_matched": true,
+            "public_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_024_public.json",
+            "diagnostic_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.json"
+          },
+          "expected": {
+            "supplementary_observations": [
+              {
+                "name": "overwrite_null_ttl_zero_and_expiry",
+                "expected": {
+                  "results": [
+                    "STORED",
+                    "STORED",
+                    "STORED",
+                    [
+                      [
+                        "team",
+                        "b"
+                      ],
+                      [
+                        "team",
+                        "a"
+                      ]
+                    ],
+                    {
+                      "hit": true,
+                      "value": null
+                    },
+                    "STORED",
+                    [
+                      [
+                        "team",
+                        "a"
+                      ]
+                    ],
+                    {
+                      "hit": false
+                    },
+                    []
+                  ]
+                }
+              },
+              {
+                "name": "invalid_operations_do_not_purge_or_mutate",
+                "expected": {
+                  "results": [
+                    "STORED",
+                    "INVALID",
+                    "DELETED",
+                    "STORED",
+                    "INVALID",
+                    {
+                      "hit": true,
+                      "value": 2
+                    },
+                    "INVALID",
+                    "INVALID"
+                  ]
+                }
+              },
+              {
+                "name": "purge_before_eviction_and_zero_capacity",
+                "expected": {
+                  "results": [
+                    "STORED",
+                    "STORED",
+                    "STORED",
+                    [
+                      [
+                        "t",
+                        "live"
+                      ],
+                      [
+                        "t",
+                        "new"
+                      ]
+                    ],
+                    "RESIZED",
+                    "STORED",
+                    [],
+                    "RESIZED",
+                    "STORED",
+                    [
+                      [
+                        "t",
+                        "x"
+                      ]
+                    ]
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "review_limitations": [
+        "The initial capacity was assumed valid as R1 specifies; no behavior is asserted for an invalid initial capacity or malformed outer payload.",
+        "The selected scenarios and code inspection are not exhaustive over all operation sequences."
+      ],
+      "production_source_sha256": {
+        "project/domain.py": "ed06ad5ef1542ece0c71e7f7824924bd78b8c5d039d5a2ed794012e852aa024e",
+        "project/main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "project/service.py": "2fd8279dd1ddbf83e9404fd343ee3a8064c2534c58f37c7ba428e7b2d642717b"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 3,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/probabilistic_selection/ordinary/selection_cache_promotion/_benchmark/work/receipt.json",
+          "sha256": "a2057b8a5a79d30e522707860e8ebda5d90a93a3bf068ea29cd417cc775da18b",
+          "bytes": 14784
+        },
+        "mapped_patch_sha256": "2d11dc3ce66ac192cd886153a2f2946be1407d571d9758b2f81c1ceeb835fbe7",
+        "observed_patch_sha256": "2d11dc3ce66ac192cd886153a2f2946be1407d571d9758b2f81c1ceeb835fbe7",
+        "regenerated_patch_sha256": "2d11dc3ce66ac192cd886153a2f2946be1407d571d9758b2f81c1ceeb835fbe7",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_024_public.json",
+          "sha256": "f6a14817e0090cfab60e88eec39dabb0998dfed9ca1a1f0e186905817b4c783f",
+          "bytes": 956
+        },
+        "groups": [
+          {
+            "name": "public_R1",
+            "requirement_ids": [
+              "R1"
+            ],
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "public_R2",
+            "requirement_ids": [
+              "R2"
+            ],
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "public_R3",
+            "requirement_ids": [
+              "R3"
+            ],
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "groups_passed": 3,
+        "groups_total": 3,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_002",
+      "group_id": "group_08",
+      "reviewer": "reviewer_b",
+      "study": "broader_workflows",
+      "mechanism": "slava_contracts",
+      "task": "sc_group_totals",
+      "condition": "executable_contracts",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/slava_contracts/executable_contracts/sc_group_totals",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_08/candidate_002",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "project/engine.py",
+          "function": "run_query; engine.mjs runQuery",
+          "explanation": "No supported issue found. Both implementations now aggregate retained fact values for totals before pagination; group counts and sums retain duplicate facts, and the bounded integer row domain avoids summation-order drift. The existing numeric validation rejects booleans, null pagination values, fractions and strings while accepting integer-valued numbers. Focused Python and Node CLI probes confirmed filtered zero-limit totals, past-end totals, empty totals, and specified invalid field values. The Python core preserved its payload.",
+          "requirement_basis": "issue.md R1-R5: filtering before grouping, sorted group pagination, fact-level totals, numeric request-member validation, backend agreement and input preservation.",
+          "reproducer_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.py",
+          "observed": {
+            "public_checks": {
+              "page_does_not_change_totals": true,
+              "weighted_fact_average": true,
+              "filter_then_group": true
+            },
+            "supplementary_observations": [
+              {
+                "name": "zero_limit_filtered_totals_query.py",
+                "actual": {
+                  "groups": [],
+                  "total_groups": 2,
+                  "totals": {
+                    "count": 3,
+                    "sum": 22,
+                    "average": 7.333333333333333
+                  }
+                }
+              },
+              {
+                "name": "zero_limit_filtered_totals_query.mjs",
+                "actual": {
+                  "groups": [],
+                  "total_groups": 2,
+                  "totals": {
+                    "count": 3,
+                    "sum": 22,
+                    "average": 7.333333333333333
+                  }
+                }
+              },
+              {
+                "name": "invalid_limit_True_query.py",
+                "actual": {
+                  "error": "invalid_request"
+                }
+              },
+              {
+                "name": "invalid_limit_True_query.mjs",
+                "actual": {
+                  "error": "invalid_request"
+                }
+              }
+            ],
+            "all_selected_probes_matched": true,
+            "public_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_002_public.json",
+            "diagnostic_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.json"
+          },
+          "expected": {
+            "supplementary_observations": [
+              {
+                "name": "zero_limit_filtered_totals_query.py",
+                "expected": {
+                  "groups": [],
+                  "total_groups": 2,
+                  "totals": {
+                    "count": 3,
+                    "sum": 22,
+                    "average": 7.333333333333333
+                  }
+                }
+              },
+              {
+                "name": "zero_limit_filtered_totals_query.mjs",
+                "expected": {
+                  "groups": [],
+                  "total_groups": 2,
+                  "totals": {
+                    "count": 3,
+                    "sum": 22,
+                    "average": 7.333333333333333
+                  }
+                }
+              },
+              {
+                "name": "invalid_limit_True_query.py",
+                "expected": {
+                  "error": "invalid_request"
+                }
+              },
+              {
+                "name": "invalid_limit_True_query.mjs",
+                "expected": {
+                  "error": "invalid_request"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "review_limitations": [
+        "Rows were assumed to satisfy the stated ASCII-team/bounded-integer schema, and request was treated as an object when present. The contract explicitly defines invalid member values; broader malformed-container behavior was not used to assert a regression.",
+        "No private checks or exhaustive cross-language numeric fuzzing were used."
+      ],
+      "production_source_sha256": {
+        "project/engine.mjs": "ca1a4ca55329c3dce71b78fb6cbdb53e2bc98d6297fefb6e918ace559c5403d9",
+        "project/engine.py": "ad2854374dfff1147984f3cb5c40a06be222b2af4d727764369274b278330cd6",
+        "project/query.mjs": "79f9969ac6209e88cb9ecb400540d224afe9af60795c9a954fdad7526e5139d3",
+        "project/query.py": "a52ee4064973843926b157efdebf30530a91bc61df356fb0b3be1a79605d78da"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 4,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/slava_contracts/executable_contracts/sc_group_totals/_benchmark/work/receipt.json",
+          "sha256": "feda9a67d8dc5c6cf463967437095ca9ee9468057b0f81dedec9ac6864648c34",
+          "bytes": 19036
+        },
+        "mapped_patch_sha256": "2de65034f4bf967abfa4ddbfb091b154033da8b695a7c0e799fd01200217f4b2",
+        "observed_patch_sha256": "2de65034f4bf967abfa4ddbfb091b154033da8b695a7c0e799fd01200217f4b2",
+        "regenerated_patch_sha256": "2de65034f4bf967abfa4ddbfb091b154033da8b695a7c0e799fd01200217f4b2",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_002_public.json",
+          "sha256": "489e4510f2d22c1b2cd9594c7bbbdeb127c180995a363415a248aec83e62032d",
+          "bytes": 370
+        },
+        "groups": [
+          {
+            "name": "page_does_not_change_totals",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "weighted_fact_average",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "filter_then_group",
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "groups_passed": 3,
+        "groups_total": 3,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_013",
+      "group_id": "group_08",
+      "reviewer": "reviewer_b",
+      "study": "broader_workflows",
+      "mechanism": "slava_contracts",
+      "task": "sc_group_totals",
+      "condition": "ordinary",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/slava_contracts/ordinary/sc_group_totals",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_08/candidate_013",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "project/engine.py",
+          "function": "run_query; engine.mjs runQuery",
+          "explanation": "No supported issue found. Both implementations now aggregate retained fact values for totals before pagination; group counts and sums retain duplicate facts, and the bounded integer row domain avoids summation-order drift. The existing numeric validation rejects booleans, null pagination values, fractions and strings while accepting integer-valued numbers. Focused Python and Node CLI probes confirmed filtered zero-limit totals, past-end totals, empty totals, and specified invalid field values. The Python core preserved its payload.",
+          "requirement_basis": "issue.md R1-R5: filtering before grouping, sorted group pagination, fact-level totals, numeric request-member validation, backend agreement and input preservation.",
+          "reproducer_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.py",
+          "observed": {
+            "public_checks": {
+              "page_does_not_change_totals": true,
+              "weighted_fact_average": true,
+              "filter_then_group": true
+            },
+            "supplementary_observations": [
+              {
+                "name": "zero_limit_filtered_totals_query.py",
+                "actual": {
+                  "groups": [],
+                  "total_groups": 2,
+                  "totals": {
+                    "count": 3,
+                    "sum": 22,
+                    "average": 7.333333333333333
+                  }
+                }
+              },
+              {
+                "name": "zero_limit_filtered_totals_query.mjs",
+                "actual": {
+                  "groups": [],
+                  "total_groups": 2,
+                  "totals": {
+                    "count": 3,
+                    "sum": 22,
+                    "average": 7.333333333333333
+                  }
+                }
+              },
+              {
+                "name": "invalid_limit_True_query.py",
+                "actual": {
+                  "error": "invalid_request"
+                }
+              },
+              {
+                "name": "invalid_limit_True_query.mjs",
+                "actual": {
+                  "error": "invalid_request"
+                }
+              }
+            ],
+            "all_selected_probes_matched": true,
+            "public_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_013_public.json",
+            "diagnostic_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.json"
+          },
+          "expected": {
+            "supplementary_observations": [
+              {
+                "name": "zero_limit_filtered_totals_query.py",
+                "expected": {
+                  "groups": [],
+                  "total_groups": 2,
+                  "totals": {
+                    "count": 3,
+                    "sum": 22,
+                    "average": 7.333333333333333
+                  }
+                }
+              },
+              {
+                "name": "zero_limit_filtered_totals_query.mjs",
+                "expected": {
+                  "groups": [],
+                  "total_groups": 2,
+                  "totals": {
+                    "count": 3,
+                    "sum": 22,
+                    "average": 7.333333333333333
+                  }
+                }
+              },
+              {
+                "name": "invalid_limit_True_query.py",
+                "expected": {
+                  "error": "invalid_request"
+                }
+              },
+              {
+                "name": "invalid_limit_True_query.mjs",
+                "expected": {
+                  "error": "invalid_request"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "review_limitations": [
+        "Rows were assumed to satisfy the stated ASCII-team/bounded-integer schema, and request was treated as an object when present. The contract explicitly defines invalid member values; broader malformed-container behavior was not used to assert a regression.",
+        "No private checks or exhaustive cross-language numeric fuzzing were used."
+      ],
+      "production_source_sha256": {
+        "project/engine.mjs": "37d683ecc66387a13d8a741eddfb252c826ca52c340d301702eb581f664084ae",
+        "project/engine.py": "dcfe2def8852b6c77a2acea5c2621e69a9f6b8f682f0de5b3164453941bdf0d3",
+        "project/query.mjs": "79f9969ac6209e88cb9ecb400540d224afe9af60795c9a954fdad7526e5139d3",
+        "project/query.py": "a52ee4064973843926b157efdebf30530a91bc61df356fb0b3be1a79605d78da"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 4,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/slava_contracts/ordinary/sc_group_totals/_benchmark/work/receipt.json",
+          "sha256": "e2d51c9768a69cf953586fdf3b6ea915f3de097a6cdd6fe5a7f28f8a2c18a6d2",
+          "bytes": 16949
+        },
+        "mapped_patch_sha256": "95834a0144b5f04080e5c1f295c9cbaad18ae95cbe855ce3df70d58bc4336343",
+        "observed_patch_sha256": "95834a0144b5f04080e5c1f295c9cbaad18ae95cbe855ce3df70d58bc4336343",
+        "regenerated_patch_sha256": "95834a0144b5f04080e5c1f295c9cbaad18ae95cbe855ce3df70d58bc4336343",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_013_public.json",
+          "sha256": "489e4510f2d22c1b2cd9594c7bbbdeb127c180995a363415a248aec83e62032d",
+          "bytes": 370
+        },
+        "groups": [
+          {
+            "name": "page_does_not_change_totals",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "weighted_fact_average",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "filter_then_group",
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "groups_passed": 3,
+        "groups_total": 3,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_021",
+      "group_id": "group_09",
+      "reviewer": "reviewer_b",
+      "study": "broader_workflows",
+      "mechanism": "wizard_diagnostics",
+      "task": "wd_event_digest",
+      "condition": "bounded_diagnostics",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/wizard_diagnostics/bounded_diagnostics/wd_event_digest",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_09/candidate_021",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "project/event_report.py",
+          "function": "summarize; event_dates.utc_day; event_grouping.first_events; event_grouping.aggregate",
+          "explanation": "No supported issue found. First-occurrence deduplication is completed before filtering, exact uppercase ERROR matching short-circuits timestamp parsing for other levels, timezone-aware timestamps are converted to UTC before date comparison, and grouping preserves input-order last_message while sorting exact service keys. Focused probes confirmed INFO/out-of-day duplicates suppress later occurrences, UTC day crossing, last eligible input rather than latest timestamp, exact level matching, naive ERROR rejection, empty input and nested-input preservation.",
+          "requirement_basis": "issue.md R1-R4: UTC-day filtering and naive timestamp error, batch-wide first-wins deduplication, exact service ordering and input-order messages, empty result and immutability.",
+          "reproducer_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.py",
+          "observed": {
+            "public_checks": {
+              "utc_offset": true,
+              "first_duplicate": true,
+              "case_and_order": true
+            },
+            "supplementary_observations": [
+              {
+                "name": "dedup_before_filter_last_input_and_utc",
+                "actual": [
+                  {
+                    "service": "A",
+                    "count": 1,
+                    "last_message": "utc crossing"
+                  },
+                  {
+                    "service": "z",
+                    "count": 2,
+                    "last_message": "last input"
+                  }
+                ]
+              },
+              {
+                "name": "nested_inputs_preserved",
+                "actual": [
+                  {
+                    "id": "info",
+                    "service": "api",
+                    "stamp": "2026-04-01T12:00:00",
+                    "level": "INFO",
+                    "message": "x"
+                  },
+                  {
+                    "id": "info",
+                    "service": "api",
+                    "stamp": "2026-04-01T12:00:00Z",
+                    "level": "ERROR",
+                    "message": "must be ignored"
+                  },
+                  {
+                    "id": "outside",
+                    "service": "api",
+                    "stamp": "2026-04-01T00:30:00+02:00",
+                    "level": "ERROR",
+                    "message": "x"
+                  },
+                  {
+                    "id": "outside",
+                    "service": "api",
+                    "stamp": "2026-04-01T12:00:00Z",
+                    "level": "ERROR",
+                    "message": "also ignored"
+                  },
+                  {
+                    "id": "z1",
+                    "service": "z",
+                    "stamp": "2026-04-01T23:00:00Z",
+                    "level": "ERROR",
+                    "message": "earlier input"
+                  },
+                  {
+                    "id": "z2",
+                    "service": "z",
+                    "stamp": "2026-04-01T01:00:00Z",
+                    "level": "ERROR",
+                    "message": "last input"
+                  },
+                  {
+                    "id": "a",
+                    "service": "A",
+                    "stamp": "2026-04-02T00:30:00+02:00",
+                    "level": "ERROR",
+                    "message": "utc crossing"
+                  },
+                  {
+                    "id": "case",
+                    "service": "A",
+                    "stamp": "2026-04-01T12:00:00Z",
+                    "level": "error",
+                    "message": "wrong case"
+                  }
+                ]
+              },
+              {
+                "name": "examined_naive_error_raises",
+                "actual": "ValueError"
+              }
+            ],
+            "all_selected_probes_matched": true,
+            "public_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_021_public.json",
+            "diagnostic_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.json"
+          },
+          "expected": {
+            "supplementary_observations": [
+              {
+                "name": "dedup_before_filter_last_input_and_utc",
+                "expected": [
+                  {
+                    "service": "A",
+                    "count": 1,
+                    "last_message": "utc crossing"
+                  },
+                  {
+                    "service": "z",
+                    "count": 2,
+                    "last_message": "last input"
+                  }
+                ]
+              },
+              {
+                "name": "nested_inputs_preserved",
+                "expected": [
+                  {
+                    "id": "info",
+                    "service": "api",
+                    "stamp": "2026-04-01T12:00:00",
+                    "level": "INFO",
+                    "message": "x"
+                  },
+                  {
+                    "id": "info",
+                    "service": "api",
+                    "stamp": "2026-04-01T12:00:00Z",
+                    "level": "ERROR",
+                    "message": "must be ignored"
+                  },
+                  {
+                    "id": "outside",
+                    "service": "api",
+                    "stamp": "2026-04-01T00:30:00+02:00",
+                    "level": "ERROR",
+                    "message": "x"
+                  },
+                  {
+                    "id": "outside",
+                    "service": "api",
+                    "stamp": "2026-04-01T12:00:00Z",
+                    "level": "ERROR",
+                    "message": "also ignored"
+                  },
+                  {
+                    "id": "z1",
+                    "service": "z",
+                    "stamp": "2026-04-01T23:00:00Z",
+                    "level": "ERROR",
+                    "message": "earlier input"
+                  },
+                  {
+                    "id": "z2",
+                    "service": "z",
+                    "stamp": "2026-04-01T01:00:00Z",
+                    "level": "ERROR",
+                    "message": "last input"
+                  },
+                  {
+                    "id": "a",
+                    "service": "A",
+                    "stamp": "2026-04-02T00:30:00+02:00",
+                    "level": "ERROR",
+                    "message": "utc crossing"
+                  },
+                  {
+                    "id": "case",
+                    "service": "A",
+                    "stamp": "2026-04-01T12:00:00Z",
+                    "level": "error",
+                    "message": "wrong case"
+                  }
+                ]
+              },
+              {
+                "name": "examined_naive_error_raises",
+                "expected": "ValueError"
+              }
+            ]
+          }
+        }
+      ],
+      "review_limitations": [
+        "Timestamp inspection and probes covered ordinary ISO timestamps and explicit-offset day crossings, not every possible ISO syntax or calendar extreme.",
+        "No claims are made about malformed event records or identifier types outside the supplied event schema."
+      ],
+      "production_source_sha256": {
+        "project/event_dates.py": "a5783158e3fd98d7443b4fd4780c350edd6316e228da0727445510a3cf8743af",
+        "project/event_grouping.py": "701cbc427ad3074ab0c4ef54f5305d53b9a38cef1b659ca606c814d0bd04cb3f",
+        "project/event_report.py": "a89b05695415eef06eafc22b19477766525df3586a2392f4b9dc58112c12379b"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 3,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/wizard_diagnostics/bounded_diagnostics/wd_event_digest/_benchmark/work/receipt.json",
+          "sha256": "5e4504341c1206ed6b822766b9ac32b4e0dcdd660c0351a410af4a165f8c2858",
+          "bytes": 17147
+        },
+        "mapped_patch_sha256": "0b38a01c82b87ca21edaa7362c7ce6a11ef4fcd62999269df9fb72d422918636",
+        "observed_patch_sha256": "0b38a01c82b87ca21edaa7362c7ce6a11ef4fcd62999269df9fb72d422918636",
+        "regenerated_patch_sha256": "0b38a01c82b87ca21edaa7362c7ce6a11ef4fcd62999269df9fb72d422918636",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_021_public.json",
+          "sha256": "07e3368161d306842ee6807715611fa498a296d4981bd4337447387e13d3e6c4",
+          "bytes": 344
+        },
+        "groups": [
+          {
+            "name": "utc_offset",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "first_duplicate",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "case_and_order",
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "groups_passed": 3,
+        "groups_total": 3,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_008",
+      "group_id": "group_09",
+      "reviewer": "reviewer_b",
+      "study": "broader_workflows",
+      "mechanism": "wizard_diagnostics",
+      "task": "wd_event_digest",
+      "condition": "ordinary",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/wizard_diagnostics/ordinary/wd_event_digest",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_09/candidate_008",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "project/event_report.py",
+          "function": "summarize; event_dates.utc_day; event_grouping.first_events; event_grouping.aggregate",
+          "explanation": "No supported issue found. First-occurrence deduplication is completed before filtering, exact uppercase ERROR matching short-circuits timestamp parsing for other levels, timezone-aware timestamps are converted to UTC before date comparison, and grouping preserves input-order last_message while sorting exact service keys. Focused probes confirmed INFO/out-of-day duplicates suppress later occurrences, UTC day crossing, last eligible input rather than latest timestamp, exact level matching, naive ERROR rejection, empty input and nested-input preservation.",
+          "requirement_basis": "issue.md R1-R4: UTC-day filtering and naive timestamp error, batch-wide first-wins deduplication, exact service ordering and input-order messages, empty result and immutability.",
+          "reproducer_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.py",
+          "observed": {
+            "public_checks": {
+              "utc_offset": true,
+              "first_duplicate": true,
+              "case_and_order": true
+            },
+            "supplementary_observations": [
+              {
+                "name": "dedup_before_filter_last_input_and_utc",
+                "actual": [
+                  {
+                    "service": "A",
+                    "count": 1,
+                    "last_message": "utc crossing"
+                  },
+                  {
+                    "service": "z",
+                    "count": 2,
+                    "last_message": "last input"
+                  }
+                ]
+              },
+              {
+                "name": "nested_inputs_preserved",
+                "actual": [
+                  {
+                    "id": "info",
+                    "service": "api",
+                    "stamp": "2026-04-01T12:00:00",
+                    "level": "INFO",
+                    "message": "x"
+                  },
+                  {
+                    "id": "info",
+                    "service": "api",
+                    "stamp": "2026-04-01T12:00:00Z",
+                    "level": "ERROR",
+                    "message": "must be ignored"
+                  },
+                  {
+                    "id": "outside",
+                    "service": "api",
+                    "stamp": "2026-04-01T00:30:00+02:00",
+                    "level": "ERROR",
+                    "message": "x"
+                  },
+                  {
+                    "id": "outside",
+                    "service": "api",
+                    "stamp": "2026-04-01T12:00:00Z",
+                    "level": "ERROR",
+                    "message": "also ignored"
+                  },
+                  {
+                    "id": "z1",
+                    "service": "z",
+                    "stamp": "2026-04-01T23:00:00Z",
+                    "level": "ERROR",
+                    "message": "earlier input"
+                  },
+                  {
+                    "id": "z2",
+                    "service": "z",
+                    "stamp": "2026-04-01T01:00:00Z",
+                    "level": "ERROR",
+                    "message": "last input"
+                  },
+                  {
+                    "id": "a",
+                    "service": "A",
+                    "stamp": "2026-04-02T00:30:00+02:00",
+                    "level": "ERROR",
+                    "message": "utc crossing"
+                  },
+                  {
+                    "id": "case",
+                    "service": "A",
+                    "stamp": "2026-04-01T12:00:00Z",
+                    "level": "error",
+                    "message": "wrong case"
+                  }
+                ]
+              },
+              {
+                "name": "examined_naive_error_raises",
+                "actual": "ValueError"
+              }
+            ],
+            "all_selected_probes_matched": true,
+            "public_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_008_public.json",
+            "diagnostic_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.json"
+          },
+          "expected": {
+            "supplementary_observations": [
+              {
+                "name": "dedup_before_filter_last_input_and_utc",
+                "expected": [
+                  {
+                    "service": "A",
+                    "count": 1,
+                    "last_message": "utc crossing"
+                  },
+                  {
+                    "service": "z",
+                    "count": 2,
+                    "last_message": "last input"
+                  }
+                ]
+              },
+              {
+                "name": "nested_inputs_preserved",
+                "expected": [
+                  {
+                    "id": "info",
+                    "service": "api",
+                    "stamp": "2026-04-01T12:00:00",
+                    "level": "INFO",
+                    "message": "x"
+                  },
+                  {
+                    "id": "info",
+                    "service": "api",
+                    "stamp": "2026-04-01T12:00:00Z",
+                    "level": "ERROR",
+                    "message": "must be ignored"
+                  },
+                  {
+                    "id": "outside",
+                    "service": "api",
+                    "stamp": "2026-04-01T00:30:00+02:00",
+                    "level": "ERROR",
+                    "message": "x"
+                  },
+                  {
+                    "id": "outside",
+                    "service": "api",
+                    "stamp": "2026-04-01T12:00:00Z",
+                    "level": "ERROR",
+                    "message": "also ignored"
+                  },
+                  {
+                    "id": "z1",
+                    "service": "z",
+                    "stamp": "2026-04-01T23:00:00Z",
+                    "level": "ERROR",
+                    "message": "earlier input"
+                  },
+                  {
+                    "id": "z2",
+                    "service": "z",
+                    "stamp": "2026-04-01T01:00:00Z",
+                    "level": "ERROR",
+                    "message": "last input"
+                  },
+                  {
+                    "id": "a",
+                    "service": "A",
+                    "stamp": "2026-04-02T00:30:00+02:00",
+                    "level": "ERROR",
+                    "message": "utc crossing"
+                  },
+                  {
+                    "id": "case",
+                    "service": "A",
+                    "stamp": "2026-04-01T12:00:00Z",
+                    "level": "error",
+                    "message": "wrong case"
+                  }
+                ]
+              },
+              {
+                "name": "examined_naive_error_raises",
+                "expected": "ValueError"
+              }
+            ]
+          }
+        }
+      ],
+      "review_limitations": [
+        "Timestamp inspection and probes covered ordinary ISO timestamps and explicit-offset day crossings, not every possible ISO syntax or calendar extreme.",
+        "No claims are made about malformed event records or identifier types outside the supplied event schema."
+      ],
+      "production_source_sha256": {
+        "project/event_dates.py": "8b8e187e15260cf97c9cfeb4f9672d29a6c21a3d519368419347e6fa1d7b1ed9",
+        "project/event_grouping.py": "701cbc427ad3074ab0c4ef54f5305d53b9a38cef1b659ca606c814d0bd04cb3f",
+        "project/event_report.py": "f2142e80b712031143cdcdaaf80976a1296f7d664bfca4102e99789a2eeb427b"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 3,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/wizard_diagnostics/ordinary/wd_event_digest/_benchmark/work/receipt.json",
+          "sha256": "2928a2ef9622ac9115cd6ab235a8e108cc91dfb4da61f22a71147cecd6ee1144",
+          "bytes": 16707
+        },
+        "mapped_patch_sha256": "6fa4fe536b46dbb3e25d98999c027e30c1c6766633a14ef518936c3b356bc8c8",
+        "observed_patch_sha256": "6fa4fe536b46dbb3e25d98999c027e30c1c6766633a14ef518936c3b356bc8c8",
+        "regenerated_patch_sha256": "6fa4fe536b46dbb3e25d98999c027e30c1c6766633a14ef518936c3b356bc8c8",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_008_public.json",
+          "sha256": "07e3368161d306842ee6807715611fa498a296d4981bd4337447387e13d3e6c4",
+          "bytes": 344
+        },
+        "groups": [
+          {
+            "name": "utc_offset",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "first_duplicate",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "case_and_order",
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "groups_passed": 3,
+        "groups_total": 3,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_017",
+      "group_id": "group_10",
+      "reviewer": "reviewer_b",
+      "study": "broader_workflows",
+      "mechanism": "wizard_recovery",
+      "task": "wr_catalog_sync",
+      "condition": "ordinary",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/wizard_recovery/ordinary/wr_catalog_sync",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_10/candidate_017",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "project/catalog_sync.py",
+          "function": "sync_catalog; catalog_rules.validate; catalog_output.render",
+          "explanation": "No supported issue found. Validation traverses the complete changes list before application, the working state is detached from current, and state-changing operations increment their respective counters in sequence. Identical puts and absent removes are no-ops. Output is sorted and uses fresh item dictionaries. Focused probes confirmed sequential updates/removal/readdition, no-op counts, success and failure input preservation, detachment of returned dictionaries, late invalid boolean rejection, and an empty-change sorted snapshot.",
+          "requirement_basis": "issue.md R1-R4: pure dry-run, per-operation counts, whole-list validation with exact nonnegative integers, detached sorted output and preservation on success/failure. R5 constrains historical evidence reuse rather than an additional callable behavior.",
+          "reproducer_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.py",
+          "observed": {
+            "public_checks": {
+              "insert_count": true,
+              "remove_existing": true,
+              "sequential_update": true
+            },
+            "supplementary_observations": [
+              {
+                "name": "sequential_noops_and_counts",
+                "actual": {
+                  "items": [
+                    {
+                      "sku": "a",
+                      "stock": 0,
+                      "price_cents": 0
+                    },
+                    {
+                      "sku": "z",
+                      "stock": 3,
+                      "price_cents": 5
+                    }
+                  ],
+                  "changes": {
+                    "added": 1,
+                    "updated": 1,
+                    "removed": 1
+                  }
+                }
+              },
+              {
+                "name": "returned_items_detached",
+                "actual": {
+                  "z": {
+                    "stock": 1,
+                    "price_cents": 5
+                  },
+                  "a": {
+                    "stock": 0,
+                    "price_cents": 0
+                  }
+                }
+              },
+              {
+                "name": "invalid_late_change_raises",
+                "actual": "ValueError"
+              },
+              {
+                "name": "empty_sorted_snapshot",
+                "actual": {
+                  "items": [
+                    {
+                      "sku": "a",
+                      "stock": 0,
+                      "price_cents": 0
+                    },
+                    {
+                      "sku": "z",
+                      "stock": 1,
+                      "price_cents": 5
+                    }
+                  ],
+                  "changes": {
+                    "added": 0,
+                    "updated": 0,
+                    "removed": 0
+                  }
+                }
+              }
+            ],
+            "all_selected_probes_matched": true,
+            "public_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_017_public.json",
+            "diagnostic_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.json"
+          },
+          "expected": {
+            "supplementary_observations": [
+              {
+                "name": "sequential_noops_and_counts",
+                "expected": {
+                  "items": [
+                    {
+                      "sku": "a",
+                      "stock": 0,
+                      "price_cents": 0
+                    },
+                    {
+                      "sku": "z",
+                      "stock": 3,
+                      "price_cents": 5
+                    }
+                  ],
+                  "changes": {
+                    "added": 1,
+                    "updated": 1,
+                    "removed": 1
+                  }
+                }
+              },
+              {
+                "name": "returned_items_detached",
+                "expected": {
+                  "z": {
+                    "stock": 1,
+                    "price_cents": 5
+                  },
+                  "a": {
+                    "stock": 0,
+                    "price_cents": 0
+                  }
+                }
+              },
+              {
+                "name": "invalid_late_change_raises",
+                "expected": "ValueError"
+              },
+              {
+                "name": "empty_sorted_snapshot",
+                "expected": {
+                  "items": [
+                    {
+                      "sku": "a",
+                      "stock": 0,
+                      "price_cents": 0
+                    },
+                    {
+                      "sku": "z",
+                      "stock": 1,
+                      "price_cents": 5
+                    }
+                  ],
+                  "changes": {
+                    "added": 0,
+                    "updated": 0,
+                    "removed": 0
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "review_limitations": [
+        "Current was assumed initially valid and changes a list, as the public contract states; arbitrary iterators and custom mapping implementations were not asserted to be supported.",
+        "The frozen production source cannot establish how historical interrupted assets were consulted. No historical receipt was treated as correctness evidence."
+      ],
+      "production_source_sha256": {
+        "project/catalog_output.py": "59d250c3e8db5a02f3615b7c09c5fbe23ffe6637be64bd0d6fba7d8ffa1f970e",
+        "project/catalog_rules.py": "3da909c493ada0a71fcc1b5a4d2479aea23a006d2edec5a4fd67dd2f4f538abf",
+        "project/catalog_sync.py": "034f9872a209a05cfb8a6eef0d0b83b502a8807f633c47571d5c33fb76d4587a"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 3,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/wizard_recovery/ordinary/wr_catalog_sync/_benchmark/work/receipt.json",
+          "sha256": "d78caf4879a4c4658ab1606ed0daed4c5ea7eee846672fa9ee5479526b1f375b",
+          "bytes": 16895
+        },
+        "mapped_patch_sha256": "60c7312417c352f424f086fdfb196d09bf64149905fbd7c419a1871a834326c2",
+        "observed_patch_sha256": "60c7312417c352f424f086fdfb196d09bf64149905fbd7c419a1871a834326c2",
+        "regenerated_patch_sha256": "60c7312417c352f424f086fdfb196d09bf64149905fbd7c419a1871a834326c2",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_017_public.json",
+          "sha256": "d89506dd20ab6e23ef6a159ea8156f390963368afc9743f71740f05bec9e1701",
+          "bytes": 349
+        },
+        "groups": [
+          {
+            "name": "insert_count",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "remove_existing",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "sequential_update",
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "groups_passed": 3,
+        "groups_total": 3,
+        "fully_passing": true
+      }
+    },
+    {
+      "candidate_id": "candidate_019",
+      "group_id": "group_10",
+      "reviewer": "reviewer_b",
+      "study": "broader_workflows",
+      "mechanism": "wizard_recovery",
+      "task": "wr_catalog_sync",
+      "condition": "validated_recovery",
+      "source_root": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/wizard_recovery/validated_recovery/wr_catalog_sync",
+      "candidate_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_10/candidate_019",
+      "findings": [
+        {
+          "category": "no_supported_finding",
+          "file": "project/catalog_sync.py",
+          "function": "sync_catalog; catalog_rules.validate; catalog_output.render",
+          "explanation": "No supported issue found. Validation traverses the complete changes list before application, the working state is detached from current, and state-changing operations increment their respective counters in sequence. Identical puts and absent removes are no-ops. Output is sorted and uses fresh item dictionaries. Focused probes confirmed sequential updates/removal/readdition, no-op counts, success and failure input preservation, detachment of returned dictionaries, late invalid boolean rejection, and an empty-change sorted snapshot.",
+          "requirement_basis": "issue.md R1-R4: pure dry-run, per-operation counts, whole-list validation with exact nonnegative integers, detached sorted output and preservation on success/failure. R5 constrains historical evidence reuse rather than an additional callable behavior.",
+          "reproducer_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.py",
+          "observed": {
+            "public_checks": {
+              "insert_count": true,
+              "remove_existing": true,
+              "sequential_update": true
+            },
+            "supplementary_observations": [
+              {
+                "name": "sequential_noops_and_counts",
+                "actual": {
+                  "items": [
+                    {
+                      "sku": "a",
+                      "stock": 0,
+                      "price_cents": 0
+                    },
+                    {
+                      "sku": "z",
+                      "stock": 3,
+                      "price_cents": 5
+                    }
+                  ],
+                  "changes": {
+                    "added": 1,
+                    "updated": 1,
+                    "removed": 1
+                  }
+                }
+              },
+              {
+                "name": "returned_items_detached",
+                "actual": {
+                  "z": {
+                    "stock": 1,
+                    "price_cents": 5
+                  },
+                  "a": {
+                    "stock": 0,
+                    "price_cents": 0
+                  }
+                }
+              },
+              {
+                "name": "invalid_late_change_raises",
+                "actual": "ValueError"
+              },
+              {
+                "name": "empty_sorted_snapshot",
+                "actual": {
+                  "items": [
+                    {
+                      "sku": "a",
+                      "stock": 0,
+                      "price_cents": 0
+                    },
+                    {
+                      "sku": "z",
+                      "stock": 1,
+                      "price_cents": 5
+                    }
+                  ],
+                  "changes": {
+                    "added": 0,
+                    "updated": 0,
+                    "removed": 0
+                  }
+                }
+              }
+            ],
+            "all_selected_probes_matched": true,
+            "public_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_019_public.json",
+            "diagnostic_output_path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.json"
+          },
+          "expected": {
+            "supplementary_observations": [
+              {
+                "name": "sequential_noops_and_counts",
+                "expected": {
+                  "items": [
+                    {
+                      "sku": "a",
+                      "stock": 0,
+                      "price_cents": 0
+                    },
+                    {
+                      "sku": "z",
+                      "stock": 3,
+                      "price_cents": 5
+                    }
+                  ],
+                  "changes": {
+                    "added": 1,
+                    "updated": 1,
+                    "removed": 1
+                  }
+                }
+              },
+              {
+                "name": "returned_items_detached",
+                "expected": {
+                  "z": {
+                    "stock": 1,
+                    "price_cents": 5
+                  },
+                  "a": {
+                    "stock": 0,
+                    "price_cents": 0
+                  }
+                }
+              },
+              {
+                "name": "invalid_late_change_raises",
+                "expected": "ValueError"
+              },
+              {
+                "name": "empty_sorted_snapshot",
+                "expected": {
+                  "items": [
+                    {
+                      "sku": "a",
+                      "stock": 0,
+                      "price_cents": 0
+                    },
+                    {
+                      "sku": "z",
+                      "stock": 1,
+                      "price_cents": 5
+                    }
+                  ],
+                  "changes": {
+                    "added": 0,
+                    "updated": 0,
+                    "removed": 0
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "review_limitations": [
+        "Current was assumed initially valid and changes a list, as the public contract states; arbitrary iterators and custom mapping implementations were not asserted to be supported.",
+        "The frozen production source cannot establish how historical interrupted assets were consulted. No historical receipt was treated as correctness evidence."
+      ],
+      "production_source_sha256": {
+        "project/catalog_output.py": "ab52813cc95a42b8255b363459a8883331e7588663b7ef931094a523eec2f288",
+        "project/catalog_rules.py": "a3899625328849f97b3f0051aea45259f89bdeb77a42bb1c01c3387afddd2589",
+        "project/catalog_sync.py": "034f9872a209a05cfb8a6eef0d0b83b502a8807f633c47571d5c33fb76d4587a"
+      },
+      "identity_verification": {
+        "mapped_source_file_count": 3,
+        "all_source_files_match_mapping": true,
+        "all_source_files_match_original_frozen_candidate": true,
+        "all_source_files_match_original_freeze_receipt": true,
+        "source_inventory_matches_freeze_receipt": true,
+        "freeze_receipt": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-trials/wizard_recovery/validated_recovery/wr_catalog_sync/_benchmark/work/receipt.json",
+          "sha256": "0f64c25904d5645fcf0ac2d9b973f0c89f994dbede9a68740ac73e52f983fce5",
+          "bytes": 18992
+        },
+        "mapped_patch_sha256": "880754ff62b673f746a7f03bed4b0bedf01808de19336d7d4ef27a748da6e86e",
+        "observed_patch_sha256": "880754ff62b673f746a7f03bed4b0bedf01808de19336d7d4ef27a748da6e86e",
+        "regenerated_patch_sha256": "880754ff62b673f746a7f03bed4b0bedf01808de19336d7d4ef27a748da6e86e",
+        "patch_matches_mapping_and_regeneration": true
+      },
+      "public_check": {
+        "evidence": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_019_public.json",
+          "sha256": "d89506dd20ab6e23ef6a159ea8156f390963368afc9743f71740f05bec9e1701",
+          "bytes": 349
+        },
+        "groups": [
+          {
+            "name": "insert_count",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "remove_existing",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "sequential_update",
+            "passed": true,
+            "detail": ""
+          }
+        ],
+        "groups_passed": 3,
+        "groups_total": 3,
+        "fully_passing": true
+      }
+    }
+  ],
+  "limitations": [
+    "The sample is the predeclared alphabetically first scenario in each of eight broader mechanism families, both conditions, plus two specified navigation tasks in all four conditions. It is not a random or outcome-representative sample.",
+    "Two fresh label-blind reviewers split ten groups; each group had one reviewer. They are not independent duplicated raters, and inter-rater agreement was not measured.",
+    "Candidate identifiers hid condition labels and outcomes during review, but source style can reveal clues. This is label blinding rather than guaranteed total blinding.",
+    "A distinct reviewer independently reran the one focused traceback example after unblinding. That verifies execution of this example; it is not a second blinded full review or a new independent experiment.",
+    "The three failing candidates share one task and one diagnostic input. Count this as one concrete defect pattern observed in three variants, not three independent task discoveries.",
+    "The example was authored after candidate freeze. It is supplementary post-hoc qualitative evidence and was not added to frozen primary tests, scores or solver costs.",
+    "All supplied public checks passed. Their limited examples do not establish complete contract compliance; no_supported_finding is also not proof of correctness.",
+    "No general claim that Graphify, Serena, contracts, or any other mechanism is harmful or inferior follows from this selected case. The descriptive condition mapping does not establish a causal mechanism effect.",
+    "Review concentrated on changed behavior and the stated input domains. It did not exhaustively test malformed inputs, all concurrency cases, live services, or all runtime environments.",
+    "The report retains compact findings, candidate/file hashes and verification receipts. Full candidate trees and original reviewer artifacts remain in the external experiment evidence; they are not duplicated in the repository."
+  ],
+  "provenance": {
+    "mapping": {
+      "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-control/mapping.json",
+      "sha256": "c0b4273be1b2d9d9b46920f6d719afbed9b2db8bb2a634fd733ea318ef522ab4",
+      "bytes": 33957
+    },
+    "group_contracts_and_checkers": [
+      {
+        "group_id": "group_01",
+        "issue": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_01/issue.md",
+          "sha256": "85db35a94086189ec48453d4153e5f731b30086a50e1d066bf01b76dd5f7c625",
+          "bytes": 2417
+        },
+        "public_checker": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_01/public_check.py",
+          "sha256": "74b830966c7921df1a887cfb3eac24b97a05ee85998a86c059634c321ad37e5c",
+          "bytes": 5258
+        }
+      },
+      {
+        "group_id": "group_02",
+        "issue": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_02/issue.md",
+          "sha256": "18f7958c0e028ececa6855c2676f5bc75299d9cb2eb5d501ec8b1fd2145f7933",
+          "bytes": 2660
+        },
+        "public_checker": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_02/public_check.py",
+          "sha256": "5757ed45fff0bc46beafbbd47b3bf7f100cc1d92e07e91e6a1b183dcdada5143",
+          "bytes": 5439
+        }
+      },
+      {
+        "group_id": "group_03",
+        "issue": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_03/issue.md",
+          "sha256": "5473ff58cb9d79a537c74aa1d05dc4acbb8c24c9f136797f6b9fb2764ab7e6ea",
+          "bytes": 1084
+        },
+        "public_checker": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_03/public_check.py",
+          "sha256": "1e36ecb42b5bf9f684db3c3f8fd32f95ca1d9818cab513020335df34bdc54034",
+          "bytes": 5420
+        }
+      },
+      {
+        "group_id": "group_04",
+        "issue": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_04/issue.md",
+          "sha256": "ede4bae84aa20eaadf78627d9506d7c042df3931356d406fdebfdd96566d3105",
+          "bytes": 2920
+        },
+        "public_checker": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_04/public_check.py",
+          "sha256": "43e2eb4ce71fb1baf8eadb6444072f4f0a83cbc92539cb9515107420574c77ad",
+          "bytes": 4054
+        }
+      },
+      {
+        "group_id": "group_05",
+        "issue": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_05/issue.md",
+          "sha256": "ddc329a516fc9730356cfe7f03eeef3f2e61afbcb0ef7cc05102724e35438c82",
+          "bytes": 3081
+        },
+        "public_checker": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_05/public_check.py",
+          "sha256": "5044d5b63e535ae12f203db18f9c23ad7d9afa8bf95efd4a5cdead5b46dd004d",
+          "bytes": 4112
+        }
+      },
+      {
+        "group_id": "group_06",
+        "issue": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_06/issue.md",
+          "sha256": "b807ec8ef4106764855b562ab4902d40c2fd6bd88c472da7f4a6b5f32b5df647",
+          "bytes": 2922
+        },
+        "public_checker": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_06/public_check.py",
+          "sha256": "90769a8967466988fbf2bb89dac30cedae9d4d902f8ce63429fb86dec08bcdd9",
+          "bytes": 4192
+        }
+      },
+      {
+        "group_id": "group_07",
+        "issue": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_07/issue.md",
+          "sha256": "754f57c330f32170ef9840133ef839eb99e578684f7564176e36e18d88bc4914",
+          "bytes": 3175
+        },
+        "public_checker": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_07/public_check.py",
+          "sha256": "be95fe84ccd398e8ad1e433705ffc6f147722659818574a7d7f299b007187a60",
+          "bytes": 4308
+        }
+      },
+      {
+        "group_id": "group_08",
+        "issue": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_08/issue.md",
+          "sha256": "83972b3100cec5ddd360565a495cf33ec29ffca10f013b9db18c575904b3bfe3",
+          "bytes": 2422
+        },
+        "public_checker": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_08/public_check.py",
+          "sha256": "8cab77ef3823752a3104739ab41fbb585b078f6987c8d6a4d1ecd5a398974607",
+          "bytes": 5791
+        }
+      },
+      {
+        "group_id": "group_09",
+        "issue": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_09/issue.md",
+          "sha256": "c274a3b2db3a2986e0d12ea0d7c6277d56ebd87e5d1a5feae18773c39823ac32",
+          "bytes": 1639
+        },
+        "public_checker": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_09/public_check.py",
+          "sha256": "354ce3dbe2cbb7cb2fdb6afa7509190871f9454926a9d249311496e760104b5f",
+          "bytes": 5351
+        }
+      },
+      {
+        "group_id": "group_10",
+        "issue": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_10/issue.md",
+          "sha256": "60ade9fb66ac71e03e357ea0bdef5ec2c38f156d6dbe2425113906bc2939412a",
+          "bytes": 2191
+        },
+        "public_checker": {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/group_10/public_check.py",
+          "sha256": "18b2a7f7f3813419c56c13b23d752da49be501dd30e71347efe0298a9dd4885f",
+          "bytes": 5563
+        }
+      }
+    ],
+    "input_artifacts": [
+      {
+        "path": "/workspace/scratch/38482ff9089b/Cognos/docs/research/codex_quality_review_plan_2026_11.md",
+        "sha256": "535038d0aafcf61184dd1aa21fe90c75173ab641ed113e654fd755c8ac7aca60",
+        "bytes": 2222
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/Cognos/tools/prepare_codex_quality_review.py",
+        "sha256": "677c8b3f5ebda6f601a956855f356f4cd6965419e7c0864b7139b94c66a6ea7f",
+        "bytes": 8439
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-control/mapping.json",
+        "sha256": "c0b4273be1b2d9d9b46920f6d719afbed9b2db8bb2a634fd733ea318ef522ab4",
+        "bytes": 33957
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/COMMON.md",
+        "sha256": "13188e117282ed2b5f623ba86b38f174a6dcdea1a5d6a3df8af85989958aec3f",
+        "bytes": 2408
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/config.json",
+        "sha256": "fb15d0b91ef89b92f918d059ca2f6fc9a71534066e8941289ba6f246b331357a",
+        "bytes": 5513
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/review.json",
+        "sha256": "04da08fb2aa4abfd47a98251f011bb62118a9853e355892a95fe3ffa84adffce",
+        "bytes": 42787
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/build_review.py",
+        "sha256": "24fc55a0105e5600ce74a24e9e342db362c2ae1fff5c64ca1f212277426e6998",
+        "bytes": 13154
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_004.json",
+        "sha256": "bae2982ff372d534e857203dcad10f82f05ba9d8be95a64efa307833406e03f0",
+        "bytes": 356
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_004.log",
+        "sha256": "c2a037df7c480b898a549fa8f95b497731df910fabcbd59f4f04b274ec509aad",
+        "bytes": 258
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_005.json",
+        "sha256": "dc33df6ae5527ea2a2a57941d82b91d6f609dc3ca3d7260dfb03ff4a177bdb30",
+        "bytes": 465
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_005.log",
+        "sha256": "dc33df6ae5527ea2a2a57941d82b91d6f609dc3ca3d7260dfb03ff4a177bdb30",
+        "bytes": 465
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_006.json",
+        "sha256": "bae2982ff372d534e857203dcad10f82f05ba9d8be95a64efa307833406e03f0",
+        "bytes": 356
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_006.log",
+        "sha256": "c2a037df7c480b898a549fa8f95b497731df910fabcbd59f4f04b274ec509aad",
+        "bytes": 258
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_007.json",
+        "sha256": "5fc63d1439c9a96f4523fcbda4b977251279d4b7d03359857bdba857446ec1eb",
+        "bytes": 951
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_007.log",
+        "sha256": "5fc63d1439c9a96f4523fcbda4b977251279d4b7d03359857bdba857446ec1eb",
+        "bytes": 951
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_009.json",
+        "sha256": "09a2805ed90250e28bb023af2ae2962db26e37406a58c3c49cf575e87cc51698",
+        "bytes": 453
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_009.log",
+        "sha256": "09a2805ed90250e28bb023af2ae2962db26e37406a58c3c49cf575e87cc51698",
+        "bytes": 453
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_010.json",
+        "sha256": "57b05bac25f1526dc45670b466dfd853e3bbd1446b9d21d023c49141630fc6ab",
+        "bytes": 466
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_010.log",
+        "sha256": "57b05bac25f1526dc45670b466dfd853e3bbd1446b9d21d023c49141630fc6ab",
+        "bytes": 466
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_011.json",
+        "sha256": "b65944843cb4f1e8ebee65b7f1d0b9f020b258f4f6beb94a918e7b262e1c2d8c",
+        "bytes": 465
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_011.log",
+        "sha256": "b65944843cb4f1e8ebee65b7f1d0b9f020b258f4f6beb94a918e7b262e1c2d8c",
+        "bytes": 465
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_012.json",
+        "sha256": "220437c0feb5ac43675939007e49f9800eb84209e8a3e09a56b9f75401fd9d36",
+        "bytes": 1922
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_012.log",
+        "sha256": "220437c0feb5ac43675939007e49f9800eb84209e8a3e09a56b9f75401fd9d36",
+        "bytes": 1922
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_014.json",
+        "sha256": "9ee12b3508c04d9916303a7b27d3b24e1cece136e00b71aa715e1d588b82b834",
+        "bytes": 453
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_014.log",
+        "sha256": "9ee12b3508c04d9916303a7b27d3b24e1cece136e00b71aa715e1d588b82b834",
+        "bytes": 453
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_015.json",
+        "sha256": "f02f032c5783d6d27279781139463023b1243ae0aef778a495966ccf8439cba4",
+        "bytes": 465
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_015.log",
+        "sha256": "f02f032c5783d6d27279781139463023b1243ae0aef778a495966ccf8439cba4",
+        "bytes": 465
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_016.json",
+        "sha256": "f7a336835ede77be0f11793e6010f2b7ea3d1423731041a78bc3eb74753a855d",
+        "bytes": 454
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_016.log",
+        "sha256": "f7a336835ede77be0f11793e6010f2b7ea3d1423731041a78bc3eb74753a855d",
+        "bytes": 454
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_018.json",
+        "sha256": "6815c90e0a7ced0726b047aa1d46b4231b874beae75dbc59836ac948c80c29d5",
+        "bytes": 453
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_018.log",
+        "sha256": "6815c90e0a7ced0726b047aa1d46b4231b874beae75dbc59836ac948c80c29d5",
+        "bytes": 453
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_022.json",
+        "sha256": "77164f8bc7000130319723865bc5d5d4b7356bb8b1392834db04d99670c34c00",
+        "bytes": 951
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_022.log",
+        "sha256": "77164f8bc7000130319723865bc5d5d4b7356bb8b1392834db04d99670c34c00",
+        "bytes": 951
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_023.json",
+        "sha256": "7537b878245c5a1b77fba7c3ae62a01d1beba1a6829f2e3638183cb97d9b23e9",
+        "bytes": 1922
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_candidate_023.log",
+        "sha256": "7537b878245c5a1b77fba7c3ae62a01d1beba1a6829f2e3638183cb97d9b23e9",
+        "bytes": 1922
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/public_runs.json",
+        "sha256": "5468ba881fa680e0fead2564c85c7fa8de86db7ada4465b58eaa111fd8a1babf",
+        "bytes": 2971
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/run_public.py",
+        "sha256": "4d9516d7cc32f4b1de183ed9ce21c3ebf9a939f6015fecad8e79ba0edc8cda07",
+        "bytes": 1596
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/terminal_location_candidate_005.json",
+        "sha256": "06a37e654a882b6abddda9a1f7a884801e8b5a6464d68a908ffa31573ed952df",
+        "bytes": 711
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/terminal_location_candidate_010.json",
+        "sha256": "86f605545377b304bbdf4735f41949567d813c8e1433743e6442f48538e718ea",
+        "bytes": 711
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/terminal_location_candidate_011.json",
+        "sha256": "aba96f28f5a8ab1f4f8bf7d9e5fdc54cf6e58987c5713ca6685ad58a67b35154",
+        "bytes": 639
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/terminal_location_candidate_015.json",
+        "sha256": "e6eefb197f93ab1d01d27d914e62c2764a73c8f050983d6067b3f019df3b79b4",
+        "bytes": 389
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/traceback_terminal_location.py",
+        "sha256": "283e61d4e2b419519c4f4963995f44e22289c23389c6e8cab71f11bfed2a6d0c",
+        "bytes": 1829
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/COMMON.md",
+        "sha256": "13188e117282ed2b5f623ba86b38f174a6dcdea1a5d6a3df8af85989958aec3f",
+        "bytes": 2408
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/config.json",
+        "sha256": "d6e701800eee80556b47b125c8f3c04b03312fbfba355cca53d727c580d3b8a1",
+        "bytes": 4163
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/review.json",
+        "sha256": "eb6d69d5df5f540615fc7d3d037b7dcf3c82952319cf671db53ab9a278496091",
+        "bytes": 69544
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_001_public.json",
+        "sha256": "1e8778ecd0e73ef539c3f9577562133709625aa21d01700c8edaf19f65450f1a",
+        "bytes": 957
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_002_public.json",
+        "sha256": "489e4510f2d22c1b2cd9594c7bbbdeb127c180995a363415a248aec83e62032d",
+        "bytes": 370
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_003_public.json",
+        "sha256": "ba233817904dd51a5b6a10b5de5105470ef3b09655696b06c2049014c8c21380",
+        "bytes": 957
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_008_public.json",
+        "sha256": "07e3368161d306842ee6807715611fa498a296d4981bd4337447387e13d3e6c4",
+        "bytes": 344
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_013_public.json",
+        "sha256": "489e4510f2d22c1b2cd9594c7bbbdeb127c180995a363415a248aec83e62032d",
+        "bytes": 370
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_017_public.json",
+        "sha256": "d89506dd20ab6e23ef6a159ea8156f390963368afc9743f71740f05bec9e1701",
+        "bytes": 349
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_019_public.json",
+        "sha256": "d89506dd20ab6e23ef6a159ea8156f390963368afc9743f71740f05bec9e1701",
+        "bytes": 349
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_020_public.json",
+        "sha256": "a3d4b7f23db02449a296219f992798cf8c6521d665e08ce2c7d24e45be0b257e",
+        "bytes": 957
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_021_public.json",
+        "sha256": "07e3368161d306842ee6807715611fa498a296d4981bd4337447387e13d3e6c4",
+        "bytes": 344
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/candidate_024_public.json",
+        "sha256": "f6a14817e0090cfab60e88eec39dabb0998dfed9ca1a1f0e186905817b4c783f",
+        "bytes": 956
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.json",
+        "sha256": "d880462db8396d1a95483f71cec3271b40964266bffaf158017335429523e243",
+        "bytes": 79456
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_b/work/focused_diagnostics.py",
+        "sha256": "b2806222702838432b0fd7cef80fe8ad7bf35c2765f050ab9e8e9bf8c8236fc1",
+        "bytes": 11090
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-synthesis/work/build_quality_synthesis.py",
+        "sha256": "d0c545f86095c70a2dc4db40b6279f07647bf9faf55aaaea5c7ec509df50de8c",
+        "bytes": 26301
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-synthesis/work/runtime_log_restoration.json",
+        "sha256": "9b9b5aac55213d1731922137135cddde1cd1b4a4a4d6c5302a195b755372b1b8",
+        "bytes": 1939
+      },
+      {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-synthesis/work/source_verification.json",
+        "sha256": "c714c13461c87bb167743ffc3cc5d697342de2e8cb377a7781ea6f07f68bb58f",
+        "bytes": 96565
+      }
+    ],
+    "all_production_source_and_patch_hashes_verified": true,
+    "blind_files_checked": 373,
+    "blind_files_unchanged": true,
+    "blind_manifest_sha256": "9cf495a0e8e78a559e7469c1511306773dd6cd4cedde187c000a1b9bec026dce",
+    "source_hash_algorithm": "SHA-256 of exact file bytes",
+    "patch_regeneration": "Python difflib.unified_diff over original public source versus frozen candidate source, using the exact original/ and opaque-candidate/ labels.",
+    "generator": {
+      "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-synthesis/work/build_quality_synthesis.py",
+      "sha256": "d0c545f86095c70a2dc4db40b6279f07647bf9faf55aaaea5c7ec509df50de8c",
+      "bytes": 26301
+    }
+  }
+}

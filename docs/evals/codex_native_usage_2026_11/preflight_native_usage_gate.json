@@ -1,0 +1,57 @@
+{
+  "attestations": {
+    "capture_complete": true,
+    "confirmed_zero_evidence": null,
+    "fresh_thread": false,
+    "native_counter_source": true
+  },
+  "baseline": null,
+  "diagnostics": {
+    "initialization_error_marker_observed": true,
+    "process_exit_code": 1,
+    "stderr": {
+      "bytes": 133,
+      "filename": "stderr.log",
+      "sha256": "ac45fa2da13b377015236d8241d591493c6df7085a78a3844b8d2d87b8946d9c"
+    },
+    "usage_state": "initialization_failed_no_counters"
+  },
+  "errors": [
+    "no usable native cumulative usage snapshot was found"
+  ],
+  "events": {
+    "completion_events": 0,
+    "duplicate_snapshots": 0,
+    "failure_events": 0,
+    "ignored_last_only_records": 0,
+    "lines": 0,
+    "native_snapshots": 0
+  },
+  "native_usage": {
+    "cache_write_input_tokens": null,
+    "cached_input_tokens": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "reasoning_output_tokens": null,
+    "total_tokens": null,
+    "uncached_input_tokens": null
+  },
+  "native_usage_final_snapshot": null,
+  "notes": [
+    "Output tokens include reasoning; input tokens include cached input.",
+    "Cumulative snapshots are not summed; last-token/context estimates are not used.",
+    "This record contains counters and provenance only, not prompt or reasoning text.",
+    "Native source and complete capture are operator attestations, not authenticity proofs."
+  ],
+  "runtime_version": "codex-cli 0.172.0-alpha.2",
+  "schema": "cognos.codex-native-usage.v1",
+  "scope": "checkpoint",
+  "source": {
+    "bytes": 0,
+    "filename": "events.jsonl",
+    "format": null,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "status": "unavailable",
+  "thread_id": null
+}

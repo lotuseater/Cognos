@@ -1,0 +1,38 @@
+[
+  {
+    "purpose": "Matching EROFS behavior and required writable installation state",
+    "url": "https://github.com/openai/codex/issues/51293",
+    "ref": "turn849208415view0",
+    "qualification": "OpenAI repository contributor comment; exact current-binary failing write was not directly traced."
+  },
+  {
+    "purpose": "Exec completion copies most recent cumulative thread usage; zero default when absent",
+    "url": "https://github.com/openai/codex/blob/main/codex-rs/exec/src/event_processor_with_jsonl_output.rs",
+    "ref": "turn330694886view2"
+  },
+  {
+    "purpose": "Responses usage adapter preserves output and maps reasoning as output-details separately",
+    "url": "https://github.com/openai/codex/blob/main/codex-rs/codex-api/src/sse/responses.rs",
+    "ref": "turn536969996view2"
+  },
+  {
+    "purpose": "Reasoning token subset semantics with numerical example",
+    "url": "https://developers.openai.com/api/docs/guides/reasoning",
+    "ref": "turn330694886view1"
+  },
+  {
+    "purpose": "Cumulative ledger and latest increment semantics",
+    "url": "https://github.com/openai/symphony/blob/main/elixir/docs/token_accounting.md",
+    "ref": "turn330694886view0"
+  },
+  {
+    "purpose": "Recompute context-size estimates and token-count re-emission",
+    "url": "https://github.com/openai/codex/blob/main/codex-rs/core/src/session/mod.rs",
+    "ref": "turn281473959search0"
+  },
+  {
+    "purpose": "Cached input is a subset of input, and cumulative versus active context distinction",
+    "url": "https://github.com/openai/codex/blob/main/codex-rs/tui/src/token_usage.rs",
+    "ref": "turn281473959search1"
+  }
+]

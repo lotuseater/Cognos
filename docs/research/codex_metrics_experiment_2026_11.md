@@ -9,11 +9,17 @@ The separate 24-scenario workflow study has its own
 
 ## Result
 
+**Actual-token repetition remains pending.** This instrumented repetition captures
+clocks and tool text but does not satisfy the user's requirement for actual Codex
+input/output usage. See the [native-usage investigation](codex_native_usage_investigation_2026_11.md)
+for the observed startup/storage blockers and the gate for a proper repeat.
+
+
 **Every condition passed all six tasks and all 72 public/private requirement
 groups.** All submitted patches respected production scope, retained protected
 inputs, and had a successful final public check bound to the submitted source.
-There were no observed correctness regressions, task-budget violations or
-timeouts. This repeats the original study's ceiling; it does not demonstrate an
+The frozen checks observed no correctness regressions; there were no task-budget
+violations or timeouts. This repeats the original study's ceiling; it does not demonstrate an
 accuracy benefit for Graphify, Serena or the requirement ledger.
 
 | Fresh condition | Complete tasks | Requirement groups | Sum of task wall time | Median task time | Recorded substantive operations | Public-check invocations |
@@ -45,8 +51,10 @@ documented writable log and SQLite locations also failed. No model usage was
 obtained from those probes, and no credentials or access-control workarounds were
 used. Native usage fields remain JSON `null`, not zero.
 
-The repeat instead records exact observable task-tool request text and returned
-text and counts them with pinned `tiktoken==0.12.0`, `o200k_base`. Request text is
+The repeat instead records observable task-tool requests and exact returned
+text and counts them with pinned `tiktoken==0.12.0`, `o200k_base`. Request counts use
+compact JSON serialization with `external_response` excluded; returned counts use
+the exact recorder display. Request text is
 the visible text sent by the solver to a coding tool; returned text is the tool
 content presented back to the solver. The counts are useful for studying tool
 verbosity. They **are not total model tokens, billing usage or complete context
@@ -160,3 +168,22 @@ as tools that may help on particular tasks. It does not support enabling an
 additional workflow by default on the claim that this suite proved an accuracy
 or total-token-efficiency improvement. The broader experiment tests different
 failure modes and is reported separately.
+
+## Supplementary blind quality review
+
+After freezing these results, condition-blinded review examined both hook-scope
+deduplication and traceback parsing across all four arms. A focused post-hoc
+traceback example contains `File "settings.cfg", line 7` only in terminal exception
+text, with no actual frame. The Graphify, Serena and ledger candidates fabricated
+a location in both parser entry points; the ordinary candidate returned no frame.
+The new diagnostic was independently reproduced and candidate hashes were verified.
+The original 72/72-per-arm primary scores are preserved: this is additional
+evidence of an untested contract defect, not a retrospective benchmark change
+or evidence that the retrieval tools caused the defect. The [quality review](codex_quality_review_2026_11.md)
+records the exact case, mapping, sample and limitations.
+
+A later independent audit covers this repeat and all 57 broader workflow stages:
+14,312 artifact/arithmetic assertions pass with zero discrepancies. It confirms
+six actual Graphify queries and eleven successful Serena calls (ten symbol
+queries and one overview), with returned definitions bound to pinned source.
+These integrity assertions are separate from product correctness checks.

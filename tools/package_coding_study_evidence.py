@@ -69,7 +69,18 @@ def main():
         # New authored source only: preserve measured ancillary drafts as well.
         for folder in sorted((root/'cognos_independent_review/shared_draft').glob('*/project')):add(folder)
         for f in sorted(root.glob('*/*/*/_benchmark/handoff.txt')):add(f)
-        if (work/'cognos-codex-quality-review').exists():add(work/'cognos-codex-quality-review')
+        quality=work/'cognos-codex-quality-review'
+        if quality.exists():
+            # Blind source copies can include complete modified upstream modules.
+            # Archive review outputs/reproducers, not those duplicate source trees.
+            for reviewer in ['reviewer_a','reviewer_b']:
+                add(quality/reviewer/'review.json')
+                add(quality/reviewer/'config.json')
+                add(quality/reviewer/'COMMON.md')
+                add(quality/reviewer/'work')
+            add(work/'cognos-codex-quality-control')
+            synthesis=work/'cognos-codex-quality-synthesis'/'work'
+            if synthesis.exists():add(synthesis)
     inventory={name:{"sha256":sha(path),"bytes":path.stat().st_size} for name,path in sorted(selected.items())}
     manifest={"schema_version":1,"study":args.study,"entries":inventory,
               "excluded":"Model weights, dependency binaries, full upstream Wizard checkout, Git internals and bytecode",

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "qwen_native_repeat": {
+    "status": "complete",
+    "physical_calls": 84,
+    "input_tokens": 24434,
+    "generated_tokens_including_stop": 9476,
+    "total_tokens": 33910
+  },
+  "codex_native_repeat": {
+    "status": "blocked_pending_proper_repeat",
+    "input_tokens": null,
+    "output_tokens": null,
+    "reasoning_output_tokens": null,
+    "blocking_observations": [
+      "No local active or archived rollout records; state/history/log databases absent",
+      "Local nested CLI fails before inference while initializing read-only runtime state",
+      "No native usage endpoint in exposed collaboration tools",
+      "Gateway inventory has zero accessible registered servers"
+    ],
+    "authentication": "Configured; supported handshake succeeds; new login is not the demonstrated remedy",
+    "required_next_capability": "Supported writable Codex runner with native usage events, or an actual existing-session usage export",
+    "latest_acceptance_preflight": {
+      "status": "failed",
+      "exit_code": 1,
+      "elapsed_seconds": 7.6833541199994215,
+      "thread_started": false,
+      "native_counters_observed": false,
+      "capture_receipt": "preflight_capture_receipt.json",
+      "gate_record": "preflight_native_usage_gate.json"
+    }
+  },
+  "synthetic_importer_tests_are_experiments": false
+}

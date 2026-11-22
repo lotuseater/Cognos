@@ -288,3 +288,21 @@ and exclude checker/controller work outside that call. OS caches are not
 explicitly reset. Test subprocesses have time and resource limits, but are not
 hostile-code security sandboxes. No training or 27B inference occurs in this
 experiment.
+
+## Resource use per complete task
+
+For the same 16-task initial-answer policy, dividing the entire policy cost by
+complete tasks gives **1,964 input-plus-generated tokens per complete task for
+1.5B**, versus **447 for 7B**. The analogous complete-call time ratios are
+34.044 versus 29.713 seconds per complete task. These denominators charge failed
+tasks to the policy: they are not the mean latency of successful tasks. The
+larger model took longer across the entire workload but completed four times as
+many tasks in this small suite.
+
+The calculation is retained in
+`docs/evals/codex_qwen_expansion_2026_11/qwen_derived_efficiency.json`, with exact
+input metric hashes and every policy row. It is arithmetic on existing results,
+with no new inference or rescoring. One deterministic sample per task supports
+this observed tradeoff, not a stable efficiency forecast. The Codex study uses
+different tasks and lacks native usage, so its tool-text counts cannot be used
+as a comparable cross-model cost denominator.

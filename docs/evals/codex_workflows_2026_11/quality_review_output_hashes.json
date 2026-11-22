@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "hash_algorithm": "SHA-256",
+  "generated_at_utc": "2026-11-22T20:52:43.435368+00:00",
+  "outputs": [
+    {
+      "path": "/workspace/scratch/38482ff9089b/Cognos/docs/evals/codex_workflows_2026_11/quality_review_summary.json",
+      "sha256": "fa701bd201d1b235b072c6301a4aaf3a204cd3177a31d8d4b7cf7a26ffb71252",
+      "bytes": 182851
+    },
+    {
+      "path": "/workspace/scratch/38482ff9089b/Cognos/docs/evals/codex_workflows_2026_11/quality_review_verification.json",
+      "sha256": "cb46d8d95c002f631ff70d6adad5e62c1b992317c93e5b911a0d8b1598522546",
+      "bytes": 12131
+    },
+    {
+      "path": "/workspace/scratch/38482ff9089b/Cognos/docs/research/codex_quality_review_2026_11.md",
+      "sha256": "64e1dc87420acb1b507f1ad80c121c04cb35ef3fd503750fcdefec7a43f7d756",
+      "bytes": 13309
+    }
+  ],
+  "generator": {
+    "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-synthesis/work/build_quality_synthesis.py",
+    "sha256": "d0c545f86095c70a2dc4db40b6279f07647bf9faf55aaaea5c7ec509df50de8c",
+    "bytes": 26301
+  },
+  "original_reproducer": {
+    "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/traceback_terminal_location.py",
+    "sha256": "283e61d4e2b419519c4f4963995f44e22289c23389c6e8cab71f11bfed2a6d0c",
+    "bytes": 1829
+  },
+  "note": "This manifest excludes its own hash to avoid self-reference; the study evidence packager may hash it externally."
+}

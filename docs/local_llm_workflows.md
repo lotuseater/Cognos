@@ -56,12 +56,19 @@ Qwen2.5-Coder-1.5B-Instruct `Q4_K_M` checkpoint. This CLI uses conversation mode
 by default; the obsolete `--conversation` argument is no longer passed. Runtime
 cleanup preserves short answers, code formatting and Markdown while removing
 the known CLI framing and exact prompt echo.
+Prompt files are passed with `--no-escape`, preserving literal backslashes in
+source code, regular expressions, JSON and paths. Without this option the pinned
+CLI transforms escape sequences after reading the file.
 
 The runtime currently starts a CLI process for each call and passes
 `--reasoning off`. A persistent server backend and model-specific thinking/tool
 options remain proposed work; see the [27B assessment](research/qwen_27b_integration_2026_11.md).
 For executable coding-task comparisons, see the
 [small-model benchmark](coding_benchmark_2026_11.md).
+Fresh follow-ups evaluate [bounded repair](research/repo_feedback_experiment_2026_11.md)
+and [repository navigation](research/repo_navigation_experiment_2026_11.md).
+The latter uses actual Serena/Pyright definition output and a separately labelled
+local AST relationship method, with scoped text search as the primary baseline.
 
 ## Why Not Train From Scratch
 

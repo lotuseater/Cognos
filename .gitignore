@@ -11,3 +11,4 @@ Cognos_Storage/
 
 __pycache__/
 *.pyc
+/tests/fixtures/repo_navigation/project/.serena/

@@ -291,3 +291,13 @@ The useful result is concrete: this tested Cognos orchestration did not improve
 the small coder's final functional answers, and the records identify actionable
 routing, artifact-preservation and verification problems. Whether selected
 Cognos components help a stronger 27B model requires a separate controlled test.
+
+## Later prompt-transport finding
+
+The separate repository-inspired feedback study exposed llama.cpp's default
+interpretation of backslash escapes in prompt files. The delivered runtime now
+passes `--no-escape`; see the [validation report](plugin_validation_2026_11.md).
+The 71 recorded calls in this original pilot contain 126 API messages and none
+contains a backslash, so that particular escape transformation does not alter
+their recorded message contents. The original outcomes and executable hashes
+remain unchanged; they were not rerun to replace the negative results above.

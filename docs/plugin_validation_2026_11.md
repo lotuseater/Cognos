@@ -10,6 +10,9 @@ reports so that regression results are not mistaken for model-quality gains.
 
 - [Small-Qwen coding experiment](coding_benchmark_2026_11.md)
 - [Qwen 27B integration assessment](research/qwen_27b_integration_2026_11.md)
+- [Other repositories and transferable mechanisms](research/repository_transfer_review_2026_11.md)
+- [Fresh feedback experiment](research/repo_feedback_experiment_2026_11.md)
+- [Repository navigation with text search, relationships and actual Serena](research/repo_navigation_experiment_2026_11.md)
 
 ## Plugin trials
 
@@ -21,6 +24,9 @@ reports so that regression results are not mistaken for model-quality gains.
 | Hugging Face | Search official Qwen repositories; read cards/configuration/file metadata; discover available Space tasks | Found the exact 27B families and a CPU-suitable official coder GGUF. Space discovery did not advertise generic text generation. Public weights were downloaded normally and checksum-verified; no remote compute job was created. |
 | SciSpace | Search and extract memory, self-refinement and adapter-training research | Discovery worked. Some results were related work rather than the requested paper, and extraction omitted details; original papers supplied the final experimental qualifications. |
 | Wolfram | Evaluate the scalar fusion update and its uncertainty floor | Two Wolfram Language evaluations confirmed duplicate precision accumulation and order dependence after flooring. Some Wolfram Alpha subqueries returned no useful result. |
+| Personal Context and Library | Resolve the earlier probabilistic project and retrieve its exact source archive | Found the retained Probabilistic Tracker snapshot; archive SHA and all 712 internal checksum entries matched. No live GitHub identity was established. |
+| Serena, installed from the accessible pinned fork | Run actual Python language-server overview, definition, reference and declaration tools; supply recorded definitions to the coding experiment | Source-path disambiguation and alias declaration lookup worked. Reference lookup alone missed a downstream alias call in the smoke corpus. No Serena connector was exposed; no login was needed. |
+| Data validation skill | Independently audit experimental controls, fixtures, accounting and conclusions | Kept source review, retrieval fidelity, model accuracy, format failures and generation-only timing distinct; same-task diagnostic reruns are labelled explicitly. |
 
 Private Cognos source was not included in the generic model/research/math queries.
 Model metadata and paper results are evidence for design choices, not measurements
@@ -80,6 +86,24 @@ The existing single-turn, reasoning, prompt-file and output options remain.
 Windows stderr redirection uses `NUL`, and MSVC compiles UTF-8 literals explicitly.
 Windows execution was not available in this environment.
 
+The fresh repair experiment exposed another input-side defect: the pinned CLI
+interprets backslash escapes after loading a prompt file unless `--no-escape`
+is set. Python literals, regular expressions, JSON and paths could therefore
+change between the recorded API request and model input. The runtime now passes
+`--no-escape`. Three probes with the actual pinned tokenizer confirmed that
+default file loading changes the test prompts, while literal file loading
+matches literal stdin. A separate regression invokes the actual Cognos runtime
+through a recording executable and checks exact UTF-8 prompt bytes, literal
+mode, shell argument quoting and temporary-file cleanup. It fails against the
+previous binary and passes after the fix. These checks do not run model inference.
+The byte assertion applies to the file/subprocess boundary: the real CLI still
+removes one terminal newline and applies its chat template. The tokenizer probe
+does not establish byte-for-byte identity of that final model input.
+
+The completed affected feedback run remains in the evidence. Its follow-up
+changes candidate framing and prompt transport on the same tasks and is a
+development diagnostic, not an independent held-out result.
+
 ### Trace serialization
 
 A shared JSON helper escapes every ASCII control character and emits finite
@@ -115,13 +139,15 @@ autoload index was generated after extracting its Debian packages.
 | Original baseline full build | Failed on the two Linux compilation errors above |
 | Baseline plus only those two compile repairs | All 108 existing smoke cases passed |
 | Updated full build | Passed |
-| Updated full CTest suite | All six registered targets passed; 108 existing smoke cases plus 86 focused checks |
+| Updated full CTest suite | All seven registered targets passed; 108 existing smoke cases, 86 focused checks, and three prompt-transport scenarios |
 | Focused-only configure/build/CTest | All five targets passed without the full reasoning/model dependency stack |
 | Command-routing regressions | 19 passed; the original matcher fails the new substring regression |
 | Evidence-fusion regressions | 10 passed |
 | Runtime-output regressions | 48 passed |
 | JSON utility regressions | 4 passed |
 | Offline model-setup regressions | 5 passed |
+| Literal prompt transport through actual Cognos runtime | Three scenarios passed; old binary fails the new regression; no model inference |
+| Actual pinned llama tokenizer file/stdio comparison | Three literal-mode matches; default escape processing changes all three probes |
 | Runtime helper and translation-unit warnings | GCC C++23 with `-Wall -Wextra -Wpedantic -Werror` passed |
 | Runtime-output AddressSanitizer and UndefinedBehaviorSanitizer | 48 checks passed; leak detection disabled because this environment's tracing prevents LeakSanitizer |
 | Command-routing AddressSanitizer and UndefinedBehaviorSanitizer | 19 checks passed with the same leak-detection limitation |
@@ -147,6 +173,8 @@ The [build guide](real_reasoners_build_and_test.md) covers the reasoning backend
 - [Pinned llama.cpp release](https://github.com/ggml-org/llama.cpp/releases/tag/b12359)
 - [CLI framing source](https://github.com/ggml-org/llama.cpp/blob/b1b770d90d94cad9e9ea5b993bdbc383a522fb28/tools/cli/cli-context.cpp)
 - [Prompt echo source](https://github.com/ggml-org/llama.cpp/blob/b1b770d90d94cad9e9ea5b993bdbc383a522fb28/tools/cli/cli-ui.h)
+- [Prompt escape default](https://github.com/ggml-org/llama.cpp/blob/b1b770d90d94cad9e9ea5b993bdbc383a522fb28/common/common.h)
+- [Prompt-file escape processing and literal-mode flag](https://github.com/ggml-org/llama.cpp/blob/b1b770d90d94cad9e9ea5b993bdbc383a522fb28/common/arg.cpp)
 - [Server API documentation](https://github.com/ggml-org/llama.cpp/blob/b1b770d90d94cad9e9ea5b993bdbc383a522fb28/tools/server/README.md)
 - [Microsoft source/execution character-set guidance](https://learn.microsoft.com/en-us/cpp/build/reference/source-charset-set-source-character-set?view=msvc-170)
 

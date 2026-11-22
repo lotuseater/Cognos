@@ -191,6 +191,13 @@ See [plugin and reliability validation](docs/plugin_validation_2026_11.md),
 [the Qwen 27B integration assessment](docs/research/qwen_27b_integration_2026_11.md)
 for measured results, limitations and proposed follow-up work.
 
+The [repository transfer review](docs/research/repository_transfer_review_2026_11.md)
+examines WizardErasmus, Codex, Pi, SlavaTask and the retained Probabilistic Tracker.
+Separate experiments test [bounded execution feedback](docs/research/repo_feedback_experiment_2026_11.md)
+and [repository context from text search, relationships and actual Serena](docs/research/repo_navigation_experiment_2026_11.md).
+These are small, reproducible local-model studies; their controllers are not a
+replacement for the normal orchestration path or evidence of broad benchmark gains.
+
 ## Quick Start
 
 ### 1. Prepare or update the native dataset

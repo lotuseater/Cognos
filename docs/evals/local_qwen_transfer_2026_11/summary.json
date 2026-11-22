@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-22",
+  "model": "Qwen2.5-Coder-1.5B-Instruct Q4_K_M",
+  "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+  "actual_generation_tokens": null,
+  "hardware": "CPU only; four inference and four batch threads; no GPU layers",
+  "decoding": {
+    "temperature": 0,
+    "seed": 42,
+    "context_size": 4096
+  },
+  "new_model_calls": 96,
+  "previous_cognos_pilot_model_calls": 71,
+  "feedback_v1": {
+    "summary": {
+      "initial512": {
+        "tasks": 8,
+        "full_passes": 2,
+        "public_passes": 2,
+        "hidden_passes": 2,
+        "public_groups_passed": 14,
+        "hidden_groups_passed": 39,
+        "public_groups_total": 24,
+        "hidden_groups_total": 56,
+        "policy_calls_started": 8,
+        "policy_declared_token_ceiling": 4096,
+        "policy_generation_wall_seconds": 39.086755967999125,
+        "repairs": 0,
+        "actual_token_count": null
+      },
+      "self_review": {
+        "tasks": 8,
+        "full_passes": 2,
+        "public_passes": 2,
+        "hidden_passes": 2,
+        "public_groups_passed": 6,
+        "hidden_groups_passed": 14,
+        "public_groups_total": 24,
+        "hidden_groups_total": 56,
+        "policy_calls_started": 14,
+        "policy_declared_token_ceiling": 7168,
+        "policy_generation_wall_seconds": 76.2749534930008,
+        "repairs": 6,
+        "actual_token_count": null
+      },
+      "execution_feedback": {
+        "tasks": 8,
+        "full_passes": 2,
+        "public_passes": 2,
+        "hidden_passes": 2,
+        "public_groups_passed": 6,
+        "hidden_groups_passed": 14,
+        "public_groups_total": 24,
+        "hidden_groups_total": 56,
+        "policy_calls_started": 14,
+        "policy_declared_token_ceiling": 7168,
+        "policy_generation_wall_seconds": 78.74694535899471,
+        "repairs": 6,
+        "actual_token_count": null
+      },
+      "direct1024": {
+        "tasks": 8,
+        "full_passes": 2,
+        "public_passes": 2,
+        "hidden_passes": 2,
+        "public_groups_passed": 14,
+        "hidden_groups_passed": 39,
+        "public_groups_total": 24,
+        "hidden_groups_total": 56,
+        "policy_calls_started": 8,
+        "policy_declared_token_ceiling": 8192,
+        "policy_generation_wall_seconds": 41.64287046600111,
+        "repairs": 0,
+        "actual_token_count": null
+      }
+    },
+    "physical_execution": {
+      "attempts": 28,
+      "model_calls_started": 28,
+      "sum_declared_max_tokens": 18432,
+      "generation_wall_seconds": 157.5780133499975,
+      "experiment_wall_seconds": 161.4413502089992,
+      "actual_token_count": null
+    },
+    "fixture_sha256": "15088d2b9222fa21e6326dff2a64172fb8db3b5d3318b8ed60c4978d33f76903",
+    "binary_sha256": "bdf166bf5ba68a43243f83995945f746f04391cd6e6593096977307b31e4e3a3"
+  },
+  "feedback_v2_diagnostic": {
+    "summary": {
+      "initial512": {
+        "tasks": 8,
+        "full_passes": 2,
+        "public_passes": 2,
+        "hidden_passes": 2,
+        "public_groups_passed": 14,
+        "hidden_groups_passed": 39,
+        "public_groups_total": 24,
+        "hidden_groups_total": 56,
+        "policy_calls_started": 8,
+        "policy_declared_token_ceiling": 4096,
+        "policy_generation_wall_seconds": 42.33918555700075,
+        "repairs": 0,
+        "actual_token_count": null
+      },
+      "self_review": {
+        "tasks": 8,
+        "full_passes": 2,
+        "public_passes": 2,
+        "hidden_passes": 2,
+        "public_groups_passed": 14,
+        "hidden_groups_passed": 38,
+        "public_groups_total": 24,
+        "hidden_groups_total": 56,
+        "policy_calls_started": 14,
+        "policy_declared_token_ceiling": 7168,
+        "policy_generation_wall_seconds": 79.15797189900331,
+        "repairs": 6,
+        "actual_token_count": null
+      },
+      "execution_feedback": {
+        "tasks": 8,
+        "full_passes": 2,
+        "public_passes": 2,
+        "hidden_passes": 2,
+        "public_groups_passed": 14,
+        "hidden_groups_passed": 38,
+        "public_groups_total": 24,
+        "hidden_groups_total": 56,
+        "policy_calls_started": 14,
+        "policy_declared_token_ceiling": 7168,
+        "policy_generation_wall_seconds": 81.15233637100391,
+        "repairs": 6,
+        "actual_token_count": null
+      },
+      "direct1024": {
+        "tasks": 8,
+        "full_passes": 2,
+        "public_passes": 2,
+        "hidden_passes": 2,
+        "public_groups_passed": 14,
+        "hidden_groups_passed": 39,
+        "public_groups_total": 24,
+        "hidden_groups_total": 56,
+        "policy_calls_started": 8,
+        "policy_declared_token_ceiling": 8192,
+        "policy_generation_wall_seconds": 43.462956306002525,
+        "repairs": 0,
+        "actual_token_count": null
+      }
+    },
+    "physical_execution": {
+      "attempts": 28,
+      "model_calls_started": 28,
+      "sum_declared_max_tokens": 18432,
+      "generation_wall_seconds": 161.434079019009,
+      "experiment_wall_seconds": 165.5447010709995,
+      "actual_token_count": null
+    },
+    "fixture_sha256": "15088d2b9222fa21e6326dff2a64172fb8db3b5d3318b8ed60c4978d33f76903",
+    "binary_sha256": "ffbc2934a90b59da582a2b714247086923a578edb16eaca822ec0c0b4c550804",
+    "qualification": "Same-task development rerun after observing v1; framing and escape handling both changed; not independent held-out validation."
+  },
+  "navigation": {
+    "schema_version": 1,
+    "task_count": 8,
+    "physical_model_calls": 40,
+    "conditions": {
+      "target_only": {
+        "passed_tasks": 0,
+        "passed_groups": 12,
+        "total_groups": 56,
+        "calls": 8,
+        "wall_seconds": 47.464325544999156,
+        "mean_context_tokens": 0.0,
+        "mean_user_prompt_tokens": 137.125,
+        "format_failures": 0
+      },
+      "lexical": {
+        "passed_tasks": 1,
+        "passed_groups": 26,
+        "total_groups": 56,
+        "calls": 8,
+        "wall_seconds": 67.2496016569985,
+        "mean_context_tokens": 394.0,
+        "mean_user_prompt_tokens": 531.125,
+        "format_failures": 0
+      },
+      "lexical_broad": {
+        "passed_tasks": 1,
+        "passed_groups": 26,
+        "total_groups": 56,
+        "calls": 8,
+        "wall_seconds": 126.02149513999757,
+        "mean_context_tokens": 1433.75,
+        "mean_user_prompt_tokens": 1570.875,
+        "format_failures": 0
+      },
+      "relationship": {
+        "passed_tasks": 1,
+        "passed_groups": 31,
+        "total_groups": 56,
+        "calls": 8,
+        "wall_seconds": 69.89924926700041,
+        "mean_context_tokens": 407.25,
+        "mean_user_prompt_tokens": 544.375,
+        "format_failures": 0
+      },
+      "serena": {
+        "passed_tasks": 1,
+        "passed_groups": 31,
+        "total_groups": 56,
+        "calls": 8,
+        "wall_seconds": 67.01307294900107,
+        "mean_context_tokens": 407.25,
+        "mean_user_prompt_tokens": 544.375,
+        "format_failures": 0
+      }
+    },
+    "total_wall_seconds": 380.57171300200025,
+    "fixture_sha256": "e275313c8ef057fc209e54c3903635cb5d54292aa063f891935bb7fcf5d54a95",
+    "binary_sha256_before": "ffbc2934a90b59da582a2b714247086923a578edb16eaca822ec0c0b4c550804",
+    "binary_sha256_after": "ffbc2934a90b59da582a2b714247086923a578edb16eaca822ec0c0b4c550804",
+    "implementation_unchanged": true,
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "notes": [
+      "Custom small repository; descriptive evidence only.",
+      "No hidden check used in retrieval or generation.",
+      "Host chooses all retrieval; not autonomous Qwen tool selection.",
+      "Graphify-inspired local AST arm, not actual Graphify service.",
+      "Same source-selection policy for AST and actual Serena definition bodies.",
+      "512 output token ceiling each; actual generation token usage unavailable.",
+      "Order rotates; process startup included; OS/model caches not explicitly reset."
+    ]
+  },
+  "navigation_context_preparation": {
+    "context_token_budget": 1500,
+    "serena_probe": {
+      "schema_version": 1,
+      "backend": "actual_serena_python_api_lsp",
+      "serena_version": "1.2.0",
+      "serena_source_root": "/workspace/scratch/38482ff9089b/cognos-deps/serena",
+      "serena_source_commit": "ab98ea676253e7a4efee7bc9f9aa7caf51cc6c52",
+      "project": "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/repo_navigation/project",
+      "inference_calls": 0,
+      "languages": [
+        "python"
+      ],
+      "startup_seconds": 0.814573953000945,
+      "elapsed_seconds": 1.9562391740000749,
+      "process": {
+        "returncode": 0,
+        "timed_out": false,
+        "elapsed_seconds": 3.3818058830001974
+      }
+    },
+    "tokenizer": {
+      "binary": "/workspace/scratch/38482ff9089b/cognos-deps/llama/llama-b12359/llama-tokenize",
+      "binary_sha256": "9409467fb35dd9de93fb6795230802937dea41baf0574b608c41d65dcfb1dbbe",
+      "model": "/workspace/scratch/38482ff9089b/cognos-deps/models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+      "calls": 187,
+      "elapsed_seconds": 47.10005520898267,
+      "note": "exact GGUF user-text token counts; runtime system/chat wrapper excluded"
+    }
+  },
+  "evidence": {
+    "file": "results.zip",
+    "bytes": 1055871,
+    "entries": 1423,
+    "sha256": "5c10bb53552ae5a7c00ca45767e766f340fde052cf36949e4d9832e97194026c",
+    "models_or_inference_binaries_included": false
+  },
+  "reports": [
+    "../../research/repository_transfer_review_2026_11.md",
+    "../../research/repo_feedback_experiment_2026_11.md",
+    "../../research/repo_navigation_experiment_2026_11.md",
+    "../../research/local_qwen_experiment_audit_2026_11.md"
+  ],
+  "limitations": [
+    "Custom small task sets, not representative benchmark estimates.",
+    "No model training or 27B inference.",
+    "Actual Serena is used under a fixed host retrieval policy; local AST arm is Graphify-inspired, not actual Graphify service.",
+    "Equal output ceilings do not imply equal actual tokens or compute.",
+    "Generation-only policy times exclude checker/retrieval/controller overhead; physical loop times are reported separately.",
+    "Tests execute with resource limits, not a hostile-code security sandbox."
+  ]
+}

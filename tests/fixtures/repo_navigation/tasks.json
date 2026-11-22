@@ -1,0 +1,405 @@
+{
+  "schema_version": 1,
+  "purpose": "New miniature-repository mechanism study; not a public benchmark or vendor ranking.",
+  "generation_instruction": "Return exactly one complete Python code block containing the replacement function. Existing module imports are retained. Reuse repository helper APIs as appropriate. No explanation, tests, or calls to the function.",
+  "context_token_budget": 1500,
+  "output_token_ceiling": 512,
+  "tasks": [
+    {
+      "id": "collect_results",
+      "function": "collect_results",
+      "module": "navlab.jobs.reports",
+      "target_file": "navlab/jobs/reports.py",
+      "specification": "Decode each envelope with the repository event API. Ignore malformed and unaccepted events. Return their public score rows, ranked by descending public points, preserving input order for ties. Keep duplicates and do not mutate the input.",
+      "reference_solution": "def collect_results(envelopes):\n    rows = []\n    for raw in envelopes:\n        event = decode_event(raw)\n        if event is not None and accepted_event(event):\n            rows.append(score_row(event))\n    return sorted(rows, key=lambda row: -row['points'])\n",
+      "tests": [
+        {
+          "label": "normal",
+          "code": "assert collect_results(['a|ok|4','b|hold|9','c|ok|7']) == [{'label':'c','points':7},{'label':'a','points':4}]"
+        },
+        {
+          "label": "ties_after_clamp",
+          "code": "assert collect_results(['a|ok|101','z|ok|120','b|ok|99']) == [{'label':'a','points':99},{'label':'z','points':99},{'label':'b','points':99}]"
+        },
+        {
+          "label": "malformed",
+          "code": "assert collect_results([None,'','a|ok|3|4','a|bad|4','|ok|5','x|ok| 3','x|ok|٣']) == []"
+        },
+        {
+          "label": "escaped_label",
+          "code": "assert collect_results([r'a\\|b|ok|5']) == [{'label':'a|b','points':5}]"
+        },
+        {
+          "label": "negative_duplicate",
+          "code": "assert collect_results(['x|ok|-2','x|ok|-2']) == [{'label':'x','points':0},{'label':'x','points':0}]"
+        },
+        {
+          "label": "nonmutation",
+          "code": "rows=['a|ok|1','b|ok|2']; before=rows[:]; collect_results(rows); assert rows == before"
+        },
+        {
+          "label": "empty",
+          "code": "assert collect_results([]) == []"
+        }
+      ],
+      "seed_symbols": [
+        {
+          "path": "navlab/core/events.py",
+          "name": "decode_event"
+        },
+        {
+          "path": "navlab/core/events.py",
+          "name": "accepted_event"
+        },
+        {
+          "path": "navlab/core/events.py",
+          "name": "score_row"
+        }
+      ]
+    },
+    {
+      "id": "merge_packet_windows",
+      "function": "merge_packet_windows",
+      "module": "navlab.jobs.windows",
+      "target_file": "navlab/jobs/windows.py",
+      "specification": "Decode packets into the repository half-open span representation, ignoring invalid packets. Sort by start and merge overlapping spans transitively. Spans that only touch must remain separate. Return span_row outputs in ascending start order without modifying the input.",
+      "reference_solution": "def merge_packet_windows(packets):\n    spans = sorted(span for packet in packets if (span := decode_span(packet)) is not None)\n    merged = []\n    for left, stop in spans:\n        if merged and left < merged[-1][1]:\n            merged[-1] = (merged[-1][0], max(merged[-1][1], stop))\n        else:\n            merged.append((left, stop))\n    return [span_row(left, stop) for left, stop in merged]\n",
+      "tests": [
+        {
+          "label": "overlap",
+          "code": "assert merge_packet_windows(['4:8','1:5']) == [{'start':1,'count':8}]"
+        },
+        {
+          "label": "touching",
+          "code": "assert merge_packet_windows(['1:2','3:4']) == [{'start':1,'count':2},{'start':3,'count':2}]"
+        },
+        {
+          "label": "transitive",
+          "code": "assert merge_packet_windows(['7:10','0:3','3:8']) == [{'start':0,'count':11}]"
+        },
+        {
+          "label": "nested_duplicates",
+          "code": "assert merge_packet_windows(['-3:9','0:0','-3:9']) == [{'start':-3,'count':13}]"
+        },
+        {
+          "label": "invalid",
+          "code": "assert merge_packet_windows(['4:1','a:5',None,'0:1:2',' 1:3','1:٣']) == []"
+        },
+        {
+          "label": "nonmutation",
+          "code": "p=['4:5','1:2']; old=p[:]; merge_packet_windows(p); assert p == old"
+        },
+        {
+          "label": "empty",
+          "code": "assert merge_packet_windows([]) == []"
+        }
+      ],
+      "seed_symbols": [
+        {
+          "path": "navlab/core/spans.py",
+          "name": "decode_span"
+        },
+        {
+          "path": "navlab/core/spans.py",
+          "name": "span_row"
+        }
+      ]
+    },
+    {
+      "id": "build_retry_schedule",
+      "function": "build_retry_schedule",
+      "module": "navlab.jobs.retries",
+      "target_file": "navlab/jobs/retries.py",
+      "specification": "Build retry_row outputs for valid delay strings in input order. budget is a nonnegative integer number of ticks. Ignore invalid delays. Accumulate delays, include attempts exactly at budget, and stop at the first valid delay that would exceed budget. Number only included attempts starting at one. Do not mutate delays.",
+      "reference_solution": "def build_retry_schedule(delays, budget):\n    elapsed, rows = 0, []\n    for raw in delays:\n        delay = delay_ticks(raw)\n        if delay is None:\n            continue\n        if elapsed + delay > budget:\n            break\n        elapsed += delay\n        rows.append(retry_row(len(rows) + 1, elapsed))\n    return rows\n",
+      "tests": [
+        {
+          "label": "units_and_rounding",
+          "code": "assert build_retry_schedule(['1ms','101ms','1s'],13) == [{'attempt':1,'tick':1,'tag':'r1'},{'attempt':2,'tick':3,'tag':'r2'},{'attempt':3,'tick':13,'tag':'r3'}]"
+        },
+        {
+          "label": "stop_not_skip",
+          "code": "assert build_retry_schedule(['100ms','2s','0ms'],2) == [{'attempt':1,'tick':1,'tag':'r1'}]"
+        },
+        {
+          "label": "zero_budget",
+          "code": "assert build_retry_schedule(['0s','0ms','1ms'],0) == [{'attempt':1,'tick':0,'tag':'r1'},{'attempt':2,'tick':0,'tag':'r2'}]"
+        },
+        {
+          "label": "invalid_ignored",
+          "code": "assert build_retry_schedule([None,'-1s','1.5s',' 1s','٣s','1sec','100ms'],1) == [{'attempt':1,'tick':1,'tag':'r1'}]"
+        },
+        {
+          "label": "numbering",
+          "code": "assert [x['attempt'] for x in build_retry_schedule(['bad','0ms','bad','0s'],9)] == [1,2]"
+        },
+        {
+          "label": "nonmutation",
+          "code": "v=['200ms','1ms']; old=v[:]; build_retry_schedule(v,9); assert v == old"
+        },
+        {
+          "label": "empty",
+          "code": "assert build_retry_schedule([],0) == []"
+        }
+      ],
+      "seed_symbols": [
+        {
+          "path": "navlab/core/delays.py",
+          "name": "delay_ticks"
+        },
+        {
+          "path": "navlab/core/delays.py",
+          "name": "retry_row"
+        }
+      ]
+    },
+    {
+      "id": "select_notifications",
+      "function": "select_notifications",
+      "module": "navlab.jobs.notifications",
+      "target_file": "navlab/jobs/notifications.py",
+      "specification": "Ignore malformed records. Keep notices whose sequence is strictly greater than last_seen[channel], using -1 for an absent channel. For duplicate (channel, sequence) pairs keep the first input notice. Return notice_row outputs sorted by channel then numeric sequence. Leave both inputs unchanged.",
+      "reference_solution": "def select_notifications(records, last_seen):\n    chosen = {}\n    for raw in records:\n        item = decode_notice(raw)\n        if item is None:\n            continue\n        key = (item['stream'], item['seq'])\n        if item['seq'] > last_seen.get(item['stream'], -1) and key not in chosen:\n            chosen[key] = item\n    return [notice_row(chosen[key]) for key in sorted(chosen)]\n",
+      "tests": [
+        {
+          "label": "threshold",
+          "code": "assert select_notifications(['b|0|new','a|2|old','a|3|yes'],{'a':2}) == [('a',3,'yes'),('b',0,'new')]"
+        },
+        {
+          "label": "duplicate_first",
+          "code": "assert select_notifications(['a|1|first','a|1|second'],{}) == [('a',1,'first')]"
+        },
+        {
+          "label": "numeric_order",
+          "code": "assert select_notifications(['a|10|x','a|2|y'],{}) == [('a',2,'y'),('a',10,'x')]"
+        },
+        {
+          "label": "escaped_fields",
+          "code": "assert select_notifications([r'a\\|b|0|x\\|y'],{}) == [('a|b',0,'x|y')]"
+        },
+        {
+          "label": "invalid",
+          "code": "assert select_notifications([None,'a|-1|x','|1|x','a|x|z','a|1','a|1|x|y'],{}) == []"
+        },
+        {
+          "label": "nonmutation",
+          "code": "v=['a|3|x','a|1|y']; s={'a':0}; v0=v[:]; s0=s.copy(); select_notifications(v,s); assert v==v0 and s==s0"
+        },
+        {
+          "label": "empty",
+          "code": "assert select_notifications([],{'x':2}) == []"
+        }
+      ],
+      "seed_symbols": [
+        {
+          "path": "navlab/core/notices.py",
+          "name": "decode_notice"
+        },
+        {
+          "path": "navlab/core/notices.py",
+          "name": "notice_row"
+        }
+      ]
+    },
+    {
+      "id": "bucket_measurements",
+      "function": "bucket_measurements",
+      "module": "navlab.jobs.buckets",
+      "target_file": "navlab/jobs/buckets.py",
+      "specification": "width is a positive integer. Ignore malformed measurements. Group valid values by sensor and mathematical floor bucket lower = floor(value/width)*width, including negative values. Return bucket_row outputs ordered by sensor then lower, with duplicate readings counted. Do not mutate records.",
+      "reference_solution": "def bucket_measurements(records, width):\n    counts = {}\n    for raw in records:\n        item = decode_measurement(raw)\n        if item is None:\n            continue\n        sensor, value = item\n        key = (sensor, (value // width) * width)\n        counts[key] = counts.get(key, 0) + 1\n    return [bucket_row(sensor, lower, counts[(sensor,lower)]) for sensor, lower in sorted(counts)]\n",
+      "tests": [
+        {
+          "label": "positive",
+          "code": "assert bucket_measurements(['a|0','a|4','a|5'],5) == [{'sensor':'a','bucket':{'lower':0,'n':2}},{'sensor':'a','bucket':{'lower':5,'n':1}}]"
+        },
+        {
+          "label": "negative_floor",
+          "code": "assert bucket_measurements(['x|-1','x|-5','x|-6'],5) == [{'sensor':'x','bucket':{'lower':-10,'n':1}},{'sensor':'x','bucket':{'lower':-5,'n':2}}]"
+        },
+        {
+          "label": "sensor_order",
+          "code": "assert [r['sensor'] for r in bucket_measurements(['z|0','a|0'],2)] == ['a','z']"
+        },
+        {
+          "label": "invalid",
+          "code": "assert bucket_measurements([None,'a|1.5','|3','a|1|2','a| 1','a|١'],3) == []"
+        },
+        {
+          "label": "escaped_duplicate",
+          "code": "assert bucket_measurements([r'a\\|b|1',r'a\\|b|1'],1) == [{'sensor':'a|b','bucket':{'lower':1,'n':2}}]"
+        },
+        {
+          "label": "nonmutation",
+          "code": "r=['b|1','a|2']; old=r[:]; bucket_measurements(r,4); assert r==old"
+        },
+        {
+          "label": "empty",
+          "code": "assert bucket_measurements([],1) == []"
+        }
+      ],
+      "seed_symbols": [
+        {
+          "path": "navlab/core/measurements.py",
+          "name": "decode_measurement"
+        },
+        {
+          "path": "navlab/core/measurements.py",
+          "name": "bucket_row"
+        }
+      ]
+    },
+    {
+      "id": "reconcile_manifest",
+      "function": "reconcile_manifest",
+      "module": "navlab.jobs.manifest",
+      "target_file": "navlab/jobs/manifest.py",
+      "specification": "Ignore malformed manifest records. For each name keep the numerically greatest revision; on equal revisions keep the first input record. Return canonical manifest_row outputs sorted by name. Leave entries unchanged.",
+      "reference_solution": "def reconcile_manifest(entries):\n    selected = {}\n    for raw in entries:\n        item = decode_manifest(raw)\n        if item is None:\n            continue\n        previous = selected.get(item['name'])\n        if previous is None or item['rev'] > previous['rev']:\n            selected[item['name']] = item\n    return [manifest_row(selected[name]) for name in sorted(selected)]\n",
+      "tests": [
+        {
+          "label": "numeric_version",
+          "code": "assert reconcile_manifest(['a|1.9|old','a|1.10|new']) == [{'name':'a','version':'1.10','body':'new'}]"
+        },
+        {
+          "label": "equal_first",
+          "code": "assert reconcile_manifest(['a|01.02|first','a|1.2|second']) == [{'name':'a','version':'1.2','body':'first'}]"
+        },
+        {
+          "label": "major_order",
+          "code": "assert reconcile_manifest(['a|2.0|new','a|1.99|old'])[0]['body'] == 'new'"
+        },
+        {
+          "label": "name_sort_escape",
+          "code": "assert [r['name'] for r in reconcile_manifest(['z|1.0|x',r'a\\|b|1.0|y'])] == ['a|b','z']"
+        },
+        {
+          "label": "invalid",
+          "code": "assert reconcile_manifest([None,'a|1|x','a|-1.2|x','a|1.2.3|x','|1.0|x','a|١.0|x']) == []"
+        },
+        {
+          "label": "nonmutation",
+          "code": "v=['z|1.0|x','a|1.0|y']; old=v[:]; reconcile_manifest(v); assert v==old"
+        },
+        {
+          "label": "empty",
+          "code": "assert reconcile_manifest([]) == []"
+        }
+      ],
+      "seed_symbols": [
+        {
+          "path": "navlab/core/manifests.py",
+          "name": "decode_manifest"
+        },
+        {
+          "path": "navlab/core/manifests.py",
+          "name": "manifest_row"
+        }
+      ]
+    },
+    {
+      "id": "reduce_diagnostics",
+      "function": "reduce_diagnostics",
+      "module": "navlab.jobs.diagnostics",
+      "target_file": "navlab/jobs/diagnostics.py",
+      "specification": "Ignore malformed diagnostics. Deduplicate by diagnostic_key, retaining the first input occurrence. For each file keep at most two diagnostics, choosing by ascending line then severity rank. Return diagnostic_row outputs globally ordered by file, line, severity. Do not mutate lines.",
+      "reference_solution": "def reduce_diagnostics(lines):\n    selected = {}\n    for raw in lines:\n        item = decode_diagnostic(raw)\n        if item is not None:\n            selected.setdefault(diagnostic_key(item), item)\n    per_file, rows = {}, []\n    for key in sorted(selected):\n        name = key[0]\n        if per_file.get(name, 0) < 2:\n            rows.append(diagnostic_row(selected[key]))\n            per_file[name] = per_file.get(name, 0) + 1\n    return rows\n",
+      "tests": [
+        {
+          "label": "line_before_severity",
+          "code": "assert reduce_diagnostics(['a|9|error|later','a|1|info|early','a|2|warning|middle']) == [('a',1,'I','early'),('a',2,'W','middle')]"
+        },
+        {
+          "label": "severity_tie",
+          "code": "assert reduce_diagnostics(['a|1|info|i','a|1|warning|w','a|1|error|e']) == [('a',1,'E','e'),('a',1,'W','w')]"
+        },
+        {
+          "label": "duplicate_first",
+          "code": "assert reduce_diagnostics(['a|1|error|first','a|1|error|second']) == [('a',1,'E','first')]"
+        },
+        {
+          "label": "file_order_truncate",
+          "code": "assert reduce_diagnostics(['z|1|info|z','a|1|error|'+'x'*30]) == [('a',1,'E','x'*24),('z',1,'I','z')]"
+        },
+        {
+          "label": "invalid",
+          "code": "assert reduce_diagnostics([None,'a|0|error|x','a|1|bad|x','|1|error|x','a|x|info|x']) == []"
+        },
+        {
+          "label": "nonmutation",
+          "code": "r=['b|2|error|x','a|1|info|y']; old=r[:]; reduce_diagnostics(r); assert r==old"
+        },
+        {
+          "label": "empty",
+          "code": "assert reduce_diagnostics([]) == []"
+        }
+      ],
+      "seed_symbols": [
+        {
+          "path": "navlab/core/diagnostics.py",
+          "name": "decode_diagnostic"
+        },
+        {
+          "path": "navlab/core/diagnostics.py",
+          "name": "diagnostic_key"
+        },
+        {
+          "path": "navlab/core/diagnostics.py",
+          "name": "diagnostic_row"
+        }
+      ]
+    },
+    {
+      "id": "plan_unique_moves",
+      "function": "plan_unique_moves",
+      "module": "navlab.jobs.moves",
+      "target_file": "navlab/jobs/moves.py",
+      "specification": "Decode moves and normalize both paths with path_key. Ignore malformed or invalid paths and moves whose normalized paths are equal. In input order, accept a move only if neither its normalized source nor its normalized destination was used in that same role by an earlier accepted move. Return move_row outputs in acceptance order. Source and destination roles have separate uniqueness sets. Leave records unchanged.",
+      "reference_solution": "def plan_unique_moves(records):\n    sources, destinations, rows = set(), set(), []\n    for raw in records:\n        pair = decode_move(raw)\n        if pair is None:\n            continue\n        source, destination = (path_key(part) for part in pair)\n        if source is None or destination is None or source == destination:\n            continue\n        if source in sources or destination in destinations:\n            continue\n        sources.add(source)\n        destinations.add(destination)\n        rows.append(move_row(source, destination))\n    return rows\n",
+      "tests": [
+        {
+          "label": "normalization",
+          "code": "assert plan_unique_moves(['a//./b|x/./y']) == [{'from':'a/b','to':'x/y'}]"
+        },
+        {
+          "label": "role_separation",
+          "code": "assert plan_unique_moves(['a|b','b|c']) == [{'from':'a','to':'b'},{'from':'b','to':'c'}]"
+        },
+        {
+          "label": "uniqueness",
+          "code": "assert plan_unique_moves(['a|x','a|y','b|x','b|z']) == [{'from':'a','to':'x'},{'from':'b','to':'z'}]"
+        },
+        {
+          "label": "case_and_absolute",
+          "code": "assert plan_unique_moves(['A|x','a|X','/a|/x']) == [{'from':'A','to':'x'},{'from':'a','to':'X'},{'from':'/a','to':'/x'}]"
+        },
+        {
+          "label": "invalid_noop",
+          "code": "assert plan_unique_moves([None,'a|a/.','a/../b|x','|x','a|b|c']) == []"
+        },
+        {
+          "label": "nonmutation",
+          "code": "r=['z|a','x|b']; old=r[:]; plan_unique_moves(r); assert r==old"
+        },
+        {
+          "label": "empty",
+          "code": "assert plan_unique_moves([]) == []"
+        }
+      ],
+      "seed_symbols": [
+        {
+          "path": "navlab/core/paths.py",
+          "name": "decode_move"
+        },
+        {
+          "path": "navlab/core/paths.py",
+          "name": "path_key"
+        },
+        {
+          "path": "navlab/core/paths.py",
+          "name": "move_row"
+        }
+      ]
+    }
+  ]
+}

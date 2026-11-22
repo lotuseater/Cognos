@@ -259,6 +259,11 @@ cognos_prepare_runtime(cognos_roadmap_smoke)
 
 if(BUILD_TESTING)
     add_test(NAME cognos_roadmap_smoke COMMAND cognos_roadmap_smoke)
+    if(UNIX)
+        add_test(NAME cognos_runtime_prompt_transport
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_runtime_prompt_transport.py"
+                --binary "$<TARGET_FILE:cognos_coding_benchmark>")
+    endif()
 endif()
 if(WIN32 AND BUILD_TESTING)
     set(_cognos_test_env "PATH=path_list_prepend:${SWIPL_BIN_DIR}")

@@ -155,7 +155,9 @@ ChatResponse LlamaCppRuntime::chat(const std::vector<ChatMessage>& messages,
             << " --log-disable"
             << " -m " << shell_escape(model_path_.string())
             << " --single-turn --simple-io --reasoning off"
-            << " --no-display-prompt --no-show-timings --no-warmup"
+            // Prompt files contain literal code/JSON. llama.cpp otherwise
+            // interprets backslash escapes after loading them from disk.
+            << " --no-escape --no-display-prompt --no-show-timings --no-warmup"
             << " -sysf " << shell_escape(system_file.string())
             << " -f " << shell_escape(prompt_file.string())
             << " -n " << std::max(32, options.max_tokens)

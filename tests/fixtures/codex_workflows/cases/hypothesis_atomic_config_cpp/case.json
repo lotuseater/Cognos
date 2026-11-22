@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "case_id": "hypothesis_atomic_config_cpp",
+  "mechanism": "cognos_hypothesis",
+  "title": "Make configuration reload atomic and revision-safe",
+  "language": "cpp",
+  "construction": "newly authored multi-file coding scenario; source ideas only, not copied upstream implementation",
+  "allowed_files": [
+    "include/engine.h",
+    "include/policy.h",
+    "src/engine.cpp",
+    "src/main.cpp",
+    "src/policy.cpp"
+  ],
+  "new_helpers_allowed": true,
+  "public_groups": 3,
+  "hidden_groups": 7,
+  "total_groups": 10,
+  "entrypoint": "src/main.cpp",
+  "source_provenance": [
+    "https://github.com/lotuseater/Cognos/blob/9d6580da975977a3c4839b29c7a638bd5c854788/src/orchestration/team_orchestrator.cpp",
+    "https://github.com/lotuseater/Cognos/blob/9d6580da975977a3c4839b29c7a638bd5c854788/src/orchestration/evidence_fusion.cpp"
+  ],
+  "source_snapshot_sha256": {
+    "include/engine.h": "2688f191fa2dbe23f4166cf94a227e628dfe18ecc1fd43f1047fee507fb50204",
+    "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+    "src/engine.cpp": "0908b90891445d0d1f990beb84ec6f76cfb9cfb3a27dc5a0254d993d479d95ff",
+    "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+    "src/policy.cpp": "4e5b2acde6384b002bb3be86fa5ff67ef3d0274bd94380843e74d12c37278791"
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "APPLY revision budget count key value ... atomically replaces the active configuration and returns APPLIED when valid and newer. GET key returns VALUE n or MISSING. SNAPSHOT returns REV r LIMIT b followed by sorted comma-separated key=value pairs, or - when empty. Initial snapshot is REV 0 LIMIT 0 -."
+    },
+    {
+      "id": "R2",
+      "text": "Validate the whole candidate before changing active state. Invalid entries return INVALID and retain the exact previous revision, budget and values; no valid prefix may leak into active state."
+    },
+    {
+      "id": "R3",
+      "text": "Revision must be strictly greater than the active revision. A fully valid equal/older revision returns STALE without mutation. Validate candidate structure/content first, so malformed stale candidates return INVALID."
+    },
+    {
+      "id": "R4",
+      "text": "Candidate keys must be unique. A duplicate key is INVALID even when repeated values agree."
+    },
+    {
+      "id": "R5",
+      "text": "Each value and their total must be <= budget. Budget is an integer in [1,100]. Over-budget totals are INVALID even when every individual value fits."
+    },
+    {
+      "id": "R6",
+      "text": "A successful newer configuration replaces all previous keys; keys omitted by the candidate disappear."
+    },
+    {
+      "id": "R7",
+      "text": "A count of zero is valid and clears values on a newer revision while retaining its stated budget."
+    },
+    {
+      "id": "R8",
+      "text": "Numbers consist solely of decimal digits in [0,1000000000], count <=20, and the line contains exactly count key/value pairs. Negative/suffixed numbers, missing/extra tokens and unknown commands are INVALID."
+    },
+    {
+      "id": "R9",
+      "text": "Keys are nonempty ASCII letters/digits/underscore/hyphen. Zero values and budget=1 are valid. Invalid key syntax never changes current state."
+    },
+    {
+      "id": "R10",
+      "text": "Snapshot key ordering is lexical and deterministic, independent of input order; GET and SNAPSHOT must report the same committed candidate."
+    }
+  ],
+  "requirements_check_mapping": {
+    "R1": "public_R1",
+    "R2": "public_R2",
+    "R3": "public_R3",
+    "R4": "hidden_R4",
+    "R5": "hidden_R5",
+    "R6": "hidden_R6",
+    "R7": "hidden_R7",
+    "R8": "hidden_R8",
+    "R9": "hidden_R9",
+    "R10": "hidden_R10"
+  },
+  "workflow_mechanism_scope": "Treatment changes Codex's diagnosis/review/selection/provenance workflow around this ordinary coding task; production code does not implement the experimental policy.",
+  "special_setup": [
+    "g++-14 -std=c++17 is used by the checker"
+  ],
+  "limitations": [
+    "Custom scenario, not a representative benchmark.",
+    "Shared-host tool/time observations are not equal-token compute estimates.",
+    "Only this stated CLI contract is scored.",
+    "The checker compares exact JSON value types (booleans are distinct from numbers). CLI-only checks observe serialized output/state preservation; they do not directly prove alias isolation or nonmutation of in-process caller objects."
+  ],
+  "workflow_assets_sha256": {
+    "README.md": "b8a93fecac3c20281f76ba7ddd475648bcca5925a321b8b7753b6ff1b7afab4b",
+    "observed_baseline_public_check.json": "c4972e11d462dacdb282fdc1178a3928d8859d20d51d76e15c18e8f4351e03c8"
+  },
+  "requirement_groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "visibility": "public",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "visibility": "public",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R4",
+      "requirement_ids": [
+        "R4"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R5",
+      "requirement_ids": [
+        "R5"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R6",
+      "requirement_ids": [
+        "R6"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R7",
+      "requirement_ids": [
+        "R7"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R8",
+      "requirement_ids": [
+        "R8"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R9",
+      "requirement_ids": [
+        "R9"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R10",
+      "requirement_ids": [
+        "R10"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    }
+  ],
+  "classification_method": "baseline_passed is measured separately from semantic requirement kind. The empirical previously-passing/failing split is not assumed to establish preservation/new-behavior semantics. No arbitrary weights are used.",
+  "quality_metrics": {
+    "objective": [
+      "complete-task success",
+      "unweighted requirement groups passed",
+      "previously_passing_groups retained",
+      "critical invariant failures",
+      "source-integrity and allowed-scope compliance"
+    ],
+    "arbitrary_weighted_score": false,
+    "performance_workload": "Deterministic CLI scenarios are functional checks, not an application-throughput benchmark. Checker elapsed includes subprocesses and C++ compilation; it is not solver inference latency."
+  }
+}

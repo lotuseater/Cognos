@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "case_id": "selection_cache_promotion",
+  "mechanism": "probabilistic_selection",
+  "title": "Repair tenant-aware TTL/LRU cache behavior",
+  "language": "python",
+  "construction": "newly authored multi-file coding scenario; source ideas only, not copied upstream implementation",
+  "allowed_files": [
+    "domain.py",
+    "main.py",
+    "service.py"
+  ],
+  "new_helpers_allowed": true,
+  "public_groups": 3,
+  "hidden_groups": 7,
+  "total_groups": 10,
+  "entrypoint": "main.py",
+  "source_provenance": [
+    "https://github.com/lotuseater/Cognos/blob/aa77b3940de545e64849b6f2b07502f3831a8769/docs/research/probabilistic_tracker_transfer_2026_11.md"
+  ],
+  "source_snapshot_sha256": {
+    "domain.py": "8a3708df821a3d68af5bad950708f7777a7bfaa021893b127f9b118f5e4467c2",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "957391bc990442fcac3809d2028acfe406351ea8cf5d690c98cd885da550e8e6"
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "The JSON API accepts an initially valid capacity (exact integer in [0,1000000], default2) and ops. put,tenant,key,value,ttl,now returns STORED; get,tenant,key,now returns {hit:true,value:...} or {hit:false}. A value expires when now>=insert_time+ttl, including equality."
+    },
+    {
+      "id": "R2",
+      "text": "Tenant identity is stripped and lowercased; key is an exact nonempty string and is not stripped/case-folded. Cache identity is the pair, so different tenants never share values."
+    },
+    {
+      "id": "R3",
+      "text": "Evict the least recently used entry when capacity is exceeded. Successful gets and puts make their entry most recently used; misses do not. keys,now returns [tenant,key] pairs in LRU-to-MRU order."
+    },
+    {
+      "id": "R4",
+      "text": "Overwriting an existing identity replaces value/expiry and moves it to MRU without consuming an extra slot. The new TTL starts at that put's now."
+    },
+    {
+      "id": "R5",
+      "text": "TTL zero removes an existing identity and stores nothing, while returning STORED. It cannot occupy capacity or survive into a later lookup."
+    },
+    {
+      "id": "R6",
+      "text": "Null JSON values are valid cached values and must be distinguishable from a miss."
+    },
+    {
+      "id": "R7",
+      "text": "resize,capacity,now purges expired entries, changes capacity, evicts oldest entries until within the limit, and returns RESIZED. delete,tenant,key returns DELETED or MISSING and does not affect other entries."
+    },
+    {
+      "id": "R8",
+      "text": "Capacity, TTL and times must have exact integer type in [0,1000000]; booleans, floats, strings and negatives are invalid. Tenant must be a nonempty-after-strip string and key a nonempty string. Invalid operations return INVALID before purging/mutating state. Unknown/malformed operations also return INVALID."
+    },
+    {
+      "id": "R9",
+      "text": "Before every valid time-bearing operation, purge all expired entries; expired entries must not force eviction of still-live entries. Supplied time values in a scenario are nondecreasing; no real clock is used."
+    },
+    {
+      "id": "R10",
+      "text": "Capacity zero is valid: puts are acknowledged but retain nothing, gets miss and keys is empty. Later resizing upward permits storage again."
+    }
+  ],
+  "requirements_check_mapping": {
+    "R1": "public_R1",
+    "R2": "public_R2",
+    "R3": "public_R3",
+    "R4": "hidden_R4",
+    "R5": "hidden_R5",
+    "R6": "hidden_R6",
+    "R7": "hidden_R7",
+    "R8": "hidden_R8",
+    "R9": "hidden_R9",
+    "R10": "hidden_R10"
+  },
+  "workflow_mechanism_scope": "Treatment changes Codex's diagnosis/review/selection/provenance workflow around this ordinary coding task; production code does not implement the experimental policy.",
+  "special_setup": [],
+  "limitations": [
+    "Custom scenario, not a representative benchmark.",
+    "Shared-host tool/time observations are not equal-token compute estimates.",
+    "Only this stated CLI contract is scored.",
+    "The checker compares exact JSON value types (booleans are distinct from numbers). CLI-only checks observe serialized output/state preservation; they do not directly prove alias isolation or nonmutation of in-process caller objects."
+  ],
+  "workflow_assets_sha256": {
+    "README.md": "d27203b950dc663bc6e6fcf8e3f629897de0987b9e4f9da6e7d97cc8c5d5ec51",
+    "candidate_alpha.patch": "03199f2e9c7b8b1037493280652bcbfff79a254691c46c0d4b62a3e42911cde0",
+    "candidate_beta.patch": "e05ffc33a263296d727f49b1f6e6cd2f88f82a9c4964758ee2dd2e236d895233",
+    "receipt_alpha.json": "0360cb7ce8f56129e6a075d7d81df4c4a8ebc2da8da32b6af4585873b06a4050",
+    "receipt_beta.json": "9f47a19812d7b7d80190acb3fb501c841b8e8eb0983bcdc74188865b5c0eb04a"
+  },
+  "requirement_groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R4",
+      "requirement_ids": [
+        "R4"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R5",
+      "requirement_ids": [
+        "R5"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R6",
+      "requirement_ids": [
+        "R6"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R7",
+      "requirement_ids": [
+        "R7"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R8",
+      "requirement_ids": [
+        "R8"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R9",
+      "requirement_ids": [
+        "R9"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R10",
+      "requirement_ids": [
+        "R10"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    }
+  ],
+  "classification_method": "baseline_passed is measured separately from semantic requirement kind. The empirical previously-passing/failing split is not assumed to establish preservation/new-behavior semantics. No arbitrary weights are used.",
+  "quality_metrics": {
+    "objective": [
+      "complete-task success",
+      "unweighted requirement groups passed",
+      "previously_passing_groups retained",
+      "critical invariant failures",
+      "source-integrity and allowed-scope compliance"
+    ],
+    "arbitrary_weighted_score": false,
+    "performance_workload": "Deterministic CLI scenarios are functional checks, not an application-throughput benchmark. Checker elapsed includes subprocesses and C++ compilation; it is not solver inference latency."
+  }
+}

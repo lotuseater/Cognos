@@ -1,0 +1,47 @@
+{
+  "case_id": "selection_migration_gate",
+  "source_sha256": {
+    "domain.py": "57754936ea58a38cb8d50dec9f7adb5165e45668c6038f0c8234efac65c3e90e",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "1f60b9e16b5d7e43cefb51c3fd34ea7be2986f62b8a9a1774004842d3f32c941"
+  },
+  "executed_at_utc": "2026-11-22T19:40:43.732829+00:00",
+  "groups_passed": 0,
+  "groups_total": 3,
+  "fully_passing": false,
+  "groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "passed": false,
+      "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \" A \", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"display_name\": \"A\", \"version\": 2, \"enabled\": true, \"tags\": []}], \"error\": null, \"failed_index\": null}, \"stderr\": \"\"}]"
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "passed": false,
+      "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": \"FALSE\", \"id\": \"a\", \"tags\": [\" X \", \"x\", \"Y\", \" \"], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"display_name\": \"A\", \"version\": 2, \"enabled\": false, \"tags\": [\"x\", \"y\"]}], \"error\": null, \"failed_index\": null}, \"stderr\": \"\"}]"
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "passed": false,
+      "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}, {\"display_name\": \"\", \"enabled\": true, \"id\": \"b\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\"}, {\"id\": \"b\", \"name\": \"\"}], \"error\": \"invalid_name\", \"failed_index\": 1}, \"stderr\": \"\"}]"
+    }
+  ],
+  "elapsed_seconds": 0.0629596640028467,
+  "build": null,
+  "source_unchanged_during_check": true,
+  "candidate_id": "beta",
+  "candidate_patch_sha256": "c26b496eaacdb4c7ec6b9daeaf254a97e1a5b4c8dcc23e9fdcdf24043d8a19c4",
+  "public_checker_sha256": "06bcd6a049645502bc07575437a2009b1b0187eb1890bc0454048479569090f6",
+  "task_contract_sha256": "72ca0815ba2fec85c38f69e29ee09a6f45760f9d6c73f8ee5f7e81979dc0a7c8",
+  "execution_id": "selection_migration_gate-beta-public",
+  "artifact_kind": "actual public-check execution on candidate source"
+}

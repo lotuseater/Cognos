@@ -1,0 +1,251 @@
+{
+  "repository": "lotuseater/WizardErasmus",
+  "commit": "4f2b4faeaa085115d14df3af8c99ef6cd44ad957",
+  "snapshot_root": "/workspace/scratch/38482ff9089b/cognos-codex-agent-source/WizardErasmus",
+  "partial_checkout": true,
+  "license_files_found": [],
+  "source_transport": "GitHub connector fetch_file at pinned commit; exact Git blob hashes verified after materialization",
+  "files": [
+    {
+      "path": "README.md",
+      "git_blob_sha": "a0bd98c2c618f2fb870d53780ad7b857547f884f",
+      "expected_bytes": 8111,
+      "sha256": "30a5db33117ce3de5d9c1d8f0593a98ccbce73a1ca6f1182f4702acd321c9413"
+    },
+    {
+      "path": "CLAUDE.md",
+      "git_blob_sha": "8ce554500ebe2877a846defeb5021634989ac3bb",
+      "expected_bytes": 30190,
+      "sha256": "7f4c000dedd2a62d71c44a69c8673bba0196ffbbc607c3d87225d5995468582d"
+    },
+    {
+      "path": "docs/repo_navigation_index.md",
+      "git_blob_sha": "c9f1648108536a5bb3546fbe84f29bd7ec5fc120",
+      "expected_bytes": 1618,
+      "sha256": "02b0ece8ce3df132e14f8d2273d406e520f1e67e45d53a48f74185d9a5e2a0ed"
+    },
+    {
+      "path": "docs/mcp_navigation_index.md",
+      "git_blob_sha": "c9d6c827c47db1a92e89244b8b38acf7560d91c1",
+      "expected_bytes": 2212,
+      "sha256": "df7cc557f85a1584678139d675eae198bb66ec0f02a3a6fc025a2eba2e98b8fc"
+    },
+    {
+      "path": "AGENTS.md",
+      "git_blob_sha": "c6df38e7b4ff5dd5bf97a495de4974e71640006d",
+      "expected_bytes": 4703,
+      "sha256": "ec5e8f30f47af5dd3c97a4bbd918a0df45ef65fcb8f77e5e59d553480c5c4d03"
+    },
+    {
+      "path": "conftest.py",
+      "git_blob_sha": "c7e0ad6110bf22e1c09104f181d399e40c2ee358",
+      "expected_bytes": 3709,
+      "sha256": "df9f9f8d8299142d46fb4c8f68ceceb0274974320b3040647e55c75bf186c11d"
+    },
+    {
+      "path": "data/test_map.json",
+      "git_blob_sha": "afa913b9577fb8e72623a15ef2baf14effba9daa",
+      "expected_bytes": 4186,
+      "sha256": "6fe85963f841b081e468e73c81bdb37ae0078105b91e308a5edcd2dd2259efa2"
+    },
+    {
+      "path": "src/mcp/hooks/__init__.py",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "expected_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/mcp/error_triage_hook.py",
+      "git_blob_sha": "067f0cb50eb79a41d760eb6fc42d146d7606637c",
+      "expected_bytes": 6607,
+      "sha256": "bb8c50755554e93452726cb1ec29d22012e9b7fc79fadbec6b66b44a8bb98348"
+    },
+    {
+      "path": "tests/unit/test_error_triage_hook.py",
+      "git_blob_sha": "9d67a511ff0d09d8cfcadea3b0451a31e688d03c",
+      "expected_bytes": 4515,
+      "sha256": "53d7c3410191d9b7634bfb8350b6461424152fd6e54f66c269fe7c9d6c322714"
+    },
+    {
+      "path": "src/mcp/syntax_check_hook.py",
+      "git_blob_sha": "e3ac3f3a52cb9aa074129b315dea328a833ffad2",
+      "expected_bytes": 4911,
+      "sha256": "1d720c26cc189a1ca765b83287a0fbd6da324354c6dcc1737b45f19ba2a21dfc"
+    },
+    {
+      "path": "src/mcp/test_syntax_check_hook.py",
+      "git_blob_sha": "fcd856d5d325874190776b8e2e5ddbc2cc59ab8c",
+      "expected_bytes": 2789,
+      "sha256": "4eecc345dbe6ca22901b03b679aab3c96c1e8b2f21e70d5703770095c1e7efa8"
+    },
+    {
+      "path": "src/mcp/grep_prefetch_hook.py",
+      "git_blob_sha": "a043eb980337dfa000963bc9fee7bde3eeb90c50",
+      "expected_bytes": 8414,
+      "sha256": "acf982f7a932f1c966b524bd73dfb7f229e9388b39bbea612905c55b2b80868e"
+    },
+    {
+      "path": "src/mcp/test_grep_prefetch_hook.py",
+      "git_blob_sha": "90de19f778f5d1b73966176fd80fcd5a5a8603eb",
+      "expected_bytes": 6598,
+      "sha256": "2298882b1bb80ccb72b3fe366cd0d98d45062710e754938c7fad8f07cc20342b"
+    },
+    {
+      "path": "src/mcp/tool_cache.py",
+      "git_blob_sha": "5adff2a80c8cad08687407dc5e95de291b00c94e",
+      "expected_bytes": 77995,
+      "sha256": "f165e5104c723d3e456f9e2518836167078231a5c4d65648b92d1443a74cf939"
+    },
+    {
+      "path": "src/mcp/hook_utils.py",
+      "git_blob_sha": "f0f6fcad53471cd6165cecc17a9608c2ae63f1c7",
+      "expected_bytes": 19518,
+      "sha256": "ce73e314953edcd399973a34cf0cb227b5294e731a4c77392c1a457d34e89e16"
+    },
+    {
+      "path": "src/mcp/smart_test_select.py",
+      "git_blob_sha": "311cb8e4dbfb57a864ba4a972ba1ad178cc07798",
+      "expected_bytes": 3430,
+      "sha256": "f2f7d38ed48b1315ef019f7ca3a2f92298c5ba18b5779c19bdc9e89b42e76c9b"
+    },
+    {
+      "path": "tests/test_smart_test_select.py",
+      "git_blob_sha": "cec6e1b85c85c25bde6acfafd9474a54c55de93f",
+      "expected_bytes": 5268,
+      "sha256": "906ff59009ca9f6b54b3df84a0779895be8b216470bdefdaf51708cabc3ffdfb"
+    },
+    {
+      "path": "src/mcp/hooks/hook_output_dedup.py",
+      "git_blob_sha": "ce5ddc6491d414d3dd07ecfde1afcb4ff216866e",
+      "expected_bytes": 4466,
+      "sha256": "be23db58b5e7a718026813a7db091e2a883d30a8dd88a84847b4a600bc73fba6"
+    },
+    {
+      "path": "src/mcp/hooks/test_hook_output_dedup.py",
+      "git_blob_sha": "3c30b8411649573799bc4ceeccdb7c78e044b21c",
+      "expected_bytes": 3726,
+      "sha256": "491a7f1e5425cd928b1f0953425a44ecc3331447dc0ee81460bc195976b2d244"
+    },
+    {
+      "path": "scripts/run_with_digest.py",
+      "git_blob_sha": "36bb03c7671fedf9aa2a93989e4f6d84a082a632",
+      "expected_bytes": 10395,
+      "sha256": "62d45828c129689801430fae8fe6d2f25bc62686d6e9d3ec42795154bab6d7ae"
+    },
+    {
+      "path": "tests/test_run_with_digest.py",
+      "git_blob_sha": "46fb824732bf9afce69bdef8d0020360cfc3d9d7",
+      "expected_bytes": 7799,
+      "sha256": "67d31220f044aee72068934168e4985d11d83d64770b81f7c1b6fa2278a61609"
+    },
+    {
+      "path": "src/mcp/wizard_mcp_server.py",
+      "git_blob_sha": "7abd288bdcafdc290af390f3635bc168340f2b46",
+      "expected_bytes": 414466,
+      "sha256": "72ce2272647d05ed9a9a67be779c4ff6fc13b8a016fa30931ef7933955a73a7b"
+    },
+    {
+      "path": "src/mcp/codex_preflight.py",
+      "git_blob_sha": "d973191c7b0790230e8142ac088df3b5ff5790a9",
+      "expected_bytes": 19667,
+      "sha256": "10c570110d6ae1574fae70881e3d1c056d1d31a795a20ed935ff891f3b7e749f"
+    },
+    {
+      "path": "src/mcp/codex_workflow_audit.py",
+      "git_blob_sha": "6156219e6d1209091a0a6935e57ad1ab1eb2504d",
+      "expected_bytes": 12349,
+      "sha256": "57b8d6a54fc7d38e6cc3ede9ad6bd4a10a02431cc756578a0a8827fb40e9aef1"
+    },
+    {
+      "path": "src/mcp/wizard_mcp_cognitive_tools.py",
+      "git_blob_sha": "935b27ccc2bda704aae57579cbaf2b89d9e4c6d9",
+      "expected_bytes": 20963,
+      "sha256": "72d15579f6b43d24a7d5c4a41727152c8d78a0b5772847b0a5d8fb1a1a568097"
+    },
+    {
+      "path": "src/mcp/wizard_mcp_instance_tools.py",
+      "git_blob_sha": "72be65c5e7cc41caf14897d42ecd311cf89970f7",
+      "expected_bytes": 12038,
+      "sha256": "362d3afbbd2ae0ba48b435b4baa3c9408eee0b567cd2ca0c1af5b374ef349f66"
+    },
+    {
+      "path": "src/mcp/wizard_mcp_memory_tools.py",
+      "git_blob_sha": "8a31b1c8c47234648f38641eb7714c20ea8eef81",
+      "expected_bytes": 9336,
+      "sha256": "98b1faa74908589ceadb91ff4ecd30e53f8fa0249b058b47034b2e57dd5615d2"
+    },
+    {
+      "path": "src/mcp/wizard_mcp_reasoning_tools.py",
+      "git_blob_sha": "9be6e5688da2353b57520ecfa38a7d32820037f1",
+      "expected_bytes": 37655,
+      "sha256": "199430a1dffbd1bfb7f70e6f01d71c2fad07ff2af880601db55153fcec797871"
+    },
+    {
+      "path": "src/mcp/wizard_mcp_report_tools.py",
+      "git_blob_sha": "a30017eba235576fc5ca83a9ca99690ce94b0de5",
+      "expected_bytes": 1628,
+      "sha256": "ceccd26273a6657ba95746a7c7fc31173e85cccca6ec9b96303fd5f7b9a23d16"
+    },
+    {
+      "path": "src/mcp/pulse_core.py",
+      "git_blob_sha": "3b2ffd1d6e642b524e5be894217bb55730177ae6",
+      "expected_bytes": 20379,
+      "sha256": "938f45e9b67796207f4fbf91af4c1dcfcb18797ef7a86f56f934941df2917a72"
+    },
+    {
+      "path": "src/mcp/wizard_binary.py",
+      "git_blob_sha": "863ae352a01dcae8343ecbc8f781c6c1a5da3b3a",
+      "expected_bytes": 1848,
+      "sha256": "78eb3d4773aa029e10cd8a3120108a4c1d3578a69252ad44328e2cdd08bf27fc"
+    },
+    {
+      "path": "src/mcp/history_importer.py",
+      "git_blob_sha": "541fee8d881bf7662f687cb71913c623da05bf78",
+      "expected_bytes": 13423,
+      "sha256": "53edfb35b4e41c8fd7e1565f7da7838d5d83348ed949464dfc424a01c27da3f9"
+    },
+    {
+      "path": "src/mcp/wizard_db.py",
+      "git_blob_sha": "5313c8fab5b331c6db95c2912aa08603e50fbc73",
+      "expected_bytes": 210078,
+      "sha256": "9622199d3993eba93668f760e6fb691c54443cf1c010670c17d7429711940241"
+    },
+    {
+      "path": "src/mcp/wizard_db_audit.py",
+      "git_blob_sha": "3626b393e3bf8a6717e7a2e0b70343b0e2278229",
+      "expected_bytes": 7034,
+      "sha256": "99e2ee2b58431e6ba9856c57c86837e6d902b2a92411b8725be9ea7359a12505"
+    },
+    {
+      "path": "src/mcp/wizard_db_graph.py",
+      "git_blob_sha": "ad66572cb5d5f6de010cec0664db4a63d2852637",
+      "expected_bytes": 10534,
+      "sha256": "3923cdf4e0dfd5fb7616fbf2ce5b73f6d8eaacdc76f8a3fa64ee1d48e04d7110"
+    },
+    {
+      "path": "src/mcp/wizard_db_instances.py",
+      "git_blob_sha": "958b6c5f2ad5bc9a9a2616c7fe9bf400ca61e41d",
+      "expected_bytes": 7445,
+      "sha256": "7cf9d943d62f96de33fa69590bbbbf821dd6a1c20b52fbd95072fecf72577629"
+    },
+    {
+      "path": "src/mcp/wizard_db_reasoning.py",
+      "git_blob_sha": "0a667e59d20f273c9c74e8d156c0c5406a884665",
+      "expected_bytes": 17463,
+      "sha256": "0b3df9834a3f28f5e9faeffb8fa6a95b699aeaf65b5e9da4a63b406778272571"
+    },
+    {
+      "path": "src/mcp/wizard_db_tool_usage.py",
+      "git_blob_sha": "9d4b50e5c9edfe3684427e750ccbe261cc471c8f",
+      "expected_bytes": 6124,
+      "sha256": "0427e6a51f53852f4ec753ea02f362c6cd89b02225dcac006220654f76469eed"
+    },
+    {
+      "path": "src/mcp/wizard_db_working_memory.py",
+      "git_blob_sha": "9db0819b76f4483d6e44c9380540126a3a7aebc3",
+      "expected_bytes": 3700,
+      "sha256": "3aaa8b84ca5d014c812d5c14eb489dd364aab8d9987e4c7fdd849fea60e20b93"
+    }
+  ],
+  "all_git_blob_hashes_verified": true
+}

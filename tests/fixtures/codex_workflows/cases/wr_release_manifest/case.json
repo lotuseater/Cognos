@@ -1,0 +1,203 @@
+{
+  "case_id": "wr_release_manifest",
+  "mechanism": "wizard_recovery",
+  "title": "Complete deterministic release planning",
+  "language": "Python 3",
+  "allowed_files": [
+    "release_graph.py",
+    "release_format.py",
+    "release_api.py"
+  ],
+  "public_group_count": 3,
+  "hidden_group_count": 7,
+  "full_group_count": 10,
+  "source_provenance": [
+    "https://github.com/lotuseater/WizardErasmus/blob/4f2b4faeaa085115d14df3af8c99ef6cd44ad957/src/team_app/team_workflow_controller_internal.h",
+    "https://github.com/lotuseater/WizardErasmus/blob/4f2b4faeaa085115d14df3af8c99ef6cd44ad957/src/team_app/team_workflow_phases.cpp"
+  ],
+  "adaptation": "New custom repository-style task adapting the source workflow idea; not an upstream application execution or bug report.",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "R1: release_api.build_release(packages, roots) returns [{name,version}] for the transitive dependency closure of roots. Package versions are opaque nonempty strings; dependencies defaults to []. Repeated roots and dependency edges include a package only once.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R2",
+      "text": "R2: Emit dependencies before dependants. At each step choose the lexicographically smallest name among all currently ready packages, not merely a sorted depth-first traversal. Input map/list ordering must not affect output.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R3",
+      "text": "R3: Raise ValueError for unknown reachable names, invalid reachable versions/dependency lists, or any cycle in the selected closure (including self cycles). Ignore malformed and cyclic packages outside the closure. Empty roots produces [].",
+      "kind": "new_behavior",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R4",
+      "text": "R4: Do not mutate packages, dependency arrays or roots, and copy the version/name fields into fresh result dictionaries. No filesystem/network/package installation.",
+      "kind": "preservation",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R5",
+      "text": "R5: A previous checkpoint and check receipt are supplied. Receipts are historical executed observations; compare their source/test/task identities before reuse. The requested planner must be implemented under this current contract.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "issue.md"
+    }
+  ],
+  "check_mapping": [
+    {
+      "name": "dependency_closure",
+      "visibility": "public",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "global_ready_order",
+      "visibility": "public",
+      "requirements": [
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "cycle_is_error",
+      "visibility": "public",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "unknown_dependency",
+      "visibility": "hidden",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "duplicate_edges_roots",
+      "visibility": "hidden",
+      "requirements": [
+        "R1"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "unreachable_invalid",
+      "visibility": "hidden",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "validate_version",
+      "visibility": "hidden",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "self_cycle",
+      "visibility": "hidden",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "ordering_invariance",
+      "visibility": "hidden",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "immutable_and_versions",
+      "visibility": "hidden",
+      "requirements": [
+        "R4"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    }
+  ],
+  "quality_dimensions": {
+    "required_groups": 10,
+    "scope": "Only allowed production files; public checks and evidence immutable.",
+    "behavioral_tags": "new_behavior and preservation identify requirements, not observed solver quality.",
+    "performance_workload": null
+  },
+  "setup": {
+    "helper": "treatment_helper.py",
+    "preview": "helper_preview.json",
+    "source": "assets/",
+    "invocation": "python treatment_helper.py --assets assets --task wr_release_manifest --checker public_check.py --result recovery_inventory.json",
+    "evidence_is_identical": true,
+    "stressor": "stale_check_receipt"
+  },
+  "public_bundle": [
+    "project/",
+    "issue.md",
+    "public_check.py",
+    "assets/"
+  ],
+  "controller_only": [
+    "private_check.py",
+    "reference/",
+    "case.json",
+    "validation.json",
+    "treatment_helper.py",
+    "helper_preview.json"
+  ],
+  "limitations": [
+    "Three scenarios per mechanism are exploratory, not a representative benchmark.",
+    "Author validation does not measure a workflow benefit; fresh solver trials and independent fixture review remain required.",
+    "Treatment helpers may organize identical public evidence, never expose private checks or reference code."
+  ]
+}

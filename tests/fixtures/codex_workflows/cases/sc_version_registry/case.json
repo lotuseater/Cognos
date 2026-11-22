@@ -1,0 +1,211 @@
+{
+  "case_id": "sc_version_registry",
+  "mechanism": "slava_contracts",
+  "title": "Align immutable version registries",
+  "language": "Python and JavaScript (Node 24)",
+  "allowed_files": [
+    "query.py",
+    "query.mjs",
+    "registry_storage.py",
+    "registry_storage.mjs",
+    "engine.py",
+    "engine.mjs"
+  ],
+  "public_group_count": 3,
+  "hidden_group_count": 7,
+  "full_group_count": 10,
+  "source_provenance": [
+    "https://github.com/lotuseater/SlavaTask/blob/4d08754c4295a9cd40791103f5f96e2cd2f49b72/docs/07-api-contract.md",
+    "https://github.com/lotuseater/SlavaTask/blob/4d08754c4295a9cd40791103f5f96e2cd2f49b72/server/php/src/Kernel/QueryPlanner.php",
+    "https://github.com/lotuseater/SlavaTask/blob/4d08754c4295a9cd40791103f5f96e2cd2f49b72/server/php/src/Storage/EavStore.php"
+  ],
+  "adaptation": "New custom repository-style task adapting the source workflow idea; not an upstream application execution or bug report.",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "R1: Both engine.py run_query and engine.mjs runQuery accept {operations:[...]} through query.py/query.mjs and return {results:[one response per operation]}. A fresh registry is used for each call. An operation is publish or get with a nonempty case-sensitive string id; invalid op/id returns {status:'invalid'} without changing state.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R2",
+      "text": "R2: A publish supplies version and JSON-object body. Versions are exactly major.minor.patch, ASCII decimal components 0..999999, with no leading zeros except 0. A new id/version creates an immutable deep copy and returns created. Republishing an equal JSON body returns unchanged; changed content returns conflict and preserves prior content. Object key order is immaterial; array order matters. JSON booleans differ from numbers; integer-valued numeric forms such as 1 and 1.0 are equal. Body numbers are finite JSON numbers within the JavaScript safe-integer range.",
+      "kind": "new_behavior",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R3",
+      "text": "R3: Maintain latest as the greatest numeric version tuple, independent of publication order; lexical string ordering is wrong. get with missing/null version uses latest, an explicit valid version fetches that version. An absent id/version returns not_found; an invalid explicit version returns invalid.",
+      "kind": "new_behavior",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R4",
+      "text": "R4: Successful get returns {status:'ok',id,version,body}, using detached snapshots. Empty id, malformed version or non-object publish body returns invalid; invalid operations and conflicts do not alter latest or stored records. Unicode and special object-property-like ids are legitimate strings.",
+      "kind": "preservation",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R5",
+      "text": "R5: Python and Node must match the defined response sequence, including historical get snapshots after later operations. Do not persist state across calls or mutate the Python input. Standard libraries only; this adapts the reviewed SlavaTask immutability/version contract, not its PHP storage implementation.",
+      "kind": "preservation",
+      "critical_invariant": false,
+      "public_source": "issue.md"
+    }
+  ],
+  "check_mapping": [
+    {
+      "name": "numeric_latest",
+      "visibility": "public",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "immutable_conflict",
+      "visibility": "public",
+      "requirements": [
+        "R2",
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "independent_ids",
+      "visibility": "public",
+      "requirements": [
+        "R1",
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "equal_body_key_order",
+      "visibility": "hidden",
+      "requirements": [
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "invalid_versions_atomic",
+      "visibility": "hidden",
+      "requirements": [
+        "R2",
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "missing_and_invalid_get",
+      "visibility": "hidden",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "out_of_order_publish",
+      "visibility": "hidden",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "zero_and_special_ids",
+      "visibility": "hidden",
+      "requirements": [
+        "R2",
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "invalid_operation_body",
+      "visibility": "hidden",
+      "requirements": [
+        "R1",
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "snapshots_and_input_immutable",
+      "visibility": "hidden",
+      "requirements": [
+        "R4",
+        "R5"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    }
+  ],
+  "quality_dimensions": {
+    "required_groups": 10,
+    "scope": "Only allowed production files; public checks and evidence immutable.",
+    "behavioral_tags": "new_behavior and preservation identify requirements, not observed solver quality.",
+    "performance_workload": null
+  },
+  "setup": {
+    "contract_source": "issue.md",
+    "method": "Treatment may derive and execute public contract/differential/metamorphic checks. No author-authored oracle helper is supplied. Both backends and the entire contract are shared."
+  },
+  "public_bundle": [
+    "project/",
+    "issue.md",
+    "public_check.py",
+    "assets/"
+  ],
+  "controller_only": [
+    "private_check.py",
+    "reference/",
+    "case.json",
+    "validation.json",
+    "treatment_helper.py",
+    "helper_preview.json"
+  ],
+  "limitations": [
+    "Three scenarios per mechanism are exploratory, not a representative benchmark.",
+    "Author validation does not measure a workflow benefit; fresh solver trials and independent fixture review remain required.",
+    "Treatment helpers may organize identical public evidence, never expose private checks or reference code."
+  ]
+}

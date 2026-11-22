@@ -1,0 +1,1114 @@
+{
+  "schema_version": 1,
+  "suite_id": "cognos-expanded-repository-integration-v1",
+  "purpose": "Sixteen newly authored multi-file integration tasks, declared before model inference. This is a custom mechanism study, not a standardized public benchmark.",
+  "generation_instruction": "Return exactly one complete Python code block containing the replacement function and any necessary standard-library imports. Existing target-module imports are retained. Reuse current repository helper APIs as appropriate. Do not output explanation, tests, examples, or calls to the function.",
+  "context_token_budget": 1500,
+  "output_token_ceiling": 512,
+  "tasks": [
+    {
+      "id": "encode_snapshot",
+      "family": "canonical_serialization",
+      "function": "encode_snapshot",
+      "module": "workbench.jobs.encode_snapshot",
+      "target_file": "workbench/jobs/encode_snapshot.py",
+      "specification": "Serialize a mapping from string keys to supported scalar values (None, bool, int, or str) using the current snapshot helpers. Emit exactly one entry_line per key, in ascending case-sensitive key order. Return the concatenated string, including the helper-defined line endings. Empty input returns an empty string. Do not mutate values.",
+      "reference_solution": "def encode_snapshot(values):\n    return ''.join(entry_line(name, scalar_cell(values[name])) for name in sorted(values))\n",
+      "public_tests": [
+        {
+          "label": "sorted_types",
+          "code": "assert encode_snapshot({'b': False, 'a': 2}) == '{\"name\":\"a\",\"kind\":\"integer\",\"text\":\"2\"}\\n{\"name\":\"b\",\"kind\":\"flag\",\"text\":\"0\"}\\n'\n",
+          "requirement": "sorted types"
+        },
+        {
+          "label": "null",
+          "code": "assert encode_snapshot({'x': None}) == '{\"name\":\"x\",\"kind\":\"null\",\"text\":\"\"}\\n'\n",
+          "requirement": "null"
+        },
+        {
+          "label": "empty",
+          "code": "assert encode_snapshot({}) == ''\n",
+          "requirement": "empty"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "bool_not_integer",
+          "code": "assert encode_snapshot({'x': True}) == '{\"name\":\"x\",\"kind\":\"flag\",\"text\":\"1\"}\\n'\n",
+          "requirement": "bool not integer"
+        },
+        {
+          "label": "negative_zero",
+          "code": "assert encode_snapshot({'z': 0, 'n': -12}) == '{\"name\":\"n\",\"kind\":\"integer\",\"text\":\"-12\"}\\n{\"name\":\"z\",\"kind\":\"integer\",\"text\":\"0\"}\\n'\n",
+          "requirement": "negative zero"
+        },
+        {
+          "label": "unicode",
+          "code": "assert encode_snapshot({'猫': 'α'}) == '{\"name\":\"猫\",\"kind\":\"text\",\"text\":\"α\"}\\n'\n",
+          "requirement": "unicode"
+        },
+        {
+          "label": "escaping",
+          "code": "import json\nresult = encode_snapshot({'a\"b': 'x' + chr(10) + chr(92)})\nassert result.endswith(chr(10)) and len(result.splitlines()) == 1\nassert json.loads(result) == {'name': 'a\"b', 'kind': 'text', 'text': 'x' + chr(10) + chr(92)}\n",
+          "requirement": "escaping"
+        },
+        {
+          "label": "case_sensitive_order",
+          "code": "import json\nassert [json.loads(line)['name'] for line in encode_snapshot({'a': '', 'Z': '', 'A': ''}).splitlines()] == ['A', 'Z', 'a']\n",
+          "requirement": "case sensitive order"
+        },
+        {
+          "label": "empty_key_and_text",
+          "code": "assert encode_snapshot({'': ''}) == '{\"name\":\"\",\"kind\":\"text\",\"text\":\"\"}\\n'\n",
+          "requirement": "empty key and text"
+        },
+        {
+          "label": "input_unchanged",
+          "code": "values={'z':1,'a':'two'}; before=values.copy(); encode_snapshot(values); assert values == before and list(values) == ['z','a']\n",
+          "requirement": "input unchanged"
+        }
+      ],
+      "mutants": [
+        {
+          "label": "insertion_order_instead_of_canonical",
+          "source": "def encode_snapshot(values):\n    return ''.join(entry_line(name, scalar_cell(values[name])) for name in values)\n"
+        }
+      ]
+    },
+    {
+      "id": "resolve_settings",
+      "family": "configuration_precedence",
+      "function": "resolve_settings",
+      "module": "workbench.jobs.resolve_settings",
+      "target_file": "workbench/jobs/resolve_settings.py",
+      "specification": "defaults is a mapping of already canonical setting keys to strings. layers is an ordered list of mappings whose values are strings or None. Starting from a fresh copy of defaults, apply override_entry results in layer order and mapping iteration order. Ignore invalid keys. A deletion removes the current value if present; later layers may restore it. Return the resolved mapping and leave all inputs unchanged.",
+      "reference_solution": "def resolve_settings(defaults, layers):\n    result = dict(defaults)\n    for layer in layers:\n        for raw_key, value in layer.items():\n            item = override_entry(raw_key, value)\n            if item is None:\n                continue\n            key, value, erase = item\n            if erase:\n                result.pop(key, None)\n            else:\n                result[key] = value\n    return result\n",
+      "public_tests": [
+        {
+          "label": "later_wins",
+          "code": "assert resolve_settings({'mode':'safe'}, [{'mode':'fast'}, {'mode':'quiet'}]) == {'mode':'quiet'}\n",
+          "requirement": "later wins"
+        },
+        {
+          "label": "canonical_keys",
+          "code": "assert resolve_settings({}, [{' HTTP.Max-Retries ':'3'}]) == {'http.max_retries':'3'}\n",
+          "requirement": "canonical keys"
+        },
+        {
+          "label": "delete",
+          "code": "assert resolve_settings({'x':'1','y':'2'}, [{'x':None}]) == {'y':'2'}\n",
+          "requirement": "delete"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "delete_then_restore",
+          "code": "assert resolve_settings({'x':'old'}, [{'x':None},{'x':'new'}]) == {'x':'new'}\n",
+          "requirement": "delete then restore"
+        },
+        {
+          "label": "empty_is_value",
+          "code": "assert resolve_settings({'x':'old'}, [{'x':''}]) == {'x':''}\n",
+          "requirement": "empty is value"
+        },
+        {
+          "label": "invalid_keys",
+          "code": "assert resolve_settings({'ok':'a'}, [{'':'b','a..b':'c','a/b':'d',None:'e','café':'f'}]) == {'ok':'a'}\n",
+          "requirement": "invalid keys"
+        },
+        {
+          "label": "canonical_collision_order",
+          "code": "assert resolve_settings({}, [{'A-B':'first','a_b':'second'}]) == {'a_b':'second'}\n",
+          "requirement": "canonical collision order"
+        },
+        {
+          "label": "missing_deletion",
+          "code": "assert resolve_settings({}, [{'x':None},{'Y':'v'}]) == {'y':'v'}\n",
+          "requirement": "missing deletion"
+        },
+        {
+          "label": "fresh_without_layers",
+          "code": "d={'x':'1'}; result=resolve_settings(d,[]); assert result == d and result is not d\n",
+          "requirement": "fresh without layers"
+        },
+        {
+          "label": "nonmutation",
+          "code": "import copy\nd={'z':'1'}; layers=[{' X ':'2'},{'z':None}]; old=copy.deepcopy((d,layers)); assert resolve_settings(d,layers)=={'x':'2'}; assert (d,layers)==old\n",
+          "requirement": "nonmutation"
+        }
+      ],
+      "mutants": [
+        {
+          "label": "reversed_precedence",
+          "source": "def resolve_settings(defaults, layers):\n    result = dict(defaults)\n    for layer in reversed(layers):\n        for raw_key, value in layer.items():\n            item = override_entry(raw_key, value)\n            if item is None:\n                continue\n            key, value, erase = item\n            if erase:\n                result.pop(key, None)\n            else:\n                result[key] = value\n    return result\n"
+        }
+      ]
+    },
+    {
+      "id": "execute_with_retry",
+      "family": "typed_error_policy",
+      "function": "execute_with_retry",
+      "module": "workbench.jobs.execute_with_retry",
+      "target_file": "workbench/jobs/execute_with_retry.py",
+      "specification": "Call operation(attempt), starting with attempt 1, at most max_attempts times (a positive integer). Return success_reply immediately for any returned value. Retry only RetryableFault while attempts remain. On the last RetryableFault or any PermanentFault, return fault_reply for that actual error and call count. Other exceptions must propagate unchanged. Do not sleep or invoke operation after a terminal result.",
+      "reference_solution": "def execute_with_retry(operation, max_attempts):\n    for attempt in range(1, max_attempts + 1):\n        try:\n            return success_reply(operation(attempt), attempt)\n        except RetryableFault as error:\n            if attempt == max_attempts:\n                return fault_reply(error, attempt)\n        except PermanentFault as error:\n            return fault_reply(error, attempt)\n",
+      "public_tests": [
+        {
+          "label": "success",
+          "code": "assert execute_with_retry(lambda n: n*7,3) == {'ok':True,'attempts':1,'value':7}\n",
+          "requirement": "success"
+        },
+        {
+          "label": "retry_then_success",
+          "code": "def op(n):\n    if n == 1: raise RetryableFault('busy')\n    return 'ready'\nassert execute_with_retry(op,3) == {'ok':True,'attempts':2,'value':'ready'}\n",
+          "requirement": "retry then success"
+        },
+        {
+          "label": "permanent",
+          "code": "def op(n):\n    raise PermanentFault('denied')\nassert execute_with_retry(op,5) == {'ok':False,'attempts':1,'kind':'permanent','message':'denied'}\n",
+          "requirement": "permanent"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "last_error_and_call_count",
+          "code": "calls=[]\ndef op(n):\n    calls.append(n)\n    raise RetryableFault('try '+str(n))\nassert execute_with_retry(op,3)=={'ok':False,'attempts':3,'kind':'retryable','message':'try 3'}\nassert calls==[1,2,3]\n",
+          "requirement": "last error and call count"
+        },
+        {
+          "label": "falsey_successes",
+          "code": "for value in (None,False,0,''):\n    assert execute_with_retry(lambda n: value,2)=={'ok':True,'attempts':1,'value':value}\n",
+          "requirement": "falsey successes"
+        },
+        {
+          "label": "permanent_after_retry",
+          "code": "calls=[]\ndef op(n):\n    calls.append(n)\n    if n==1: raise RetryableFault('busy')\n    raise PermanentFault('gone')\nassert execute_with_retry(op,4)=={'ok':False,'attempts':2,'kind':'permanent','message':'gone'}\nassert calls==[1,2]\n",
+          "requirement": "permanent after retry"
+        },
+        {
+          "label": "unknown_exception_identity",
+          "code": "error=ValueError('bad')\ndef op(n):\n    raise error\ntry:\n    execute_with_retry(op,3)\nexcept ValueError as got:\n    assert got is error\nelse:\n    assert False, 'unknown exception was swallowed'\n",
+          "requirement": "unknown exception identity"
+        },
+        {
+          "label": "single_attempt",
+          "code": "calls=[]\ndef op(n):\n    calls.append(n)\n    raise RetryableFault('again')\nassert execute_with_retry(op,1)['attempts']==1 and calls==[1]\n",
+          "requirement": "single attempt"
+        },
+        {
+          "label": "success_stops",
+          "code": "calls=[]\ndef op(n):\n    calls.append(n)\n    return 'x'\nassert execute_with_retry(op,7)['value']=='x' and calls==[1]\n",
+          "requirement": "success stops"
+        },
+        {
+          "label": "retry_subclass",
+          "code": "class Special(RetryableFault): pass\ndef op(n):\n    if n<3: raise Special('temporary')\n    return 9\nassert execute_with_retry(op,3)=={'ok':True,'attempts':3,'value':9}\n",
+          "requirement": "retry subclass"
+        }
+      ],
+      "mutants": [
+        {
+          "label": "never_retries",
+          "source": "def execute_with_retry(operation, max_attempts):\n    for attempt in range(1, max_attempts + 1):\n        try:\n            return success_reply(operation(attempt), attempt)\n        except RetryableFault as error:\n            if True:\n                return fault_reply(error, attempt)\n        except PermanentFault as error:\n            return fault_reply(error, attempt)\n"
+        }
+      ]
+    },
+    {
+      "id": "drain_frames",
+      "family": "incremental_binary_parsing",
+      "function": "drain_frames",
+      "module": "workbench.jobs.drain_frames",
+      "target_file": "workbench/jobs/drain_frames.py",
+      "specification": "chunks is a list of bytes objects and remainder is bytes. Consume every complete repository frame from remainder followed by all chunks, in order. A frame may span any number of chunks. Keep incomplete trailing bytes exactly. Return frame_batch(payloads, trailing_bytes). Complete frames already in remainder must be consumed even when chunks is empty. Do not mutate chunks.",
+      "reference_solution": "def drain_frames(chunks, remainder):\n    buffer, payloads = remainder, []\n    for chunk in [b''] + chunks:\n        buffer += chunk\n        while True:\n            item = take_frame(buffer)\n            if item is None:\n                break\n            payload, buffer = item\n            payloads.append(payload)\n    return frame_batch(payloads, buffer)\n",
+      "public_tests": [
+        {
+          "label": "one_frame",
+          "code": "assert drain_frames([bytes.fromhex('0003616263')],b'') == {'frames':['616263'],'pending':b''}\n",
+          "requirement": "one frame"
+        },
+        {
+          "label": "split_header",
+          "code": "assert drain_frames([bytes.fromhex('00'),bytes.fromhex('0161')],b'') == {'frames':['61'],'pending':b''}\n",
+          "requirement": "split header"
+        },
+        {
+          "label": "incomplete_payload",
+          "code": "assert drain_frames([bytes.fromhex('000261')],b'') == {'frames':[],'pending':bytes.fromhex('000261')}\n",
+          "requirement": "incomplete payload"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "zero_length_frame",
+          "code": "assert drain_frames([bytes.fromhex('0000000162')],b'')=={'frames':['','62'],'pending':b''}\n",
+          "requirement": "zero length frame"
+        },
+        {
+          "label": "multiple_chunks",
+          "code": "assert drain_frames([bytes.fromhex('0002'),b'a',b'b',bytes.fromhex('000163')],b'')=={'frames':['6162','63'],'pending':b''}\n",
+          "requirement": "multiple chunks"
+        },
+        {
+          "label": "prior_remainder",
+          "code": "assert drain_frames([b'bc'],bytes.fromhex('000361'))=={'frames':['616263'],'pending':b''}\n",
+          "requirement": "prior remainder"
+        },
+        {
+          "label": "initial_complete_without_chunks",
+          "code": "assert drain_frames([],bytes.fromhex('00016100'))=={'frames':['61'],'pending':bytes.fromhex('00')}\n",
+          "requirement": "initial complete without chunks"
+        },
+        {
+          "label": "binary_payload",
+          "code": "assert drain_frames([bytes.fromhex('000300ff80')],b'')=={'frames':['00ff80'],'pending':b''}\n",
+          "requirement": "binary payload"
+        },
+        {
+          "label": "empty",
+          "code": "assert drain_frames([],b'')=={'frames':[],'pending':b''}; assert drain_frames([b'',b''],b'')=={'frames':[],'pending':b''}\n",
+          "requirement": "empty"
+        },
+        {
+          "label": "nonmutation_and_tail",
+          "code": "chunks=[bytes.fromhex('0001610002'),b'z']; before=chunks[:]; assert drain_frames(chunks,b'')=={'frames':['61'],'pending':bytes.fromhex('00027a')}; assert chunks==before\n",
+          "requirement": "nonmutation and tail"
+        }
+      ],
+      "mutants": [
+        {
+          "label": "drops_empty_frames",
+          "source": "def drain_frames(chunks, remainder):\n    buffer, payloads = remainder, []\n    for chunk in [b''] + chunks:\n        buffer += chunk\n        while True:\n            item = take_frame(buffer)\n            if item is None:\n                break\n            payload, buffer = item\n            if payload:\n                payloads.append(payload)\n    return frame_batch(payloads, buffer)\n"
+        }
+      ]
+    },
+    {
+      "id": "schedule_ready",
+      "family": "resource_scheduler",
+      "function": "schedule_ready",
+      "module": "workbench.jobs.schedule_ready",
+      "target_file": "workbench/jobs/schedule_ready.py",
+      "specification": "jobs contains valid uniquely identified jobs; completed is a set of identifiers and capacity is a nonnegative slot budget. Consider jobs in descending repository priority, preserving original order for ties. A job is eligible only if not completed and every prerequisite was in completed before this call. Reserve it if its positive slot cost fits the remaining budget; skip a non-fitting job and continue. Selecting a job does not complete it or unlock dependents in this wave. Return ready_row outputs in reservation order. Leave all inputs unchanged.",
+      "reference_solution": "def schedule_ready(jobs, completed, capacity):\n    rows, remaining = [], capacity\n    for job in sorted(jobs, key=lambda item: -job_info(item)[3]):\n        ident, dependencies, cost, priority = job_info(job)\n        if ident not in completed and dependencies <= set(completed) and cost <= remaining:\n            rows.append(ready_row(job))\n            remaining -= cost\n    return rows\n",
+      "public_tests": [
+        {
+          "label": "priority_and_budget",
+          "code": "jobs=[{'id':'a','needs':[],'cost':2,'rank':1},{'id':'b','needs':[],'cost':1,'rank':3}]; assert schedule_ready(jobs,set(),2)==[{'job':'b','slots':1}]\n",
+          "requirement": "priority and budget"
+        },
+        {
+          "label": "prerequisite",
+          "code": "jobs=[{'id':'b','needs':['a'],'cost':1,'rank':2}]; assert schedule_ready(jobs,{'a'},1)==[{'job':'b','slots':1}]\n",
+          "requirement": "prerequisite"
+        },
+        {
+          "label": "skip_oversized",
+          "code": "jobs=[{'id':'big','needs':[],'cost':9,'rank':9},{'id':'small','needs':[],'cost':1,'rank':0}]; assert schedule_ready(jobs,set(),1)==[{'job':'small','slots':1}]\n",
+          "requirement": "skip oversized"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "stable_ties",
+          "code": "jobs=[{'id':'z','needs':[],'cost':1,'rank':2},{'id':'a','needs':[],'cost':1,'rank':2}]; assert schedule_ready(jobs,set(),1)==[{'job':'z','slots':1}]\n",
+          "requirement": "stable ties"
+        },
+        {
+          "label": "already_completed",
+          "code": "jobs=[{'id':'a','needs':[],'cost':1,'rank':9},{'id':'b','needs':[],'cost':1,'rank':0}]; assert schedule_ready(jobs,{'a'},1)==[{'job':'b','slots':1}]\n",
+          "requirement": "already completed"
+        },
+        {
+          "label": "no_same_wave_unlock",
+          "code": "jobs=[{'id':'a','needs':[],'cost':1,'rank':2},{'id':'b','needs':['a'],'cost':1,'rank':1}]; assert schedule_ready(jobs,set(),9)==[{'job':'a','slots':1}]\n",
+          "requirement": "no same wave unlock"
+        },
+        {
+          "label": "all_dependencies_required",
+          "code": "jobs=[{'id':'c','needs':['a','b'],'cost':1,'rank':0}]; assert schedule_ready(jobs,{'a'},5)==[]\n",
+          "requirement": "all dependencies required"
+        },
+        {
+          "label": "negative_priority_exact_fit",
+          "code": "jobs=[{'id':'a','needs':[],'cost':2,'rank':-2},{'id':'b','needs':[],'cost':1,'rank':-1}]; assert schedule_ready(jobs,set(),3)==[{'job':'b','slots':1},{'job':'a','slots':2}]\n",
+          "requirement": "negative priority exact fit"
+        },
+        {
+          "label": "zero_and_empty",
+          "code": "assert schedule_ready([{'id':'a','needs':[],'cost':1,'rank':0}],set(),0)==[]; assert schedule_ready([],set(),4)==[]\n",
+          "requirement": "zero and empty"
+        },
+        {
+          "label": "nonmutation",
+          "code": "import copy\njobs=[{'id':'z','needs':[],'cost':1,'rank':0},{'id':'a','needs':['x'],'cost':1,'rank':2}]; completed={'x'}; before=copy.deepcopy((jobs,completed)); schedule_ready(jobs,completed,3); assert (jobs,completed)==before\n",
+          "requirement": "nonmutation"
+        }
+      ],
+      "mutants": [
+        {
+          "label": "ascending_priority",
+          "source": "def schedule_ready(jobs, completed, capacity):\n    rows, remaining = [], capacity\n    for job in sorted(jobs, key=lambda item: job_info(item)[3]):\n        ident, dependencies, cost, priority = job_info(job)\n        if ident not in completed and dependencies <= set(completed) and cost <= remaining:\n            rows.append(ready_row(job))\n            remaining -= cost\n    return rows\n"
+        }
+      ]
+    },
+    {
+      "id": "project_accounts",
+      "family": "versioned_schema_projection",
+      "function": "project_accounts",
+      "module": "workbench.jobs.project_accounts",
+      "target_file": "workbench/jobs/project_accounts.py",
+      "specification": "Decode mixed-version records with read_account, skipping invalid records. columns is a list containing only id, name, and active, in any order and possibly repeated. Produce one row per valid record, in input order, with one account_cell per requested column, retaining repeated columns. Return account_table(columns, rows), including empty-column rows for valid records. Do not mutate either input or nested records.",
+      "reference_solution": "def project_accounts(records, columns):\n    rows = []\n    for record in records:\n        account = read_account(record)\n        if account is not None:\n            rows.append([account_cell(account, column) for column in columns])\n    return account_table(columns, rows)\n",
+      "public_tests": [
+        {
+          "label": "version_one",
+          "code": "assert project_accounts([{'version':1,'id':2,'label':'Ada','active':True}],['name','id'])=={'columns':['name','id'],'rows':[('Ada',2)]}\n",
+          "requirement": "version one"
+        },
+        {
+          "label": "version_two",
+          "code": "assert project_accounts([{'version':2,'account':{'key':4,'profile':{'name':'Lin'},'suspended':False}}],['id','active'])=={'columns':['id','active'],'rows':[(4,True)]}\n",
+          "requirement": "version two"
+        },
+        {
+          "label": "invalid_skipped",
+          "code": "assert project_accounts([None,{'version':9},{'version':1,'id':3}],['name'])=={'columns':['name'],'rows':[('',)]}\n",
+          "requirement": "invalid skipped"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "mixed_input_order",
+          "code": "records=[{'version':2,'account':{'key':8}},{'version':1,'id':1,'active':True}]; assert project_accounts(records,['id','active'])=={'columns':['id','active'],'rows':[(8,False),(1,True)]}\n",
+          "requirement": "mixed input order"
+        },
+        {
+          "label": "repeated_columns",
+          "code": "assert project_accounts([{'version':1,'id':7,'label':'x'}],['name','id','name'])=={'columns':['name','id','name'],'rows':[('x',7,'x')]}\n",
+          "requirement": "repeated columns"
+        },
+        {
+          "label": "empty_columns_retain_rows",
+          "code": "assert project_accounts([{'version':1,'id':1},{'version':1,'id':2}],[])=={'columns':[],'rows':[(),()]}\n",
+          "requirement": "empty columns retain rows"
+        },
+        {
+          "label": "bad_fields",
+          "code": "records=[{'version':1,'id':True},{'version':1,'id':-1},{'version':1,'id':1,'label':None},{'version':2,'account':None}]; assert project_accounts(records,['id'])=={'columns':['id'],'rows':[]}\n",
+          "requirement": "bad fields"
+        },
+        {
+          "label": "unicode_and_false",
+          "code": "assert project_accounts([{'version':2,'account':{'key':0,'profile':{'name':'猫'},'suspended':True}}],['active','name'])=={'columns':['active','name'],'rows':[(False,'猫')]}\n",
+          "requirement": "unicode and false"
+        },
+        {
+          "label": "empty_fresh_columns",
+          "code": "columns=['id']; result=project_accounts([],columns); assert result=={'columns':['id'],'rows':[]}; assert result['columns'] is not columns\n",
+          "requirement": "empty fresh columns"
+        },
+        {
+          "label": "nonmutation",
+          "code": "import copy\nrecords=[{'version':2,'account':{'key':1,'profile':{'name':'x'}}}]; columns=['name','id']; before=copy.deepcopy((records,columns)); project_accounts(records,columns); assert (records,columns)==before\n",
+          "requirement": "nonmutation"
+        }
+      ],
+      "mutants": [
+        {
+          "label": "deduplicates_requested_columns",
+          "source": "def project_accounts(records, columns):\n    rows = []\n    for record in records:\n        account = read_account(record)\n        if account is not None:\n            rows.append([account_cell(account, column) for column in dict.fromkeys(columns)])\n    return account_table(columns, rows)\n"
+        }
+      ]
+    },
+    {
+      "id": "expire_cache",
+      "family": "expiry_and_lru_eviction",
+      "function": "expire_cache",
+      "module": "workbench.jobs.expire_cache",
+      "target_file": "workbench/jobs/expire_cache.py",
+      "specification": "entries maps string keys to valid cache records with positive byte weights; now is an integer tick and budget is nonnegative bytes. First discard expired records according to cache_info. Then evict live records by oldest last-use tick, breaking ties by ascending key, until live bytes are <= budget. Return cache_report with kept keys, expired keys, eviction order, and final bytes. Expired records do not count as evicted. Leave entries and its nested records unchanged.",
+      "reference_solution": "def expire_cache(entries, now, budget):\n    live, expired = {}, []\n    for key, record in entries.items():\n        weight, used, expiry = cache_info(record)\n        if expiry is not None and expiry <= now:\n            expired.append(key)\n        else:\n            live[key] = (weight, used)\n    total, evicted = sum(item[0] for item in live.values()), []\n    for key in sorted(live, key=lambda key: (live[key][1], key)):\n        if total <= budget:\n            break\n        total -= live[key][0]\n        evicted.append(key)\n    return cache_report(set(live) - set(evicted), expired, evicted, total)\n",
+      "public_tests": [
+        {
+          "label": "expiry_boundary",
+          "code": "assert expire_cache({'a':{'bytes':3,'used':1,'expires':5},'b':{'bytes':2,'used':2}},5,9)=={'kept':['b'],'expired':['a'],'evicted':[],'bytes':2}\n",
+          "requirement": "expiry boundary"
+        },
+        {
+          "label": "lru",
+          "code": "assert expire_cache({'a':{'bytes':3,'used':1},'b':{'bytes':2,'used':2}},0,3)=={'kept':['b'],'expired':[],'evicted':['a'],'bytes':2}\n",
+          "requirement": "lru"
+        },
+        {
+          "label": "empty",
+          "code": "assert expire_cache({},0,0)=={'kept':[],'expired':[],'evicted':[],'bytes':0}\n",
+          "requirement": "empty"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "tie_by_key",
+          "code": "assert expire_cache({'z':{'bytes':1,'used':1},'a':{'bytes':1,'used':1}},0,1)=={'kept':['z'],'expired':[],'evicted':['a'],'bytes':1}\n",
+          "requirement": "tie by key"
+        },
+        {
+          "label": "multiple_evictions",
+          "code": "e={'a':{'bytes':2,'used':3},'b':{'bytes':2,'used':1},'c':{'bytes':2,'used':2}}; assert expire_cache(e,0,2)=={'kept':['a'],'expired':[],'evicted':['b','c'],'bytes':2}\n",
+          "requirement": "multiple evictions"
+        },
+        {
+          "label": "immortal_none",
+          "code": "assert expire_cache({'x':{'bytes':1,'used':-10,'expires':None}},1000,1)=={'kept':['x'],'expired':[],'evicted':[],'bytes':1}\n",
+          "requirement": "immortal none"
+        },
+        {
+          "label": "expire_before_eviction",
+          "code": "e={'a':{'bytes':9,'used':0,'expires':0},'b':{'bytes':2,'used':1}}; assert expire_cache(e,0,2)=={'kept':['b'],'expired':['a'],'evicted':[],'bytes':2}\n",
+          "requirement": "expire before eviction"
+        },
+        {
+          "label": "zero_budget",
+          "code": "e={'z':{'bytes':1,'used':2},'a':{'bytes':1,'used':1}}; assert expire_cache(e,0,0)=={'kept':[],'expired':[],'evicted':['a','z'],'bytes':0}\n",
+          "requirement": "zero budget"
+        },
+        {
+          "label": "future_expiry_negative_ticks",
+          "code": "assert expire_cache({'x':{'bytes':2,'used':-9,'expires':-1}},-2,2)=={'kept':['x'],'expired':[],'evicted':[],'bytes':2}\n",
+          "requirement": "future expiry negative ticks"
+        },
+        {
+          "label": "nonmutation",
+          "code": "import copy\ne={'z':{'bytes':2,'used':1},'a':{'bytes':1,'used':0,'expires':0}}; old=copy.deepcopy(e); expire_cache(e,0,0); assert e==old and list(e)==['z','a']\n",
+          "requirement": "nonmutation"
+        }
+      ],
+      "mutants": [
+        {
+          "label": "expiry_is_strict",
+          "source": "def expire_cache(entries, now, budget):\n    live, expired = {}, []\n    for key, record in entries.items():\n        weight, used, expiry = cache_info(record)\n        if expiry is not None and expiry < now:\n            expired.append(key)\n        else:\n            live[key] = (weight, used)\n    total, evicted = sum(item[0] for item in live.values()), []\n    for key in sorted(live, key=lambda key: (live[key][1], key)):\n        if total <= budget:\n            break\n        total -= live[key][0]\n        evicted.append(key)\n    return cache_report(set(live) - set(evicted), expired, evicted, total)\n"
+        }
+      ]
+    },
+    {
+      "id": "paginate_records",
+      "family": "cursor_pagination",
+      "function": "paginate_records",
+      "module": "workbench.jobs.paginate_records",
+      "target_file": "workbench/jobs/paginate_records.py",
+      "specification": "records is a list of valid records with unique repository page_key values; limit is a positive integer and cursor is None or a valid repository cursor token. Sort records by page_key and keep keys strictly after the parsed cursor. Return at most limit records via page_reply. Supply the last returned key as continuation only if more eligible records remain; otherwise supply None. Preserve the input records and their original order.",
+      "reference_solution": "def paginate_records(records, cursor, limit):\n    previous = parse_cursor(cursor)\n    eligible = [row for row in sorted(records, key=page_key)\n                if previous is None or page_key(row) > previous]\n    chosen = eligible[:limit]\n    next_key = page_key(chosen[-1]) if len(eligible) > limit else None\n    return page_reply(chosen, next_key)\n",
+      "public_tests": [
+        {
+          "label": "first_page",
+          "code": "r=[{'stamp':2,'uid':'b','body':'B'},{'stamp':1,'uid':'a','body':'A'}]; assert paginate_records(r,None,1)=={'items':[{'id':'a','value':'A'}],'next':'1:a'}\n",
+          "requirement": "first page"
+        },
+        {
+          "label": "resume",
+          "code": "r=[{'stamp':1,'uid':'a','body':1},{'stamp':2,'uid':'b','body':2}]; assert paginate_records(r,'1:a',2)=={'items':[{'id':'b','value':2}],'next':None}\n",
+          "requirement": "resume"
+        },
+        {
+          "label": "empty",
+          "code": "assert paginate_records([],None,3)=={'items':[],'next':None}\n",
+          "requirement": "empty"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "equal_stamp_uid_order",
+          "code": "r=[{'stamp':1,'uid':'z','body':0},{'stamp':1,'uid':'a','body':1}]; assert paginate_records(r,None,1)=={'items':[{'id':'a','value':1}],'next':'1:a'}\n",
+          "requirement": "equal stamp uid order"
+        },
+        {
+          "label": "absent_cursor_key",
+          "code": "r=[{'stamp':1,'uid':'a','body':0},{'stamp':1,'uid':'c','body':1}]; assert paginate_records(r,'1:b',3)=={'items':[{'id':'c','value':1}],'next':None}\n",
+          "requirement": "absent cursor key"
+        },
+        {
+          "label": "escaped_cursor",
+          "code": "r=[{'stamp':1,'uid':'a/b:c','body':0},{'stamp':2,'uid':'z','body':1}]; assert paginate_records(r,None,1)['next']=='1:a%2Fb%3Ac'; assert paginate_records(r,'1:a%2Fb%3Ac',1)=={'items':[{'id':'z','value':1}],'next':None}\n",
+          "requirement": "escaped cursor"
+        },
+        {
+          "label": "last_page_exact_limit",
+          "code": "r=[{'stamp':1,'uid':'a','body':None}]; assert paginate_records(r,None,1)=={'items':[{'id':'a','value':None}],'next':None}\n",
+          "requirement": "last page exact limit"
+        },
+        {
+          "label": "cursor_past_end",
+          "code": "assert paginate_records([{'stamp':1,'uid':'a','body':0}],'9:z',2)=={'items':[],'next':None}\n",
+          "requirement": "cursor past end"
+        },
+        {
+          "label": "negative_stamp",
+          "code": "r=[{'stamp':0,'uid':'b','body':2},{'stamp':-2,'uid':'a','body':1}]; assert paginate_records(r,None,1)=={'items':[{'id':'a','value':1}],'next':'-2:a'}\n",
+          "requirement": "negative stamp"
+        },
+        {
+          "label": "nonmutation",
+          "code": "import copy\nr=[{'stamp':2,'uid':'z','body':{'x':1}},{'stamp':1,'uid':'a','body':0}]; old=copy.deepcopy(r); paginate_records(r,None,1); assert r==old\n",
+          "requirement": "nonmutation"
+        }
+      ],
+      "mutants": [
+        {
+          "label": "inclusive_cursor",
+          "source": "def paginate_records(records, cursor, limit):\n    previous = parse_cursor(cursor)\n    eligible = [row for row in sorted(records, key=page_key)\n                if previous is None or page_key(row) >= previous]\n    chosen = eligible[:limit]\n    next_key = page_key(chosen[-1]) if len(eligible) > limit else None\n    return page_reply(chosen, next_key)\n"
+        }
+      ]
+    },
+    {
+      "id": "diff_permissions",
+      "family": "normalized_permission_delta",
+      "function": "diff_permissions",
+      "module": "workbench.jobs.diff_permissions",
+      "target_file": "workbench/jobs/diff_permissions.py",
+      "specification": "before and after map case-sensitive resource names to lists of action strings. Normalize with permission_name, ignore unknown actions, and treat aliases/duplicates as one permission per resource. Return permission_delta rows for removed permissions first, sorted by resource then canonical action; follow with added permissions in the same sort order. Unchanged permissions produce no row. Leave both mappings and lists unchanged.",
+      "reference_solution": "def diff_permissions(before, after):\n    def pairs(mapping):\n        result = set()\n        for resource, actions in mapping.items():\n            for raw in actions:\n                action = permission_name(raw)\n                if action is not None:\n                    result.add((resource, action))\n        return result\n    old, new = pairs(before), pairs(after)\n    removed = [permission_delta(resource, action, False) for resource, action in sorted(old - new)]\n    added = [permission_delta(resource, action, True) for resource, action in sorted(new - old)]\n    return removed + added\n",
+      "public_tests": [
+        {
+          "label": "replace",
+          "code": "assert diff_permissions({'doc':['read']},{'doc':['write']})==[('revoke','doc','R'),('grant','doc','W')]\n",
+          "requirement": "replace"
+        },
+        {
+          "label": "alias_no_change",
+          "code": "assert diff_permissions({'doc':['r','view']},{'doc':['read']})==[]\n",
+          "requirement": "alias no change"
+        },
+        {
+          "label": "unknown_ignored",
+          "code": "assert diff_permissions({}, {'doc':['admin','x']})==[('grant','doc','X')]\n",
+          "requirement": "unknown ignored"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "all_revocations_before_grants",
+          "code": "assert diff_permissions({'z':['read']},{'a':['write']})==[('revoke','z','R'),('grant','a','W')]\n",
+          "requirement": "all revocations before grants"
+        },
+        {
+          "label": "canonical_action_sort",
+          "code": "assert diff_permissions({}, {'a':['write','read','execute']})==[('grant','a','X'),('grant','a','R'),('grant','a','W')]\n",
+          "requirement": "canonical action sort"
+        },
+        {
+          "label": "resource_case_sort",
+          "code": "assert diff_permissions({}, {'a':['r'],'Z':['w'],'A':['x']})==[('grant','A','X'),('grant','Z','W'),('grant','a','R')]\n",
+          "requirement": "resource case sort"
+        },
+        {
+          "label": "duplicates",
+          "code": "assert diff_permissions({}, {'a':['r','read','view','r']})==[('grant','a','R')]\n",
+          "requirement": "duplicates"
+        },
+        {
+          "label": "removed_resource",
+          "code": "assert diff_permissions({'x':['edit','x']},{})==[('revoke','x','X'),('revoke','x','W')]\n",
+          "requirement": "removed resource"
+        },
+        {
+          "label": "empty",
+          "code": "assert diff_permissions({}, {})==[]; assert diff_permissions({'a':[]},{'b':['unknown']})==[]\n",
+          "requirement": "empty"
+        },
+        {
+          "label": "nonmutation",
+          "code": "import copy\na={'z':['r','r','bad']}; b={'a':['x','w']}; old=copy.deepcopy((a,b)); diff_permissions(a,b); assert (a,b)==old\n",
+          "requirement": "nonmutation"
+        }
+      ],
+      "mutants": [
+        {
+          "label": "grants_before_revokes",
+          "source": "def diff_permissions(before, after):\n    def pairs(mapping):\n        result = set()\n        for resource, actions in mapping.items():\n            for raw in actions:\n                action = permission_name(raw)\n                if action is not None:\n                    result.add((resource, action))\n        return result\n    old, new = pairs(before), pairs(after)\n    removed = [permission_delta(resource, action, False) for resource, action in sorted(old - new)]\n    added = [permission_delta(resource, action, True) for resource, action in sorted(new - old)]\n    return added + removed\n"
+        }
+      ]
+    },
+    {
+      "id": "expand_matrix",
+      "family": "build_matrix_expansion",
+      "function": "expand_matrix",
+      "module": "workbench.jobs.expand_matrix",
+      "target_file": "workbench/jobs/expand_matrix.py",
+      "specification": "axes maps string axis names to ordered lists of strings. Generate the Cartesian product in matrix_axes order, with earlier axes changing more slowly. Preserve repeated values and their resulting duplicate cases. Keep only configurations not rejected by excluded_config, then return matrix_case outputs. No axes produces one empty configuration before exclusions; any empty axis produces no configurations. Leave axes, its lists, exclusions, and rule mappings unchanged.",
+      "reference_solution": "def expand_matrix(axes, exclusions):\n    configs = [{}]\n    for name, values in matrix_axes(axes):\n        expanded = []\n        for config in configs:\n            for value in values:\n                item = dict(config)\n                item[name] = value\n                expanded.append(item)\n        configs = expanded\n    return [matrix_case(config) for config in configs if not excluded_config(config, exclusions)]\n",
+      "public_tests": [
+        {
+          "label": "single_axis",
+          "code": "assert expand_matrix({'os':['linux','mac']},[])==[{'parameters':{'os':'linux'},'label':'os=linux'},{'parameters':{'os':'mac'},'label':'os=mac'}]\n",
+          "requirement": "single axis"
+        },
+        {
+          "label": "cartesian_order",
+          "code": "assert [r['label'] for r in expand_matrix({'os':['l','m'],'py':['3','4']},[])]==['os=l;py=3','os=l;py=4','os=m;py=3','os=m;py=4']\n",
+          "requirement": "cartesian order"
+        },
+        {
+          "label": "partial_exclusion",
+          "code": "assert [r['label'] for r in expand_matrix({'os':['l','m'],'py':['3']},[{'os':'m'}])]==['os=l;py=3']\n",
+          "requirement": "partial exclusion"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "no_axes",
+          "code": "assert expand_matrix({},[])==[{'parameters':{},'label':'default'}]\n",
+          "requirement": "no axes"
+        },
+        {
+          "label": "empty_axis",
+          "code": "assert expand_matrix({'a':['x'],'b':[]},[])==[]\n",
+          "requirement": "empty axis"
+        },
+        {
+          "label": "empty_rule_matches_all",
+          "code": "assert expand_matrix({'a':['x','y']},[{}])==[]; assert expand_matrix({},[{}])==[]\n",
+          "requirement": "empty rule matches all"
+        },
+        {
+          "label": "unknown_rule_key",
+          "code": "assert expand_matrix({'a':['x']},[{'missing':'x'}])==[{'parameters':{'a':'x'},'label':'a=x'}]\n",
+          "requirement": "unknown rule key"
+        },
+        {
+          "label": "repeated_values",
+          "code": "assert [r['label'] for r in expand_matrix({'a':['x','x'],'b':['1','2']},[])]==['a=x;b=1','a=x;b=2','a=x;b=1','a=x;b=2']\n",
+          "requirement": "repeated values"
+        },
+        {
+          "label": "full_rule_and_insertion_order",
+          "code": "assert [r['label'] for r in expand_matrix({'z':['0','1'],'a':['x','y']},[{'z':'1','a':'x'}])]==['z=0;a=x','z=0;a=y','z=1;a=y']\n",
+          "requirement": "full rule and insertion order"
+        },
+        {
+          "label": "nonmutation",
+          "code": "import copy\na={'z':['2','1'],'a':['x']}; e=[{'z':'2'}]; old=copy.deepcopy((a,e)); expand_matrix(a,e); assert (a,e)==old and list(a)==['z','a']\n",
+          "requirement": "nonmutation"
+        }
+      ],
+      "mutants": [
+        {
+          "label": "ignores_exclusions",
+          "source": "def expand_matrix(axes, exclusions):\n    configs = [{}]\n    for name, values in matrix_axes(axes):\n        expanded = []\n        for config in configs:\n            for value in values:\n                item = dict(config)\n                item[name] = value\n                expanded.append(item)\n        configs = expanded\n    return [matrix_case(config) for config in configs if True]\n"
+        }
+      ]
+    },
+    {
+      "id": "apply_transaction",
+      "family": "atomic_transaction",
+      "function": "apply_transaction",
+      "module": "workbench.jobs.apply_transaction",
+      "target_file": "workbench/jobs/apply_transaction.py",
+      "specification": "balance is a nonnegative integer number of cents; operations is a list of candidate money-change records. Apply valid changes in input order without allowing a negative running balance. Stop at the first invalid operation or overdraft. On failure, return transaction_reply with the ORIGINAL balance, the failing zero-based index, and reason invalid or overdraft. Otherwise commit the final balance with a success reply. Zero changes are valid. Leave operations unchanged.",
+      "reference_solution": "def apply_transaction(balance, operations):\n    current = balance\n    for index, operation in enumerate(operations):\n        change = money_change(operation)\n        if change is None:\n            return transaction_reply(balance, index, 'invalid')\n        if current + change < 0:\n            return transaction_reply(balance, index, 'overdraft')\n        current += change\n    return transaction_reply(current)\n",
+      "public_tests": [
+        {
+          "label": "commit",
+          "code": "assert apply_transaction(100,['in:1.25','out:0.50'])=={'committed':True,'balance':175,'failed_at':None,'reason':None}\n",
+          "requirement": "commit"
+        },
+        {
+          "label": "rollback",
+          "code": "assert apply_transaction(100,['in:1.00','out:3.00'])=={'committed':False,'balance':100,'failed_at':1,'reason':'overdraft'}\n",
+          "requirement": "rollback"
+        },
+        {
+          "label": "invalid",
+          "code": "assert apply_transaction(5,['out:0.001'])=={'committed':False,'balance':5,'failed_at':0,'reason':'invalid'}\n",
+          "requirement": "invalid"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "zero_changes",
+          "code": "assert apply_transaction(0,['out:0.00','in:00.00'])=={'committed':True,'balance':0,'failed_at':None,'reason':None}\n",
+          "requirement": "zero changes"
+        },
+        {
+          "label": "exact_debit",
+          "code": "assert apply_transaction(123,['out:1.23'])=={'committed':True,'balance':0,'failed_at':None,'reason':None}\n",
+          "requirement": "exact debit"
+        },
+        {
+          "label": "invalid_after_valid_rolls_back",
+          "code": "assert apply_transaction(8,['in:2.00',None])=={'committed':False,'balance':8,'failed_at':1,'reason':'invalid'}\n",
+          "requirement": "invalid after valid rolls back"
+        },
+        {
+          "label": "first_failure",
+          "code": "assert apply_transaction(0,['out:0.01','bad'])=={'committed':False,'balance':0,'failed_at':0,'reason':'overdraft'}\n",
+          "requirement": "first failure"
+        },
+        {
+          "label": "ascii_and_whitespace_validation",
+          "code": "for op in ('in:١.00','in: 1.00','in:-1.00','add:1.00','in:1.0'):\n    assert apply_transaction(9,[op])=={'committed':False,'balance':9,'failed_at':0,'reason':'invalid'}\n",
+          "requirement": "ascii and whitespace validation"
+        },
+        {
+          "label": "empty",
+          "code": "assert apply_transaction(10,[])=={'committed':True,'balance':10,'failed_at':None,'reason':None}\n",
+          "requirement": "empty"
+        },
+        {
+          "label": "nonmutation",
+          "code": "ops=['in:1.00','out:0.10']; old=ops[:]; assert apply_transaction(0,ops)['balance']==90; assert ops==old\n",
+          "requirement": "nonmutation"
+        }
+      ],
+      "mutants": [
+        {
+          "label": "failure_leaks_partial_balance",
+          "source": "def apply_transaction(balance, operations):\n    current = balance\n    for index, operation in enumerate(operations):\n        change = money_change(operation)\n        if change is None:\n            return transaction_reply(current, index, 'invalid')\n        if current + change < 0:\n            return transaction_reply(current, index, 'overdraft')\n        current += change\n    return transaction_reply(current)\n"
+        }
+      ]
+    },
+    {
+      "id": "resolve_routes",
+      "family": "http_route_selection",
+      "function": "resolve_routes",
+      "module": "workbench.jobs.resolve_routes",
+      "target_file": "workbench/jobs/resolve_routes.py",
+      "specification": "routes is a list of valid repository route records and path is a string. Consider every route whose match_route result is not None, including an empty parameter mapping. Choose the greatest route_priority tuple; for equal priorities retain the first input route. Return route_reply for the winner or None if nothing matches. Do not mutate routes or nested records.",
+      "reference_solution": "def resolve_routes(routes, path):\n    best, best_rank = None, None\n    for route in routes:\n        params = match_route(route, path)\n        if params is None:\n            continue\n        rank = route_priority(route)\n        if best_rank is None or rank > best_rank:\n            best, best_rank = route_reply(route, params), rank\n    return best\n",
+      "public_tests": [
+        {
+          "label": "literal_beats_parameter",
+          "code": "r=[{'name':'user','pattern':'/users/:id'},{'name':'self','pattern':'/users/me'}]; assert resolve_routes(r,'/users/me')=={'handler':'self','params':{}}\n",
+          "requirement": "literal beats parameter"
+        },
+        {
+          "label": "parameter_and_query",
+          "code": "assert resolve_routes([{'name':'get','pattern':'/items/:id'}],'/items/a%20b?x=1')=={'handler':'get','params':{'id':'a b'}}\n",
+          "requirement": "parameter and query"
+        },
+        {
+          "label": "no_match",
+          "code": "assert resolve_routes([{'name':'get','pattern':'/a'}],'/b') is None\n",
+          "requirement": "no match"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "wildcard_empty",
+          "code": "assert resolve_routes([{'name':'files','pattern':'/files/*rest'}],'/files')=={'handler':'files','params':{'rest':''}}\n",
+          "requirement": "wildcard empty"
+        },
+        {
+          "label": "wildcard_segments",
+          "code": "assert resolve_routes([{'name':'files','pattern':'/files/*rest'}],'/files/a%2Fb/c')=={'handler':'files','params':{'rest':'a/b/c'}}\n",
+          "requirement": "wildcard segments"
+        },
+        {
+          "label": "equal_priority_first",
+          "code": "r=[{'name':'first','pattern':'/a/:x'},{'name':'second','pattern':'/a/:y'}]; assert resolve_routes(r,'/a/z')=={'handler':'first','params':{'x':'z'}}\n",
+          "requirement": "equal priority first"
+        },
+        {
+          "label": "nonwildcard_priority",
+          "code": "r=[{'name':'wild','pattern':'/a/*tail'},{'name':'one','pattern':'/a/:id'}]; assert resolve_routes(r,'/a/x')=={'handler':'one','params':{'id':'x'}}\n",
+          "requirement": "nonwildcard priority"
+        },
+        {
+          "label": "root_and_redundant_slashes",
+          "code": "r=[{'name':'any','pattern':'/*tail'},{'name':'root','pattern':'/'}]; assert resolve_routes(r,'//?x=1')=={'handler':'root','params':{}}\n",
+          "requirement": "root and redundant slashes"
+        },
+        {
+          "label": "missing_parameter_and_empty_routes",
+          "code": "assert resolve_routes([{'name':'x','pattern':'/a/:id'}],'/a') is None; assert resolve_routes([],'/') is None\n",
+          "requirement": "missing parameter and empty routes"
+        },
+        {
+          "label": "nonmutation",
+          "code": "import copy\nr=[{'name':'wild','pattern':'/*x'},{'name':'specific','pattern':'/a'}]; old=copy.deepcopy(r); resolve_routes(r,'/a'); assert r==old\n",
+          "requirement": "nonmutation"
+        }
+      ],
+      "mutants": [
+        {
+          "label": "last_equal_priority_wins",
+          "source": "def resolve_routes(routes, path):\n    best, best_rank = None, None\n    for route in routes:\n        params = match_route(route, path)\n        if params is None:\n            continue\n        rank = route_priority(route)\n        if best_rank is None or rank >= best_rank:\n            best, best_rank = route_reply(route, params), rank\n    return best\n"
+        }
+      ]
+    },
+    {
+      "id": "plan_upload_batches",
+      "family": "bounded_upload_batching",
+      "function": "plan_upload_batches",
+      "module": "workbench.jobs.plan_upload_batches",
+      "target_file": "workbench/jobs/plan_upload_batches.py",
+      "specification": "files is an ordered list of valid upload records. max_bytes is nonnegative and max_count is positive. Reject any individual file exceeding max_bytes, then continue with later files. Pack remaining files greedily in original order: add to the current batch if both byte and count limits allow; otherwise finish that batch and start the next. Exact limits are allowed, zero-byte files still count, and duplicate filenames remain separate. Return upload_report(batches, rejected), with no empty batches. Leave files and records unchanged.",
+      "reference_solution": "def plan_upload_batches(files, max_bytes, max_count):\n    batches, rejected, current, weight = [], [], [], 0\n    for item in files:\n        name, size = upload_info(item)\n        if size > max_bytes:\n            rejected.append(item)\n            continue\n        if current and (weight + size > max_bytes or len(current) == max_count):\n            batches.append(current)\n            current, weight = [], 0\n        current.append(item)\n        weight += size\n    if current:\n        batches.append(current)\n    return upload_report(batches, rejected)\n",
+      "public_tests": [
+        {
+          "label": "byte_limit",
+          "code": "f=[{'filename':'a','size':3},{'filename':'b','size':2},{'filename':'c','size':1}]; assert plan_upload_batches(f,5,9)=={'batches':[{'files':[('a',3),('b',2)],'bytes':5},{'files':[('c',1)],'bytes':1}],'rejected':[]}\n",
+          "requirement": "byte limit"
+        },
+        {
+          "label": "count_limit",
+          "code": "f=[{'filename':'a','size':1},{'filename':'b','size':1}]; assert [b['files'] for b in plan_upload_batches(f,9,1)['batches']]==[[('a',1)],[('b',1)]]\n",
+          "requirement": "count limit"
+        },
+        {
+          "label": "reject_large_continue",
+          "code": "f=[{'filename':'big','size':8},{'filename':'small','size':1}]; assert plan_upload_batches(f,2,3)=={'batches':[{'files':[('small',1)],'bytes':1}],'rejected':[('big',8)]}\n",
+          "requirement": "reject large continue"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "zero_bytes_count",
+          "code": "f=[{'filename':str(i),'size':0} for i in range(3)]; assert plan_upload_batches(f,0,2)=={'batches':[{'files':[('0',0),('1',0)],'bytes':0},{'files':[('2',0)],'bytes':0}],'rejected':[]}\n",
+          "requirement": "zero bytes count"
+        },
+        {
+          "label": "rejection_does_not_flush",
+          "code": "f=[{'filename':'a','size':1},{'filename':'bad','size':9},{'filename':'b','size':1}]; assert plan_upload_batches(f,2,2)=={'batches':[{'files':[('a',1),('b',1)],'bytes':2}],'rejected':[('bad',9)]}\n",
+          "requirement": "rejection does not flush"
+        },
+        {
+          "label": "duplicate_names",
+          "code": "f=[{'filename':'x','size':1},{'filename':'x','size':1}]; assert plan_upload_batches(f,2,9)['batches']==[{'files':[('x',1),('x',1)],'bytes':2}]\n",
+          "requirement": "duplicate names"
+        },
+        {
+          "label": "all_rejected",
+          "code": "f=[{'filename':'z','size':4},{'filename':'a','size':3}]; assert plan_upload_batches(f,2,5)=={'batches':[],'rejected':[('z',4),('a',3)]}\n",
+          "requirement": "all rejected"
+        },
+        {
+          "label": "preserves_order_not_binpacking",
+          "code": "f=[{'filename':'a','size':3},{'filename':'b','size':3},{'filename':'c','size':1}]; assert plan_upload_batches(f,4,9)['batches']==[{'files':[('a',3)],'bytes':3},{'files':[('b',3),('c',1)],'bytes':4}]\n",
+          "requirement": "preserves order not binpacking"
+        },
+        {
+          "label": "empty",
+          "code": "assert plan_upload_batches([],0,1)=={'batches':[],'rejected':[]}\n",
+          "requirement": "empty"
+        },
+        {
+          "label": "nonmutation",
+          "code": "import copy\nf=[{'filename':'z','size':3},{'filename':'a','size':1}]; old=copy.deepcopy(f); plan_upload_batches(f,2,1); assert f==old\n",
+          "requirement": "nonmutation"
+        }
+      ],
+      "mutants": [
+        {
+          "label": "flushes_at_exact_byte_limit",
+          "source": "def plan_upload_batches(files, max_bytes, max_count):\n    batches, rejected, current, weight = [], [], [], 0\n    for item in files:\n        name, size = upload_info(item)\n        if size > max_bytes:\n            rejected.append(item)\n            continue\n        if current and (weight + size >= max_bytes or len(current) == max_count):\n            batches.append(current)\n            current, weight = [], 0\n        current.append(item)\n        weight += size\n    if current:\n        batches.append(current)\n    return upload_report(batches, rejected)\n"
+        }
+      ]
+    },
+    {
+      "id": "resolve_links",
+      "family": "bounded_graph_resolution",
+      "function": "resolve_links",
+      "module": "workbench.jobs.resolve_links",
+      "target_file": "workbench/jobs/resolve_links.py",
+      "specification": "nodes maps string names to valid alias/value nodes; start is a name and max_hops is a nonnegative limit on alias transitions. At each current name, check in this order: missing node -> missing; previously visited name -> cycle; terminal value node -> resolved; alias with hops == max_hops -> limit. Otherwise follow the alias and increment hops. Return link_reply with current name and transition count (and node only for resolved). Thus a terminal start resolves at zero hops, and a cycle reached exactly at the limit is cycle. Leave nodes and its records unchanged.",
+      "reference_solution": "def resolve_links(nodes, start, max_hops):\n    name, hops, seen = start, 0, set()\n    while True:\n        if name not in nodes:\n            return link_reply('missing', name, hops)\n        if name in seen:\n            return link_reply('cycle', name, hops)\n        node = nodes[name]\n        target = node_target(node)\n        if target is None:\n            return link_reply('resolved', name, hops, node)\n        if hops == max_hops:\n            return link_reply('limit', name, hops)\n        seen.add(name)\n        name, hops = target, hops + 1\n",
+      "public_tests": [
+        {
+          "label": "one_alias",
+          "code": "n={'a':{'kind':'alias','to':'b'},'b':{'kind':'value','value':7}}; assert resolve_links(n,'a',1)=={'status':'resolved','name':'b','hops':1,'value':7}\n",
+          "requirement": "one alias"
+        },
+        {
+          "label": "missing_start",
+          "code": "assert resolve_links({},'absent',0)=={'status':'missing','name':'absent','hops':0,'value':None}\n",
+          "requirement": "missing start"
+        },
+        {
+          "label": "zero_hop_limit",
+          "code": "n={'a':{'kind':'alias','to':'b'}}; assert resolve_links(n,'a',0)=={'status':'limit','name':'a','hops':0,'value':None}\n",
+          "requirement": "zero hop limit"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "terminal_zero_hops_falsey",
+          "code": "assert resolve_links({'a':{'kind':'value','value':None}},'a',0)=={'status':'resolved','name':'a','hops':0,'value':None}\n",
+          "requirement": "terminal zero hops falsey"
+        },
+        {
+          "label": "self_cycle_at_limit",
+          "code": "assert resolve_links({'a':{'kind':'alias','to':'a'}},'a',1)=={'status':'cycle','name':'a','hops':1,'value':None}\n",
+          "requirement": "self cycle at limit"
+        },
+        {
+          "label": "two_node_cycle",
+          "code": "n={'a':{'kind':'alias','to':'b'},'b':{'kind':'alias','to':'a'}}; assert resolve_links(n,'a',9)=={'status':'cycle','name':'a','hops':2,'value':None}\n",
+          "requirement": "two node cycle"
+        },
+        {
+          "label": "limit_before_terminal",
+          "code": "n={'a':{'kind':'alias','to':'b'},'b':{'kind':'alias','to':'c'},'c':{'kind':'value','value':1}}; assert resolve_links(n,'a',1)=={'status':'limit','name':'b','hops':1,'value':None}\n",
+          "requirement": "limit before terminal"
+        },
+        {
+          "label": "missing_destination_at_limit",
+          "code": "assert resolve_links({'a':{'kind':'alias','to':'gone'}},'a',1)=={'status':'missing','name':'gone','hops':1,'value':None}\n",
+          "requirement": "missing destination at limit"
+        },
+        {
+          "label": "empty_string_name_and_unicode",
+          "code": "n={'':{'kind':'alias','to':'猫'},'猫':{'kind':'value','value':False}}; assert resolve_links(n,'',2)=={'status':'resolved','name':'猫','hops':1,'value':False}\n",
+          "requirement": "empty string name and unicode"
+        },
+        {
+          "label": "nonmutation",
+          "code": "import copy\nn={'a':{'kind':'alias','to':'b'},'b':{'kind':'value','value':'x'}}; old=copy.deepcopy(n); resolve_links(n,'a',8); assert n==old\n",
+          "requirement": "nonmutation"
+        }
+      ],
+      "mutants": [
+        {
+          "label": "off_by_one_hop_limit",
+          "source": "def resolve_links(nodes, start, max_hops):\n    name, hops, seen = start, 0, set()\n    while True:\n        if name not in nodes:\n            return link_reply('missing', name, hops)\n        if name in seen:\n            return link_reply('cycle', name, hops)\n        node = nodes[name]\n        target = node_target(node)\n        if target is None:\n            return link_reply('resolved', name, hops, node)\n        if hops > max_hops:\n            return link_reply('limit', name, hops)\n        seen.add(name)\n        name, hops = target, hops + 1\n"
+        }
+      ]
+    },
+    {
+      "id": "pack_registers",
+      "family": "binary_schema_packing",
+      "function": "pack_registers",
+      "module": "workbench.jobs.pack_registers",
+      "target_file": "workbench/jobs/pack_registers.py",
+      "specification": "layout is a valid list of uniquely named fields with positive widths and valid default values; total width is at most 64 bits. values maps field names to requested overrides. Reject unknown names with ValueError, and validate every chosen override/default using field_bits. Combine fields at the offsets returned by register_fields, leaving padding bits zero, and return register_bytes. Reject bool and non-integer overrides as specified by field_bits. Leave inputs unchanged. An empty layout with no overrides returns empty bytes.",
+      "reference_solution": "def pack_registers(layout, values):\n    fields, total_bits = register_fields(layout)\n    names = {name for name, offset, width, default in fields}\n    if set(values) - names:\n        raise ValueError('unknown field')\n    word = 0\n    for name, offset, width, default in fields:\n        value = values.get(name, default)\n        word |= field_bits(value, width) << offset\n    return register_bytes(word, total_bits)\n",
+      "public_tests": [
+        {
+          "label": "two_nibbles",
+          "code": "assert pack_registers([('low',4,0),('high',4,0)],{'low':5,'high':10})==bytes.fromhex('a5')\n",
+          "requirement": "two nibbles"
+        },
+        {
+          "label": "defaults",
+          "code": "assert pack_registers([('a',1,1),('b',2,2)],{})==bytes.fromhex('05')\n",
+          "requirement": "defaults"
+        },
+        {
+          "label": "unknown_rejected",
+          "code": "try:\n    pack_registers([('a',2,0)],{'missing':1})\nexcept ValueError:\n    pass\nelse:\n    assert False, 'unknown field accepted'\n",
+          "requirement": "unknown rejected"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "crosses_byte_boundary",
+          "code": "assert pack_registers([('a',3,5),('b',6,33),('c',1,1)],{})==bytes.fromhex('0d03')\n",
+          "requirement": "crosses byte boundary"
+        },
+        {
+          "label": "little_endian",
+          "code": "assert pack_registers([('word',32,0)],{'word':16909060})==bytes.fromhex('04030201')\n",
+          "requirement": "little endian"
+        },
+        {
+          "label": "range_rejected",
+          "code": "for value in (-1,4):\n    try:\n        pack_registers([('a',2,0)],{'a':value})\n    except ValueError:\n        pass\n    else:\n        assert False, 'out-of-range value accepted'\n",
+          "requirement": "range rejected"
+        },
+        {
+          "label": "types_rejected",
+          "code": "for value in (True,False,1.0,'1',None):\n    try:\n        pack_registers([('a',2,0)],{'a':value})\n    except ValueError:\n        pass\n    else:\n        assert False, 'non-integer or bool accepted'\n",
+          "requirement": "types rejected"
+        },
+        {
+          "label": "zero_override_and_padding",
+          "code": "assert pack_registers([('a',2,3),('b',1,1)],{'a':0})==bytes.fromhex('04')\n",
+          "requirement": "zero override and padding"
+        },
+        {
+          "label": "empty_layout",
+          "code": "assert pack_registers([],{})==b''\n",
+          "requirement": "empty layout"
+        },
+        {
+          "label": "nonmutation",
+          "code": "layout=[('b',2,1),('a',2,0)]; values={'a':3}; before=(layout[:],values.copy()); assert pack_registers(layout,values)==bytes.fromhex('0d'); assert (layout,values)==before\n",
+          "requirement": "nonmutation"
+        }
+      ],
+      "mutants": [
+        {
+          "label": "treats_zero_override_as_default",
+          "source": "def pack_registers(layout, values):\n    fields, total_bits = register_fields(layout)\n    names = {name for name, offset, width, default in fields}\n    if set(values) - names:\n        raise ValueError('unknown field')\n    word = 0\n    for name, offset, width, default in fields:\n        value = values.get(name) or default\n        word |= field_bits(value, width) << offset\n    return register_bytes(word, total_bits)\n"
+        }
+      ]
+    },
+    {
+      "id": "interpolate_positions",
+      "family": "exact_numeric_interpolation",
+      "function": "interpolate_positions",
+      "module": "workbench.jobs.interpolate_positions",
+      "target_file": "workbench/jobs/interpolate_positions.py",
+      "specification": "anchors is a list of valid anchor records at distinct integer ticks, possibly unsorted. queries is a list of integer ticks, in any order and possibly repeated. For each query within the inclusive anchor range, linearly interpolate the two coordinates between the nearest bounding anchors; exact anchor queries use that anchor. Omit out-of-range queries rather than extrapolating. Return position_row outputs in original query order, retaining repeats and exact rational values. With one anchor only its own tick is eligible; no anchors returns []. Leave all inputs and nested position lists unchanged.",
+      "reference_solution": "def interpolate_positions(anchors, queries):\n    points = sorted(anchor_point(item) for item in anchors)\n    rows = []\n    if not points:\n        return rows\n    for tick in queries:\n        if tick < points[0][0] or tick > points[-1][0]:\n            continue\n        left = next(point for point in reversed(points) if point[0] <= tick)\n        right = next(point for point in points if point[0] >= tick)\n        if left[0] == right[0]:\n            rows.append(position_row(tick, left[1], left[2], 1))\n        else:\n            span = right[0] - left[0]\n            offset = tick - left[0]\n            x = left[1] * span + (right[1] - left[1]) * offset\n            y = left[2] * span + (right[2] - left[2]) * offset\n            rows.append(position_row(tick, x, y, span))\n    return rows\n",
+      "public_tests": [
+        {
+          "label": "midpoint",
+          "code": "a=[{'at':0,'pos':[0,2]},{'at':2,'pos':[4,6]}]; assert interpolate_positions(a,[1])==[{'at':1,'x':'2','y':'4'}]\n",
+          "requirement": "midpoint"
+        },
+        {
+          "label": "out_of_range",
+          "code": "a=[{'at':0,'pos':[1,2]},{'at':2,'pos':[3,4]}]; assert interpolate_positions(a,[-1,3])==[]\n",
+          "requirement": "out of range"
+        },
+        {
+          "label": "unsorted_anchors",
+          "code": "a=[{'at':2,'pos':[4,0]},{'at':0,'pos':[0,0]}]; assert interpolate_positions(a,[0,2])==[{'at':0,'x':'0','y':'0'},{'at':2,'x':'4','y':'0'}]\n",
+          "requirement": "unsorted anchors"
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "exact_thirds",
+          "code": "a=[{'at':0,'pos':[0,0]},{'at':3,'pos':[2,-1]}]; assert interpolate_positions(a,[1])==[{'at':1,'x':'2/3','y':'-1/3'}]\n",
+          "requirement": "exact thirds"
+        },
+        {
+          "label": "query_order_and_repeats",
+          "code": "a=[{'at':0,'pos':[0,0]},{'at':2,'pos':[2,4]}]; assert interpolate_positions(a,[2,0,2,1])==[{'at':2,'x':'2','y':'4'},{'at':0,'x':'0','y':'0'},{'at':2,'x':'2','y':'4'},{'at':1,'x':'1','y':'2'}]\n",
+          "requirement": "query order and repeats"
+        },
+        {
+          "label": "different_local_segments",
+          "code": "a=[{'at':0,'pos':[0,0]},{'at':2,'pos':[4,0]},{'at':4,'pos':[4,8]}]; assert interpolate_positions(a,[1,3])==[{'at':1,'x':'2','y':'0'},{'at':3,'x':'4','y':'4'}]\n",
+          "requirement": "different local segments"
+        },
+        {
+          "label": "negative_ticks_and_coordinates",
+          "code": "a=[{'at':-4,'pos':[-3,2]},{'at':0,'pos':[1,-2]}]; assert interpolate_positions(a,[-3])==[{'at':-3,'x':'-2','y':'1'}]\n",
+          "requirement": "negative ticks and coordinates"
+        },
+        {
+          "label": "one_anchor",
+          "code": "a=[{'at':-1,'pos':[-2,5]}]; assert interpolate_positions(a,[-2,-1,0,-1])==[{'at':-1,'x':'-2','y':'5'},{'at':-1,'x':'-2','y':'5'}]\n",
+          "requirement": "one anchor"
+        },
+        {
+          "label": "empty",
+          "code": "assert interpolate_positions([], [1])==[]; assert interpolate_positions([{'at':0,'pos':[0,0]}],[])==[]\n",
+          "requirement": "empty"
+        },
+        {
+          "label": "nonmutation",
+          "code": "import copy\na=[{'at':4,'pos':[8,8]},{'at':0,'pos':[0,0]}]; q=[3,1]; old=copy.deepcopy((a,q)); interpolate_positions(a,q); assert (a,q)==old\n",
+          "requirement": "nonmutation"
+        }
+      ],
+      "mutants": [
+        {
+          "label": "sorts_query_order",
+          "source": "def interpolate_positions(anchors, queries):\n    points = sorted(anchor_point(item) for item in anchors)\n    rows = []\n    if not points:\n        return rows\n    for tick in sorted(queries):\n        if tick < points[0][0] or tick > points[-1][0]:\n            continue\n        left = next(point for point in reversed(points) if point[0] <= tick)\n        right = next(point for point in points if point[0] >= tick)\n        if left[0] == right[0]:\n            rows.append(position_row(tick, left[1], left[2], 1))\n        else:\n            span = right[0] - left[0]\n            offset = tick - left[0]\n            x = left[1] * span + (right[1] - left[1]) * offset\n            y = left[2] * span + (right[2] - left[2]) * offset\n            rows.append(position_row(tick, x, y, span))\n    return rows\n"
+        }
+      ]
+    }
+  ]
+}

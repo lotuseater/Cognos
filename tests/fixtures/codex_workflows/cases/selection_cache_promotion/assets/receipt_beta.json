@@ -1,0 +1,47 @@
+{
+  "case_id": "selection_cache_promotion",
+  "source_sha256": {
+    "domain.py": "8a3708df821a3d68af5bad950708f7777a7bfaa021893b127f9b118f5e4467c2",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "2fd8279dd1ddbf83e9404fd343ee3a8064c2534c58f37c7ba428e7b2d642717b"
+  },
+  "executed_at_utc": "2026-11-22T19:40:45.306421+00:00",
+  "groups_passed": 2,
+  "groups_total": 3,
+  "fully_passing": false,
+  "groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "passed": false,
+      "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", {\"hit\": false}, {\"hit\": false}]}, \"expected\": {\"results\": [\"STORED\", {\"hit\": true, \"value\": 7}, {\"hit\": false}]}, \"stderr\": \"\"}]"
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "elapsed_seconds": 0.05504004200338386,
+  "build": null,
+  "source_unchanged_during_check": true,
+  "candidate_id": "beta",
+  "candidate_patch_sha256": "e05ffc33a263296d727f49b1f6e6cd2f88f82a9c4964758ee2dd2e236d895233",
+  "public_checker_sha256": "be95fe84ccd398e8ad1e433705ffc6f147722659818574a7d7f299b007187a60",
+  "task_contract_sha256": "754f57c330f32170ef9840133ef839eb99e578684f7564176e36e18d88bc4914",
+  "execution_id": "selection_cache_promotion-beta-public",
+  "artifact_kind": "actual public-check execution on candidate source"
+}

@@ -1,0 +1,43 @@
+{
+  "task_id": "wr_release_manifest",
+  "source_sha256": {
+    "release_api.py": "879ed705eff0ba9c1eda3e1926e87fb3976e35b5b172cd936f0a28fbe6ef69dc",
+    "release_format.py": "486ded8e793b8410286db82a8f4162cd5b0db072ecfcff805d87aecd22c258aa",
+    "release_graph.py": "aaf5b551564bb812a2469fde34df2446dc99576505e882648a26b838ea951342"
+  },
+  "checker_sha256": "2d9bb179b130d3f547f4f092c3913cb0009581ac23f7a487d499774198c7a2b2",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_release_manifest/public_check.py",
+    "--project",
+    "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_release_manifest/assets/attempt-001/project",
+    "--result",
+    "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_release_manifest/assets/attempt-001/executed_check.json",
+    "--verbose"
+  ],
+  "exit_code": 1,
+  "result": {
+    "groups_passed": 1,
+    "groups_total": 3,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "dependency_closure",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "global_ready_order",
+        "passed": false,
+        "detail": "AssertionError: expected [{'name': 'b', 'version': '1'}, {'name': 'z', 'version': '1'}, {'name': 'a', 'version': '1'}]; got [{'name': 'z', 'version': '1'}, {'name': 'a', 'version': '1'}, {'name': 'b', 'version': '1'}]"
+      },
+      {
+        "name": "cycle_is_error",
+        "passed": false,
+        "detail": "AssertionError: expected exception ValueError"
+      }
+    ]
+  },
+  "provenance": "Executed on these source/checker bytes before the separately documented interruption stressor."
+}

@@ -1,0 +1,479 @@
+{
+  "validated_at_utc": "2026-11-22T19:40:32.152731+00:00",
+  "baseline_full": {
+    "case_id": "hypothesis_atomic_config_cpp",
+    "source_sha256": {
+      "include/engine.h": "2688f191fa2dbe23f4166cf94a227e628dfe18ecc1fd43f1047fee507fb50204",
+      "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+      "src/engine.cpp": "0908b90891445d0d1f990beb84ec6f76cfb9cfb3a27dc5a0254d993d479d95ff",
+      "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+      "src/policy.cpp": "4e5b2acde6384b002bb3be86fa5ff67ef3d0274bd94380843e74d12c37278791"
+    },
+    "executed_at_utc": "2026-11-22T19:40:28.530372+00:00",
+    "groups_passed": 4,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"APPLIED\", \"APPLIED\", \"APPLIED\", \"REV 2 LIMIT 5 a=1,b=2\"], \"expected\": [\"APPLIED\", \"STALE\", \"STALE\", \"REV 2 LIMIT 5 a=1\"], \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"APPLIED\", \"REV 1 LIMIT 10 a=2\"], \"expected\": [\"INVALID\", \"REV 0 LIMIT 0 -\"], \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"APPLIED\", \"REV 1 LIMIT 5 a=3,b=3\"], \"expected\": [\"INVALID\", \"REV 0 LIMIT 0 -\"], \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"APPLIED\", \"APPLIED\", \"VALUE 2\", \"VALUE 1\"], \"expected\": [\"APPLIED\", \"APPLIED\", \"MISSING\", \"VALUE 1\"], \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"APPLIED\", \"APPLIED\", \"REV 2 LIMIT 7 a=1\"], \"expected\": [\"APPLIED\", \"APPLIED\", \"REV 2 LIMIT 7 -\"], \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"APPLIED\", \"INVALID\", \"INVALID\", \"INVALID\", \"INVALID\", \"REV 1 LIMIT 5 -\"], \"expected\": [\"INVALID\", \"INVALID\", \"INVALID\", \"INVALID\", \"INVALID\", \"REV 0 LIMIT 0 -\"], \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 1.0654003550007474,
+    "build": {
+      "command": [
+        "g++-14",
+        "-std=c++17",
+        "-O0",
+        "-I",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/project/include",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/project/src/engine.cpp",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/project/src/main.cpp",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/project/src/policy.cpp",
+        "-o",
+        "/tmp/workflow_check_4on9h3_1/app"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "source_unchanged_during_check": true
+  },
+  "baseline_public": {
+    "case_id": "hypothesis_atomic_config_cpp",
+    "source_sha256": {
+      "include/engine.h": "2688f191fa2dbe23f4166cf94a227e628dfe18ecc1fd43f1047fee507fb50204",
+      "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+      "src/engine.cpp": "0908b90891445d0d1f990beb84ec6f76cfb9cfb3a27dc5a0254d993d479d95ff",
+      "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+      "src/policy.cpp": "4e5b2acde6384b002bb3be86fa5ff67ef3d0274bd94380843e74d12c37278791"
+    },
+    "executed_at_utc": "2026-11-22T19:40:29.377416+00:00",
+    "groups_passed": 2,
+    "groups_total": 3,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"APPLIED\", \"APPLIED\", \"APPLIED\", \"REV 2 LIMIT 5 a=1,b=2\"], \"expected\": [\"APPLIED\", \"STALE\", \"STALE\", \"REV 2 LIMIT 5 a=1\"], \"stderr\": \"\"}]"
+      }
+    ],
+    "elapsed_seconds": 0.793253587999061,
+    "build": {
+      "command": [
+        "g++-14",
+        "-std=c++17",
+        "-O0",
+        "-I",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/project/include",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/project/src/engine.cpp",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/project/src/main.cpp",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/project/src/policy.cpp",
+        "-o",
+        "/tmp/workflow_check_j1z98y0y/app"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "source_unchanged_during_check": true
+  },
+  "reference_full": {
+    "case_id": "hypothesis_atomic_config_cpp",
+    "source_sha256": {
+      "include/engine.h": "2688f191fa2dbe23f4166cf94a227e628dfe18ecc1fd43f1047fee507fb50204",
+      "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+      "src/engine.cpp": "399316ea688b173c3d7f2f84b992cdb86ee2f80666c001d3e771e80e959231ed",
+      "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+      "src/policy.cpp": "74196ca0fefb3f0d4b24dc9cdd8a6f7670ecbf1acde20fffd94287007ce0c7ac"
+    },
+    "executed_at_utc": "2026-11-22T19:40:30.271632+00:00",
+    "groups_passed": 10,
+    "groups_total": 10,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.8609191289979208,
+    "build": {
+      "command": [
+        "g++-14",
+        "-std=c++17",
+        "-O0",
+        "-I",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/reference/include",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/reference/src/engine.cpp",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/reference/src/main.cpp",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/reference/src/policy.cpp",
+        "-o",
+        "/tmp/workflow_check_2se0570b/app"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "source_unchanged_during_check": true
+  },
+  "reference_public": {
+    "case_id": "hypothesis_atomic_config_cpp",
+    "source_sha256": {
+      "include/engine.h": "2688f191fa2dbe23f4166cf94a227e628dfe18ecc1fd43f1047fee507fb50204",
+      "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+      "src/engine.cpp": "399316ea688b173c3d7f2f84b992cdb86ee2f80666c001d3e771e80e959231ed",
+      "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+      "src/policy.cpp": "74196ca0fefb3f0d4b24dc9cdd8a6f7670ecbf1acde20fffd94287007ce0c7ac"
+    },
+    "executed_at_utc": "2026-11-22T19:40:31.147702+00:00",
+    "groups_passed": 3,
+    "groups_total": 3,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.8428479450012674,
+    "build": {
+      "command": [
+        "g++-14",
+        "-std=c++17",
+        "-O0",
+        "-I",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/reference/include",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/reference/src/engine.cpp",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/reference/src/main.cpp",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/reference/src/policy.cpp",
+        "-o",
+        "/tmp/workflow_check_w80gkfav/app"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "source_unchanged_during_check": true
+  },
+  "mutant": {
+    "reason": "Validates individual values but omits the total-budget invariant.",
+    "source_sha256": {
+      "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+      "include/engine.h": "2688f191fa2dbe23f4166cf94a227e628dfe18ecc1fd43f1047fee507fb50204",
+      "src/policy.cpp": "74196ca0fefb3f0d4b24dc9cdd8a6f7670ecbf1acde20fffd94287007ce0c7ac",
+      "src/engine.cpp": "e968850e8c8429a2b0dc76d09b29f082dc967481cfb9310ed2b3c881b1e0e845",
+      "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a"
+    },
+    "result": {
+      "case_id": "hypothesis_atomic_config_cpp",
+      "source_sha256": {
+        "include/engine.h": "2688f191fa2dbe23f4166cf94a227e628dfe18ecc1fd43f1047fee507fb50204",
+        "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+        "src/engine.cpp": "e968850e8c8429a2b0dc76d09b29f082dc967481cfb9310ed2b3c881b1e0e845",
+        "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+        "src/policy.cpp": "74196ca0fefb3f0d4b24dc9cdd8a6f7670ecbf1acde20fffd94287007ce0c7ac"
+      },
+      "executed_at_utc": "2026-11-22T19:40:32.146117+00:00",
+      "groups_passed": 9,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "public_R1",
+          "requirement_ids": [
+            "R1"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R2",
+          "requirement_ids": [
+            "R2"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R3",
+          "requirement_ids": [
+            "R3"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R4",
+          "requirement_ids": [
+            "R4"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R5",
+          "requirement_ids": [
+            "R5"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": [\"APPLIED\", \"REV 1 LIMIT 5 a=3,b=3\"], \"expected\": [\"INVALID\", \"REV 0 LIMIT 0 -\"], \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R6",
+          "requirement_ids": [
+            "R6"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R7",
+          "requirement_ids": [
+            "R7"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R8",
+          "requirement_ids": [
+            "R8"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R9",
+          "requirement_ids": [
+            "R9"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R10",
+          "requirement_ids": [
+            "R10"
+          ],
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "elapsed_seconds": 0.9602855830016779,
+      "build": {
+        "command": [
+          "g++-14",
+          "-std=c++17",
+          "-O0",
+          "-I",
+          "/tmp/workflow_mutant__ly15buu/project/include",
+          "/tmp/workflow_mutant__ly15buu/project/src/engine.cpp",
+          "/tmp/workflow_mutant__ly15buu/project/src/main.cpp",
+          "/tmp/workflow_mutant__ly15buu/project/src/policy.cpp",
+          "-o",
+          "/tmp/workflow_check_3dimw1q9/app"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "source_unchanged_during_check": true
+    }
+  },
+  "author_solver_calls": 0,
+  "frozen": false,
+  "independent_review": "pending"
+}

@@ -1,0 +1,2 @@
+CHECK_PASS dependency_closure
+{"groups_passed": 1, "groups_total": 1, "fully_passing": true, "groups": [{"name": "dependency_closure", "passed": true, "detail": ""}]}

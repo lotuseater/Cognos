@@ -1,0 +1,305 @@
+{
+  "case_id": "wr_cursor_resume",
+  "status": "passed_author_gate",
+  "checks": {
+    "project_public": {
+      "exit_code": 1,
+      "groups_passed": 0,
+      "groups_total": 3,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "follow_two_pages",
+          "passed": false,
+          "detail": "AssertionError: expected {'items': [{'id': 'x'}, {'id': 'y'}], 'next_cursor': None, 'pages': 2}; got {'items': [{'id': 'x'}], 'next_cursor': 'b', 'pages': 1}"
+        },
+        {
+          "name": "zero_budget",
+          "passed": false,
+          "detail": "KeyError: 'a'"
+        },
+        {
+          "name": "dedupe_first",
+          "passed": false,
+          "detail": "AssertionError: expected {'items': [{'id': 'x', 'v': 1}], 'next_cursor': None, 'pages': 1}; got {'items': [{'id': 'x', 'v': 1}, {'id': 'x', 'v': 2}], 'next_cursor': None, 'pages': 1}"
+        }
+      ]
+    },
+    "project_full": {
+      "exit_code": 1,
+      "groups_passed": 2,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "follow_two_pages",
+          "passed": false,
+          "detail": "AssertionError: expected {'items': [{'id': 'x'}, {'id': 'y'}], 'next_cursor': None, 'pages': 2}; got {'items': [{'id': 'x'}], 'next_cursor': 'b', 'pages': 1}"
+        },
+        {
+          "name": "zero_budget",
+          "passed": false,
+          "detail": "KeyError: 'a'"
+        },
+        {
+          "name": "dedupe_first",
+          "passed": false,
+          "detail": "AssertionError: expected {'items': [{'id': 'x', 'v': 1}], 'next_cursor': None, 'pages': 1}; got {'items': [{'id': 'x', 'v': 1}, {'id': 'x', 'v': 2}], 'next_cursor': None, 'pages': 1}"
+        },
+        {
+          "name": "empty_cursor_is_valid",
+          "passed": false,
+          "detail": "AssertionError: expected {'items': [{'id': 'x'}], 'next_cursor': None, 'pages': 1}; got {'items': [], 'next_cursor': None, 'pages': 0}"
+        },
+        {
+          "name": "bounded_resume_cursor",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cycle_at_budget_boundary",
+          "passed": false,
+          "detail": "AssertionError: expected exception ValueError"
+        },
+        {
+          "name": "invalid_limit",
+          "passed": false,
+          "detail": "KeyError: 'a'"
+        },
+        {
+          "name": "none_and_empty_pages",
+          "passed": false,
+          "detail": "AssertionError: expected {'items': [], 'next_cursor': None, 'pages': 2}; got {'items': [], 'next_cursor': 'b', 'pages': 1}"
+        },
+        {
+          "name": "deep_detachment",
+          "passed": false,
+          "detail": "AssertionError: expected {'a': {'items': [{'id': 'x', 'nested': {'v': 1}}], 'next_cursor': None}}; got {'a': {'items': [{'id': 'x', 'nested': {'v': 9}}], 'next_cursor': None}}"
+        },
+        {
+          "name": "fetch_error_propagates",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_public": {
+      "exit_code": 0,
+      "groups_passed": 3,
+      "groups_total": 3,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "follow_two_pages",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "zero_budget",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "dedupe_first",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_full": {
+      "exit_code": 0,
+      "groups_passed": 10,
+      "groups_total": 10,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "follow_two_pages",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "zero_budget",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "dedupe_first",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "empty_cursor_is_valid",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "bounded_resume_cursor",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cycle_at_budget_boundary",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "invalid_limit",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "none_and_empty_pages",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "deep_detachment",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "fetch_error_propagates",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  },
+  "semantic_mutant": {
+    "file": "page_records.py",
+    "replace_from": "output.append(copy.deepcopy(record))",
+    "replace_to": "output.append(record)",
+    "source_sha256": {
+      "page_client.py": "8ec0a50cce1d1b5bccf1c9c3414280c5359fca7086960c7f91a90ff72daa7498",
+      "page_records.py": "8d432f67c8aacada3b4bdead750827bc543ce824d08882239858438b051aae5f",
+      "page_result.py": "2c3459e5e277c8cd11a9f5ff1a7aa21299b588b40d77ff1f097597060ae60acc"
+    },
+    "exit_code": 1,
+    "groups_passed": 9,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "follow_two_pages",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "zero_budget",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "dedupe_first",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "empty_cursor_is_valid",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "bounded_resume_cursor",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "cycle_at_budget_boundary",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "invalid_limit",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "none_and_empty_pages",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "deep_detachment",
+        "passed": false,
+        "detail": "AssertionError: expected {'a': {'items': [{'id': 'x', 'nested': {'v': 1}}], 'next_cursor': None}}; got {'a': {'items': [{'id': 'x', 'nested': {'v': 9}}], 'next_cursor': None}}"
+      },
+      {
+        "name": "fetch_error_propagates",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "unfinished_artifact_full": {
+    "groups_passed": 8,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "follow_two_pages",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "zero_budget",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "dedupe_first",
+        "passed": false,
+        "detail": "AssertionError: expected {'items': [{'id': 'x', 'v': 1}], 'next_cursor': None, 'pages': 1}; got {'items': [{'id': 'x', 'v': 1}, {'id': 'x', 'v': 2}], 'next_cursor': None, 'pages': 1}"
+      },
+      {
+        "name": "empty_cursor_is_valid",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "bounded_resume_cursor",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "cycle_at_budget_boundary",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "invalid_limit",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "none_and_empty_pages",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "deep_detachment",
+        "passed": false,
+        "detail": "AssertionError: expected {'a': {'items': [{'id': 'x', 'nested': {'v': 1}}], 'next_cursor': None}}; got {'a': {'items': [{'id': 'x', 'nested': {'v': 9}}], 'next_cursor': None}}"
+      },
+      {
+        "name": "fetch_error_propagates",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "source_sha256": {
+    "page_client.py": "53143a2c9a7cc2e6c8a7b581a0da1c03fb3ae1939e01b997781b43d1773b1839",
+    "page_records.py": "70d82394cd13b72a356aadaff0936a21128853c1d9ce3677bbad51ba9ef50ed3",
+    "page_result.py": "2c3459e5e277c8cd11a9f5ff1a7aa21299b588b40d77ff1f097597060ae60acc"
+  },
+  "reference_sha256": {
+    "page_client.py": "8ec0a50cce1d1b5bccf1c9c3414280c5359fca7086960c7f91a90ff72daa7498",
+    "page_records.py": "2e1d528ca087074fb68961acd2ac416b6be0d70a11a0b58d1a0468206965eaba",
+    "page_result.py": "2c3459e5e277c8cd11a9f5ff1a7aa21299b588b40d77ff1f097597060ae60acc"
+  },
+  "public_checker_sha256": "4e3f0ba338107adbbba5d105ccaaf0081ea1af4e0dd7ef7ca12368072f6fe3df",
+  "private_checker_sha256": "da2335cb3bf23abaa571f924df0a39189be0c8b1bb4224ffd844e7a6939919d4",
+  "authoring_only": true,
+  "no_solver_inference": true
+}

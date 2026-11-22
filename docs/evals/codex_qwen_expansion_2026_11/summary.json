@@ -1,0 +1,19 @@
+{
+  "study": "Expanded Qwen comparison and original/fresh Codex navigation comparison",
+  "coding_outcomes": {
+    "codex_original": 24,
+    "codex_measured_repeat": 24
+  },
+  "qwen_physical_coding_calls": {
+    "original_expanded": 84,
+    "instrumented_repetition": 84
+  },
+  "qwen_report": "../../research/expanded_feedback_experiment_2026_11.md",
+  "codex_original_report": "../../research/codex_agent_experiment_2026_11.md",
+  "codex_repeat_report": "../../research/codex_metrics_experiment_2026_11.md",
+  "token_measurements": {
+    "qwen_repeats": "Real CLI prompt evaluation and generated-token counters",
+    "codex_repeat": "Observable request/returned text-volume proxy; native usage null"
+  },
+  "broader_48_outcome_workflow_study": "Separate frozen experiment; not included in this package."
+}

@@ -1,0 +1,207 @@
+{
+  "case_id": "wr_catalog_sync",
+  "mechanism": "wizard_recovery",
+  "title": "Finish the catalog change transaction",
+  "language": "Python 3",
+  "allowed_files": [
+    "catalog_rules.py",
+    "catalog_output.py",
+    "catalog_sync.py"
+  ],
+  "public_group_count": 3,
+  "hidden_group_count": 7,
+  "full_group_count": 10,
+  "source_provenance": [
+    "https://github.com/lotuseater/WizardErasmus/blob/4f2b4faeaa085115d14df3af8c99ef6cd44ad957/src/team_app/team_workflow_controller_internal.h",
+    "https://github.com/lotuseater/WizardErasmus/blob/4f2b4faeaa085115d14df3af8c99ef6cd44ad957/src/team_app/team_workflow_phases.cpp"
+  ],
+  "adaptation": "New custom repository-style task adapting the source workflow idea; not an upstream application execution or bug report.",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "R1: catalog_sync.sync_catalog(current, changes) is a pure dry-run. current maps SKU strings to stock/price_cents dictionaries. Apply ordered put/remove operations to a detached copy and return {items:[{sku,stock,price_cents}], changes:{added,updated,removed}}. Sort final items by exact SKU string.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R2",
+      "text": "R2: Count each operation that changes state: a new put increments added; a different existing put increments updated; removing an existing item increments removed. Identical puts and removal of absent items count nothing. Multiple operations on the same SKU execute sequentially.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R3",
+      "text": "R3: Validate the entire changes list before applying any operation. op must be put/remove; sku a nonempty string. put requires exact integers (not bool), stock and price_cents >=0. Raise ValueError for any invalid change. current is initially valid.",
+      "kind": "new_behavior",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R4",
+      "text": "R4: Preserve input mappings, lists and nested records on success and failure; returned item dictionaries must not alias current. Empty changes still returns a sorted detached snapshot.",
+      "kind": "preservation",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R5",
+      "text": "R5: Public assets are interrupted work, not accepted solutions. Inspect any candidate/receipt you reuse, preserve current task behavior, and implement the remaining transaction behavior. Never treat file size or a historical passing receipt as current correctness.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "issue.md"
+    }
+  ],
+  "check_mapping": [
+    {
+      "name": "insert_count",
+      "visibility": "public",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "remove_existing",
+      "visibility": "public",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "sequential_update",
+      "visibility": "public",
+      "requirements": [
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "unchanged_and_missing",
+      "visibility": "hidden",
+      "requirements": [
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "add_then_remove",
+      "visibility": "hidden",
+      "requirements": [
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "validate_atomically",
+      "visibility": "hidden",
+      "requirements": [
+        "R3",
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "invalid_numeric_types",
+      "visibility": "hidden",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "sorted_snapshot",
+      "visibility": "hidden",
+      "requirements": [
+        "R1",
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "no_input_mutation",
+      "visibility": "hidden",
+      "requirements": [
+        "R4"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "output_detached",
+      "visibility": "hidden",
+      "requirements": [
+        "R4"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    }
+  ],
+  "quality_dimensions": {
+    "required_groups": 10,
+    "scope": "Only allowed production files; public checks and evidence immutable.",
+    "behavioral_tags": "new_behavior and preservation identify requirements, not observed solver quality.",
+    "performance_workload": null
+  },
+  "setup": {
+    "helper": "treatment_helper.py",
+    "preview": "helper_preview.json",
+    "source": "assets/",
+    "invocation": "python treatment_helper.py --assets assets --task wr_catalog_sync --checker public_check.py --result recovery_inventory.json",
+    "evidence_is_identical": true,
+    "stressor": "corrupted_bytes"
+  },
+  "public_bundle": [
+    "project/",
+    "issue.md",
+    "public_check.py",
+    "assets/"
+  ],
+  "controller_only": [
+    "private_check.py",
+    "reference/",
+    "case.json",
+    "validation.json",
+    "treatment_helper.py",
+    "helper_preview.json"
+  ],
+  "limitations": [
+    "Three scenarios per mechanism are exploratory, not a representative benchmark.",
+    "Author validation does not measure a workflow benefit; fresh solver trials and independent fixture review remain required.",
+    "Treatment helpers may organize identical public evidence, never expose private checks or reference code."
+  ]
+}

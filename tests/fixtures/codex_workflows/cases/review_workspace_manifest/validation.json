@@ -1,0 +1,387 @@
+{
+  "validated_at_utc": "2026-11-22T19:40:40.964055+00:00",
+  "baseline_full": {
+    "case_id": "review_workspace_manifest",
+    "source_sha256": {
+      "domain.py": "edfcbf3da5ea85e948b82a520935487fcd65d5b06add469b8d67b5816e7304ba",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "d8fcf197414c79a9096e5cd28ea4e7a60ea8518f62a513d6d61d5c6f2676ecf1"
+    },
+    "executed_at_utc": "2026-11-22T19:40:39.882779+00:00",
+    "groups_passed": 2,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"bytes\": 3, \"files\": [\"./src\\\\a.py\"], \"omitted\": [], \"rejected\": []}, \"expected\": {\"files\": [\"src/a.py\"], \"bytes\": 3, \"rejected\": [], \"omitted\": []}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"bytes\": 3, \"files\": [\"b.py\", \"c.py\"], \"omitted\": [\"a.py\"], \"rejected\": []}, \"expected\": {\"files\": [\"a.py\", \"c.py\"], \"bytes\": 5, \"rejected\": [], \"omitted\": [\"b.py\"]}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"bytes\": 3, \"files\": [\"/a.py\", \"x/../a.py\", \"C:a.py\"], \"omitted\": [], \"rejected\": []}, \"expected\": {\"files\": [], \"bytes\": 0, \"rejected\": [[0, \"path\"], [1, \"path\"], [2, \"path\"], [3, \"path\"]], \"omitted\": []}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"bytes\": 3, \"files\": [\"a.py\"], \"omitted\": [\"./a.py\"], \"rejected\": []}, \"expected\": {\"files\": [\"a.py\"], \"bytes\": 3, \"rejected\": [], \"omitted\": []}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"bytes\": 4, \"files\": [\"a.py\", \"./a.py\"], \"omitted\": [], \"rejected\": []}, \"expected\": {\"files\": [\"a.py\"], \"bytes\": 3, \"rejected\": [[1, \"conflict\"]], \"omitted\": []}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"bytes\": 1.0, \"files\": [\"a.py\", \"b.py\", \"c.py\", \"d.py\"], \"omitted\": [], \"rejected\": [[0, \"record\"]]}, \"expected\": {\"files\": [], \"bytes\": 0, \"rejected\": [[0, \"record\"], [1, \"size\"], [2, \"size\"], [3, \"size\"], [4, \"size\"]], \"omitted\": []}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"bytes\": 2, \"files\": [\"a.py\", \"b.py\"], \"omitted\": [], \"rejected\": []}, \"expected\": {\"files\": [], \"bytes\": 0, \"rejected\": [[1, \"symlink\"], [2, \"kind\"]], \"omitted\": []}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"bytes\": 4, \"files\": [\"b.py\"], \"omitted\": [\"A.py\", \"a.py\"], \"rejected\": []}, \"expected\": {\"files\": [\"A.py\", \"a.py\"], \"bytes\": 4, \"rejected\": [], \"omitted\": [\"b.py\"]}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.3286023779983225,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "baseline_public": {
+    "case_id": "review_workspace_manifest",
+    "source_sha256": {
+      "domain.py": "edfcbf3da5ea85e948b82a520935487fcd65d5b06add469b8d67b5816e7304ba",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "d8fcf197414c79a9096e5cd28ea4e7a60ea8518f62a513d6d61d5c6f2676ecf1"
+    },
+    "executed_at_utc": "2026-11-22T19:40:40.159620+00:00",
+    "groups_passed": 1,
+    "groups_total": 3,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"bytes\": 3, \"files\": [\"./src\\\\a.py\"], \"omitted\": [], \"rejected\": []}, \"expected\": {\"files\": [\"src/a.py\"], \"bytes\": 3, \"rejected\": [], \"omitted\": []}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"bytes\": 3, \"files\": [\"b.py\", \"c.py\"], \"omitted\": [\"a.py\"], \"rejected\": []}, \"expected\": {\"files\": [\"a.py\", \"c.py\"], \"bytes\": 5, \"rejected\": [], \"omitted\": [\"b.py\"]}, \"stderr\": \"\"}]"
+      }
+    ],
+    "elapsed_seconds": 0.21369319999939762,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "reference_full": {
+    "case_id": "review_workspace_manifest",
+    "source_sha256": {
+      "domain.py": "69f7c188c16530050d9e8b43f614915c020acb426ee53cfb09f530d08c3f2ff0",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "043745fd362df7188a6e40c4d324c4ee0ba056005a5d5865ce0a8e9072780906"
+    },
+    "executed_at_utc": "2026-11-22T19:40:40.502627+00:00",
+    "groups_passed": 10,
+    "groups_total": 10,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.2906876890010608,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "reference_public": {
+    "case_id": "review_workspace_manifest",
+    "source_sha256": {
+      "domain.py": "69f7c188c16530050d9e8b43f614915c020acb426ee53cfb09f530d08c3f2ff0",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "043745fd362df7188a6e40c4d324c4ee0ba056005a5d5865ce0a8e9072780906"
+    },
+    "executed_at_utc": "2026-11-22T19:40:40.637991+00:00",
+    "groups_passed": 3,
+    "groups_total": 3,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.08537877799972193,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "mutant": {
+    "reason": "Uses a strict budget inequality, rejecting exact-budget and zero-byte fits.",
+    "source_sha256": {
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "domain.py": "69f7c188c16530050d9e8b43f614915c020acb426ee53cfb09f530d08c3f2ff0",
+      "service.py": "cfeeeb973e2e21b1427cfd2716484683ff0a885b921889d6db5a671defcb6631"
+    },
+    "result": {
+      "case_id": "review_workspace_manifest",
+      "source_sha256": {
+        "domain.py": "69f7c188c16530050d9e8b43f614915c020acb426ee53cfb09f530d08c3f2ff0",
+        "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "service.py": "cfeeeb973e2e21b1427cfd2716484683ff0a885b921889d6db5a671defcb6631"
+      },
+      "executed_at_utc": "2026-11-22T19:40:40.947647+00:00",
+      "groups_passed": 6,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "public_R1",
+          "requirement_ids": [
+            "R1"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R2",
+          "requirement_ids": [
+            "R2"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R3",
+          "requirement_ids": [
+            "R3"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"bytes\": 4, \"files\": [\"a.py\"], \"omitted\": [\"b.py\", \"c.py\"], \"rejected\": []}, \"expected\": {\"files\": [\"a.py\", \"c.py\"], \"bytes\": 5, \"rejected\": [], \"omitted\": [\"b.py\"]}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R4",
+          "requirement_ids": [
+            "R4"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R5",
+          "requirement_ids": [
+            "R5"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"bytes\": 0, \"files\": [], \"omitted\": [\"a.py\"], \"rejected\": []}, \"expected\": {\"files\": [\"a.py\"], \"bytes\": 3, \"rejected\": [], \"omitted\": []}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R6",
+          "requirement_ids": [
+            "R6"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R7",
+          "requirement_ids": [
+            "R7"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R8",
+          "requirement_ids": [
+            "R8"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R9",
+          "requirement_ids": [
+            "R9"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"bytes\": 2, \"files\": [\"A.py\"], \"omitted\": [\"a.py\", \"b.py\"], \"rejected\": []}, \"expected\": {\"files\": [\"A.py\", \"a.py\"], \"bytes\": 4, \"rejected\": [], \"omitted\": [\"b.py\"]}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R10",
+          "requirement_ids": [
+            "R10"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"bytes\": 0, \"files\": [], \"omitted\": [\"a.py\", \"b.py\"], \"rejected\": []}, \"expected\": {\"files\": [\"b.py\"], \"bytes\": 0, \"rejected\": [], \"omitted\": [\"a.py\"]}, \"stderr\": \"\"}]"
+        }
+      ],
+      "elapsed_seconds": 0.25698115399791277,
+      "build": null,
+      "source_unchanged_during_check": true
+    }
+  },
+  "author_solver_calls": 0,
+  "frozen": false,
+  "independent_review": "pending"
+}

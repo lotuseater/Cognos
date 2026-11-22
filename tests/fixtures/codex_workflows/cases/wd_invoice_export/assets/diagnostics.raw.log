@@ -1,0 +1,224 @@
+=== Actual public-check replay 1/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/assets/check-01.json", "--verbose"]
+CHECK_FAILURE {"name": "half_cent", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:half_cent", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,1,1,2\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,1,0,1\n'
+CHECK_FAILURE {"name": "quoted_customer", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:quoted_customer", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,"A, ""B""",100,0,100\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,A, "B",100,0,100\n'
+CHECK_FAILURE {"name": "cancelled_and_order", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:cancelled_and_order", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\nz,Ada,100,0,100\na,Ada,0,0,0\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,0,0,0\nx,Ada,100,0,100\nz,Ada,100,0,100\n'
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "half_cent", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"}, {"name": "quoted_customer", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"}, {"name": "cancelled_and_order", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 2/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/assets/check-02.json", "--verbose"]
+CHECK_FAILURE {"name": "half_cent", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:half_cent", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,1,1,2\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,1,0,1\n'
+CHECK_FAILURE {"name": "quoted_customer", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:quoted_customer", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,"A, ""B""",100,0,100\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,A, "B",100,0,100\n'
+CHECK_FAILURE {"name": "cancelled_and_order", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:cancelled_and_order", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\nz,Ada,100,0,100\na,Ada,0,0,0\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,0,0,0\nx,Ada,100,0,100\nz,Ada,100,0,100\n'
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "half_cent", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"}, {"name": "quoted_customer", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"}, {"name": "cancelled_and_order", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 3/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/assets/check-03.json", "--verbose"]
+CHECK_FAILURE {"name": "half_cent", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:half_cent", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,1,1,2\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,1,0,1\n'
+CHECK_FAILURE {"name": "quoted_customer", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:quoted_customer", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,"A, ""B""",100,0,100\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,A, "B",100,0,100\n'
+CHECK_FAILURE {"name": "cancelled_and_order", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:cancelled_and_order", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\nz,Ada,100,0,100\na,Ada,0,0,0\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,0,0,0\nx,Ada,100,0,100\nz,Ada,100,0,100\n'
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "half_cent", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"}, {"name": "quoted_customer", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"}, {"name": "cancelled_and_order", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 4/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/assets/check-04.json", "--verbose"]
+CHECK_FAILURE {"name": "half_cent", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:half_cent", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,1,1,2\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,1,0,1\n'
+CHECK_FAILURE {"name": "quoted_customer", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:quoted_customer", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,"A, ""B""",100,0,100\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,A, "B",100,0,100\n'
+CHECK_FAILURE {"name": "cancelled_and_order", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:cancelled_and_order", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\nz,Ada,100,0,100\na,Ada,0,0,0\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,0,0,0\nx,Ada,100,0,100\nz,Ada,100,0,100\n'
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "half_cent", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"}, {"name": "quoted_customer", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"}, {"name": "cancelled_and_order", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 5/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/assets/check-05.json", "--verbose"]
+CHECK_FAILURE {"name": "half_cent", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:half_cent", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,1,1,2\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,1,0,1\n'
+CHECK_FAILURE {"name": "quoted_customer", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:quoted_customer", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,"A, ""B""",100,0,100\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,A, "B",100,0,100\n'
+CHECK_FAILURE {"name": "cancelled_and_order", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:cancelled_and_order", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\nz,Ada,100,0,100\na,Ada,0,0,0\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,0,0,0\nx,Ada,100,0,100\nz,Ada,100,0,100\n'
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "half_cent", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"}, {"name": "quoted_customer", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"}, {"name": "cancelled_and_order", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 6/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/assets/check-06.json", "--verbose"]
+CHECK_FAILURE {"name": "half_cent", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:half_cent", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,1,1,2\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,1,0,1\n'
+CHECK_FAILURE {"name": "quoted_customer", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:quoted_customer", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,"A, ""B""",100,0,100\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,A, "B",100,0,100\n'
+CHECK_FAILURE {"name": "cancelled_and_order", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:cancelled_and_order", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\nz,Ada,100,0,100\na,Ada,0,0,0\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,0,0,0\nx,Ada,100,0,100\nz,Ada,100,0,100\n'
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "half_cent", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"}, {"name": "quoted_customer", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"}, {"name": "cancelled_and_order", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 7/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/assets/check-07.json", "--verbose"]
+CHECK_FAILURE {"name": "half_cent", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:half_cent", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,1,1,2\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,1,0,1\n'
+CHECK_FAILURE {"name": "quoted_customer", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:quoted_customer", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,"A, ""B""",100,0,100\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,A, "B",100,0,100\n'
+CHECK_FAILURE {"name": "cancelled_and_order", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:cancelled_and_order", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\nz,Ada,100,0,100\na,Ada,0,0,0\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,0,0,0\nx,Ada,100,0,100\nz,Ada,100,0,100\n'
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "half_cent", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"}, {"name": "quoted_customer", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"}, {"name": "cancelled_and_order", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 8/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/assets/check-08.json", "--verbose"]
+CHECK_FAILURE {"name": "half_cent", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:half_cent", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,1,1,2\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,1,0,1\n'
+CHECK_FAILURE {"name": "quoted_customer", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:quoted_customer", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,"A, ""B""",100,0,100\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,A, "B",100,0,100\n'
+CHECK_FAILURE {"name": "cancelled_and_order", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py:cancelled_and_order", line 4, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\nz,Ada,100,0,100\na,Ada,0,0,0\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\na,Ada,0,0,0\nx,Ada,100,0,100\nz,Ada,100,0,100\n'
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "half_cent", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"}, {"name": "quoted_customer", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"}, {"name": "cancelled_and_order", "passed": false, "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"}]}
+PROCESS_EXIT 1

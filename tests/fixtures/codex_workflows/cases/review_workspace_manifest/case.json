@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "case_id": "review_workspace_manifest",
+  "mechanism": "cognos_independent_review",
+  "title": "Build a deterministic bounded workspace manifest",
+  "language": "python",
+  "construction": "newly authored multi-file coding scenario; source ideas only, not copied upstream implementation",
+  "allowed_files": [
+    "domain.py",
+    "main.py",
+    "service.py"
+  ],
+  "new_helpers_allowed": true,
+  "public_groups": 3,
+  "hidden_groups": 7,
+  "total_groups": 10,
+  "entrypoint": "main.py",
+  "source_provenance": [
+    "https://github.com/lotuseater/Cognos/blob/9d6580da975977a3c4839b29c7a638bd5c854788/src/orchestration/team_orchestrator.cpp",
+    "https://github.com/lotuseater/Cognos/blob/9d6580da975977a3c4839b29c7a638bd5c854788/src/orchestration/evidence_fusion.cpp"
+  ],
+  "source_snapshot_sha256": {
+    "domain.py": "edfcbf3da5ea85e948b82a520935487fcd65d5b06add469b8d67b5816e7304ba",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "d8fcf197414c79a9096e5cd28ea4e7a60ea8518f62a513d6d61d5c6f2676ecf1"
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "Input has files (records with path,size,optional kind), optional suffixes (default [.py,.json]) and max_bytes (default100). Normalize file paths by replacing backslashes with slashes and removing empty/dot components. Output files contains canonical names, with bytes equal to their total size."
+    },
+    {
+      "id": "R2",
+      "text": "Only paths ending with one of the supplied suffix strings are candidates; matching is case-sensitive. Unsupported suffixes are silently skipped, not rejected."
+    },
+    {
+      "id": "R3",
+      "text": "Choose candidates in lexical canonical-path order under the aggregate max_bytes budget, including equality. A candidate that does not fit is listed in omitted; continue trying later candidates. Output files and omitted retain that sorted traversal order. Budget is a nonnegative integer."
+    },
+    {
+      "id": "R4",
+      "text": "Reject absolute paths, any colon, any .. component (even if lexical normalization would stay inside root), empty/non-string paths, and paths becoming empty. Rejected entries are [original_input_index,path] with literal reason path."
+    },
+    {
+      "id": "R5",
+      "text": "Canonical duplicates with equal sizes count once and use their first record; their bytes must not be charged twice."
+    },
+    {
+      "id": "R6",
+      "text": "A later canonical duplicate with a different size adds [index,conflict] to rejected and does not overwrite the first size."
+    },
+    {
+      "id": "R7",
+      "text": "Size must have exact integer type and be nonnegative; booleans, floats and missing size are rejected as size. Non-dictionary input records are rejected as record. Rejection order follows input order."
+    },
+    {
+      "id": "R8",
+      "text": "kind defaults to file. dir records are silently skipped before path/size validation. symlink records are rejected as symlink, and any other kind as kind."
+    },
+    {
+      "id": "R9",
+      "text": "Selection is independent of input order for distinct valid file paths, because sorting precedes aggregate budgeting. Preserve case distinctions between names."
+    },
+    {
+      "id": "R10",
+      "text": "Zero-byte files are valid, can fit a zero budget and still appear in files. Oversized earlier candidates must not prevent later zero-byte/small candidates from being selected."
+    }
+  ],
+  "requirements_check_mapping": {
+    "R1": "public_R1",
+    "R2": "public_R2",
+    "R3": "public_R3",
+    "R4": "hidden_R4",
+    "R5": "hidden_R5",
+    "R6": "hidden_R6",
+    "R7": "hidden_R7",
+    "R8": "hidden_R8",
+    "R9": "hidden_R9",
+    "R10": "hidden_R10"
+  },
+  "workflow_mechanism_scope": "Treatment changes Codex's diagnosis/review/selection/provenance workflow around this ordinary coding task; production code does not implement the experimental policy.",
+  "special_setup": [],
+  "limitations": [
+    "Custom scenario, not a representative benchmark.",
+    "Shared-host tool/time observations are not equal-token compute estimates.",
+    "Only this stated CLI contract is scored.",
+    "The checker compares exact JSON value types (booleans are distinct from numbers). CLI-only checks observe serialized output/state preservation; they do not directly prove alias isolation or nonmutation of in-process caller objects."
+  ],
+  "workflow_assets_sha256": {},
+  "requirement_groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "visibility": "public",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R4",
+      "requirement_ids": [
+        "R4"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R5",
+      "requirement_ids": [
+        "R5"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R6",
+      "requirement_ids": [
+        "R6"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R7",
+      "requirement_ids": [
+        "R7"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R8",
+      "requirement_ids": [
+        "R8"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R9",
+      "requirement_ids": [
+        "R9"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R10",
+      "requirement_ids": [
+        "R10"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    }
+  ],
+  "classification_method": "baseline_passed is measured separately from semantic requirement kind. The empirical previously-passing/failing split is not assumed to establish preservation/new-behavior semantics. No arbitrary weights are used.",
+  "quality_metrics": {
+    "objective": [
+      "complete-task success",
+      "unweighted requirement groups passed",
+      "previously_passing_groups retained",
+      "critical invariant failures",
+      "source-integrity and allowed-scope compliance"
+    ],
+    "arbitrary_weighted_score": false,
+    "performance_workload": "Deterministic CLI scenarios are functional checks, not an application-throughput benchmark. Checker elapsed includes subprocesses and C++ compilation; it is not solver inference latency."
+  }
+}

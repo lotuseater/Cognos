@@ -1,0 +1,479 @@
+{
+  "validated_at_utc": "2026-11-22T19:40:27.424301+00:00",
+  "baseline_full": {
+    "case_id": "hypothesis_retry_dispatch_cpp",
+    "source_sha256": {
+      "include/engine.h": "e5f206805a4474eff44abfbcbc283c624d1bc08e504b79cd15f0cef4e752e37d",
+      "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+      "src/engine.cpp": "ea8a231aa0291de5ea3b1526ea221b62e26206697075fce52dd2d2166150268a",
+      "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+      "src/policy.cpp": "4e5b2acde6384b002bb3be86fa5ff67ef3d0274bd94380843e74d12c37278791"
+    },
+    "executed_at_utc": "2026-11-22T19:40:23.210462+00:00",
+    "groups_passed": 3,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"ADDED\", \"RUN a\", \"RUN -\"], \"expected\": [\"ADDED\", \"RUN -\", \"RUN a\"], \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"ADDED\", \"ADDED\", \"a:pending:0:0\"], \"expected\": [\"ADDED\", \"DUPLICATE\", \"a:pending:10:0\"], \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"ADDED\", \"ADDED\", \"ADDED\", \"RUN a,q,z\"], \"expected\": [\"ADDED\", \"ADDED\", \"ADDED\", \"RUN q,z,a\"], \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"ADDED\", \"RUN x\", \"ACK\", \"x:pending:7:1\", \"RUN x\"], \"expected\": [\"ADDED\", \"RUN x\", \"ACK\", \"x:failed:0:1\", \"RUN -\"], \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"ADDED\", \"RUN -\", \"RUN x\", \"ACK\", \"RUN x\", \"x:running:7:2\", \"RUN -\"], \"expected\": [\"ADDED\", \"RUN -\", \"RUN x\", \"ACK\", \"RUN -\", \"x:pending:7:1\", \"RUN x\"], \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"ADDED\", \"ADDED\", \"INVALID\", \"ADDED\", \"ADDED\", \"INVALID\", \"x:pending:0:0\"], \"expected\": [\"INVALID\", \"INVALID\", \"INVALID\", \"INVALID\", \"ADDED\", \"INVALID\", \"x:pending:0:0\"], \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"ADDED\", \"ADDED\", \"RUN x\", \"ACK\", \"ADDED\", \"IGNORED\", \"RUN x,y\", \"x:running:0:1\"], \"expected\": [\"ADDED\", \"ADDED\", \"RUN x\", \"ACK\", \"DUPLICATE\", \"IGNORED\", \"RUN y\", \"x:failed:0:1\"], \"stderr\": \"\"}]"
+      }
+    ],
+    "elapsed_seconds": 1.1829218860002584,
+    "build": {
+      "command": [
+        "g++-14",
+        "-std=c++17",
+        "-O0",
+        "-I",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_retry_dispatch_cpp/project/include",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_retry_dispatch_cpp/project/src/engine.cpp",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_retry_dispatch_cpp/project/src/main.cpp",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_retry_dispatch_cpp/project/src/policy.cpp",
+        "-o",
+        "/tmp/workflow_check_871emz7g/app"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "source_unchanged_during_check": true
+  },
+  "baseline_public": {
+    "case_id": "hypothesis_retry_dispatch_cpp",
+    "source_sha256": {
+      "include/engine.h": "e5f206805a4474eff44abfbcbc283c624d1bc08e504b79cd15f0cef4e752e37d",
+      "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+      "src/engine.cpp": "ea8a231aa0291de5ea3b1526ea221b62e26206697075fce52dd2d2166150268a",
+      "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+      "src/policy.cpp": "4e5b2acde6384b002bb3be86fa5ff67ef3d0274bd94380843e74d12c37278791"
+    },
+    "executed_at_utc": "2026-11-22T19:40:24.277289+00:00",
+    "groups_passed": 0,
+    "groups_total": 3,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"ADDED\", \"RUN a\", \"RUN -\"], \"expected\": [\"ADDED\", \"RUN -\", \"RUN a\"], \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"ADDED\", \"ADDED\", \"a:pending:0:0\"], \"expected\": [\"ADDED\", \"DUPLICATE\", \"a:pending:10:0\"], \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": [\"ADDED\", \"ADDED\", \"ADDED\", \"RUN a,q,z\"], \"expected\": [\"ADDED\", \"ADDED\", \"ADDED\", \"RUN q,z,a\"], \"stderr\": \"\"}]"
+      }
+    ],
+    "elapsed_seconds": 1.0324319799983641,
+    "build": {
+      "command": [
+        "g++-14",
+        "-std=c++17",
+        "-O0",
+        "-I",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_retry_dispatch_cpp/project/include",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_retry_dispatch_cpp/project/src/engine.cpp",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_retry_dispatch_cpp/project/src/main.cpp",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_retry_dispatch_cpp/project/src/policy.cpp",
+        "-o",
+        "/tmp/workflow_check_j_b0buem/app"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "source_unchanged_during_check": true
+  },
+  "reference_full": {
+    "case_id": "hypothesis_retry_dispatch_cpp",
+    "source_sha256": {
+      "include/engine.h": "e5f206805a4474eff44abfbcbc283c624d1bc08e504b79cd15f0cef4e752e37d",
+      "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+      "src/engine.cpp": "879f69fe25da3cfdf5c7575aeea9edf847f19a4b30fe5e2c2c7ce9fe1113cf0c",
+      "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+      "src/policy.cpp": "74196ca0fefb3f0d4b24dc9cdd8a6f7670ecbf1acde20fffd94287007ce0c7ac"
+    },
+    "executed_at_utc": "2026-11-22T19:40:25.232779+00:00",
+    "groups_passed": 10,
+    "groups_total": 10,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.9003517660021316,
+    "build": {
+      "command": [
+        "g++-14",
+        "-std=c++17",
+        "-O0",
+        "-I",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_retry_dispatch_cpp/reference/include",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_retry_dispatch_cpp/reference/src/engine.cpp",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_retry_dispatch_cpp/reference/src/main.cpp",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_retry_dispatch_cpp/reference/src/policy.cpp",
+        "-o",
+        "/tmp/workflow_check_udwl0hjz/app"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "source_unchanged_during_check": true
+  },
+  "reference_public": {
+    "case_id": "hypothesis_retry_dispatch_cpp",
+    "source_sha256": {
+      "include/engine.h": "e5f206805a4474eff44abfbcbc283c624d1bc08e504b79cd15f0cef4e752e37d",
+      "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+      "src/engine.cpp": "879f69fe25da3cfdf5c7575aeea9edf847f19a4b30fe5e2c2c7ce9fe1113cf0c",
+      "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+      "src/policy.cpp": "74196ca0fefb3f0d4b24dc9cdd8a6f7670ecbf1acde20fffd94287007ce0c7ac"
+    },
+    "executed_at_utc": "2026-11-22T19:40:26.324041+00:00",
+    "groups_passed": 3,
+    "groups_total": 3,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 1.0563252399988414,
+    "build": {
+      "command": [
+        "g++-14",
+        "-std=c++17",
+        "-O0",
+        "-I",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_retry_dispatch_cpp/reference/include",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_retry_dispatch_cpp/reference/src/engine.cpp",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_retry_dispatch_cpp/reference/src/main.cpp",
+        "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_retry_dispatch_cpp/reference/src/policy.cpp",
+        "-o",
+        "/tmp/workflow_check_fhlp5vm7/app"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "source_unchanged_during_check": true
+  },
+  "mutant": {
+    "reason": "Omits the attempt-limit exhaustion check while otherwise matching the reference.",
+    "source_sha256": {
+      "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+      "include/engine.h": "e5f206805a4474eff44abfbcbc283c624d1bc08e504b79cd15f0cef4e752e37d",
+      "src/policy.cpp": "74196ca0fefb3f0d4b24dc9cdd8a6f7670ecbf1acde20fffd94287007ce0c7ac",
+      "src/engine.cpp": "43676ecc410b386d3f726eac4957edf5d655ceb794039de2d1e511346a84b1d1",
+      "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a"
+    },
+    "result": {
+      "case_id": "hypothesis_retry_dispatch_cpp",
+      "source_sha256": {
+        "include/engine.h": "e5f206805a4474eff44abfbcbc283c624d1bc08e504b79cd15f0cef4e752e37d",
+        "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+        "src/engine.cpp": "43676ecc410b386d3f726eac4957edf5d655ceb794039de2d1e511346a84b1d1",
+        "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+        "src/policy.cpp": "74196ca0fefb3f0d4b24dc9cdd8a6f7670ecbf1acde20fffd94287007ce0c7ac"
+      },
+      "executed_at_utc": "2026-11-22T19:40:27.417313+00:00",
+      "groups_passed": 8,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "public_R1",
+          "requirement_ids": [
+            "R1"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R2",
+          "requirement_ids": [
+            "R2"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R3",
+          "requirement_ids": [
+            "R3"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R4",
+          "requirement_ids": [
+            "R4"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R5",
+          "requirement_ids": [
+            "R5"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": [\"ADDED\", \"RUN x\", \"ACK\", \"x:pending:7:1\", \"RUN x\"], \"expected\": [\"ADDED\", \"RUN x\", \"ACK\", \"x:failed:0:1\", \"RUN -\"], \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R6",
+          "requirement_ids": [
+            "R6"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R7",
+          "requirement_ids": [
+            "R7"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R8",
+          "requirement_ids": [
+            "R8"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R9",
+          "requirement_ids": [
+            "R9"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R10",
+          "requirement_ids": [
+            "R10"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": [\"ADDED\", \"ADDED\", \"RUN x\", \"ACK\", \"DUPLICATE\", \"IGNORED\", \"RUN y\", \"x:pending:1:1\"], \"expected\": [\"ADDED\", \"ADDED\", \"RUN x\", \"ACK\", \"DUPLICATE\", \"IGNORED\", \"RUN y\", \"x:failed:0:1\"], \"stderr\": \"\"}]"
+        }
+      ],
+      "elapsed_seconds": 1.0427849909974611,
+      "build": {
+        "command": [
+          "g++-14",
+          "-std=c++17",
+          "-O0",
+          "-I",
+          "/tmp/workflow_mutant_mj1j7xu6/project/include",
+          "/tmp/workflow_mutant_mj1j7xu6/project/src/engine.cpp",
+          "/tmp/workflow_mutant_mj1j7xu6/project/src/main.cpp",
+          "/tmp/workflow_mutant_mj1j7xu6/project/src/policy.cpp",
+          "-o",
+          "/tmp/workflow_check__vw_cb_9/app"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "source_unchanged_during_check": true
+    }
+  },
+  "author_solver_calls": 0,
+  "frozen": false,
+  "independent_review": "pending"
+}

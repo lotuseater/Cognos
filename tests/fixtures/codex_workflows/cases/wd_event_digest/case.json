@@ -1,0 +1,195 @@
+{
+  "case_id": "wd_event_digest",
+  "mechanism": "wizard_diagnostics",
+  "title": "Repair the UTC error digest",
+  "language": "Python 3",
+  "allowed_files": [
+    "event_dates.py",
+    "event_grouping.py",
+    "event_report.py"
+  ],
+  "public_group_count": 3,
+  "hidden_group_count": 7,
+  "full_group_count": 10,
+  "source_provenance": [
+    "https://github.com/lotuseater/WizardErasmus/blob/4f2b4faeaa085115d14df3af8c99ef6cd44ad957/src/mcp/error_triage_hook.py",
+    "https://github.com/lotuseater/WizardErasmus/blob/4f2b4faeaa085115d14df3af8c99ef6cd44ad957/src/mcp/syntax_check_hook.py"
+  ],
+  "adaptation": "New custom repository-style task adapting the source workflow idea; not an upstream application execution or bug report.",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "R1: event_report.summarize(events, day) returns rows with service, count and last_message for exact uppercase ERROR events on the requested UTC calendar day. All timestamps are ISO-8601 with Z or an explicit offset; a naive timestamp examined for an ERROR event raises ValueError.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R2",
+      "text": "R2: Deduplicate by id across the complete input batch before filtering. The first occurrence wins, including when it is an INFO event or is outside the requested day.",
+      "kind": "new_behavior",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R3",
+      "text": "R3: Group by the exact service string, sort output by Python string order, count eligible events, and take last_message from the last eligible event in input order (not timestamp order).",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R4",
+      "text": "R4: Empty input or no eligible events produces []; inputs and nested event objects must remain unchanged.",
+      "kind": "preservation",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    }
+  ],
+  "check_mapping": [
+    {
+      "name": "utc_offset",
+      "visibility": "public",
+      "requirements": [
+        "R1"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "first_duplicate",
+      "visibility": "public",
+      "requirements": [
+        "R2",
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "case_and_order",
+      "visibility": "public",
+      "requirements": [
+        "R1",
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "negative_offset",
+      "visibility": "hidden",
+      "requirements": [
+        "R1"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "dedupe_before_level",
+      "visibility": "hidden",
+      "requirements": [
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "dedupe_before_day",
+      "visibility": "hidden",
+      "requirements": [
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "input_order_message",
+      "visibility": "hidden",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "empty",
+      "visibility": "hidden",
+      "requirements": [
+        "R4"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "immutable",
+      "visibility": "hidden",
+      "requirements": [
+        "R4"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "reject_naive",
+      "visibility": "hidden",
+      "requirements": [
+        "R1"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    }
+  ],
+  "quality_dimensions": {
+    "required_groups": 10,
+    "scope": "Only allowed production files; public checks and evidence immutable.",
+    "behavioral_tags": "new_behavior and preservation identify requirements, not observed solver quality.",
+    "performance_workload": null
+  },
+  "setup": {
+    "helper": "treatment_helper.py",
+    "preview": "helper_preview.json",
+    "source": "assets/diagnostics.raw.log",
+    "invocation": "python treatment_helper.py --log assets/diagnostics.raw.log --result diagnostic_summary.json",
+    "evidence_is_identical": true
+  },
+  "public_bundle": [
+    "project/",
+    "issue.md",
+    "public_check.py",
+    "assets/"
+  ],
+  "controller_only": [
+    "private_check.py",
+    "reference/",
+    "case.json",
+    "validation.json",
+    "treatment_helper.py",
+    "helper_preview.json"
+  ],
+  "limitations": [
+    "Three scenarios per mechanism are exploratory, not a representative benchmark.",
+    "Author validation does not measure a workflow benefit; fresh solver trials and independent fixture review remain required.",
+    "Treatment helpers may organize identical public evidence, never expose private checks or reference code."
+  ]
+}

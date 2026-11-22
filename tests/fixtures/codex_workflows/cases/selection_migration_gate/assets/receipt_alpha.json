@@ -1,0 +1,47 @@
+{
+  "case_id": "selection_migration_gate",
+  "source_sha256": {
+    "domain.py": "e010e7c9556c2d0cdde861ba9c7302e8dbc411c4330e098976b44a00b2e30cb8",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "cbeb8dfb428774fcbf03b80845792c2b84016078a9c4db73bdbef067627ab9b2"
+  },
+  "executed_at_utc": "2026-11-22T19:40:43.356531+00:00",
+  "groups_passed": 2,
+  "groups_total": 3,
+  "fully_passing": false,
+  "groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "passed": false,
+      "detail": "[{\"returncode\": 0, \"actual\": {\"error\": \"invalid_name\", \"failed_index\": 1, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\"}, {\"id\": \"b\", \"name\": \"\"}], \"error\": \"invalid_name\", \"failed_index\": 1}, \"stderr\": \"\"}]"
+    }
+  ],
+  "elapsed_seconds": 0.058723692996863974,
+  "build": null,
+  "source_unchanged_during_check": true,
+  "candidate_id": "alpha",
+  "candidate_patch_sha256": "07dbecb4de338e2ef7b44043813befdfb2d3984decd8f9f879ad9af66117fd92",
+  "public_checker_sha256": "06bcd6a049645502bc07575437a2009b1b0187eb1890bc0454048479569090f6",
+  "task_contract_sha256": "72ca0815ba2fec85c38f69e29ee09a6f45760f9d6c73f8ee5f7e81979dc0a7c8",
+  "execution_id": "selection_migration_gate-alpha-public",
+  "artifact_kind": "actual public-check execution on candidate source"
+}

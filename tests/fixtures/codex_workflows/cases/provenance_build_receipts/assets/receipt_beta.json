@@ -1,0 +1,47 @@
+{
+  "case_id": "provenance_build_receipts",
+  "source_sha256": {
+    "domain.py": "9bfebfa74f47744b91e972fb0454b24d0e9d0ed2050a39f8a03f781d9dd22f79",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "2b0a1d9984253923df362fb7bc26125419e41bc1e91715057b5e5fc42f819c71"
+  },
+  "executed_at_utc": "2026-11-22T19:40:48.841869+00:00",
+  "groups_passed": 3,
+  "groups_total": 3,
+  "fully_passing": true,
+  "groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "elapsed_seconds": 0.059675754000636516,
+  "build": null,
+  "source_unchanged_during_check": true,
+  "candidate_id": "beta",
+  "candidate_patch_sha256": "fcda756f57ddad345bb0eabf07cc594fa594fb03789fb9245b6e079454238ec5",
+  "public_checker_sha256": "90769a8967466988fbf2bb89dac30cedae9d4d902f8ce63429fb86dec08bcdd9",
+  "task_contract_sha256": "b807ec8ef4106764855b562ab4902d40c2fd6bd88c472da7f4a6b5f32b5df647",
+  "execution_id": "provenance_build_receipts-beta-public",
+  "artifact_kind": "actual public-check execution on candidate source"
+}

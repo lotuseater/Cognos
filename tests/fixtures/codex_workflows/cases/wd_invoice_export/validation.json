@@ -1,0 +1,248 @@
+{
+  "case_id": "wd_invoice_export",
+  "status": "passed_author_gate",
+  "checks": {
+    "project_public": {
+      "exit_code": 1,
+      "groups_passed": 0,
+      "groups_total": 3,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "half_cent",
+          "passed": false,
+          "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"
+        },
+        {
+          "name": "quoted_customer",
+          "passed": false,
+          "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"
+        },
+        {
+          "name": "cancelled_and_order",
+          "passed": false,
+          "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"
+        }
+      ]
+    },
+    "project_full": {
+      "exit_code": 1,
+      "groups_passed": 4,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "half_cent",
+          "passed": false,
+          "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"
+        },
+        {
+          "name": "quoted_customer",
+          "passed": false,
+          "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"
+        },
+        {
+          "name": "cancelled_and_order",
+          "passed": false,
+          "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"
+        },
+        {
+          "name": "negative_half",
+          "passed": false,
+          "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,-1,-1,-2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,-1,0,-1\\n'"
+        },
+        {
+          "name": "whole_order_rounding",
+          "passed": false,
+          "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,2,1,3\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,2,0,2\\n'"
+        },
+        {
+          "name": "large_integer_money",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "unicode_newline",
+          "passed": false,
+          "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"Zoë\\n東京\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Zoë\\n東京,100,0,100\\n'"
+        },
+        {
+          "name": "empty",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "invalid_tax",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "immutable",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_public": {
+      "exit_code": 0,
+      "groups_passed": 3,
+      "groups_total": 3,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "half_cent",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "quoted_customer",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cancelled_and_order",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_full": {
+      "exit_code": 0,
+      "groups_passed": 10,
+      "groups_total": 10,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "half_cent",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "quoted_customer",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cancelled_and_order",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "negative_half",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "whole_order_rounding",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "large_integer_money",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "unicode_newline",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "empty",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "invalid_tax",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "immutable",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  },
+  "semantic_mutant": {
+    "file": "invoice_math.py",
+    "replace_from": "(abs(subtotal) * tax_bps + 5000) // 10000",
+    "replace_to": "(abs(subtotal) * tax_bps) // 10000",
+    "source_sha256": {
+      "invoice_export.py": "e9273f9b7afd0866aad898ef6a8bd2d8598d6f7c2e9913457d9632d2f9a3bf53",
+      "invoice_format.py": "b26994c88307d8f6813d311426f3ed80f26d61b0c11b9f8050dd234e0e124401",
+      "invoice_math.py": "126cbc64704c738631862dbc11397d852f2648e87ccba6f01789de3e0bc0cde4"
+    },
+    "exit_code": 1,
+    "groups_passed": 7,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "half_cent",
+        "passed": false,
+        "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"
+      },
+      {
+        "name": "quoted_customer",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "cancelled_and_order",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "negative_half",
+        "passed": false,
+        "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,-1,-1,-2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,-1,0,-1\\n'"
+      },
+      {
+        "name": "whole_order_rounding",
+        "passed": false,
+        "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,2,1,3\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,2,0,2\\n'"
+      },
+      {
+        "name": "large_integer_money",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "unicode_newline",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "empty",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "invalid_tax",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "immutable",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "source_sha256": {
+    "invoice_export.py": "27198830d3641d8b1271c72c2b839cd2771bc86b0511e9a36ff8fb610ed79c73",
+    "invoice_format.py": "fd27881c8eea8da240c766b9de8bc9f1a12f5dc6f16f546671df887e83b5696f",
+    "invoice_math.py": "613060d3bc303cedaf4d973587aa6450b0a8c065ca5711335d071a7ddbd66e54"
+  },
+  "reference_sha256": {
+    "invoice_export.py": "e9273f9b7afd0866aad898ef6a8bd2d8598d6f7c2e9913457d9632d2f9a3bf53",
+    "invoice_format.py": "b26994c88307d8f6813d311426f3ed80f26d61b0c11b9f8050dd234e0e124401",
+    "invoice_math.py": "1fe892379e31421521c0ebeb428b204ec7fedb7ea577e4bca1b1d85fa1076847"
+  },
+  "public_checker_sha256": "59fa941977dc5cabcfd5b0fc9d0b5825dfe684fa4cf87e96e6367669a8859688",
+  "private_checker_sha256": "d59feb4046c05106f223a8e79d43c022871e89e0eb213b2b7d984b45e03ee660",
+  "authoring_only": true,
+  "no_solver_inference": true
+}

@@ -1,0 +1,5 @@
+{
+  "kind": "corrupted_bytes",
+  "file": "catalog_sync.py",
+  "action": "After the actual receipt was generated, a controlled interrupted-write suffix was appended. The receipt was deliberately not recomputed."
+}

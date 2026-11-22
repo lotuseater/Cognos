@@ -1,0 +1,257 @@
+{
+  "case_id": "sc_version_registry",
+  "status": "passed_author_gate",
+  "checks": {
+    "project_public": {
+      "exit_code": 1,
+      "groups_passed": 1,
+      "groups_total": 3,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "numeric_latest",
+          "passed": false,
+          "detail": "AssertionError: expected {'results': [{'status': 'created'}, {'status': 'created'}, {'status': 'ok', 'id': 'schema', 'version': '1.10.0', 'body': {'fields': ['x']}}]}; got {'results': [{'status': 'created'}, {'status': 'created'}, {'status': 'ok', 'id': 'schema', 'version': '1.9.0', 'body': {'fields': ['x']}}]}"
+        },
+        {
+          "name": "immutable_conflict",
+          "passed": false,
+          "detail": "AssertionError: expected {'results': [{'status': 'created'}, {'status': 'conflict'}, {'status': 'ok', 'id': 'schema', 'version': '1.0.0', 'body': {'fields': ['x']}}]}; got {'results': [{'status': 'created'}, {'status': 'created'}, {'status': 'ok', 'id': 'schema', 'version': '1.0.0', 'body': {'fields': ['y']}}]}"
+        },
+        {
+          "name": "independent_ids",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "project_full": {
+      "exit_code": 1,
+      "groups_passed": 7,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "numeric_latest",
+          "passed": false,
+          "detail": "AssertionError: expected {'results': [{'status': 'created'}, {'status': 'created'}, {'status': 'ok', 'id': 'schema', 'version': '1.10.0', 'body': {'fields': ['x']}}]}; got {'results': [{'status': 'created'}, {'status': 'created'}, {'status': 'ok', 'id': 'schema', 'version': '1.9.0', 'body': {'fields': ['x']}}]}"
+        },
+        {
+          "name": "immutable_conflict",
+          "passed": false,
+          "detail": "AssertionError: expected {'results': [{'status': 'created'}, {'status': 'conflict'}, {'status': 'ok', 'id': 'schema', 'version': '1.0.0', 'body': {'fields': ['x']}}]}; got {'results': [{'status': 'created'}, {'status': 'created'}, {'status': 'ok', 'id': 'schema', 'version': '1.0.0', 'body': {'fields': ['y']}}]}"
+        },
+        {
+          "name": "independent_ids",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "equal_body_key_order",
+          "passed": false,
+          "detail": "AssertionError: expected {'results': [{'status': 'created'}, {'status': 'unchanged'}, {'status': 'conflict'}]}; got {'results': [{'status': 'created'}, {'status': 'created'}, {'status': 'created'}]}"
+        },
+        {
+          "name": "invalid_versions_atomic",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "missing_and_invalid_get",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "out_of_order_publish",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "zero_and_special_ids",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "invalid_operation_body",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "snapshots_and_input_immutable",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_public": {
+      "exit_code": 0,
+      "groups_passed": 3,
+      "groups_total": 3,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "numeric_latest",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "immutable_conflict",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "independent_ids",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_full": {
+      "exit_code": 0,
+      "groups_passed": 10,
+      "groups_total": 10,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "numeric_latest",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "immutable_conflict",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "independent_ids",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "equal_body_key_order",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "invalid_versions_atomic",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "missing_and_invalid_get",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "out_of_order_publish",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "zero_and_special_ids",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "invalid_operation_body",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "snapshots_and_input_immutable",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  },
+  "semantic_mutant": {
+    "file": "engine.py",
+    "replace_from": "key>version_key(current[name])",
+    "replace_to": "version>current[name]",
+    "source_sha256": {
+      "engine.mjs": "ca4b26bf5401a46e5fe9c49a7ba5bf33f3be59893fccc4464b0a95113484c2d9",
+      "engine.py": "f2762c56d8c86cf50cdc024ce7db381359129f81d2710eae1da322b0c258676c",
+      "query.mjs": "79f9969ac6209e88cb9ecb400540d224afe9af60795c9a954fdad7526e5139d3",
+      "query.py": "a52ee4064973843926b157efdebf30530a91bc61df356fb0b3be1a79605d78da",
+      "registry_storage.mjs": "97382bda10228553c3a57e886df4d912fe46b9db97edbd69c70362f4c71d06b3",
+      "registry_storage.py": "e14f4bde76866d17109910c9e160631c30225a1112921dd7fbf059eb7b374c21"
+    },
+    "exit_code": 1,
+    "groups_passed": 9,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "numeric_latest",
+        "passed": false,
+        "detail": "AssertionError: expected {'results': [{'status': 'created'}, {'status': 'created'}, {'status': 'ok', 'id': 'schema', 'version': '1.10.0', 'body': {'fields': ['x']}}]}; got {'results': [{'status': 'created'}, {'status': 'created'}, {'status': 'ok', 'id': 'schema', 'version': '1.9.0', 'body': {'fields': ['x']}}]}"
+      },
+      {
+        "name": "immutable_conflict",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "independent_ids",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "equal_body_key_order",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "invalid_versions_atomic",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "missing_and_invalid_get",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "out_of_order_publish",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "zero_and_special_ids",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "invalid_operation_body",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "snapshots_and_input_immutable",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "source_sha256": {
+    "engine.mjs": "ca4b26bf5401a46e5fe9c49a7ba5bf33f3be59893fccc4464b0a95113484c2d9",
+    "engine.py": "602d0acbfcddf5ebe5c8d889459c3f26ecd884a4c5041baa3acb2b4e98ffaffc",
+    "query.mjs": "79f9969ac6209e88cb9ecb400540d224afe9af60795c9a954fdad7526e5139d3",
+    "query.py": "a52ee4064973843926b157efdebf30530a91bc61df356fb0b3be1a79605d78da",
+    "registry_storage.mjs": "2722939063a55ea8ecefcbb0c47e655df26b6b3ddc84b06cc09b75512a442b26",
+    "registry_storage.py": "e14f4bde76866d17109910c9e160631c30225a1112921dd7fbf059eb7b374c21"
+  },
+  "reference_sha256": {
+    "engine.mjs": "ca4b26bf5401a46e5fe9c49a7ba5bf33f3be59893fccc4464b0a95113484c2d9",
+    "engine.py": "a3ea4a1afeff35e1a7e20c9e8c61f9aaeb6fdefa8eb27098aad6a1129331c37d",
+    "query.mjs": "79f9969ac6209e88cb9ecb400540d224afe9af60795c9a954fdad7526e5139d3",
+    "query.py": "a52ee4064973843926b157efdebf30530a91bc61df356fb0b3be1a79605d78da",
+    "registry_storage.mjs": "97382bda10228553c3a57e886df4d912fe46b9db97edbd69c70362f4c71d06b3",
+    "registry_storage.py": "e14f4bde76866d17109910c9e160631c30225a1112921dd7fbf059eb7b374c21"
+  },
+  "public_checker_sha256": "b1f2259f175c722d4ced26cb023fb64acba8138c362e2a0b99699174294b1180",
+  "private_checker_sha256": "e274e3b43e39ce61780b567c1a6cda33672811494b738ef24dea8f149b73362e",
+  "authoring_only": true,
+  "no_solver_inference": true
+}

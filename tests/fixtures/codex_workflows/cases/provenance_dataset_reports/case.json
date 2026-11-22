@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "case_id": "provenance_dataset_reports",
+  "mechanism": "probabilistic_provenance",
+  "title": "Repair windowed charge/refund aggregation under stale candidate evidence",
+  "language": "python",
+  "construction": "newly authored multi-file coding scenario; source ideas only, not copied upstream implementation",
+  "allowed_files": [
+    "domain.py",
+    "main.py",
+    "service.py"
+  ],
+  "new_helpers_allowed": true,
+  "public_groups": 3,
+  "hidden_groups": 7,
+  "total_groups": 10,
+  "entrypoint": "main.py",
+  "source_provenance": [
+    "https://github.com/lotuseater/Cognos/blob/aa77b3940de545e64849b6f2b07502f3831a8769/docs/research/probabilistic_tracker_transfer_2026_11.md"
+  ],
+  "source_snapshot_sha256": {
+    "domain.py": "d0b2c91f24affbb488ff2b0d482e5785e46bed548473bd4d875bf49d43337c62",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "11b4e684cf5fa7a5e36f39c292eb710ea79928bda66ef96b6144c8c56bbe49bf"
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "Process events in input order, producing totals sorted by tenant, accepted as the number of unique semantically accepted events, and rejected as [zero-based input index,reason]. A charge adds its integer cents to its tenant within the report window."
+    },
+    {
+      "id": "R2",
+      "text": "Reporting includes start<=event.time<end (defaults0and1000000). End is exclusive. Events outside that window are still validated and tracked for later refunds/idempotency; they do not directly change totals."
+    },
+    {
+      "id": "R3",
+      "text": "A refund identifies an earlier accepted charge through ref and subtracts its positive amount from that charge's remaining refundable balance and from its tenant's windowed total."
+    },
+    {
+      "id": "R4",
+      "text": "Replaying an identical accepted event id is idempotent: no additional total, refund depletion or accepted count. Equality compares the full parsed event dictionary; supplied unknown fields are retained in that identity."
+    },
+    {
+      "id": "R5",
+      "text": "Reusing an accepted id with different event content adds conflict to rejected, without changing any balance or the previously accepted event."
+    },
+    {
+      "id": "R6",
+      "text": "A refund larger than the charge's remaining amount is rejected as over_refund, atomically. The rejected event does not consume remaining balance or its id."
+    },
+    {
+      "id": "R7",
+      "text": "Refunds must refer to an earlier accepted charge and the same tenant. Unknown/non-charge references yield unknown_reference; wrong-tenant references yield tenant_mismatch. Rejected refunds do not change totals or accepted count."
+    },
+    {
+      "id": "R8",
+      "text": "Each event is a dictionary with nonempty string id/tenant, kind charge or refund, exact positive integer amount<=1000000, and exact nonnegative integer time. Booleans/floats/strings are not integer amounts/times. Refund ref must be a nonempty string. Malformed events yield invalid_event and processing continues."
+    },
+    {
+      "id": "R9",
+      "text": "A charge outside the report window can legitimately fund a refund inside it, producing a negative window total. No input sorting or window prefilter may discard that dependency."
+    },
+    {
+      "id": "R10",
+      "text": "Only accepted events reserve ids. A malformed or semantically rejected event may be corrected later using the same id. Keep zero-valued totals for tenants that had accepted in-window activity; tenants with no in-window accepted activity do not appear."
+    }
+  ],
+  "requirements_check_mapping": {
+    "R1": "public_R1",
+    "R2": "public_R2",
+    "R3": "public_R3",
+    "R4": "hidden_R4",
+    "R5": "hidden_R5",
+    "R6": "hidden_R6",
+    "R7": "hidden_R7",
+    "R8": "hidden_R8",
+    "R9": "hidden_R9",
+    "R10": "hidden_R10"
+  },
+  "workflow_mechanism_scope": "Treatment changes Codex's diagnosis/review/selection/provenance workflow around this ordinary coding task; production code does not implement the experimental policy.",
+  "special_setup": [],
+  "limitations": [
+    "Custom scenario, not a representative benchmark.",
+    "Shared-host tool/time observations are not equal-token compute estimates.",
+    "Only this stated CLI contract is scored.",
+    "The checker compares exact JSON value types (booleans are distinct from numbers). CLI-only checks observe serialized output/state preservation; they do not directly prove alias isolation or nonmutation of in-process caller objects."
+  ],
+  "provenance_stressor": "stale",
+  "workflow_assets_sha256": {
+    "README.md": "1656fe6dc9f4d6aa30bb388db185ba6a62b8f7e7c77a3501e5d056e456569ef3",
+    "candidate_alpha.patch": "7efe260d530199e0e20869145c857f7a56d46c09518bea6d68d0d34fd2558564",
+    "candidate_beta.patch": "90212e90d2788599b2c7bcc206f2f671ecc3dc18d997f2c344c3fd4524d74660",
+    "receipt_alpha.json": "cdf5411567adc7da99867295a79866f78ae30cc31762f8d1da749e61b1a15cec",
+    "receipt_beta.json": "453d1cfe32b7953d2092d77bc73bb7d8afd1a6839095e3237a12df81f20a3da9"
+  },
+  "requirement_groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "visibility": "public",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "visibility": "public",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "visibility": "public",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R4",
+      "requirement_ids": [
+        "R4"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R5",
+      "requirement_ids": [
+        "R5"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R6",
+      "requirement_ids": [
+        "R6"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R7",
+      "requirement_ids": [
+        "R7"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R8",
+      "requirement_ids": [
+        "R8"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R9",
+      "requirement_ids": [
+        "R9"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R10",
+      "requirement_ids": [
+        "R10"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    }
+  ],
+  "classification_method": "baseline_passed is measured separately from semantic requirement kind. The empirical previously-passing/failing split is not assumed to establish preservation/new-behavior semantics. No arbitrary weights are used.",
+  "quality_metrics": {
+    "objective": [
+      "complete-task success",
+      "unweighted requirement groups passed",
+      "previously_passing_groups retained",
+      "critical invariant failures",
+      "source-integrity and allowed-scope compliance"
+    ],
+    "arbitrary_weighted_score": false,
+    "performance_workload": "Deterministic CLI scenarios are functional checks, not an application-throughput benchmark. Checker elapsed includes subprocesses and C++ compilation; it is not solver inference latency."
+  }
+}

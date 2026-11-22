@@ -1,0 +1,14 @@
+--- a/service.py
++++ b/service.py
+@@ -11,9 +11,9 @@
+         except (ValueError,TypeError,AttributeError):responses.append({"status":400});continue
+         matches=[(r,match(r,parts)) for r in routes];matches=[(r,p) for r,p in matches if p is not None]
+         eligible=[(r,p) for r,p in matches if r["method"]==method]
+-
++        if method=="HEAD" and not eligible:eligible=[(r,p) for r,p in matches if r["method"]=="GET"]
+         if eligible:
+-            route,params=eligible[0];responses.append({"status":200,"handler":route["handler"],"params":params})
++            route,params=max(eligible,key=lambda rp:rp[0]["rank"]);responses.append({"status":200,"handler":route["handler"],"params":params})
+         elif matches:
+             allow={r["method"] for r,p in matches}
+             if "GET" in allow:allow.add("HEAD")

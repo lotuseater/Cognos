@@ -1,0 +1,39 @@
+--- a/domain.py
++++ b/domain.py
+@@ -1,7 +1,18 @@
+ def parse_item(item):
+-    return item["id"],{"version":item["version"],"deleted":item.get("deleted",False),"value":item.get("value")}
++    if not isinstance(item,dict):raise ValueError("invalid")
++    key=item.get("id");version=item.get("version")
++    if not isinstance(key,str) or not key or type(version) is not int or version<0:raise ValueError("invalid")
++    deleted=item.get("deleted",False)
++    if type(deleted) is not bool:raise ValueError("invalid")
++    if not deleted and "value" not in item:raise ValueError("invalid")
++    return key,{"version":version,"deleted":deleted,"value":None if deleted else item["value"]}
+ def apply_page(state,items):
++    if not isinstance(items,list):return None,"invalid_page"
+     candidate=dict(state)
+     for raw in items:
+-        key,value=parse_item(raw);candidate[key]=value
++        try:key,value=parse_item(raw)
++        except ValueError:return None,"invalid_page"
++        old=candidate.get(key)
++        if old is None or value["version"]>old["version"]:candidate[key]=value
++        elif value["version"]==old["version"] and value!=old:return None,"conflict"
+     return candidate,None
+--- a/service.py
++++ b/service.py
+@@ -6,11 +6,11 @@
+         if not isinstance(page,dict):return {"rows":[],"visited":[],"error":"invalid_page"}
+         cursor=page.get("cursor")
+         if cursor is not None and not isinstance(cursor,str):return {"rows":[],"visited":[],"error":"invalid_page"}
+-
++        if cursor in index:return {"rows":[],"visited":[],"error":"duplicate_cursor"}
+         index[cursor]=page
+     state={};visited=[];seen=set();cursor=payload.get("start")
+     while True:
+-        if cursor in seen:return finish(state,visited,None)
++        if cursor in seen:return finish(state,visited,"cycle")
+         if cursor not in index:return finish(state,visited,"missing")
+         page=index[cursor];nxt=page.get("next")
+         if nxt is not None and not isinstance(nxt,str):return finish(state,visited,"invalid_page")

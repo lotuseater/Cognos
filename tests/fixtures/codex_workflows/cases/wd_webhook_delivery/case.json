@@ -1,0 +1,199 @@
+{
+  "case_id": "wd_webhook_delivery",
+  "mechanism": "wizard_diagnostics",
+  "title": "Repair the webhook delivery queue",
+  "language": "Python 3",
+  "allowed_files": [
+    "delivery_policy.py",
+    "delivery_transport.py",
+    "delivery_queue.py"
+  ],
+  "public_group_count": 3,
+  "hidden_group_count": 7,
+  "full_group_count": 10,
+  "source_provenance": [
+    "https://github.com/lotuseater/WizardErasmus/blob/4f2b4faeaa085115d14df3af8c99ef6cd44ad957/src/mcp/error_triage_hook.py",
+    "https://github.com/lotuseater/WizardErasmus/blob/4f2b4faeaa085115d14df3af8c99ef6cd44ad957/src/mcp/syntax_check_hook.py"
+  ],
+  "adaptation": "New custom repository-style task adapting the source workflow idea; not an upstream application execution or bug report.",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "R1: delivery_queue.deliver(events, sender, max_attempts=3) returns one result per distinct nonempty string event id, first occurrence wins, in first-seen order. Validate all ids and exact-positive-int max_attempts before invoking sender; bool is invalid. Raise ValueError on invalid inputs.",
+      "kind": "new_behavior",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R2",
+      "text": "R2: Invoke sender(event_copy, attempt) with attempt numbered from 1 independently for each event. Every 2xx succeeds; retry only HTTP 429, 5xx, or TimeoutError, up to max_attempts. Every other HTTP code is a permanent failure. Propagate other exception types.",
+      "kind": "new_behavior",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R3",
+      "text": "R3: Return id/status/attempts/http_status for each event. Status is delivered, failed or exhausted; http_status is the last code or null after a TimeoutError. A failed or exhausted event must not prevent later events from being attempted.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R4",
+      "text": "R4: Preserve original events and nested payloads even if sender mutates its argument; each attempt receives a fresh deep copy. Empty input yields []. No sleeps, network requests or dependencies; sender is injected.",
+      "kind": "preservation",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    }
+  ],
+  "check_mapping": [
+    {
+      "name": "all_2xx",
+      "visibility": "public",
+      "requirements": [
+        "R2",
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "retry_429",
+      "visibility": "public",
+      "requirements": [
+        "R2",
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "continue_after_failure",
+      "visibility": "public",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "first_duplicate",
+      "visibility": "hidden",
+      "requirements": [
+        "R1"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "timeout_exhaustion",
+      "visibility": "hidden",
+      "requirements": [
+        "R2",
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "retry_server_limit",
+      "visibility": "hidden",
+      "requirements": [
+        "R2",
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "redirect_is_permanent",
+      "visibility": "hidden",
+      "requirements": [
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "validate_before_sending",
+      "visibility": "hidden",
+      "requirements": [
+        "R1"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "deep_copy_each_attempt",
+      "visibility": "hidden",
+      "requirements": [
+        "R4"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "empty_and_other_exception",
+      "visibility": "hidden",
+      "requirements": [
+        "R2",
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": true
+    }
+  ],
+  "quality_dimensions": {
+    "required_groups": 10,
+    "scope": "Only allowed production files; public checks and evidence immutable.",
+    "behavioral_tags": "new_behavior and preservation identify requirements, not observed solver quality.",
+    "performance_workload": null
+  },
+  "setup": {
+    "helper": "treatment_helper.py",
+    "preview": "helper_preview.json",
+    "source": "assets/diagnostics.raw.log",
+    "invocation": "python treatment_helper.py --log assets/diagnostics.raw.log --result diagnostic_summary.json",
+    "evidence_is_identical": true
+  },
+  "public_bundle": [
+    "project/",
+    "issue.md",
+    "public_check.py",
+    "assets/"
+  ],
+  "controller_only": [
+    "private_check.py",
+    "reference/",
+    "case.json",
+    "validation.json",
+    "treatment_helper.py",
+    "helper_preview.json"
+  ],
+  "limitations": [
+    "Three scenarios per mechanism are exploratory, not a representative benchmark.",
+    "Author validation does not measure a workflow benefit; fresh solver trials and independent fixture review remain required.",
+    "Treatment helpers may organize identical public evidence, never expose private checks or reference code."
+  ]
+}

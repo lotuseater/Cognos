@@ -1,0 +1,25 @@
+{
+  "artifacts": [
+    {
+      "artifact": "attempt-001",
+      "task_matches": true,
+      "checker_matches": true,
+      "missing": [],
+      "changed": [],
+      "syntax_errors": [],
+      "recorded_groups_passed": 1,
+      "recorded_groups_total": 3
+    },
+    {
+      "artifact": "attempt-002",
+      "task_matches": false,
+      "checker_matches": false,
+      "missing": [],
+      "changed": [],
+      "syntax_errors": [],
+      "recorded_groups_passed": 1,
+      "recorded_groups_total": 1
+    }
+  ],
+  "limitation": "Integrity and historical public checks only; no artifact is certified correct or selected."
+}

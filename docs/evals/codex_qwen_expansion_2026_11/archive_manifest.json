@@ -1,0 +1,9 @@
+{
+  "study": "expansion",
+  "archive": "evidence.tar.gz",
+  "archive_sha256": "4227cbed0e15f27e31f91737d5bcb04740dd3dc077261a7ad8fa6abbc08ff2f0",
+  "archive_bytes": 2755492,
+  "files": 5896,
+  "uncompressed_source_bytes": 18000159,
+  "all_archive_entries_verified": true
+}

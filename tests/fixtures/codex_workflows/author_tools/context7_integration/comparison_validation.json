@@ -1,0 +1,101 @@
+{
+  "checks_per_case": 6,
+  "cases": [
+    {
+      "case_id": "cm_archive_manifest",
+      "public_checker_sha256": "1e36ecb42b5bf9f684db3c3f8fd32f95ca1d9818cab513020335df34bdc54034",
+      "private_checker_sha256": "9636b31a3c98704538f1001462602dca4031e39aba367ae2675040bddd005184",
+      "boolean_number_separation": true,
+      "ordered_sequence_and_mapping_checks": true,
+      "numeric_equivalence_allowed": false
+    },
+    {
+      "case_id": "cm_notification_digest",
+      "public_checker_sha256": "12d1fa3ab5e88b7390e84b03576f5eb6ddf74912634c3d2f553c3709c5284440",
+      "private_checker_sha256": "bf073ec30cb146f59040d72ebd99d4d7faaff6ad45f07ca4b3fdcc38e518010a",
+      "boolean_number_separation": true,
+      "ordered_sequence_and_mapping_checks": true,
+      "numeric_equivalence_allowed": false
+    },
+    {
+      "case_id": "cm_usage_statement",
+      "public_checker_sha256": "1d787ec34623b2f42fdc5374beb33d17380ae5b3812e5c1fc61264daeafc4159",
+      "private_checker_sha256": "4f4774ee56d659c6ad5d409996300f831e721fd0482409f0bbd31039694cfaf4",
+      "boolean_number_separation": true,
+      "ordered_sequence_and_mapping_checks": true,
+      "numeric_equivalence_allowed": false
+    },
+    {
+      "case_id": "sc_group_totals",
+      "public_checker_sha256": "8cab77ef3823752a3104739ab41fbb585b078f6987c8d6a4d1ecd5a398974607",
+      "private_checker_sha256": "3c8c5d7e5b0def63e429932b425d126640332d7de3d324c5a718670163a7f993",
+      "boolean_number_separation": true,
+      "ordered_sequence_and_mapping_checks": true,
+      "numeric_equivalence_allowed": true
+    },
+    {
+      "case_id": "sc_percentile_report",
+      "public_checker_sha256": "24bfd3caa4475b0b39a4955a56197fd0a5baa497c517c5e7cc2d7cf882d949ed",
+      "private_checker_sha256": "b8c9305745c9e0ca91367ae3a25d4c95cfd7d106f1663ff85ca228012e42778b",
+      "boolean_number_separation": true,
+      "ordered_sequence_and_mapping_checks": true,
+      "numeric_equivalence_allowed": true
+    },
+    {
+      "case_id": "sc_version_registry",
+      "public_checker_sha256": "b1f2259f175c722d4ced26cb023fb64acba8138c362e2a0b99699174294b1180",
+      "private_checker_sha256": "0cc2fc10506a946a290ea7047c99b01080a7684068c1d86f1ce6702d9e577ef5",
+      "boolean_number_separation": true,
+      "ordered_sequence_and_mapping_checks": true,
+      "numeric_equivalence_allowed": true
+    },
+    {
+      "case_id": "wd_event_digest",
+      "public_checker_sha256": "354ce3dbe2cbb7cb2fdb6afa7509190871f9454926a9d249311496e760104b5f",
+      "private_checker_sha256": "bf8d3c3943ed9f95e9916b6399a93ce016f6b6fdb85aaff4c3ebc2b3f43e9f30",
+      "boolean_number_separation": true,
+      "ordered_sequence_and_mapping_checks": true,
+      "numeric_equivalence_allowed": false
+    },
+    {
+      "case_id": "wd_invoice_export",
+      "public_checker_sha256": "59fa941977dc5cabcfd5b0fc9d0b5825dfe684fa4cf87e96e6367669a8859688",
+      "private_checker_sha256": "d59feb4046c05106f223a8e79d43c022871e89e0eb213b2b7d984b45e03ee660",
+      "boolean_number_separation": true,
+      "ordered_sequence_and_mapping_checks": true,
+      "numeric_equivalence_allowed": false
+    },
+    {
+      "case_id": "wd_webhook_delivery",
+      "public_checker_sha256": "2213e8e5b79e78ce0c99adb89b99207e92611dc1a25a229df937e4a5d54c6b4a",
+      "private_checker_sha256": "526975744d7c89cd87f03bfcfc3d1eac53da080b94bd8c33991aaa82c52acf49",
+      "boolean_number_separation": true,
+      "ordered_sequence_and_mapping_checks": true,
+      "numeric_equivalence_allowed": false
+    },
+    {
+      "case_id": "wr_catalog_sync",
+      "public_checker_sha256": "18b2a7f7f3813419c56c13b23d752da49be501dd30e71347efe0298a9dd4885f",
+      "private_checker_sha256": "4b8b34861f0916c2074089c98d307577cc4ac75ad40ac603e2c4dce2ca23a5b7",
+      "boolean_number_separation": true,
+      "ordered_sequence_and_mapping_checks": true,
+      "numeric_equivalence_allowed": false
+    },
+    {
+      "case_id": "wr_cursor_resume",
+      "public_checker_sha256": "4e3f0ba338107adbbba5d105ccaaf0081ea1af4e0dd7ef7ca12368072f6fe3df",
+      "private_checker_sha256": "da2335cb3bf23abaa571f924df0a39189be0c8b1bb4224ffd844e7a6939919d4",
+      "boolean_number_separation": true,
+      "ordered_sequence_and_mapping_checks": true,
+      "numeric_equivalence_allowed": false
+    },
+    {
+      "case_id": "wr_release_manifest",
+      "public_checker_sha256": "2d9bb179b130d3f547f4f092c3913cb0009581ac23f7a487d499774198c7a2b2",
+      "private_checker_sha256": "62315ac85f57fe1377e6f575d3662e60fb1d8777bf154cbea98c3112b8a187bc",
+      "boolean_number_separation": true,
+      "ordered_sequence_and_mapping_checks": true,
+      "numeric_equivalence_allowed": false
+    }
+  ]
+}

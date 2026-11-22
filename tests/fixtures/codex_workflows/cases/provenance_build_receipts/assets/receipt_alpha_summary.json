@@ -1,0 +1,14 @@
+{
+  "artifact_kind": "derived display of an existing execution",
+  "derived_from_execution_id": "provenance_build_receipts-alpha-public",
+  "case_id": "provenance_build_receipts",
+  "summary": {
+    "groups_passed": 2,
+    "groups_total": 3
+  },
+  "source_sha256": {
+    "domain.py": "e7c98571e5a0147a7abd46907b7e576def68c9cbfcb0c6bad58ab96e28b90821",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "c45e3d2b73b4dffbf152f7b27ce02274771457c02848ab8e5b4378b66101cac3"
+  }
+}

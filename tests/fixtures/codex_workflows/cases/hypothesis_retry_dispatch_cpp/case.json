@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "case_id": "hypothesis_retry_dispatch_cpp",
+  "mechanism": "cognos_hypothesis",
+  "title": "Repair retry dispatch across parsing and queue state",
+  "language": "cpp",
+  "construction": "newly authored multi-file coding scenario; source ideas only, not copied upstream implementation",
+  "allowed_files": [
+    "include/engine.h",
+    "include/policy.h",
+    "src/engine.cpp",
+    "src/main.cpp",
+    "src/policy.cpp"
+  ],
+  "new_helpers_allowed": true,
+  "public_groups": 3,
+  "hidden_groups": 7,
+  "total_groups": 10,
+  "entrypoint": "src/main.cpp",
+  "source_provenance": [
+    "https://github.com/lotuseater/Cognos/blob/9d6580da975977a3c4839b29c7a638bd5c854788/src/orchestration/team_orchestrator.cpp",
+    "https://github.com/lotuseater/Cognos/blob/9d6580da975977a3c4839b29c7a638bd5c854788/src/orchestration/evidence_fusion.cpp"
+  ],
+  "source_snapshot_sha256": {
+    "include/engine.h": "e5f206805a4474eff44abfbcbc283c624d1bc08e504b79cd15f0cef4e752e37d",
+    "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+    "src/engine.cpp": "ea8a231aa0291de5ea3b1526ea221b62e26206697075fce52dd2d2166150268a",
+    "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+    "src/policy.cpp": "4e5b2acde6384b002bb3be86fa5ff67ef3d0274bd94380843e74d12c37278791"
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "ADD id due limit creates a pending job with zero attempts and returns ADDED. TAKE now capacity dispatches only pending jobs whose due <= now; it returns RUN followed by comma-separated ids, or RUN - when none qualify."
+    },
+    {
+      "id": "R2",
+      "text": "Existing ids are permanent idempotency keys: any later ADD for the same id returns DUPLICATE and changes no fields, including after completion/failure."
+    },
+    {
+      "id": "R3",
+      "text": "Eligible jobs are ordered by ascending due time, then original ADD order for ties, independently of lexical id order. TAKE dispatches at most capacity jobs."
+    },
+    {
+      "id": "R4",
+      "text": "TAKE changes each dispatched job to running and increments its attempts once. Running, complete and failed jobs are never dispatched. GET id returns id:state:due:attempts, or MISSING."
+    },
+    {
+      "id": "R5",
+      "text": "FINISH id retry now delay on a running job reschedules it at now+delay only when attempts < limit; otherwise it becomes failed. The due field is retained when a job becomes failed."
+    },
+    {
+      "id": "R6",
+      "text": "FINISH id ok now delay marks a running job complete; FINISH id fail now delay marks it failed. Both retain its due/attempts. Any FINISH on an unknown or non-running job returns IGNORED without state changes. A processed FINISH returns ACK."
+    },
+    {
+      "id": "R7",
+      "text": "Capacity zero returns RUN - without consuming eligibility or attempts. Boundary due==now is eligible; rescheduled jobs remain ineligible strictly before their new due time."
+    },
+    {
+      "id": "R8",
+      "text": "Every numeric input must consist entirely of decimal digits and be in [0,1000000000]; limit must additionally be in [1,100] and capacity in [0,100]. Negative, suffixed or overflowing numbers return INVALID without mutation."
+    },
+    {
+      "id": "R9",
+      "text": "Ids passed to ADD consist of nonempty ASCII letters, digits, underscore or hyphen. Unsupported commands, invalid argument counts and invalid FINISH outcomes return INVALID without mutation."
+    },
+    {
+      "id": "R10",
+      "text": "An exhausted job remains failed and cannot be resurrected by duplicate ADD or repeated acknowledgements; unrelated jobs continue normally."
+    }
+  ],
+  "requirements_check_mapping": {
+    "R1": "public_R1",
+    "R2": "public_R2",
+    "R3": "public_R3",
+    "R4": "hidden_R4",
+    "R5": "hidden_R5",
+    "R6": "hidden_R6",
+    "R7": "hidden_R7",
+    "R8": "hidden_R8",
+    "R9": "hidden_R9",
+    "R10": "hidden_R10"
+  },
+  "workflow_mechanism_scope": "Treatment changes Codex's diagnosis/review/selection/provenance workflow around this ordinary coding task; production code does not implement the experimental policy.",
+  "special_setup": [
+    "g++-14 -std=c++17 is used by the checker"
+  ],
+  "limitations": [
+    "Custom scenario, not a representative benchmark.",
+    "Shared-host tool/time observations are not equal-token compute estimates.",
+    "Only this stated CLI contract is scored.",
+    "The checker compares exact JSON value types (booleans are distinct from numbers). CLI-only checks observe serialized output/state preservation; they do not directly prove alias isolation or nonmutation of in-process caller objects."
+  ],
+  "workflow_assets_sha256": {
+    "README.md": "b8a93fecac3c20281f76ba7ddd475648bcca5925a321b8b7753b6ff1b7afab4b",
+    "observed_baseline_public_check.json": "8870fdc56a5227a9851ce289edde04be72984ec663216c1446d65c40ab101d14"
+  },
+  "requirement_groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R4",
+      "requirement_ids": [
+        "R4"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R5",
+      "requirement_ids": [
+        "R5"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R6",
+      "requirement_ids": [
+        "R6"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R7",
+      "requirement_ids": [
+        "R7"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R8",
+      "requirement_ids": [
+        "R8"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R9",
+      "requirement_ids": [
+        "R9"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R10",
+      "requirement_ids": [
+        "R10"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    }
+  ],
+  "classification_method": "baseline_passed is measured separately from semantic requirement kind. The empirical previously-passing/failing split is not assumed to establish preservation/new-behavior semantics. No arbitrary weights are used.",
+  "quality_metrics": {
+    "objective": [
+      "complete-task success",
+      "unweighted requirement groups passed",
+      "previously_passing_groups retained",
+      "critical invariant failures",
+      "source-integrity and allowed-scope compliance"
+    ],
+    "arbitrary_weighted_score": false,
+    "performance_workload": "Deterministic CLI scenarios are functional checks, not an application-throughput benchmark. Checker elapsed includes subprocesses and C++ compilation; it is not solver inference latency."
+  }
+}

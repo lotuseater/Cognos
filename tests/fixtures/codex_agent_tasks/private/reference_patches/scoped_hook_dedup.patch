@@ -1,0 +1,86 @@
+--- a/src/mcp/hooks/hook_output_dedup.py
++++ b/src/mcp/hooks/hook_output_dedup.py
+@@ -79,52 +79,56 @@
+         pass
+ 
+ 
++def _scoped_cache(cache: dict) -> dict:
++    if not isinstance(cache, dict):
++        raise ValueError("invalid dedup cache")
++    result = {}
++    for old_key, value in cache.items():
++        if not isinstance(value, dict):
++            raise ValueError("invalid dedup record")
++        if isinstance(value.get("hook_name"), str) and isinstance(value.get("scope"), str):
++            hook, scope = value["hook_name"], value["scope"]
++        else:
++            hook, scope = old_key, ""
++        key = json.dumps([hook, scope], ensure_ascii=False, separators=(",", ":"))
++        result[key] = dict(value, hook_name=hook, scope=scope)
++    return result
++
++
+ def should_emit(hook_name: str, content: str,
+-                ttl_seconds: float = DEFAULT_TTL_SECONDS) -> bool:
+-    """Return True if ``content`` should be emitted; False if it duplicates
+-    the previous emit from the same hook within ``ttl_seconds``.
+-
+-    On True, also records the new sha8 + timestamp so the next call sees
+-    this as the most-recent emission.
+-
+-    Fail-open: any exception → True (emit). Better to over-emit than to
+-    silently drop the hook output and confuse downstream consumers.
+-    """
++                ttl_seconds: float = DEFAULT_TTL_SECONDS, *, scope: str = "") -> bool:
+     if _disabled() or not content:
+         return True
+     try:
+-        cache = _load()
+-        prev = cache.get(hook_name) or {}
++        cache = _scoped_cache(_load())
++        key = json.dumps([hook_name, scope], ensure_ascii=False, separators=(",", ":"))
++        prev = cache.get(key) or {}
+         now = time.time()
+-        prev_sha = prev.get("sha8")
+-        prev_ts = prev.get("ts", 0)
+         new_sha = _sha8(content)
+-        if prev_sha == new_sha and (now - prev_ts) <= ttl_seconds:
+-            # Identical re-emission within window → suppress.
++        age = now - prev.get("ts", 0)
++        if prev.get("sha8") == new_sha and ttl_seconds > 0 and 0 <= age <= ttl_seconds:
+             return False
+-        cache[hook_name] = {
+-            "sha8": new_sha,
+-            "ts": now,
+-            "content_len": len(content),
+-        }
++        cache[key] = {"hook_name":hook_name,"scope":scope,"sha8":new_sha,
++                      "ts":now,"content_len":len(content)}
+         _save(cache)
+         return True
+     except Exception:
+         return True
+ 
+ 
+-def reset(hook_name: str | None = None) -> None:
+-    """Test/debug helper: drop all dedup state, or just one hook's slot."""
++def reset(hook_name: str | None = None, *, scope: str | None = None) -> None:
+     try:
+-        if hook_name is None:
++        if hook_name is None and scope is None:
+             try:
+                 _CACHE_PATH.unlink()
+             except FileNotFoundError:
+                 pass
+             return
+-        cache = _load()
+-        cache.pop(hook_name, None)
+-        _save(cache)
++        cache = _scoped_cache(_load())
++        kept = {key:value for key,value in cache.items()
++                if not ((hook_name is None or value["hook_name"] == hook_name)
++                        and (scope is None or value["scope"] == scope))}
++        _save(kept)
+     except Exception:
+         pass
+ 

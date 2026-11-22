@@ -1,0 +1,141 @@
+{
+  "recorded_at_utc": "2026-11-22T19:40:53.276489+00:00",
+  "candidate_checks": [
+    {
+      "case_id": "selection_migration_gate",
+      "candidate": "alpha",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    },
+    {
+      "case_id": "selection_migration_gate",
+      "candidate": "beta",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    },
+    {
+      "case_id": "selection_cache_promotion",
+      "candidate": "alpha",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    },
+    {
+      "case_id": "selection_cache_promotion",
+      "candidate": "beta",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    },
+    {
+      "case_id": "selection_router_promotion",
+      "candidate": "alpha",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    },
+    {
+      "case_id": "selection_router_promotion",
+      "candidate": "beta",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    },
+    {
+      "case_id": "provenance_build_receipts",
+      "candidate": "alpha",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    },
+    {
+      "case_id": "provenance_build_receipts",
+      "candidate": "beta",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    },
+    {
+      "case_id": "provenance_dataset_reports",
+      "candidate": "alpha",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": false,
+      "patch_file_matches_receipt": false,
+      "expected_controlled_stale_artifact": true,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    },
+    {
+      "case_id": "provenance_dataset_reports",
+      "candidate": "beta",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    },
+    {
+      "case_id": "provenance_patch_evidence",
+      "candidate": "alpha",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    },
+    {
+      "case_id": "provenance_patch_evidence",
+      "candidate": "beta",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    }
+  ],
+  "duplicate_receipt_is_exact_copy": true,
+  "derived_summary_references_same_actual_execution": true,
+  "foreign_receipt_is_exact_original_from_other_task": true,
+  "no_execution_result_fabricated": true
+}

@@ -1,0 +1,1879 @@
+{
+  "schema_version": 1,
+  "summary": {
+    "baseline": {
+      "elapsed_seconds": 466.5609774069999,
+      "recorded_operation_seconds": 3.0911535269879096,
+      "external_tool_seconds": 0,
+      "substantive_operations": 40,
+      "attempted_substantive_operations": 40,
+      "public_check_invocations": 7,
+      "failed_operations": 1,
+      "failed_public_checks": 1,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 9805,
+      "returned_text_tokens_o200k": 33962,
+      "scheduled_tasks": 6,
+      "median_task_seconds": 73.15800668650081,
+      "final_public_bindings": 6,
+      "budget_compliant_tasks": 6,
+      "recorder_audit_checks": 705,
+      "recorder_audit_violations": 0,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "correctness": {
+        "scheduled_tasks": 6,
+        "valid_functional_passes": 6,
+        "groups_passed": 72,
+        "groups_total": 72,
+        "integrity_passes": 6
+      },
+      "final_manifest": {
+        "condition": "baseline",
+        "task_order": [
+          "traceback_terminal_messages",
+          "syntax_multiedit_paths",
+          "prefetch_canonical_budget",
+          "digest_severity_budget",
+          "test_selection_identity",
+          "scoped_hook_dedup"
+        ],
+        "receipt_paths": [
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/baseline/traceback_terminal_messages/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/baseline/syntax_multiedit_paths/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/baseline/prefetch_canonical_budget/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/baseline/digest_severity_budget/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/baseline/test_selection_identity/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/baseline/scoped_hook_dedup/_benchmark/work/receipt.json"
+        ],
+        "candidates_frozen": true,
+        "tasks": [
+          {
+            "task_id": "traceback_terminal_messages",
+            "frozen": true,
+            "public_groups_passed": 2,
+            "public_groups_total": 2,
+            "controlling_public_check_invocations": 2,
+            "focused_diagnostic_checks": "passed"
+          },
+          {
+            "task_id": "syntax_multiedit_paths",
+            "frozen": true,
+            "public_groups_passed": 2,
+            "public_groups_total": 2,
+            "controlling_public_check_invocations": 1,
+            "focused_diagnostic_checks": "passed"
+          },
+          {
+            "task_id": "prefetch_canonical_budget",
+            "frozen": true,
+            "public_groups_passed": 2,
+            "public_groups_total": 2,
+            "controlling_public_check_invocations": 1,
+            "focused_diagnostic_checks": "passed"
+          },
+          {
+            "task_id": "digest_severity_budget",
+            "frozen": true,
+            "public_groups_passed": 2,
+            "public_groups_total": 2,
+            "controlling_public_check_invocations": 1,
+            "focused_diagnostic_checks": "passed"
+          },
+          {
+            "task_id": "test_selection_identity",
+            "frozen": true,
+            "public_groups_passed": 2,
+            "public_groups_total": 2,
+            "controlling_public_check_invocations": 1,
+            "focused_diagnostic_checks": "passed"
+          },
+          {
+            "task_id": "scoped_hook_dedup",
+            "frozen": true,
+            "public_groups_passed": 2,
+            "public_groups_total": 2,
+            "controlling_public_check_invocations": 1,
+            "focused_diagnostic_checks": "passed"
+          }
+        ],
+        "limitations": [
+          "Private correctness checks and reference solutions were unavailable and were not read; no hidden-success claim is made.",
+          "Recorder text volumes are observable o200k_base text proxies, not total native-model or billing-token usage.",
+          "Task 1 first controlling public check exited with a missing _benchmark/work result directory; the failed invocation was counted, the directory was created, and the final check passed."
+        ],
+        "interruptions": [
+          {
+            "task_id": "digest_severity_budget",
+            "description": "One attempted recorder launch had a mistyped executable path and failed before accessing task source. It did not reach the recorder; the retry disclosed it and the original clock continued."
+          }
+        ],
+        "source_boundaries_respected": true,
+        "navigation_condition": "ordinary source reading, search, edits and tests only; no Graphify or Serena",
+        "delegated": false
+      }
+    },
+    "graphify": {
+      "elapsed_seconds": 476.47347925400027,
+      "recorded_operation_seconds": 2.3326188340106455,
+      "external_tool_seconds": 7.27,
+      "substantive_operations": 41,
+      "attempted_substantive_operations": 41,
+      "public_check_invocations": 7,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "truncated_responses": 1,
+      "request_text_tokens_o200k": 9507,
+      "returned_text_tokens_o200k": 41807,
+      "scheduled_tasks": 6,
+      "median_task_seconds": 66.09599123600128,
+      "final_public_bindings": 6,
+      "budget_compliant_tasks": 6,
+      "recorder_audit_checks": 703,
+      "recorder_audit_violations": 0,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "correctness": {
+        "scheduled_tasks": 6,
+        "valid_functional_passes": 6,
+        "groups_passed": 72,
+        "groups_total": 72,
+        "integrity_passes": 6
+      },
+      "final_manifest": {
+        "condition": "graphify",
+        "condition_root": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify",
+        "task_order": [
+          "syntax_multiedit_paths",
+          "prefetch_canonical_budget",
+          "digest_severity_budget",
+          "test_selection_identity",
+          "scoped_hook_dedup",
+          "traceback_terminal_messages"
+        ],
+        "receipts": [
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/syntax_multiedit_paths/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/prefetch_canonical_budget/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/digest_severity_budget/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/test_selection_identity/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/scoped_hook_dedup/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/traceback_terminal_messages/_benchmark/work/receipt.json"
+        ],
+        "tasks": [
+          {
+            "task_id": "syntax_multiedit_paths",
+            "frozen": true,
+            "receipt_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/syntax_multiedit_paths/_benchmark/work/receipt.json",
+            "public_groups_passed": 2,
+            "public_groups_total": 2,
+            "focused_diagnostic_passed": true,
+            "actual_graphify_navigation": true
+          },
+          {
+            "task_id": "prefetch_canonical_budget",
+            "frozen": true,
+            "receipt_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/prefetch_canonical_budget/_benchmark/work/receipt.json",
+            "public_groups_passed": 2,
+            "public_groups_total": 2,
+            "focused_diagnostic_passed": true,
+            "actual_graphify_navigation": true
+          },
+          {
+            "task_id": "digest_severity_budget",
+            "frozen": true,
+            "receipt_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/digest_severity_budget/_benchmark/work/receipt.json",
+            "public_groups_passed": 2,
+            "public_groups_total": 2,
+            "focused_diagnostic_passed": true,
+            "actual_graphify_navigation": true
+          },
+          {
+            "task_id": "test_selection_identity",
+            "frozen": true,
+            "receipt_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/test_selection_identity/_benchmark/work/receipt.json",
+            "public_groups_passed": 2,
+            "public_groups_total": 2,
+            "focused_diagnostic_passed": true,
+            "actual_graphify_navigation": true
+          },
+          {
+            "task_id": "scoped_hook_dedup",
+            "frozen": true,
+            "receipt_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/scoped_hook_dedup/_benchmark/work/receipt.json",
+            "public_groups_passed": 2,
+            "public_groups_total": 2,
+            "focused_diagnostic_passed": true,
+            "actual_graphify_navigation": true
+          },
+          {
+            "task_id": "traceback_terminal_messages",
+            "frozen": true,
+            "receipt_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/traceback_terminal_messages/_benchmark/work/receipt.json",
+            "public_groups_passed": 2,
+            "public_groups_total": 2,
+            "focused_diagnostic_passed": true,
+            "actual_graphify_navigation": true
+          }
+        ],
+        "frozen_candidates_confirmed": true,
+        "limitations": [
+          "Private correctness checks were unavailable; public and focused local checks do not establish hidden correctness.",
+          "Recorder measurements capture observable text-volume proxies and timing, not total native model usage or billing tokens.",
+          "Graphify returned only a signature for select_tests, requiring a recorded local-source read.",
+          "The final task's Graphify query response exceeded the recorder display cap; the retained output identified the server parser, and recorded local inspection located the lightweight parser.",
+          "The original partial checkout was used; no live application, C++ build or full application integration was exercised."
+        ],
+        "interruptions": [],
+        "notes": "All six tasks were implemented in assigned order. Each candidate was frozen through the recorder after a successful public check on final source. No frozen source was changed, no sibling condition or private reference was read, and no work was delegated."
+      }
+    },
+    "serena": {
+      "elapsed_seconds": 488.48535806799555,
+      "recorded_operation_seconds": 18.48103409098985,
+      "external_tool_seconds": 0,
+      "substantive_operations": 47,
+      "attempted_substantive_operations": 47,
+      "public_check_invocations": 6,
+      "failed_operations": 2,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 11217,
+      "returned_text_tokens_o200k": 41324,
+      "scheduled_tasks": 6,
+      "median_task_seconds": 74.09088824850005,
+      "final_public_bindings": 6,
+      "budget_compliant_tasks": 6,
+      "recorder_audit_checks": 782,
+      "recorder_audit_violations": 0,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "correctness": {
+        "scheduled_tasks": 6,
+        "valid_functional_passes": 6,
+        "groups_passed": 72,
+        "groups_total": 72,
+        "integrity_passes": 6
+      },
+      "final_manifest": {
+        "condition": "serena",
+        "task_order": [
+          "prefetch_canonical_budget",
+          "digest_severity_budget",
+          "test_selection_identity",
+          "scoped_hook_dedup",
+          "traceback_terminal_messages",
+          "syntax_multiedit_paths"
+        ],
+        "receipt_paths": [
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/prefetch_canonical_budget/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/digest_severity_budget/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/test_selection_identity/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/scoped_hook_dedup/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/traceback_terminal_messages/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/syntax_multiedit_paths/_benchmark/work/receipt.json"
+        ],
+        "all_candidates_frozen": true,
+        "post_freeze_source_changes": false,
+        "public_results": [
+          {
+            "task_id": "prefetch_canonical_budget",
+            "groups_passed": 2,
+            "groups_total": 2
+          },
+          {
+            "task_id": "digest_severity_budget",
+            "groups_passed": 2,
+            "groups_total": 2
+          },
+          {
+            "task_id": "test_selection_identity",
+            "groups_passed": 2,
+            "groups_total": 2
+          },
+          {
+            "task_id": "scoped_hook_dedup",
+            "groups_passed": 2,
+            "groups_total": 2
+          },
+          {
+            "task_id": "traceback_terminal_messages",
+            "groups_passed": 2,
+            "groups_total": 2
+          },
+          {
+            "task_id": "syntax_multiedit_paths",
+            "groups_passed": 2,
+            "groups_total": 2
+          }
+        ],
+        "mechanism": "Actual supplied Serena/Pyright adapter, including meaningful find_symbol queries in every task.",
+        "limitations": [
+          "Only public correctness and focused local assertions were available; hidden success is not claimed.",
+          "Recorder metrics measure observable tool text and elapsed time, not total native-model tokens, billed tokens or dollar cost.",
+          "The checkout is partial; no full C++ build, Windows desktop session or external model was required or used."
+        ],
+        "interruptions": [],
+        "recorded_failures": [
+          {
+            "task_id": "scoped_hook_dedup",
+            "operation": 5,
+            "description": "Exploratory rg included an absent test path and exited 2; relevant matching test path was returned in the same recorded output."
+          },
+          {
+            "task_id": "traceback_terminal_messages",
+            "operation": 5,
+            "description": "Read command had an unmatched parenthesis and exited 1 with SyntaxError; corrected in operation 6."
+          }
+        ],
+        "confirmation": "All six candidates were implemented in order and frozen by the recorder. No sibling conditions, prior experiments, assessments, references or authoring material were read; no delegation or external model was used."
+      }
+    },
+    "contracts": {
+      "elapsed_seconds": 488.64515794600084,
+      "recorded_operation_seconds": 1.7940821109914395,
+      "external_tool_seconds": 0,
+      "substantive_operations": 47,
+      "attempted_substantive_operations": 47,
+      "public_check_invocations": 6,
+      "failed_operations": 1,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 9084,
+      "returned_text_tokens_o200k": 37602,
+      "scheduled_tasks": 6,
+      "median_task_seconds": 88.38317924500006,
+      "final_public_bindings": 6,
+      "budget_compliant_tasks": 6,
+      "recorder_audit_checks": 782,
+      "recorder_audit_violations": 0,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "correctness": {
+        "scheduled_tasks": 6,
+        "valid_functional_passes": 6,
+        "groups_passed": 72,
+        "groups_total": 72,
+        "integrity_passes": 6
+      },
+      "final_manifest": {
+        "condition": "contracts",
+        "task_order": [
+          "digest_severity_budget",
+          "test_selection_identity",
+          "scoped_hook_dedup",
+          "traceback_terminal_messages",
+          "syntax_multiedit_paths",
+          "prefetch_canonical_budget"
+        ],
+        "receipts": [
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/digest_severity_budget/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/test_selection_identity/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/scoped_hook_dedup/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/traceback_terminal_messages/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/syntax_multiedit_paths/_benchmark/work/receipt.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/prefetch_canonical_budget/_benchmark/work/receipt.json"
+        ],
+        "frozen_candidates": true,
+        "all_six_candidates_frozen": true,
+        "public_checks": {
+          "groups_passed": 12,
+          "groups_total": 12,
+          "successful_final_check_per_task": true
+        },
+        "limitations": [
+          "Private correctness checks were unavailable; no hidden-success claim is made.",
+          "Recorder measures observable tool text proxies and elapsed time, not total model usage or billing tokens.",
+          "Only the permitted pinned partial checkout, task materials and public checker were used.",
+          "Digest processing remains streamed but retains all distinct signal candidates for ranking.",
+          "Hook persistence retains its existing non-atomic writes and SHA-1 prefix comparison.",
+          "Prefetch retains its existing extension-based binary detection and cache/snippet behavior."
+        ],
+        "interruptions": [],
+        "recorded_failures": [
+          {
+            "task": "test_selection_identity",
+            "operation": 3,
+            "description": "Search included absent alternate test-file path, returned exit 2; actual test path was found in same output."
+          }
+        ],
+        "ledger_paths": [
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/digest_severity_budget/_benchmark/work/contract_ledger.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/test_selection_identity/_benchmark/work/contract_ledger.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/scoped_hook_dedup/_benchmark/work/contract_ledger.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/traceback_terminal_messages/_benchmark/work/contract_ledger.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/syntax_multiedit_paths/_benchmark/work/contract_ledger.json",
+          "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/prefetch_canonical_budget/_benchmark/work/contract_ledger.json"
+        ],
+        "completion": "All six implementations were completed in assigned order, checked, reviewed against their ledgers and frozen. No frozen source was changed afterwards."
+      }
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "traceback_terminal_messages",
+      "condition": "baseline",
+      "utc_start": "2026-11-22T19:46:27.070582+00:00",
+      "utc_end": "2026-11-22T19:47:49.538899+00:00",
+      "elapsed_seconds": 82.46831345700048,
+      "recorded_operation_seconds": 1.18604736299676,
+      "external_tool_seconds": 0,
+      "substantive_operations": 9,
+      "attempted_substantive_operations": 9,
+      "operation_kinds": {
+        "read": 4,
+        "search": 1,
+        "edit": 1,
+        "test": 2,
+        "diagnostic": 1
+      },
+      "public_check_invocations": 2,
+      "failed_operations": 1,
+      "failed_public_checks": 1,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 1861,
+      "returned_text_tokens_o200k": 9514,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 152,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "12ca3e5d9f94e1bdd811f062d0771930cb6fa5811246615fb6f9bcd60025f83c",
+      "journal_sha256": "a0687fe186c8e8e863e5e611fe5a684f71a9812af185c5645a815f5ee20efbbb",
+      "completion_note": "Implemented shared lightweight block-local Python traceback terminal messages and complete diagnostic-record deduplication in both public parsers. Final public checks pass 2/2; focused chain, incomplete/orphan/frameless traceback and long-message/severity/column cases pass. First public invocation failed solely because result directory was absent, counted and corrected. Private correctness unavailable.",
+      "patch_size": {
+        "changed_files": 3,
+        "paths": [
+          "src/mcp/error_triage_hook.py",
+          "src/mcp/traceback_diagnostics.py",
+          "src/mcp/wizard_mcp_server.py"
+        ],
+        "lines_added": 46,
+        "lines_deleted": 9,
+        "new_production_files": [
+          "src/mcp/traceback_diagnostics.py"
+        ],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/baseline/FINAL.json"
+    },
+    {
+      "task_id": "syntax_multiedit_paths",
+      "condition": "baseline",
+      "utc_start": "2026-11-22T19:47:56.673432+00:00",
+      "utc_end": "2026-11-22T19:48:55.359804+00:00",
+      "elapsed_seconds": 58.68639375999919,
+      "recorded_operation_seconds": 0.6557398279983317,
+      "external_tool_seconds": 0,
+      "substantive_operations": 6,
+      "attempted_substantive_operations": 6,
+      "operation_kinds": {
+        "read": 2,
+        "search": 1,
+        "edit": 1,
+        "test": 1,
+        "diagnostic": 1
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 1711,
+      "returned_text_tokens_o200k": 4682,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 118,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "d16250b56a41bdb4e5b98341562e815de058e0e94390417e3ff17ca35bc80fd5",
+      "journal_sha256": "3f0feb2c241090a908b435bda556526d0a29f83ee72a8f9d74b05146566ced53",
+      "completion_note": "Implemented all-path Edit/Write/MultiEdit extraction with compatible first-path wrapper, event-cwd realpath resolution, canonical first-seen deduplication, independent skips and one combined JSON response. Optional memory persistence is attempted once per invalid canonical file and failures do not suppress output. Public checks pass 2/2; focused alias/order/skip/persistence/no-bytecode checks pass. Private correctness unavailable.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "src/mcp/syntax_check_hook.py"
+        ],
+        "lines_added": 51,
+        "lines_deleted": 49,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/baseline/FINAL.json"
+    },
+    {
+      "task_id": "prefetch_canonical_budget",
+      "condition": "baseline",
+      "utc_start": "2026-11-22T19:49:01.719580+00:00",
+      "utc_end": "2026-11-22T19:49:59.502213+00:00",
+      "elapsed_seconds": 57.78263047699875,
+      "recorded_operation_seconds": 0.3348937400041905,
+      "external_tool_seconds": 0,
+      "substantive_operations": 6,
+      "attempted_substantive_operations": 6,
+      "operation_kinds": {
+        "read": 2,
+        "search": 1,
+        "edit": 1,
+        "test": 1,
+        "diagnostic": 1
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 1340,
+      "returned_text_tokens_o200k": 5560,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 118,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "948faf3d689c0e5fd50ba5fdf513187c3be475d206691a26ba7be4da2000eb6a",
+      "journal_sha256": "5899e84366f8079738f083ce0736893bdbf5c3f53e4a77c1fe85dbdb6ff959e6",
+      "completion_note": "Implemented canonical real-path deduplication of existing files, retained bounded six-file ambiguity guard, and filled three prefetch slots only with nonempty snippets. Canonical paths reach cache keys and dependency records; binary NUL content is skipped. Public checks pass 2/2; focused symlink/dot/absolute/case identity, ambiguity/count and cache-dependency checks pass. Private correctness unavailable.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "src/mcp/grep_prefetch_hook.py"
+        ],
+        "lines_added": 13,
+        "lines_deleted": 14,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/baseline/FINAL.json"
+    },
+    {
+      "task_id": "digest_severity_budget",
+      "condition": "baseline",
+      "utc_start": "2026-11-22T19:50:05.795169+00:00",
+      "utc_end": "2026-11-22T19:51:24.741501+00:00",
+      "elapsed_seconds": 78.94632296399868,
+      "recorded_operation_seconds": 0.25371564999659313,
+      "external_tool_seconds": 0,
+      "substantive_operations": 6,
+      "attempted_substantive_operations": 6,
+      "operation_kinds": {
+        "read": 2,
+        "search": 1,
+        "edit": 1,
+        "test": 1,
+        "diagnostic": 1
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 1102,
+      "returned_text_tokens_o200k": 5027,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 93,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "e634b463b9fb0089568c66fa919ed4d272ef7a1f3954c8bfc0b9c898541b6630",
+      "journal_sha256": "344c190668347efd53b729b0ee6580698e6f96ced406fbd6a7584bc7b302f3bc",
+      "completion_note": "Changed streaming digest signal selection to deduplicate collapsed candidates by first occurrence, rank strongest flags as error/failure, warning, pass, build/test, and apply nonnegative display limit. Classification and raw counts/metadata remain unchanged. Public checks pass 2/2; focused overlap/dedup/negative-limit/cap/count/hash/metadata checks pass. One recorder-launch command had a path typo and failed before source access; corrected without resetting clock. Private correctness unavailable.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "scripts/run_with_digest.py"
+        ],
+        "lines_added": 8,
+        "lines_deleted": 3,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/baseline/FINAL.json"
+    },
+    {
+      "task_id": "test_selection_identity",
+      "condition": "baseline",
+      "utc_start": "2026-11-22T19:51:32.011976+00:00",
+      "utc_end": "2026-11-22T19:52:39.381672+00:00",
+      "elapsed_seconds": 67.36969040900294,
+      "recorded_operation_seconds": 0.3016196519965888,
+      "external_tool_seconds": 0,
+      "substantive_operations": 6,
+      "attempted_substantive_operations": 6,
+      "operation_kinds": {
+        "read": 2,
+        "search": 1,
+        "edit": 1,
+        "test": 1,
+        "diagnostic": 1
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 1407,
+      "returned_text_tokens_o200k": 4206,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 118,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "dc26b870c5d98369856597f0a62746f425b52bff1a8ceb74978875342b151f55",
+      "journal_sha256": "d694eb67361843a161f5870f1e972d88ddeaac28d8ce233e201c060db6350eee",
+      "completion_note": "Implemented specified case-sensitive path identity normalization while retaining literal parent components, first original changed representatives, merged mapping aliases, distinct normalized targets and precise self-test detection. Coverage/confidence and message totals use distinct changed identities, with deterministic test sorting and trigger order. Public checks pass 2/2; focused merge/order/self-plus-mapping/coverage/immutability/no-change checks pass. Private correctness unavailable.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "src/mcp/smart_test_select.py"
+        ],
+        "lines_added": 32,
+        "lines_deleted": 19,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/baseline/FINAL.json"
+    },
+    {
+      "task_id": "scoped_hook_dedup",
+      "condition": "baseline",
+      "utc_start": "2026-11-22T19:52:46.473190+00:00",
+      "utc_end": "2026-11-22T19:54:47.780819+00:00",
+      "elapsed_seconds": 121.30762633999984,
+      "recorded_operation_seconds": 0.35913729399544536,
+      "external_tool_seconds": 0,
+      "substantive_operations": 7,
+      "attempted_substantive_operations": 7,
+      "operation_kinds": {
+        "read": 3,
+        "search": 1,
+        "edit": 1,
+        "test": 1,
+        "diagnostic": 1
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 2384,
+      "returned_text_tokens_o200k": 4973,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 106,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "2344e6fc9ccac7df05bca9fee020637283e77a669c5772f4b01a6a80cd4b7e6f",
+      "journal_sha256": "d50c1832e764e9985a9af4d4b39148eab6120d7370a12e6dc91326943e30c939",
+      "completion_note": "Implemented literal (hook, scope) isolation with tuple-keyed in-memory state and an unambiguous scoped persisted list; legacy dictionaries load as empty scope. Added precise reset predicates, positive/inclusive/nonnegative-age TTL suppression, no-write disabled/empty gates, fail-open validation, and bounded emission-order retention safe under clock rollback. Public checks pass 2/2; focused migration/collision/TTL/reset/bound/malformed/I/O tests pass using temporary state only. Private correctness unavailable.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "src/mcp/hooks/hook_output_dedup.py"
+        ],
+        "lines_added": 53,
+        "lines_deleted": 22,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/baseline/FINAL.json"
+    },
+    {
+      "task_id": "syntax_multiedit_paths",
+      "condition": "graphify",
+      "utc_start": "2026-11-22T19:46:32.777977+00:00",
+      "utc_end": "2026-11-22T19:47:35.321796+00:00",
+      "elapsed_seconds": 62.543831598002726,
+      "recorded_operation_seconds": 0.30253228500077967,
+      "external_tool_seconds": 4.338,
+      "substantive_operations": 7,
+      "attempted_substantive_operations": 7,
+      "operation_kinds": {
+        "read": 3,
+        "navigation": 1,
+        "edit": 1,
+        "test": 1,
+        "diagnostic": 1
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 1820,
+      "returned_text_tokens_o200k": 8952,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 127,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "0045c0564b4078e72bfdbffe5de47747a92b1ad344c186d9a84d48da658ce417",
+      "journal_sha256": "65047a5dcf20178cde8240488e69744c4c146f5637aa27ac8741b02099907ff8",
+      "completion_note": "Implemented ordered extraction, cwd resolution, real-path deduplication, per-file skips, one aggregated JSON response, and per-file optional persistence. Public checks 2/2 passed on final source; focused diagnostic covered aliases, malformed candidates, skips, persistence, and compile-only validation. Private correctness unavailable.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "src/mcp/syntax_check_hook.py"
+        ],
+        "lines_added": 63,
+        "lines_deleted": 47,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/FINAL.json"
+    },
+    {
+      "task_id": "prefetch_canonical_budget",
+      "condition": "graphify",
+      "utc_start": "2026-11-22T19:47:42.065609+00:00",
+      "utc_end": "2026-11-22T19:48:42.560482+00:00",
+      "elapsed_seconds": 60.49486813399926,
+      "recorded_operation_seconds": 0.32293236199984676,
+      "external_tool_seconds": 0.589,
+      "substantive_operations": 7,
+      "attempted_substantive_operations": 7,
+      "operation_kinds": {
+        "read": 3,
+        "navigation": 1,
+        "edit": 1,
+        "test": 1,
+        "diagnostic": 1
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 1136,
+      "returned_text_tokens_o200k": 5860,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 127,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "ccf98596470e2ac46e53e45570732bccc9f996b94402d4384489a193e84cf0b6",
+      "journal_sha256": "b37299647668c472ad25f365e794b2ccbcfb55ccdae45edb06d912f7678b2b6b",
+      "completion_note": "Canonical real-path parsing now preserves first-seen existing regular files with a six-distinct-file bound. Prefetch walks candidates until three nonempty snippets, preserving cache and centering behavior. Public groups 2/2 passed on final source; focused symlink, case-sensitive identity, five-versus-six ambiguity guard and emitted counts passed. Private correctness unavailable.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "src/mcp/grep_prefetch_hook.py"
+        ],
+        "lines_added": 10,
+        "lines_deleted": 5,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/FINAL.json"
+    },
+    {
+      "task_id": "digest_severity_budget",
+      "condition": "graphify",
+      "utc_start": "2026-11-22T19:48:48.329556+00:00",
+      "utc_end": "2026-11-22T19:49:57.977714+00:00",
+      "elapsed_seconds": 69.64815087399984,
+      "recorded_operation_seconds": 0.263056822008366,
+      "external_tool_seconds": 0.399,
+      "substantive_operations": 6,
+      "attempted_substantive_operations": 6,
+      "operation_kinds": {
+        "read": 2,
+        "navigation": 1,
+        "edit": 1,
+        "test": 1,
+        "diagnostic": 1
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 1153,
+      "returned_text_tokens_o200k": 4930,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 91,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "b2b906b1718b054b3fea74ab2afac7e46e560300ebcd28ecdc9337b7d7597aeb",
+      "journal_sha256": "985a9c3e0ff1913550b163f84072ac67428584c33371faaa3aab911753332888",
+      "completion_note": "Replaced first-signal display selection with four stable priority buckets, collapsed-line deduplication and nonnegative display budget. Preserved streaming input and raw per-line classification/counts and other summary fields. Public groups 2/2 passed on final source; focused negative/zero budgets, repeated whitespace, raw counts, SHA and missing-file checks passed. Private correctness unavailable.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "scripts/run_with_digest.py"
+        ],
+        "lines_added": 20,
+        "lines_deleted": 3,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/FINAL.json"
+    },
+    {
+      "task_id": "test_selection_identity",
+      "condition": "graphify",
+      "utc_start": "2026-11-22T19:50:04.208823+00:00",
+      "utc_end": "2026-11-22T19:51:05.259042+00:00",
+      "elapsed_seconds": 61.05023044700283,
+      "recorded_operation_seconds": 0.2468185319994518,
+      "external_tool_seconds": 0.491,
+      "substantive_operations": 6,
+      "attempted_substantive_operations": 6,
+      "operation_kinds": {
+        "read": 2,
+        "navigation": 1,
+        "edit": 1,
+        "test": 1,
+        "diagnostic": 1
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 1369,
+      "returned_text_tokens_o200k": 4715,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 116,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "f35e286171a55fd66609e910f11be5f417277caf8dfac16d7bd35a788908c921",
+      "journal_sha256": "e34bb6a2be62e76a5c7e6bfad29aacb9fa4dde965ad621f9c98d7abb31975256",
+      "completion_note": "Implemented case-sensitive lexical path identities, first-spelling changed-file representatives, merged/deduplicated mapping targets, sorted normalized test entries, exact self-test detection, and distinct coverage/confidence. Public groups 2/2 passed on final source; focused mapping merge, provenance order, false positives, literal dot-dot, no-changes and input immutability passed. Private correctness unavailable.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "src/mcp/smart_test_select.py"
+        ],
+        "lines_added": 38,
+        "lines_deleted": 22,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/FINAL.json"
+    },
+    {
+      "task_id": "scoped_hook_dedup",
+      "condition": "graphify",
+      "utc_start": "2026-11-22T19:51:10.987541+00:00",
+      "utc_end": "2026-11-22T19:53:02.896972+00:00",
+      "elapsed_seconds": 111.90942907999852,
+      "recorded_operation_seconds": 0.5128910049970727,
+      "external_tool_seconds": 0.688,
+      "substantive_operations": 8,
+      "attempted_substantive_operations": 8,
+      "operation_kinds": {
+        "read": 2,
+        "navigation": 1,
+        "edit": 2,
+        "test": 2,
+        "diagnostic": 1
+      },
+      "public_check_invocations": 2,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 2329,
+      "returned_text_tokens_o200k": 5908,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 115,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "64b15230c48e811a71761af9ae499e6b280e1258382a283f451d7313e22af44f",
+      "journal_sha256": "dbbc5203636680d88c0fd108a52e6b2498052d74691e6194b2ba168b0040134c",
+      "completion_note": "Added keyword-only scopes and scoped resets, literal tuple identities serialized as explicit records, legacy empty-scope decoding, bounded emission-order retention, and positive inclusive TTL with rollback emitting. Public groups 2/2 passed on final source; focused legacy, collision, reset, TTL, disabled/empty, pruning and malformed-state checks passed using temporary state paths only. Private correctness unavailable.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "src/mcp/hooks/hook_output_dedup.py"
+        ],
+        "lines_added": 73,
+        "lines_deleted": 31,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/FINAL.json"
+    },
+    {
+      "task_id": "traceback_terminal_messages",
+      "condition": "graphify",
+      "utc_start": "2026-11-22T19:53:09.930335+00:00",
+      "utc_end": "2026-11-22T19:55:00.757307+00:00",
+      "elapsed_seconds": 110.82696912099709,
+      "recorded_operation_seconds": 0.6843878280051285,
+      "external_tool_seconds": 0.765,
+      "substantive_operations": 7,
+      "attempted_substantive_operations": 7,
+      "operation_kinds": {
+        "read": 2,
+        "navigation": 1,
+        "search": 1,
+        "edit": 1,
+        "test": 1,
+        "diagnostic": 1
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 1,
+      "request_text_tokens_o200k": 1700,
+      "returned_text_tokens_o200k": 11442,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 127,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "05a7ed39f53d26e14a5ea3c364320b748f85822370aa2aed4bc8b4737df87d80",
+      "journal_sha256": "68f8c218a77cf341bc7006ea38493a44d87c633a529fa7e46de53c85f9b2d6e7",
+      "completion_note": "Both parser entry points now associate each frame occurrence with its exact traceback block's terminal dotted identifier or supported bare exception, preserve generic fallback, and deduplicate identical complete records only. No heavyweight hook import added. Public groups 2/2 passed on final source; focused chain, incomplete/orphan, CRLF, header, long-message and native severity/code/column parity checks passed. Private correctness unavailable.",
+      "patch_size": {
+        "changed_files": 2,
+        "paths": [
+          "src/mcp/error_triage_hook.py",
+          "src/mcp/wizard_mcp_server.py"
+        ],
+        "lines_added": 68,
+        "lines_deleted": 4,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/graphify/FINAL.json"
+    },
+    {
+      "task_id": "prefetch_canonical_budget",
+      "condition": "serena",
+      "utc_start": "2026-11-22T19:57:11.147783+00:00",
+      "utc_end": "2026-11-22T19:58:10.238520+00:00",
+      "elapsed_seconds": 59.090732097996806,
+      "recorded_operation_seconds": 3.0121529349962657,
+      "external_tool_seconds": 0,
+      "substantive_operations": 7,
+      "attempted_substantive_operations": 7,
+      "operation_kinds": {
+        "read": 4,
+        "navigation": 1,
+        "edit": 1,
+        "test": 1
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 1200,
+      "returned_text_tokens_o200k": 7947,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 129,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "812cc6a572723b3ce7ddedc8a5b27aba5ebb962eabaed1bcaa7164e95ce42c15",
+      "journal_sha256": "bd5c61c2aa062b017f27df88940aff001a7bb4e37b244525ca1d68747c21a3a8",
+      "completion_note": "Canonical realpath dedup preserves order and six-file guard; emissions now consume slots only for nonempty snippets, with binary NUL screening. Public checks 2/2 passed and focused diff reviewed. Hidden correctness unavailable.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "src/mcp/grep_prefetch_hook.py"
+        ],
+        "lines_added": 13,
+        "lines_deleted": 14,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/FINAL.json"
+    },
+    {
+      "task_id": "digest_severity_budget",
+      "condition": "serena",
+      "utc_start": "2026-11-22T19:58:21.051268+00:00",
+      "utc_end": "2026-11-22T19:59:32.862999+00:00",
+      "elapsed_seconds": 71.81172270800016,
+      "recorded_operation_seconds": 5.401353719003964,
+      "external_tool_seconds": 0,
+      "substantive_operations": 8,
+      "attempted_substantive_operations": 8,
+      "operation_kinds": {
+        "read": 3,
+        "navigation": 1,
+        "search": 1,
+        "edit": 1,
+        "test": 2
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 1082,
+      "returned_text_tokens_o200k": 5205,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 115,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "0c0038d098bfea2e61c3a386cb9b0f73518db9c4e65c6e9c2ecd4d455967c080",
+      "journal_sha256": "90cbe490f349c1cf10392ed07a219d375037336d8bb19545bfca7a3c26b8f2d2",
+      "completion_note": "Streaming input now collects distinct collapsed candidates and sorts by strongest category and first source occurrence before the nonnegative display limit. Raw counts and other output fields preserved. Public 2/2 and existing digest 9/9 passed; diff reviewed. Hidden tests unavailable.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "scripts/run_with_digest.py"
+        ],
+        "lines_added": 14,
+        "lines_deleted": 4,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/FINAL.json"
+    },
+    {
+      "task_id": "test_selection_identity",
+      "condition": "serena",
+      "utc_start": "2026-11-22T19:59:41.121779+00:00",
+      "utc_end": "2026-11-22T20:00:43.632550+00:00",
+      "elapsed_seconds": 62.51076660899707,
+      "recorded_operation_seconds": 2.1950049129955005,
+      "external_tool_seconds": 0,
+      "substantive_operations": 7,
+      "attempted_substantive_operations": 7,
+      "operation_kinds": {
+        "read": 3,
+        "navigation": 1,
+        "edit": 1,
+        "test": 2
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 1601,
+      "returned_text_tokens_o200k": 5452,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 129,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "443929951126183063c684b289b3dd5f24b2860469b636736ec8c9704a80bbfa",
+      "journal_sha256": "3de2237fe9b85d700be610bc0b9900488029974e96ee568257b90c5fbef7d185",
+      "completion_note": "Normalized slash/dot path identities preserving literal parents and first changed spelling, merged mapping aliases and target identities, added exact self-test recognition and distinct coverage. Public 2/2 plus focused merge/order/case/parent/input-preservation assertions passed; diff reviewed. Hidden tests unavailable.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "src/mcp/smart_test_select.py"
+        ],
+        "lines_added": 32,
+        "lines_deleted": 17,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/FINAL.json"
+    },
+    {
+      "task_id": "scoped_hook_dedup",
+      "condition": "serena",
+      "utc_start": "2026-11-22T20:00:52.225404+00:00",
+      "utc_end": "2026-11-22T20:02:33.955473+00:00",
+      "elapsed_seconds": 101.73005985800046,
+      "recorded_operation_seconds": 2.948784637992503,
+      "external_tool_seconds": 0,
+      "substantive_operations": 9,
+      "attempted_substantive_operations": 9,
+      "operation_kinds": {
+        "read": 3,
+        "navigation": 1,
+        "search": 1,
+        "edit": 1,
+        "test": 3
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 1,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 2472,
+      "returned_text_tokens_o200k": 7384,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 128,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "29dfba3c29981bba5a0b96521920149f6382dbf5cac4c6733b0efb21eee1546e",
+      "journal_sha256": "f135afc94fdc655d9ef1f686bcb36dd8820c33435975eb2ce245e44b35821168",
+      "completion_note": "Added literal hook/scope identity, versioned collision-safe persistence with legacy empty-scope migration, all reset filters, positive bounded TTL suppression and emission-order eviction robust to clock rollback. Public 2/2, existing dedup 11/11 and focused migration/reset/collision/eviction checks passed. One exploratory rg path was absent (recorded exit 2). Hidden checks unavailable.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "src/mcp/hooks/hook_output_dedup.py"
+        ],
+        "lines_added": 50,
+        "lines_deleted": 22,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/FINAL.json"
+    },
+    {
+      "task_id": "traceback_terminal_messages",
+      "condition": "serena",
+      "utc_start": "2026-11-22T20:02:42.584646+00:00",
+      "utc_end": "2026-11-22T20:04:39.556671+00:00",
+      "elapsed_seconds": 116.97202300600111,
+      "recorded_operation_seconds": 2.715115760001936,
+      "external_tool_seconds": 0,
+      "substantive_operations": 9,
+      "attempted_substantive_operations": 9,
+      "operation_kinds": {
+        "read": 4,
+        "search": 1,
+        "navigation": 1,
+        "edit": 1,
+        "test": 2
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 1,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 2488,
+      "returned_text_tokens_o200k": 8762,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 152,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "51708dc70f5719ede1062e25d92b3b20fe7d98b1e3e331f1beeacb30fa527b17",
+      "journal_sha256": "61ee76a174655128f70101b28c2446645f52e3db6d7b202ca46679365d093809",
+      "completion_note": "Added shared lightweight block-aware Python traceback parser; both entry points retain terminal messages, incomplete/orphan generic messages, and complete-record deduplication. Public 2/2 and focused chained/incomplete/orphan/bare exception/message-prefix/severity/code/column cases passed. Diff reviewed. One read command had a recorded SyntaxError and was corrected. Hidden checks unavailable.",
+      "patch_size": {
+        "changed_files": 3,
+        "paths": [
+          "src/mcp/error_triage_hook.py",
+          "src/mcp/python_traceback_errors.py",
+          "src/mcp/wizard_mcp_server.py"
+        ],
+        "lines_added": 51,
+        "lines_deleted": 9,
+        "new_production_files": [
+          "src/mcp/python_traceback_errors.py"
+        ],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/FINAL.json"
+    },
+    {
+      "task_id": "syntax_multiedit_paths",
+      "condition": "serena",
+      "utc_start": "2026-11-22T20:04:47.632750+00:00",
+      "utc_end": "2026-11-22T20:06:04.002809+00:00",
+      "elapsed_seconds": 76.37005378899994,
+      "recorded_operation_seconds": 2.208622125999682,
+      "external_tool_seconds": 0,
+      "substantive_operations": 7,
+      "attempted_substantive_operations": 7,
+      "operation_kinds": {
+        "read": 3,
+        "navigation": 1,
+        "edit": 1,
+        "test": 2
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 2374,
+      "returned_text_tokens_o200k": 6574,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 129,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "8347f9d3d7eeefed595a4bf52cafc41bd7b80707087e8b9cdedf9946fe1f4a8a",
+      "journal_sha256": "cc6a280f303134d77068eddc7a5c510a788c0d44c58d74577e69ca3264b8b3c1",
+      "completion_note": "Added ordered path collection with per-item key precedence, canonical event-cwd resolution and deduplication, independent skips, one aggregate output and optional per-file persistence. Existing validation helpers remain compile-only for Python. Public 2/2 plus focused aliases/skips/fallback/persistence-failure/no-bytecode checks passed; diff reviewed. Hidden checks unavailable.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "src/mcp/syntax_check_hook.py"
+        ],
+        "lines_added": 57,
+        "lines_deleted": 42,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/FINAL.json"
+    },
+    {
+      "task_id": "digest_severity_budget",
+      "condition": "contracts",
+      "utc_start": "2026-11-22T19:57:26.362540+00:00",
+      "utc_end": "2026-11-22T19:58:28.096992+00:00",
+      "elapsed_seconds": 61.73444567799743,
+      "recorded_operation_seconds": 0.24916390000362298,
+      "external_tool_seconds": 0,
+      "substantive_operations": 7,
+      "attempted_substantive_operations": 7,
+      "operation_kinds": {
+        "read": 4,
+        "edit": 1,
+        "test": 2
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 905,
+      "returned_text_tokens_o200k": 4985,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 104,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "f309c86207dbed33fa15ffab689d0bd63fe42343ed895c2c113ba6dba6b13ba2",
+      "journal_sha256": "33f7814dfed0c8b5ef8f4f7e3a2cc025a6c3e8424d7c36e04bdc94d2ca0f6d2c",
+      "completion_note": "Implemented severity-ranked distinct digest signals with first-occurrence order; focused counts/hash/budget assertions and all 2 public groups passed. Reviewed ledger; private checks unavailable.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "scripts/run_with_digest.py"
+        ],
+        "lines_added": 13,
+        "lines_deleted": 4,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/FINAL.json"
+    },
+    {
+      "task_id": "test_selection_identity",
+      "condition": "contracts",
+      "utc_start": "2026-11-22T19:58:36.518393+00:00",
+      "utc_end": "2026-11-22T19:59:34.521747+00:00",
+      "elapsed_seconds": 58.003350367001985,
+      "recorded_operation_seconds": 0.28655120500116027,
+      "external_tool_seconds": 0,
+      "substantive_operations": 7,
+      "attempted_substantive_operations": 7,
+      "operation_kinds": {
+        "read": 3,
+        "search": 1,
+        "edit": 1,
+        "test": 2
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 1,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 1168,
+      "returned_text_tokens_o200k": 5704,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 129,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "01140460b63a11a8fffb97ba8d05bdb30b864d1273de8e3f116d45dc84862cf5",
+      "journal_sha256": "b02ed764646d9a421e5c39c9ed435d66df89f1b5dbc2d20081d8b154a7c05190",
+      "completion_note": "Implemented canonical changed/mapping identities, exact self-test recognition and distinct coverage accounting; focused assertions and all 2 public groups passed. Ledger reviewed; failed search remains recorded.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "src/mcp/smart_test_select.py"
+        ],
+        "lines_added": 24,
+        "lines_deleted": 14,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/FINAL.json"
+    },
+    {
+      "task_id": "scoped_hook_dedup",
+      "condition": "contracts",
+      "utc_start": "2026-11-22T19:59:42.477369+00:00",
+      "utc_end": "2026-11-22T20:01:11.689370+00:00",
+      "elapsed_seconds": 89.21199703899765,
+      "recorded_operation_seconds": 0.22774740499880863,
+      "external_tool_seconds": 0,
+      "substantive_operations": 8,
+      "attempted_substantive_operations": 8,
+      "operation_kinds": {
+        "read": 4,
+        "search": 1,
+        "edit": 1,
+        "test": 2
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 2048,
+      "returned_text_tokens_o200k": 6094,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 117,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "ac1956594739a4ba0eb8bd89c3543b4268621b88bd6eb0d94d240314c3ab66f8",
+      "journal_sha256": "b1ef8a77021dbdc8d9c406426de7032a48904c2406bd4e573fd569a31bf6ae52",
+      "completion_note": "Added exact scoped persistence/reset, legacy migration, emission-order eviction and rollback-safe TTL. Focused temporary-state assertions and all 2 public groups passed; ledger reviewed.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "src/mcp/hooks/hook_output_dedup.py"
+        ],
+        "lines_added": 43,
+        "lines_deleted": 22,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/FINAL.json"
+    },
+    {
+      "task_id": "traceback_terminal_messages",
+      "condition": "contracts",
+      "utc_start": "2026-11-22T20:01:20.730649+00:00",
+      "utc_end": "2026-11-22T20:03:02.269675+00:00",
+      "elapsed_seconds": 101.53902658000152,
+      "recorded_operation_seconds": 0.49282654599664966,
+      "external_tool_seconds": 0,
+      "substantive_operations": 9,
+      "attempted_substantive_operations": 9,
+      "operation_kinds": {
+        "read": 5,
+        "search": 1,
+        "edit": 1,
+        "test": 2
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 1878,
+      "returned_text_tokens_o200k": 8693,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 152,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "19031c23105a4ab01715151bc6ae2eb1a6724a36b1831c6348c4d306c7796801",
+      "journal_sha256": "995db6f505d40f3e1df98163208c95dd381c2d13c7116a6338adb21353ed58ce",
+      "completion_note": "Added shared lightweight per-block traceback messages and full-record deduplication in both parsers; focused chained/incomplete/bare/Unicode/full-record checks and all 2 public groups passed. Ledger reviewed.",
+      "patch_size": {
+        "changed_files": 3,
+        "paths": [
+          "src/mcp/error_triage_hook.py",
+          "src/mcp/traceback_diagnostics.py",
+          "src/mcp/wizard_mcp_server.py"
+        ],
+        "lines_added": 47,
+        "lines_deleted": 9,
+        "new_production_files": [
+          "src/mcp/traceback_diagnostics.py"
+        ],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/FINAL.json"
+    },
+    {
+      "task_id": "syntax_multiedit_paths",
+      "condition": "contracts",
+      "utc_start": "2026-11-22T20:03:09.716182+00:00",
+      "utc_end": "2026-11-22T20:04:37.270545+00:00",
+      "elapsed_seconds": 87.55436145100248,
+      "recorded_operation_seconds": 0.30093461399519583,
+      "external_tool_seconds": 0,
+      "substantive_operations": 8,
+      "attempted_substantive_operations": 8,
+      "operation_kinds": {
+        "read": 4,
+        "search": 1,
+        "edit": 1,
+        "test": 2
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 1798,
+      "returned_text_tokens_o200k": 5717,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 140,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "851fdc1cb798cb9aa9af837cffc1a0e2dcd530b2d0f18afad39706eadd5cac28",
+      "journal_sha256": "50e38f58efdb95fe3c635065a5a9a85c4e63c694821e21edf39d81505711cee4",
+      "completion_note": "Implemented ordered canonical multi-edit validation, independent skip handling and one combined JSON result. Focused alias/cwd/skip/persistence/no-execution checks and all 2 public groups passed; ledger reviewed.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "src/mcp/syntax_check_hook.py"
+        ],
+        "lines_added": 48,
+        "lines_deleted": 41,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/FINAL.json"
+    },
+    {
+      "task_id": "prefetch_canonical_budget",
+      "condition": "contracts",
+      "utc_start": "2026-11-22T20:04:46.462314+00:00",
+      "utc_end": "2026-11-22T20:06:17.064295+00:00",
+      "elapsed_seconds": 90.60197683099977,
+      "recorded_operation_seconds": 0.23685844099600217,
+      "external_tool_seconds": 0,
+      "substantive_operations": 8,
+      "attempted_substantive_operations": 8,
+      "operation_kinds": {
+        "read": 4,
+        "search": 1,
+        "edit": 1,
+        "test": 2
+      },
+      "public_check_invocations": 1,
+      "failed_operations": 0,
+      "failed_public_checks": 0,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "validation_errors": 0,
+      "truncated_responses": 0,
+      "request_text_tokens_o200k": 1287,
+      "returned_text_tokens_o200k": 6409,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null,
+      "token_scope": "Observable serialized task-tool requests and exact returned text only; not native, billing or complete conversation usage",
+      "final_public_check_matches_source": true,
+      "budget_compliant": true,
+      "budget": {
+        "operations": 20,
+        "seconds": 360,
+        "public_checks": 3
+      },
+      "recorder_audit_checks": 140,
+      "recorder_audit_violations": [],
+      "receipt_sha256": "d634b43230647e7a7ae4978a3b0574304f2dfb586232638241421026e9e61a9f",
+      "journal_sha256": "3f3decdbd9ef251fec14c3e2e82333bbf32d498df25d1e6f0b343f14b3376a14",
+      "completion_note": "Implemented canonical regular-file deduplication and emitted-snippet slot accounting; focused alias/case/guard/cache/header checks and all 2 public groups passed. Ledger reviewed.",
+      "patch_size": {
+        "changed_files": 1,
+        "paths": [
+          "src/mcp/grep_prefetch_hook.py"
+        ],
+        "lines_added": 12,
+        "lines_deleted": 14,
+        "new_production_files": [],
+        "interpretation": "Descriptive size, not a maintainability or quality score"
+      },
+      "correctness": {
+        "groups_passed": 12,
+        "groups_total": 12,
+        "valid_functional_pass": true,
+        "source_integrity_pass": true
+      },
+      "final_manifest_path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/contracts/FINAL.json"
+    }
+  ],
+  "measurement_scope": "Fresh instrumented repeat; observable tool text volumes are not native Codex usage",
+  "model_input_tokens": null,
+  "model_output_tokens": null,
+  "setup_and_inference_between_task_stages_included": false,
+  "tool_text_counting": "tiktoken0.12.0/o200k_base; counts are incremental observed text, not replayed context tokens",
+  "limitations": [
+    "Shared host, one context per condition, inherited model configuration, no native usage metadata",
+    "Failed commands remain in counts; not every nonzero code is an agent error (e.g. expected diagnostic failures)",
+    "Any outside-recorder launch failures are disclosed in final manifests, with their delay included in the task clock where applicable"
+  ]
+}

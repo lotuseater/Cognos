@@ -1,0 +1,22 @@
+{
+  "groups_passed": 0,
+  "groups_total": 3,
+  "fully_passing": false,
+  "groups": [
+    {
+      "name": "all_2xx",
+      "passed": false,
+      "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"
+    },
+    {
+      "name": "retry_429",
+      "passed": false,
+      "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"
+    },
+    {
+      "name": "continue_after_failure",
+      "passed": false,
+      "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"
+    }
+  ]
+}

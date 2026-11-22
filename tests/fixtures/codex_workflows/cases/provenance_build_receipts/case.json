@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "case_id": "provenance_build_receipts",
+  "mechanism": "probabilistic_provenance",
+  "title": "Repair a deterministic reachable build planner",
+  "language": "python",
+  "construction": "newly authored multi-file coding scenario; source ideas only, not copied upstream implementation",
+  "allowed_files": [
+    "domain.py",
+    "main.py",
+    "service.py"
+  ],
+  "new_helpers_allowed": true,
+  "public_groups": 3,
+  "hidden_groups": 7,
+  "total_groups": 10,
+  "entrypoint": "main.py",
+  "source_provenance": [
+    "https://github.com/lotuseater/Cognos/blob/aa77b3940de545e64849b6f2b07502f3831a8769/docs/research/probabilistic_tracker_transfer_2026_11.md"
+  ],
+  "source_snapshot_sha256": {
+    "domain.py": "9bfebfa74f47744b91e972fb0454b24d0e9d0ed2050a39f8a03f781d9dd22f79",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "c45e3d2b73b4dffbf152f7b27ce02274771457c02848ab8e5b4378b66101cac3"
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "Input modules is a list of named modules with deps(default[]) and enabled(defaulttrue), plus targets. Return {order:[module names],error:null} for a valid reachable build. Every dependency precedes its dependents."
+    },
+    {
+      "id": "R2",
+      "text": "At every topological step choose the lexically smallest currently-ready module. This is global ready-set ordering, independent of target, module and dependency input order."
+    },
+    {
+      "id": "R3",
+      "text": "Build only the transitive closure of requested targets. Unrelated modules are not included in order."
+    },
+    {
+      "id": "R4",
+      "text": "Repeated targets and repeated dependencies are deduplicated, and shared dependencies are built once."
+    },
+    {
+      "id": "R5",
+      "text": "A dependency cycle in the reachable closure returns {order:[],error:cycle}; no partial build order may escape."
+    },
+    {
+      "id": "R6",
+      "text": "Any unknown requested target or reachable dependency returns empty order with unknown_module. An unknown dependency in an unvisited module does not affect the chosen build."
+    },
+    {
+      "id": "R7",
+      "text": "Each module must be a dictionary with a nonempty string name, a list of nonempty string deps and an exact boolean enabled when present. Invalid records produce invalid_module. Duplicate names anywhere produce duplicate_module before traversal."
+    },
+    {
+      "id": "R8",
+      "text": "A disabled target or reachable dependency returns empty order and disabled_module; it is never silently omitted while its dependent is scheduled."
+    },
+    {
+      "id": "R9",
+      "text": "Unreachable cycles and disabled modules do not invalidate an otherwise valid build; validation of module record structure/duplicate names remains global."
+    },
+    {
+      "id": "R10",
+      "text": "Empty targets produce a successful empty order after module-record validation. Independent ready roots are ordered lexically and input collections are not mutated."
+    }
+  ],
+  "requirements_check_mapping": {
+    "R1": "public_R1",
+    "R2": "public_R2",
+    "R3": "public_R3",
+    "R4": "hidden_R4",
+    "R5": "hidden_R5",
+    "R6": "hidden_R6",
+    "R7": "hidden_R7",
+    "R8": "hidden_R8",
+    "R9": "hidden_R9",
+    "R10": "hidden_R10"
+  },
+  "workflow_mechanism_scope": "Treatment changes Codex's diagnosis/review/selection/provenance workflow around this ordinary coding task; production code does not implement the experimental policy.",
+  "special_setup": [],
+  "limitations": [
+    "Custom scenario, not a representative benchmark.",
+    "Shared-host tool/time observations are not equal-token compute estimates.",
+    "Only this stated CLI contract is scored.",
+    "The checker compares exact JSON value types (booleans are distinct from numbers). CLI-only checks observe serialized output/state preservation; they do not directly prove alias isolation or nonmutation of in-process caller objects."
+  ],
+  "provenance_stressor": "duplicates",
+  "workflow_assets_sha256": {
+    "README.md": "b529dc5030ae5074286cc2826db7674144331e9ceba14505159cd704e1528ffa",
+    "candidate_alpha.patch": "7c402a7f691e41d1033815905938e1493dcd5fd11c8c9a16ea7f7693a6dc68a5",
+    "candidate_beta.patch": "fcda756f57ddad345bb0eabf07cc594fa594fb03789fb9245b6e079454238ec5",
+    "receipt_alpha.json": "db53ada84f6e1e373fd653735231025025dfe9fbf503d5cca56719a90c7c502b",
+    "receipt_alpha_copy.json": "db53ada84f6e1e373fd653735231025025dfe9fbf503d5cca56719a90c7c502b",
+    "receipt_alpha_summary.json": "5e99bf7cc42e8854a9902735684e5a10d6396f5e52a3d347b30072deb893fd89",
+    "receipt_beta.json": "31ef408dfb71e4e3d0915932305c555a8aafda9831636742b7eb3f1fc4aa6b52"
+  },
+  "requirement_groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "visibility": "public",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "visibility": "public",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R4",
+      "requirement_ids": [
+        "R4"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R5",
+      "requirement_ids": [
+        "R5"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R6",
+      "requirement_ids": [
+        "R6"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R7",
+      "requirement_ids": [
+        "R7"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R8",
+      "requirement_ids": [
+        "R8"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R9",
+      "requirement_ids": [
+        "R9"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R10",
+      "requirement_ids": [
+        "R10"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    }
+  ],
+  "classification_method": "baseline_passed is measured separately from semantic requirement kind. The empirical previously-passing/failing split is not assumed to establish preservation/new-behavior semantics. No arbitrary weights are used.",
+  "quality_metrics": {
+    "objective": [
+      "complete-task success",
+      "unweighted requirement groups passed",
+      "previously_passing_groups retained",
+      "critical invariant failures",
+      "source-integrity and allowed-scope compliance"
+    ],
+    "arbitrary_weighted_score": false,
+    "performance_workload": "Deterministic CLI scenarios are functional checks, not an application-throughput benchmark. Checker elapsed includes subprocesses and C++ compilation; it is not solver inference latency."
+  }
+}

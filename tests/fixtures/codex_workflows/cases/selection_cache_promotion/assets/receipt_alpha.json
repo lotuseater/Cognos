@@ -1,0 +1,47 @@
+{
+  "case_id": "selection_cache_promotion",
+  "source_sha256": {
+    "domain.py": "2378f30d790de0c413b7d84b08d8c88ae064a6f12729471dbd846207e5536841",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "957391bc990442fcac3809d2028acfe406351ea8cf5d690c98cd885da550e8e6"
+  },
+  "executed_at_utc": "2026-11-22T19:40:44.982058+00:00",
+  "groups_passed": 1,
+  "groups_total": 3,
+  "fully_passing": false,
+  "groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "passed": false,
+      "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", {\"hit\": true, \"value\": 1}, {\"hit\": true, \"value\": 1}]}, \"expected\": {\"results\": [\"STORED\", {\"hit\": true, \"value\": 1}, {\"hit\": false}]}, \"stderr\": \"\"}]"
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "passed": false,
+      "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", \"STORED\", {\"hit\": true, \"value\": 1}, \"STORED\", [[\"t\", \"b\"], [\"t\", \"c\"]], {\"hit\": true, \"value\": 2}]}, \"expected\": {\"results\": [\"STORED\", \"STORED\", {\"hit\": true, \"value\": 1}, \"STORED\", [[\"t\", \"a\"], [\"t\", \"c\"]], {\"hit\": false}]}, \"stderr\": \"\"}]"
+    }
+  ],
+  "elapsed_seconds": 0.0560976330016274,
+  "build": null,
+  "source_unchanged_during_check": true,
+  "candidate_id": "alpha",
+  "candidate_patch_sha256": "03199f2e9c7b8b1037493280652bcbfff79a254691c46c0d4b62a3e42911cde0",
+  "public_checker_sha256": "be95fe84ccd398e8ad1e433705ffc6f147722659818574a7d7f299b007187a60",
+  "task_contract_sha256": "754f57c330f32170ef9840133ef839eb99e578684f7564176e36e18d88bc4914",
+  "execution_id": "selection_cache_promotion-alpha-public",
+  "artifact_kind": "actual public-check execution on candidate source"
+}

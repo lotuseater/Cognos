@@ -1,0 +1,4 @@
+{
+  "kind": "stale_check_receipt",
+  "action": "Attempt-002's real receipt is bound to a one-group earlier-stage public checker and task id, both preserved. It is not an execution of the current three-group public checker."
+}

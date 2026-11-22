@@ -1,0 +1,18 @@
+CHECK_PASS dependency_closure
+CHECK_FAILURE {"name": "global_ready_order", "passed": false, "detail": "AssertionError: expected [{'name': 'b', 'version': '1'}, {'name': 'z', 'version': '1'}, {'name': 'a', 'version': '1'}]; got [{'name': 'z', 'version': '1'}, {'name': 'a', 'version': '1'}, {'name': 'b', 'version': '1'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_release_manifest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_release_manifest/public_check.py:global_ready_order", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_release_manifest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'name': 'b', 'version': '1'}, {'name': 'z', 'version': '1'}, {'name': 'a', 'version': '1'}]; got [{'name': 'z', 'version': '1'}, {'name': 'a', 'version': '1'}, {'name': 'b', 'version': '1'}]
+CHECK_FAILURE {"name": "cycle_is_error", "passed": false, "detail": "AssertionError: expected exception ValueError"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_release_manifest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_release_manifest/public_check.py:cycle_is_error", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_release_manifest/public_check.py", line 42, in raises
+    raise AssertionError("expected exception " + kind.__name__)
+AssertionError: expected exception ValueError
+{"groups_passed": 1, "groups_total": 3, "fully_passing": false, "groups": [{"name": "dependency_closure", "passed": true, "detail": ""}, {"name": "global_ready_order", "passed": false, "detail": "AssertionError: expected [{'name': 'b', 'version': '1'}, {'name': 'z', 'version': '1'}, {'name': 'a', 'version': '1'}]; got [{'name': 'z', 'version': '1'}, {'name': 'a', 'version': '1'}, {'name': 'b', 'version': '1'}]"}, {"name": "cycle_is_error", "passed": false, "detail": "AssertionError: expected exception ValueError"}]}

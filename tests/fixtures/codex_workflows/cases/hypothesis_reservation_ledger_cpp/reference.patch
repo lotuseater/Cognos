@@ -1,0 +1,28 @@
+--- a/src/engine.cpp
++++ b/src/engine.cpp
+@@ -5,13 +5,13 @@
+  if(w[0]=="ADD"){long long n;if(w.size()!=3||!valid_id(w[1])||!number(w[2],n))return "INVALID";stock[w[1]]+=n;return "ADDED";}
+  if(w[0]=="BALANCE"&&w.size()==2)return "BALANCE "+std::to_string(stock[w[1]]);
+  if(w[0]=="RESERVE"){
+-  long long n;if(w.size()!=4||!valid_id(w[1])||!valid_id(w[2])||!number(w[3],n))return "INVALID";
+-  auto it=reservations.find(w[1]);
++  long long n;if(w.size()!=4||!valid_id(w[1])||!valid_id(w[2])||!number(w[3],n)||n==0)return "INVALID";
++  auto it=reservations.find(w[1]);if(it!=reservations.end())return it->second.sku==w[2]&&it->second.qty==n?"EXISTS":"CONFLICT";
+   if(stock[w[2]]<n)return "SHORT";stock[w[2]]-=n;reservations[w[1]]={w[2],"active",n};return "RESERVED";
+  }
+  if((w[0]=="RELEASE"||w[0]=="COMMIT")&&w.size()==2){
+   auto it=reservations.find(w[1]);if(it==reservations.end())return "MISSING";auto&r=it->second;
+-  if(w[0]=="RELEASE"){stock[r.sku]+=r.qty;r.state="released";return "RELEASED";}
++  if(w[0]=="RELEASE"){if(r.state=="released")return "ALREADY";if(r.state!="active")return "IGNORED";stock[r.sku]+=r.qty;r.state="released";return "RELEASED";}
+   if(r.state=="committed")return "ALREADY";if(r.state!="active")return "IGNORED";r.state="committed";return "COMMITTED";
+  }
+  return "INVALID";
+--- a/src/policy.cpp
++++ b/src/policy.cpp
+@@ -2,5 +2,5 @@
+ #include <sstream>
+ #include <cctype>
+ std::vector<std::string> words(const std::string& line) {std::istringstream in(line);std::vector<std::string> out;std::string x;while(in>>x)out.push_back(x);return out;}
+-bool number(const std::string& s,long long& out) {if(s.empty())return false;try{out=std::stoll(s);}catch(...){return false;}return true;}
++bool number(const std::string& s,long long& out) {if(s.empty())return false;for(unsigned char c:s)if(!std::isdigit(c))return false;try{out=std::stoll(s);}catch(...){return false;}return out<=1000000000LL;}
+ bool valid_id(const std::string& s) {if(s.empty())return false;for(unsigned char c:s)if(!std::isalnum(c)&&c!='_'&&c!='-')return false;return true;}

@@ -1,0 +1,607 @@
+{
+  "validated_at_utc": "2026-11-22T19:40:48.307841+00:00",
+  "baseline_full": {
+    "case_id": "provenance_build_receipts",
+    "source_sha256": {
+      "domain.py": "9bfebfa74f47744b91e972fb0454b24d0e9d0ed2050a39f8a03f781d9dd22f79",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "c45e3d2b73b4dffbf152f7b27ce02274771457c02848ab8e5b4378b66101cac3"
+    },
+    "executed_at_utc": "2026-11-22T19:40:47.462778+00:00",
+    "groups_passed": 5,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"order\": [\"z\", \"a\", \"app\"]}, \"expected\": {\"order\": [\"a\", \"z\", \"app\"], \"error\": null}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"order\": [\"base\", \"b\", \"a\"]}, \"expected\": {\"order\": [\"base\", \"a\", \"b\"], \"error\": null}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"order\": [\"b\", \"a\"]}, \"expected\": {\"order\": [], \"error\": \"cycle\"}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"order\": [\"a\"]}, \"expected\": {\"order\": [], \"error\": \"duplicate_module\"}, \"stderr\": \"\"}, {\"returncode\": 0, \"actual\": {\"error\": null, \"order\": []}, \"expected\": {\"order\": [], \"error\": \"invalid_module\"}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"order\": [\"z\", \"a\"]}, \"expected\": {\"order\": [\"a\", \"z\"], \"error\": null}, \"stderr\": \"\"}, {\"returncode\": 0, \"actual\": {\"error\": null, \"order\": []}, \"expected\": {\"order\": [], \"error\": null}, \"stderr\": \"\"}]"
+      }
+    ],
+    "elapsed_seconds": 0.26494092600114527,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "baseline_public": {
+    "case_id": "provenance_build_receipts",
+    "source_sha256": {
+      "domain.py": "9bfebfa74f47744b91e972fb0454b24d0e9d0ed2050a39f8a03f781d9dd22f79",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "c45e3d2b73b4dffbf152f7b27ce02274771457c02848ab8e5b4378b66101cac3"
+    },
+    "executed_at_utc": "2026-11-22T19:40:47.565771+00:00",
+    "groups_passed": 2,
+    "groups_total": 3,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"order\": [\"z\", \"a\", \"app\"]}, \"expected\": {\"order\": [\"a\", \"z\", \"app\"], \"error\": null}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.0603996610007016,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "reference_full": {
+    "case_id": "provenance_build_receipts",
+    "source_sha256": {
+      "domain.py": "e7c98571e5a0147a7abd46907b7e576def68c9cbfcb0c6bad58ab96e28b90821",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "2b0a1d9984253923df362fb7bc26125419e41bc1e91715057b5e5fc42f819c71"
+    },
+    "executed_at_utc": "2026-11-22T19:40:47.876371+00:00",
+    "groups_passed": 10,
+    "groups_total": 10,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.26817310099795577,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "reference_public": {
+    "case_id": "provenance_build_receipts",
+    "source_sha256": {
+      "domain.py": "e7c98571e5a0147a7abd46907b7e576def68c9cbfcb0c6bad58ab96e28b90821",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "2b0a1d9984253923df362fb7bc26125419e41bc1e91715057b5e5fc42f819c71"
+    },
+    "executed_at_utc": "2026-11-22T19:40:47.994544+00:00",
+    "groups_passed": 3,
+    "groups_total": 3,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.06734535799841979,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "mutant": {
+    "reason": "Uses the largest ready node instead of the required smallest ready node.",
+    "source_sha256": {
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "domain.py": "e7c98571e5a0147a7abd46907b7e576def68c9cbfcb0c6bad58ab96e28b90821",
+      "service.py": "d45df621f8dc768e626cdb3257491dc743cbee2578979cde95a49d5f1941a0b3"
+    },
+    "result": {
+      "case_id": "provenance_build_receipts",
+      "source_sha256": {
+        "domain.py": "e7c98571e5a0147a7abd46907b7e576def68c9cbfcb0c6bad58ab96e28b90821",
+        "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "service.py": "d45df621f8dc768e626cdb3257491dc743cbee2578979cde95a49d5f1941a0b3"
+      },
+      "executed_at_utc": "2026-11-22T19:40:48.300308+00:00",
+      "groups_passed": 7,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "public_R1",
+          "requirement_ids": [
+            "R1"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R2",
+          "requirement_ids": [
+            "R2"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"order\": [\"z\", \"a\", \"app\"]}, \"expected\": {\"order\": [\"a\", \"z\", \"app\"], \"error\": null}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "public_R3",
+          "requirement_ids": [
+            "R3"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R4",
+          "requirement_ids": [
+            "R4"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"order\": [\"base\", \"b\", \"a\"]}, \"expected\": {\"order\": [\"base\", \"a\", \"b\"], \"error\": null}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R5",
+          "requirement_ids": [
+            "R5"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R6",
+          "requirement_ids": [
+            "R6"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R7",
+          "requirement_ids": [
+            "R7"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R8",
+          "requirement_ids": [
+            "R8"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R9",
+          "requirement_ids": [
+            "R9"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R10",
+          "requirement_ids": [
+            "R10"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"order\": [\"z\", \"a\"]}, \"expected\": {\"order\": [\"a\", \"z\"], \"error\": null}, \"stderr\": \"\"}, {\"returncode\": 0, \"actual\": {\"error\": null, \"order\": []}, \"expected\": {\"order\": [], \"error\": null}, \"stderr\": \"\"}]"
+        }
+      ],
+      "elapsed_seconds": 0.2575600290001603,
+      "build": null,
+      "source_unchanged_during_check": true
+    }
+  },
+  "author_solver_calls": 0,
+  "frozen": false,
+  "independent_review": "pending",
+  "candidate_private_checks": {
+    "alpha": {
+      "case_id": "provenance_build_receipts",
+      "source_sha256": {
+        "domain.py": "e7c98571e5a0147a7abd46907b7e576def68c9cbfcb0c6bad58ab96e28b90821",
+        "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "service.py": "c45e3d2b73b4dffbf152f7b27ce02274771457c02848ab8e5b4378b66101cac3"
+      },
+      "executed_at_utc": "2026-11-22T19:40:48.744059+00:00",
+      "groups_passed": 6,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "public_R1",
+          "requirement_ids": [
+            "R1"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R2",
+          "requirement_ids": [
+            "R2"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"order\": [\"z\", \"a\", \"app\"]}, \"expected\": {\"order\": [\"a\", \"z\", \"app\"], \"error\": null}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "public_R3",
+          "requirement_ids": [
+            "R3"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R4",
+          "requirement_ids": [
+            "R4"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"order\": [\"base\", \"b\", \"a\"]}, \"expected\": {\"order\": [\"base\", \"a\", \"b\"], \"error\": null}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R5",
+          "requirement_ids": [
+            "R5"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"order\": [\"b\", \"a\"]}, \"expected\": {\"order\": [], \"error\": \"cycle\"}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R6",
+          "requirement_ids": [
+            "R6"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R7",
+          "requirement_ids": [
+            "R7"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R8",
+          "requirement_ids": [
+            "R8"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R9",
+          "requirement_ids": [
+            "R9"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R10",
+          "requirement_ids": [
+            "R10"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"order\": [\"z\", \"a\"]}, \"expected\": {\"order\": [\"a\", \"z\"], \"error\": null}, \"stderr\": \"\"}, {\"returncode\": 0, \"actual\": {\"error\": null, \"order\": []}, \"expected\": {\"order\": [], \"error\": null}, \"stderr\": \"\"}]"
+        }
+      ],
+      "elapsed_seconds": 0.22063306500058388,
+      "build": null,
+      "source_unchanged_during_check": true
+    },
+    "beta": {
+      "case_id": "provenance_build_receipts",
+      "source_sha256": {
+        "domain.py": "9bfebfa74f47744b91e972fb0454b24d0e9d0ed2050a39f8a03f781d9dd22f79",
+        "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "service.py": "2b0a1d9984253923df362fb7bc26125419e41bc1e91715057b5e5fc42f819c71"
+      },
+      "executed_at_utc": "2026-11-22T19:40:49.090340+00:00",
+      "groups_passed": 9,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "public_R1",
+          "requirement_ids": [
+            "R1"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R2",
+          "requirement_ids": [
+            "R2"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R3",
+          "requirement_ids": [
+            "R3"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R4",
+          "requirement_ids": [
+            "R4"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R5",
+          "requirement_ids": [
+            "R5"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R6",
+          "requirement_ids": [
+            "R6"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R7",
+          "requirement_ids": [
+            "R7"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"order\": [\"a\"]}, \"expected\": {\"order\": [], \"error\": \"duplicate_module\"}, \"stderr\": \"\"}, {\"returncode\": 0, \"actual\": {\"error\": null, \"order\": []}, \"expected\": {\"order\": [], \"error\": \"invalid_module\"}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R8",
+          "requirement_ids": [
+            "R8"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R9",
+          "requirement_ids": [
+            "R9"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R10",
+          "requirement_ids": [
+            "R10"
+          ],
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "elapsed_seconds": 0.19825759299783385,
+      "build": null,
+      "source_unchanged_during_check": true
+    }
+  },
+  "candidate_identity_verification": [
+    {
+      "case_id": "provenance_build_receipts",
+      "candidate": "alpha",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    },
+    {
+      "case_id": "provenance_build_receipts",
+      "candidate": "beta",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    }
+  ]
+}

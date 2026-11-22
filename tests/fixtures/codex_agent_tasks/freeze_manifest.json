@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "status": "frozen_before_solver_launch",
+  "frozen_at_utc": "2026-11-22T18:38:24.389117+00:00",
+  "source_commit": "4f2b4faeaa085115d14df3af8c99ef6cd44ad957",
+  "source_files": 40,
+  "source_bytes": 1047290,
+  "starting_source_unchanged": true,
+  "source_file_permissions": "0444 in immutable author snapshot; trial copies are editable",
+  "task_count": 6,
+  "groups_per_task": {
+    "public": 2,
+    "hidden": 10,
+    "total": 12
+  },
+  "reference_validation": {
+    "fully_passing_tasks": 6,
+    "passed_groups": 72,
+    "total_groups": 72
+  },
+  "unchanged_source_validation": {
+    "fully_passing_tasks": 0,
+    "passed_groups": 27,
+    "total_groups": 72
+  },
+  "peer_review": {
+    "agent": "graphify_fusion_demo",
+    "groups_reviewed": 72,
+    "reference_solutions_inspected": false,
+    "status": "no_remaining_blocker",
+    "corrections_before_freeze": [
+      "Explicit normalized tests[*].test_file spelling",
+      "Install optional wizard_db mock before importing syntax hook modules"
+    ]
+  },
+  "public_files": [
+    {
+      "path": "public_manifest.json",
+      "bytes": 5501,
+      "sha256": "7bf5e09dc5e6b35a3eb89be3baeeb9e2c3940af48094ec3bbe25c199e3104a6f"
+    },
+    {
+      "path": "source_manifest.json",
+      "bytes": 9937,
+      "sha256": "ed2cf57b12f5607b9648bbcd804f09f21dd4e277e4ffc771e99ad4d1470e519a"
+    },
+    {
+      "path": "prepare_trials.py",
+      "bytes": 5184,
+      "sha256": "b20e43a9d446fde8164d167a4cd17f5bf1303ac1c4b5de2262124882c686d150"
+    },
+    {
+      "path": "materialize_source.py",
+      "bytes": 2302,
+      "sha256": "3ea7792af8b85fb3947d0cffe3c607eb9c693fa4d62683b50be23997484bd7c9"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4670,
+      "sha256": "c220b19040a1a2c5f49bcb391ff1c6de72c4eab66a28d8e98da076b3e1619535"
+    },
+    {
+      "path": "solver_instructions.md",
+      "bytes": 2901,
+      "sha256": "8f42d8b989cc8bd4911cc74a8e489a129db5b338c0955a8089c5a3081d240cec"
+    },
+    {
+      "path": "public_specs/traceback_terminal_messages.md",
+      "bytes": 2660,
+      "sha256": "18f7958c0e028ececa6855c2676f5bc75299d9cb2eb5d501ec8b1fd2145f7933"
+    },
+    {
+      "path": "public_checks/traceback_terminal_messages.py",
+      "bytes": 5439,
+      "sha256": "5757ed45fff0bc46beafbbd47b3bf7f100cc1d92e07e91e6a1b183dcdada5143"
+    },
+    {
+      "path": "public_specs/syntax_multiedit_paths.md",
+      "bytes": 2505,
+      "sha256": "6a81390f61a3403dc3d51ab47b74b3220acba08f42e45d32c4f3f2e848dddd2a"
+    },
+    {
+      "path": "public_checks/syntax_multiedit_paths.py",
+      "bytes": 5737,
+      "sha256": "e5070a36e49722d06a9d95d81fa1079ab7006b9aa7f4fd0899ee71fb73896d14"
+    },
+    {
+      "path": "public_specs/prefetch_canonical_budget.md",
+      "bytes": 2302,
+      "sha256": "7c924d9184c869bca7a76a1ef5af39869796ddec85243f91d3e70b00fb9ebe09"
+    },
+    {
+      "path": "public_checks/prefetch_canonical_budget.py",
+      "bytes": 5659,
+      "sha256": "f969edde2de82f46b7274c517bc4d2a007adc9e2a181015472ceedd43c6fc11f"
+    },
+    {
+      "path": "public_specs/digest_severity_budget.md",
+      "bytes": 2122,
+      "sha256": "454299bcac49151aa3099bf01d7dadc6bb46c24fd501297934ddd5c2be8e77fa"
+    },
+    {
+      "path": "public_checks/digest_severity_budget.py",
+      "bytes": 5287,
+      "sha256": "71aa841d09bf2c7ba5ca8e73befd8ecdc9e7f6278c69c0619fa157949f72149f"
+    },
+    {
+      "path": "public_specs/test_selection_identity.md",
+      "bytes": 2649,
+      "sha256": "6a0f37f73b64115c72ad9fde1d1dec44f2c96320f7f657dc17fbbab31f21417b"
+    },
+    {
+      "path": "public_checks/test_selection_identity.py",
+      "bytes": 5437,
+      "sha256": "5378b4432a99dce75b1cb40b0cfd0b4ca1c7fa51742685005e4936f4845db428"
+    },
+    {
+      "path": "public_specs/scoped_hook_dedup.md",
+      "bytes": 2417,
+      "sha256": "85db35a94086189ec48453d4153e5f731b30086a50e1d066bf01b76dd5f7c625"
+    },
+    {
+      "path": "public_checks/scoped_hook_dedup.py",
+      "bytes": 5258,
+      "sha256": "74b830966c7921df1a887cfb3eac24b97a05ee85998a86c059634c321ad37e5c"
+    }
+  ],
+  "private_files": [
+    {
+      "path": "private/contract_checks.py",
+      "bytes": 29086,
+      "sha256": "afddfc21211bc7d7992a8e963589e48984991aaa0ee139cf6a5db1940e14aced"
+    },
+    {
+      "path": "private/build_references.py",
+      "bytes": 13234,
+      "sha256": "1288a1b92f2e86ef196c024228b12766093a8c9721f6773160e04d3da0d469f7"
+    },
+    {
+      "path": "private/validation.json",
+      "bytes": 53911,
+      "sha256": "32c0f8bd5fe42a27daf48e0fbfc7a2c4744a13272852ea03a263ad1a0ec1e9d8"
+    },
+    {
+      "path": "private/reference_patches/digest_severity_budget.patch",
+      "bytes": 1308,
+      "sha256": "52e3db59a94a84ccf7acfba7f412338e3d2aff1ea6a80403a1c50b9053b3ff46"
+    },
+    {
+      "path": "private/reference_patches/prefetch_canonical_budget.patch",
+      "bytes": 606,
+      "sha256": "af64b3041023b22272f429d486c24475374bb40f179bce7bf3a8e26df4a0a7b8"
+    },
+    {
+      "path": "private/reference_patches/scoped_hook_dedup.patch",
+      "bytes": 3311,
+      "sha256": "120a50afb66ec2c88ec8d8c0a66f7f9268e2b692b849750a4aa8c4b7e14cdd11"
+    },
+    {
+      "path": "private/reference_patches/syntax_multiedit_paths.patch",
+      "bytes": 4172,
+      "sha256": "83b360386692bef57b28a5b2840d39f2da73e5797bb7ea026e377f47f437d5a5"
+    },
+    {
+      "path": "private/reference_patches/test_selection_identity.patch",
+      "bytes": 3829,
+      "sha256": "c6460e4c9e7a6b6a358f28f7d595865c997886fb80e23b729eb8c7099f676ee7"
+    },
+    {
+      "path": "private/reference_patches/traceback_terminal_messages.patch",
+      "bytes": 3290,
+      "sha256": "f8d4f1900f2556b8a6d1442e1b9b6fa2a1527c8f0425c00ad77e7ee05e93eed1"
+    }
+  ],
+  "controller_grader": {
+    "path": "tools/codex_agent_grader.py",
+    "sha256": "4c62e6b29530b9b02c863bc782f29655b3cd3a2b96b7bb6f1c4fed5fb766289f"
+  },
+  "source_fetch_and_fixture_design": "No reverted or seeded bugs. New requirements against existing exact pinned source; Graphify indexed source cannot contain the author reference solutions."
+}

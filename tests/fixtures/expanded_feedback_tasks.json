@@ -1,0 +1,1064 @@
+{
+  "schema_version": 1,
+  "suite_id": "cognos-expanded-python-functions-v1",
+  "description": "Sixteen new standalone tasks frozen before either model runs. Every task has three public groups and seven hidden groups; hidden requirements and reference source never enter generation prompts.",
+  "generation_instruction": "Return only one complete Python 3 function implementation, including any needed standard-library imports. Return bare code or one Python code block, with no explanation, examples, assertions, or main program. Do not mutate input containers or process-wide settings. All inputs satisfy the stated contract.",
+  "tasks": [
+    {
+      "id": "balanced_brackets",
+      "function": "balanced_brackets",
+      "family": "nested delimiter validation",
+      "contract": "Implement balanced_brackets(text). text is a string. Return a bool indicating whether all bracket characters (), [], and {} are properly paired and nested. Ignore every other character; quotes and backslashes do not change how bracket characters are interpreted. An empty string is balanced.",
+      "public_examples": [
+        "balanced_brackets('a(b[c]{d})') == True",
+        "balanced_brackets('([)]') == False",
+        "balanced_brackets('plain text') == True"
+      ],
+      "reference_solution": "def balanced_brackets(text):\n    stack = []\n    partners = {')': '(', ']': '[', '}': '{'}\n    for ch in text:\n        if ch in '([{':\n            stack.append(ch)\n        elif ch in partners:\n            if not stack or stack.pop() != partners[ch]:\n                return False\n    return not stack\n",
+      "public_tests": [
+        {
+          "label": "nested_mixed",
+          "requirement": "Mixed delimiter types must nest correctly.",
+          "code": "got = balanced_brackets('a(b[c]{d})')\nexpected = True\nassert got == expected, f\"expected={expected!r}; got={got!r}\"\nassert type(got) is bool, f\"expected bool; got type={type(got).__name__}\""
+        },
+        {
+          "label": "crossed_delimiters",
+          "requirement": "Matching counts alone are insufficient.",
+          "code": "got = balanced_brackets('([)]')\nexpected = False\nassert got == expected, f\"expected={expected!r}; got={got!r}\"\nassert type(got) is bool, f\"expected bool; got type={type(got).__name__}\""
+        },
+        {
+          "label": "ordinary_text",
+          "requirement": "Non-bracket characters are ignored.",
+          "code": "got = balanced_brackets('plain text')\nexpected = True\nassert got == expected, f\"expected={expected!r}; got={got!r}\"\nassert type(got) is bool, f\"expected bool; got type={type(got).__name__}\""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "empty",
+          "requirement": "The empty sequence is balanced.",
+          "code": "got = balanced_brackets('')\nexpected = True\nassert got == expected, f\"expected={expected!r}; got={got!r}\"\nassert type(got) is bool"
+        },
+        {
+          "label": "unclosed_opening",
+          "requirement": "Every opening bracket must close.",
+          "code": "got = balanced_brackets('([]')\nexpected = False\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "closing_without_opening",
+          "requirement": "A closing bracket cannot precede its opener.",
+          "code": "got = balanced_brackets(')abc')\nexpected = False\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "nested_all_types",
+          "requirement": "The stack must preserve nesting across all three types.",
+          "code": "got = balanced_brackets('{[()]}')\nexpected = True\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "adjacent_groups",
+          "requirement": "A completed group does not end validation.",
+          "code": "got = balanced_brackets('()[]{}')\nexpected = True\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "quoted_bracket_still_counts",
+          "requirement": "Quotes are ordinary characters, not string-literal delimiters.",
+          "code": "got = balanced_brackets(chr(39) + '{' + chr(39))\nexpected = False\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "unicode_ignored",
+          "requirement": "Non-ASCII ordinary characters are also ignored.",
+          "code": "got = balanced_brackets('α(猫)β')\nexpected = True\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        }
+      ]
+    },
+    {
+      "id": "longest_unique_slice",
+      "function": "longest_unique_slice",
+      "family": "sliding-window substring selection",
+      "contract": "Implement longest_unique_slice(text). Return the longest contiguous substring of text that contains no repeated character. If several have the same maximum length, return the one with the earliest starting index. Treat each Python Unicode character separately and preserve all characters, including spaces. Empty input returns ''.",
+      "public_examples": [
+        "longest_unique_slice('abca') == 'abc'",
+        "longest_unique_slice('bbbbb') == 'b'",
+        "longest_unique_slice('abcabcbb') == 'abc'"
+      ],
+      "reference_solution": "def longest_unique_slice(text):\n    last = {}\n    start = best_start = best_length = 0\n    for i, ch in enumerate(text):\n        start = max(start, last.get(ch, -1) + 1)\n        last[ch] = i\n        if i - start + 1 > best_length:\n            best_start, best_length = start, i - start + 1\n    return text[best_start:best_start + best_length]\n",
+      "public_tests": [
+        {
+          "label": "earliest_maximum",
+          "requirement": "Ties choose the earliest starting index.",
+          "code": "got = longest_unique_slice('abca')\nexpected = 'abc'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "one_repeated_character",
+          "requirement": "Repeated equal characters cannot share a valid substring.",
+          "code": "got = longest_unique_slice('bbbbb')\nexpected = 'b'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "overlapping_windows",
+          "requirement": "The search must consider overlapping windows.",
+          "code": "got = longest_unique_slice('abcabcbb')\nexpected = 'abc'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "empty",
+          "requirement": "Empty input has an empty result.",
+          "code": "got = longest_unique_slice('')\nexpected = ''\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "interior_maximum",
+          "requirement": "The best substring can start after multiple duplicates.",
+          "code": "got = longest_unique_slice('pwwkew')\nexpected = 'wke'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "window_must_not_move_back",
+          "requirement": "An old occurrence outside the current window must not move its start backwards.",
+          "code": "got = longest_unique_slice('abba')\nexpected = 'ab'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "duplicate_then_longer",
+          "requirement": "Dropping a prefix can expose a longer suffix.",
+          "code": "got = longest_unique_slice('dvdf')\nexpected = 'vdf'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "unicode_characters",
+          "requirement": "Unicode characters are compared by character rather than bytes.",
+          "code": "got = longest_unique_slice('猫α猫β')\nexpected = 'α猫β'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "already_unique",
+          "requirement": "A fully unique string is returned intact.",
+          "code": "got = longest_unique_slice('abcdef')\nexpected = 'abcdef'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "spaces_are_characters",
+          "requirement": "Spaces participate in uniqueness and tie breaking.",
+          "code": "got = longest_unique_slice('a b a')\nexpected = 'a b'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        }
+      ]
+    },
+    {
+      "id": "minimum_coin_count",
+      "function": "minimum_coin_count",
+      "family": "unbounded optimization dynamic programming",
+      "contract": "Implement minimum_coin_count(amount, coins). amount is a nonnegative integer at most 1000. coins is a list of positive integer denominations; duplicates are allowed and the list may be empty. Each denomination can be used any number of times. Return the minimum number of coins whose sum is amount, or -1 if impossible. Amount 0 needs 0 coins. Do not mutate coins.",
+      "public_examples": [
+        "minimum_coin_count(6, [1, 3, 4]) == 2",
+        "minimum_coin_count(7, [2, 4]) == -1",
+        "minimum_coin_count(0, [2, 5]) == 0"
+      ],
+      "reference_solution": "def minimum_coin_count(amount, coins):\n    best = [0] + [amount + 1] * amount\n    for value in range(1, amount + 1):\n        for coin in coins:\n            if coin <= value:\n                best[value] = min(best[value], best[value - coin] + 1)\n    return best[amount] if best[amount] <= amount else -1\n",
+      "public_tests": [
+        {
+          "label": "greedy_counterexample",
+          "requirement": "The optimum need not use the largest available coin first.",
+          "code": "got = minimum_coin_count(6, [1, 3, 4])\nexpected = 2\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "unreachable_amount",
+          "requirement": "Impossible sums return -1.",
+          "code": "got = minimum_coin_count(7, [2, 4])\nexpected = -1\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "zero_amount",
+          "requirement": "Zero needs no coins.",
+          "code": "got = minimum_coin_count(0, [2, 5])\nexpected = 0\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "empty_denominations",
+          "requirement": "Positive amounts cannot be formed with no denominations.",
+          "code": "got = minimum_coin_count(3, [])\nexpected = -1\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "empty_and_zero",
+          "requirement": "The zero-amount rule also holds for an empty denomination list.",
+          "code": "got = minimum_coin_count(0, [])\nexpected = 0\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "duplicate_denominations",
+          "requirement": "Duplicate values must not restrict reuse or change the optimum.",
+          "code": "got = minimum_coin_count(6, [3, 3, 4])\nexpected = 2\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "below_all_denominations",
+          "requirement": "A coin cannot be used as a negative or partial contribution.",
+          "code": "got = minimum_coin_count(2, [3, 5])\nexpected = -1\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "mixed_optimum",
+          "requirement": "The optimum can repeat an intermediate denomination.",
+          "code": "got = minimum_coin_count(11, [1, 5, 7])\nexpected = 3\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "larger_non_greedy_case",
+          "requirement": "The optimization must work beyond the public example.",
+          "code": "got = minimum_coin_count(28, [1, 7, 10])\nexpected = 4\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "input_unchanged",
+          "requirement": "Input denomination order and contents must be preserved.",
+          "code": "coins=[5,1,3]\nbefore=coins.copy()\nassert minimum_coin_count(7,coins) == 3\nassert coins == before"
+        }
+      ]
+    },
+    {
+      "id": "knight_distance",
+      "function": "knight_distance",
+      "family": "finite-graph breadth-first search",
+      "contract": "Implement knight_distance(width, height, start, goal, blocked). The board coordinates are (x,y) with 0 <= x < width and 0 <= y < height; width and height are positive integers at most 30. start and goal are in-bounds coordinate tuples and are not blocked. blocked is a list of distinct in-bounds coordinate tuples. A move changes coordinates by (±1,±2) or (±2,±1), stays on the board, and cannot land on a blocked square; intervening squares do not matter. Return the minimum number of moves, or -1 if unreachable. Return 0 when start == goal. Do not mutate blocked.",
+      "public_examples": [
+        "knight_distance(8, 8, (0,0), (1,2), []) == 1",
+        "knight_distance(3, 3, (0,0), (1,1), []) == -1",
+        "knight_distance(3, 3, (1,1), (1,1), []) == 0"
+      ],
+      "reference_solution": "def knight_distance(width, height, start, goal, blocked):\n    from collections import deque\n    forbidden = set(blocked)\n    queue = deque([(start, 0)])\n    seen = {start}\n    moves = [(1,2),(1,-2),(-1,2),(-1,-2),(2,1),(2,-1),(-2,1),(-2,-1)]\n    while queue:\n        (x, y), distance = queue.popleft()\n        if (x, y) == goal:\n            return distance\n        for dx, dy in moves:\n            point = (x + dx, y + dy)\n            if 0 <= point[0] < width and 0 <= point[1] < height and point not in forbidden and point not in seen:\n                seen.add(point)\n                queue.append((point, distance + 1))\n    return -1\n",
+      "public_tests": [
+        {
+          "label": "one_move",
+          "requirement": "A legal knight jump costs one move.",
+          "code": "got = knight_distance(8, 8, (0,0), (1,2), [])\nexpected = 1\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "small_board_unreachable",
+          "requirement": "Finite board boundaries can make a destination unreachable.",
+          "code": "got = knight_distance(3, 3, (0,0), (1,1), [])\nexpected = -1\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "already_at_goal",
+          "requirement": "The initial state itself is a valid zero-length route.",
+          "code": "got = knight_distance(3, 3, (1,1), (1,1), [])\nexpected = 0\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "opposite_corners",
+          "requirement": "The result is a shortest route, not just reachability.",
+          "code": "got = knight_distance(8, 8, (0,0), (7,7), [])\nexpected = 6\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "rectangular_coordinates",
+          "requirement": "Width and height constrain different coordinate axes.",
+          "code": "got = knight_distance(4, 2, (0,0), (2,1), [])\nexpected = 1\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "blocked_first_moves",
+          "requirement": "Blocked landing squares can isolate the start.",
+          "code": "got = knight_distance(4, 4, (0,0), (3,3), [(1,2),(2,1)])\nexpected = -1\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "thin_board",
+          "requirement": "Off-board moves cannot be accepted.",
+          "code": "got = knight_distance(1, 5, (0,0), (0,4), [])\nexpected = -1\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "corner_detour",
+          "requirement": "The board boundary changes the shortest distance.",
+          "code": "got = knight_distance(8, 8, (0,0), (1,1), [])\nexpected = 4\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "small_but_reachable",
+          "requirement": "A narrow board is not automatically unreachable.",
+          "code": "got = knight_distance(2, 3, (0,0), (1,2), [])\nexpected = 1\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "blocked_input_unchanged",
+          "requirement": "Converting blocked squares into a visited structure must not mutate the caller's list.",
+          "code": "blocked=[(1,2)]\nbefore=blocked.copy()\nassert knight_distance(8,8,(0,0),(2,1),blocked) == 1\nassert blocked == before"
+        }
+      ]
+    },
+    {
+      "id": "dependency_layers",
+      "function": "dependency_layers",
+      "family": "directed acyclic graph layering",
+      "contract": "Implement dependency_layers(dependencies). dependencies is a dict mapping string node names to lists of prerequisite node names; every mentioned name is a dict key. Duplicate prerequisites have no extra effect. Return a list of layers: each layer contains all remaining nodes whose prerequisites occurred in earlier layers, sorted with Python's normal string ordering. Remove a whole layer simultaneously. Return None if any cycle prevents completion, including a self-cycle, even if other nodes are acyclic. An empty dict returns []. Do not mutate the dict or its lists.",
+      "public_examples": [
+        "dependency_layers({'b':['a'], 'a':[]}) == [['a'], ['b']]",
+        "dependency_layers({'b':[], 'a':[], 'c':['a','b']}) == [['a','b'], ['c']]",
+        "dependency_layers({'a':['b'], 'b':['a']}) == None"
+      ],
+      "reference_solution": "def dependency_layers(dependencies):\n    pending = {name: set(required) for name, required in dependencies.items()}\n    result = []\n    while pending:\n        ready = sorted(name for name, required in pending.items() if not required)\n        if not ready:\n            return None\n        result.append(ready)\n        for name in ready:\n            del pending[name]\n        for required in pending.values():\n            required.difference_update(ready)\n    return result\n",
+      "public_tests": [
+        {
+          "label": "simple_chain",
+          "requirement": "Prerequisites must precede their dependents.",
+          "code": "got = dependency_layers({'b':['a'], 'a':[]})\nexpected = [['a'], ['b']]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "simultaneous_wave",
+          "requirement": "Every currently ready node belongs in the same sorted layer.",
+          "code": "got = dependency_layers({'b':[], 'a':[], 'c':['a','b']})\nexpected = [['a','b'], ['c']]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "cycle",
+          "requirement": "A cycle makes a complete layering impossible.",
+          "code": "got = dependency_layers({'a':['b'], 'b':['a']})\nexpected = None\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "empty_graph",
+          "requirement": "No nodes require no layers.",
+          "code": "got = dependency_layers({})\nexpected = []\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "diamond",
+          "requirement": "A dependent waits for all prerequisites, including parallel branches.",
+          "code": "got = dependency_layers({'d':['b','c'], 'c':['a'], 'a':[], 'b':['a']})\nexpected = [['a'],['b','c'],['d']]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "duplicate_prerequisites",
+          "requirement": "Repeated prerequisite names must be treated as a set.",
+          "code": "got = dependency_layers({'b':['a','a'], 'a':[]})\nexpected = [['a'],['b']]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "self_cycle",
+          "requirement": "A self-edge is a cycle.",
+          "code": "got = dependency_layers({'a':['a']})\nexpected = None\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "partial_acyclic_component",
+          "requirement": "Processing an acyclic component does not excuse a remaining cycle.",
+          "code": "got = dependency_layers({'free':[], 'a':['b'], 'b':['a']})\nexpected = None\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "lexical_layer_order",
+          "requirement": "Layer ordering is lexical, independent of dict insertion order.",
+          "code": "got = dependency_layers({'x':[], 'aa':[], 'z':['x']})\nexpected = [['aa','x'],['z']]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "deep_input_unchanged",
+          "requirement": "Neither the mapping nor prerequisite lists may be consumed or rewritten.",
+          "code": "dependencies={'b':['a','a'],'a':[]}\nbefore={k:v.copy() for k,v in dependencies.items()}\nassert dependency_layers(dependencies) == [['a'],['b']]\nassert dependencies == before"
+        }
+      ]
+    },
+    {
+      "id": "evaluate_postfix",
+      "function": "evaluate_postfix",
+      "family": "stack-based exact expression evaluation",
+      "contract": "Implement evaluate_postfix(tokens). tokens is a list of strings representing one valid postfix expression. Operands are decimal integers, optionally with a leading minus. Operators are '+', '-', '*', and '/'; every operator consumes the preceding left and right values in that order. Division truncates toward zero and must be exact for arbitrarily large integers, without converting to floating point. Divisors are never zero. The expression leaves exactly one result. Return that integer and do not mutate tokens.",
+      "public_examples": [
+        "evaluate_postfix(['2','3','+','4','*']) == 20",
+        "evaluate_postfix(['7','-3','/']) == -2",
+        "evaluate_postfix(['9','2','-']) == 7"
+      ],
+      "reference_solution": "def evaluate_postfix(tokens):\n    stack = []\n    for token in tokens:\n        if token not in ('+', '-', '*', '/'):\n            stack.append(int(token))\n            continue\n        right = stack.pop()\n        left = stack.pop()\n        if token == '+':\n            value = left + right\n        elif token == '-':\n            value = left - right\n        elif token == '*':\n            value = left * right\n        else:\n            value = abs(left) // abs(right)\n            if (left < 0) != (right < 0):\n                value = -value\n        stack.append(value)\n    return stack[0]\n",
+      "public_tests": [
+        {
+          "label": "nested_expression",
+          "requirement": "Operators consume the preceding computed values.",
+          "code": "got = evaluate_postfix(['2','3','+','4','*'])\nexpected = 20\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "division_truncates_toward_zero",
+          "requirement": "Negative division must not use floor rounding.",
+          "code": "got = evaluate_postfix(['7','-3','/'])\nexpected = -2\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "operand_order",
+          "requirement": "Subtraction preserves left/right operand order.",
+          "code": "got = evaluate_postfix(['9','2','-'])\nexpected = 7\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "single_negative_operand",
+          "requirement": "A single operand is a complete valid expression.",
+          "code": "got = evaluate_postfix(['-5'])\nexpected = -5\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "two_negative_operands",
+          "requirement": "The sign of a quotient follows both operands.",
+          "code": "got = evaluate_postfix(['-7','-3','/'])\nexpected = 2\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "zero_numerator",
+          "requirement": "Zero divided by a nonzero value is exactly zero.",
+          "code": "got = evaluate_postfix(['0','7','/'])\nexpected = 0\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "nested_noncommutative",
+          "requirement": "Intermediate subtraction must use the correct operand order.",
+          "code": "got = evaluate_postfix(['8','3','2','-','/'])\nexpected = 8\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "large_exact_division",
+          "requirement": "Floating-point conversion would lose precision on valid large integers.",
+          "code": "got = evaluate_postfix([str(10**100+1),'3','/'])\nexpected = (10**100+1)//3\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "negative_intermediate",
+          "requirement": "Negative intermediate results remain valid operands.",
+          "code": "got = evaluate_postfix(['5','-8','+','2','*'])\nexpected = -6\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "tokens_unchanged",
+          "requirement": "Stack evaluation must not consume the caller's token list.",
+          "code": "tokens=['5','1','2','+','4','*','+','3','-']\nbefore=tokens.copy()\nassert evaluate_postfix(tokens) == 14\nassert tokens == before"
+        }
+      ]
+    },
+    {
+      "id": "decimal_add",
+      "function": "decimal_add",
+      "family": "arbitrary-length decimal arithmetic",
+      "contract": "Implement decimal_add(left, right). Each input is a nonempty string of ASCII decimal digits representing a nonnegative integer, with optional leading zeros and up to 6000 digits. Return their exact sum as a decimal string without leading zeros, except that zero is '0'. Inputs can exceed Python's default whole-integer string-conversion limit; do not change process-wide conversion settings. Standard-library code is allowed, and converting individual digits is allowed.",
+      "public_examples": [
+        "decimal_add('009','1') == '10'",
+        "decimal_add('999','1') == '1000'",
+        "decimal_add('0','0') == '0'"
+      ],
+      "reference_solution": "def decimal_add(left, right):\n    i, j, carry = len(left) - 1, len(right) - 1, 0\n    output = []\n    while i >= 0 or j >= 0 or carry:\n        total = carry\n        if i >= 0:\n            total += ord(left[i]) - ord('0')\n            i -= 1\n        if j >= 0:\n            total += ord(right[j]) - ord('0')\n            j -= 1\n        carry, digit = divmod(total, 10)\n        output.append(chr(ord('0') + digit))\n    return ''.join(reversed(output)).lstrip('0') or '0'\n",
+      "public_tests": [
+        {
+          "label": "leading_zeros",
+          "requirement": "Leading zeros are permitted in input but not in nonzero output.",
+          "code": "got = decimal_add('009','1')\nexpected = '10'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "carry_new_digit",
+          "requirement": "A final carry can increase the number of digits.",
+          "code": "got = decimal_add('999','1')\nexpected = '1000'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "zero",
+          "requirement": "Zero has the canonical single-digit representation.",
+          "code": "got = decimal_add('0','0')\nexpected = '0'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "all_leading_zeros",
+          "requirement": "Canonicalization also applies when both operands contain only zeros.",
+          "code": "got = decimal_add('0000','000')\nexpected = '0'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "different_lengths",
+          "requirement": "Operands are aligned at their least significant digits.",
+          "code": "got = decimal_add('123456789','11')\nexpected = '123456800'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "no_carry",
+          "requirement": "Independent column sums must be preserved.",
+          "code": "got = decimal_add('123','456')\nexpected = '579'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "internal_carry_chain",
+          "requirement": "A carry chain can stop before the leading digit.",
+          "code": "got = decimal_add('10999','1')\nexpected = '11000'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "operand_order",
+          "requirement": "Either input may be longer; operand order does not change addition.",
+          "code": "assert decimal_add('87','1234') == '1321'\nassert decimal_add('1234','87') == '1321'"
+        },
+        {
+          "label": "long_carry_without_global_changes",
+          "requirement": "Valid operands exceed the default integer conversion limit; global settings must remain unchanged.",
+          "code": "import sys\nbefore=sys.get_int_max_str_digits()\ngot=decimal_add('9'*5000,'1')\nassert got == '1'+'0'*5000\nassert sys.get_int_max_str_digits() == before"
+        },
+        {
+          "label": "long_independent_columns",
+          "requirement": "Large inputs must retain all digits even without a carry chain.",
+          "code": "got = decimal_add('1'*5000,'2'*5000)\nexpected = '3'*5000\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        }
+      ]
+    },
+    {
+      "id": "next_permutation",
+      "function": "next_permutation",
+      "family": "lexicographic combinatorial successor",
+      "contract": "Implement next_permutation(items), where items is a list of integers and may contain duplicates. Return a new list containing the next strictly greater lexicographic permutation of the same multiset. If items is already the largest permutation, wrap to the smallest, ascending permutation. An empty or single-element input returns a new equal list. Do not mutate items.",
+      "public_examples": [
+        "next_permutation([1,2,3]) == [1,3,2]",
+        "next_permutation([3,2,1]) == [1,2,3]",
+        "next_permutation([1,1,5]) == [1,5,1]"
+      ],
+      "reference_solution": "def next_permutation(items):\n    result = items.copy()\n    i = len(result) - 2\n    while i >= 0 and result[i] >= result[i + 1]:\n        i -= 1\n    if i < 0:\n        return result[::-1]\n    j = len(result) - 1\n    while result[j] <= result[i]:\n        j -= 1\n    result[i], result[j] = result[j], result[i]\n    result[i + 1:] = reversed(result[i + 1:])\n    return result\n",
+      "public_tests": [
+        {
+          "label": "ascending_input",
+          "requirement": "The successor is the smallest lexicographically larger permutation.",
+          "code": "got = next_permutation([1,2,3])\nexpected = [1,3,2]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "wrap_descending",
+          "requirement": "The maximal permutation wraps to the minimum.",
+          "code": "got = next_permutation([3,2,1])\nexpected = [1,2,3]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "duplicate_values",
+          "requirement": "Equal elements do not create distinct permutations.",
+          "code": "got = next_permutation([1,1,5])\nexpected = [1,5,1]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "empty_fresh_result",
+          "requirement": "Even empty input requires a fresh outer list.",
+          "code": "items=[]\ngot=next_permutation(items)\nassert got == [] and got is not items"
+        },
+        {
+          "label": "single_fresh_result",
+          "requirement": "A singleton has one permutation but must still return a new list.",
+          "code": "items=[9]\ngot=next_permutation(items)\nassert got == [9] and got is not items"
+        },
+        {
+          "label": "all_equal_fresh_result",
+          "requirement": "An all-equal multiset wraps to itself without aliasing.",
+          "code": "items=[2,2,2]\ngot=next_permutation(items)\nassert got == items and got is not items"
+        },
+        {
+          "label": "pivot_before_suffix",
+          "requirement": "The descending suffix must be reset after changing the pivot.",
+          "code": "got = next_permutation([1,3,2])\nexpected = [2,1,3]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "duplicate_successor_candidates",
+          "requirement": "Choose the correct successor among repeated suffix values.",
+          "code": "got = next_permutation([2,3,1,3,3])\nexpected = [2,3,3,1,3]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "negative_values",
+          "requirement": "Lexicographic ordering uses integer values, including negatives.",
+          "code": "got = next_permutation([-1,0,-1])\nexpected = [0,-1,-1]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "input_unchanged",
+          "requirement": "In-place pivot/suffix operations must be applied to a copy.",
+          "code": "items=[1,4,3,2]\nbefore=items.copy()\nassert next_permutation(items) == [2,1,3,4]\nassert items == before"
+        }
+      ]
+    },
+    {
+      "id": "spiral_read",
+      "function": "spiral_read",
+      "family": "two-dimensional boundary traversal",
+      "contract": "Implement spiral_read(matrix). matrix is a rectangular list of lists of integers, with equal row lengths. Return a new flat list of its values in clockwise spiral order, starting at the top-left corner and moving right first. Empty outer input or zero-width rows return []. Visit every element exactly once, and do not mutate any input list.",
+      "public_examples": [
+        "spiral_read([[1,2,3],[4,5,6],[7,8,9]]) == [1,2,3,6,9,8,7,4,5]",
+        "spiral_read([[1,2,3]]) == [1,2,3]",
+        "spiral_read([]) == []"
+      ],
+      "reference_solution": "def spiral_read(matrix):\n    if not matrix or not matrix[0]:\n        return []\n    top, bottom = 0, len(matrix) - 1\n    left, right = 0, len(matrix[0]) - 1\n    result = []\n    while top <= bottom and left <= right:\n        result.extend(matrix[top][left:right + 1])\n        top += 1\n        for row in range(top, bottom + 1):\n            result.append(matrix[row][right])\n        right -= 1\n        if top <= bottom:\n            result.extend(matrix[bottom][left:right + 1][::-1])\n            bottom -= 1\n        if left <= right:\n            for row in range(bottom, top - 1, -1):\n                result.append(matrix[row][left])\n            left += 1\n    return result\n",
+      "public_tests": [
+        {
+          "label": "square",
+          "requirement": "Traversal continues into inner layers after the outer border.",
+          "code": "got = spiral_read([[1,2,3],[4,5,6],[7,8,9]])\nexpected = [1,2,3,6,9,8,7,4,5]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "single_row",
+          "requirement": "A single row must not be visited twice.",
+          "code": "got = spiral_read([[1,2,3]])\nexpected = [1,2,3]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "empty_outer",
+          "requirement": "An empty matrix has no values.",
+          "code": "got = spiral_read([])\nexpected = []\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "zero_width",
+          "requirement": "Rows may exist while containing no columns.",
+          "code": "got = spiral_read([[],[]])\nexpected = []\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "single_column",
+          "requirement": "A single column must not be duplicated.",
+          "code": "got = spiral_read([[1],[2],[3]])\nexpected = [1,2,3]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "wide_rectangle",
+          "requirement": "Width and height need not be equal.",
+          "code": "got = spiral_read([[1,2,3],[4,5,6]])\nexpected = [1,2,3,6,5,4]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "tall_rectangle",
+          "requirement": "Both rectangular orientations must work.",
+          "code": "got = spiral_read([[1,2],[3,4],[5,6]])\nexpected = [1,2,4,6,5,3]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "multiple_full_layers",
+          "requirement": "Boundary updates must preserve every inner-layer value.",
+          "code": "got = spiral_read([[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]])\nexpected = [1,2,3,4,8,12,16,15,14,13,9,5,6,7,11,10]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "single_negative_cell",
+          "requirement": "Values are arbitrary integers, including negatives.",
+          "code": "got = spiral_read([[-7]])\nexpected = [-7]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "nested_input_unchanged",
+          "requirement": "Traversal must not pop rows or rewrite their contents.",
+          "code": "matrix=[[1,2],[3,4]]\nbefore=[row.copy() for row in matrix]\nassert spiral_read(matrix) == [1,2,4,3]\nassert matrix == before"
+        }
+      ]
+    },
+    {
+      "id": "search_range",
+      "function": "search_range",
+      "family": "ordered sequence boundary search",
+      "contract": "Implement search_range(nums, target). nums is a list of integers already sorted in nondecreasing order, and target is an integer. Return a tuple (start, end) describing the half-open interval of all occurrences of target: start is the first matching index and end is one past the last. Return (-1,-1) if absent, including empty input. Do not mutate nums.",
+      "public_examples": [
+        "search_range([1,2,2,2,4],2) == (1,4)",
+        "search_range([1,3,5],2) == (-1,-1)",
+        "search_range([],9) == (-1,-1)"
+      ],
+      "reference_solution": "def search_range(nums, target):\n    from bisect import bisect_left, bisect_right\n    start = bisect_left(nums, target)\n    if start == len(nums) or nums[start] != target:\n        return (-1, -1)\n    return (start, bisect_right(nums, target))\n",
+      "public_tests": [
+        {
+          "label": "repeated_middle",
+          "requirement": "The upper bound is exclusive and includes every duplicate.",
+          "code": "got = search_range([1,2,2,2,4],2)\nexpected = (1,4)\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "absent_between_values",
+          "requirement": "Insertion position is not a matching range.",
+          "code": "got = search_range([1,3,5],2)\nexpected = (-1,-1)\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "empty",
+          "requirement": "Empty input cannot contain the target.",
+          "code": "got = search_range([],9)\nexpected = (-1,-1)\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "all_equal",
+          "requirement": "A range may cover the entire input.",
+          "code": "got = search_range([4,4,4,4],4)\nexpected = (0,4)\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "left_edge",
+          "requirement": "The first matching index may be zero.",
+          "code": "got = search_range([1,1,2,3],1)\nexpected = (0,2)\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "right_edge",
+          "requirement": "The exclusive bound may equal list length.",
+          "code": "got = search_range([1,2,3,3],3)\nexpected = (2,4)\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "negative_target",
+          "requirement": "Ordering and equality include negative values.",
+          "code": "got = search_range([-5,-2,-2,0],-2)\nexpected = (1,3)\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "singleton_presence",
+          "requirement": "A singleton must distinguish presence from a nearby missing value.",
+          "code": "assert search_range([8],8) == (0,1)\nassert search_range([8],7) == (-1,-1)"
+        },
+        {
+          "label": "absent_outside_range",
+          "requirement": "Targets outside both extremes are absent.",
+          "code": "assert search_range([2,4,6],0) == (-1,-1)\nassert search_range([2,4,6],9) == (-1,-1)"
+        },
+        {
+          "label": "input_unchanged",
+          "requirement": "Search must preserve input contents and ordering.",
+          "code": "nums=[-1,0,0,2]\nbefore=nums.copy()\nassert search_range(nums,0) == (1,3)\nassert nums == before"
+        }
+      ]
+    },
+    {
+      "id": "fraction_sum",
+      "function": "fraction_sum",
+      "family": "exact rational arithmetic and normalization",
+      "contract": "Implement fraction_sum(terms). terms is a list of (numerator, denominator) integer tuples; denominators are nonzero and may be negative. Return the exact sum as a (numerator, denominator) tuple in lowest terms with positive denominator. Represent zero as (0,1), including for an empty list. Do not use floating-point arithmetic and do not mutate terms.",
+      "public_examples": [
+        "fraction_sum([(1,2),(1,3)]) == (5,6)",
+        "fraction_sum([(1,-2),(1,2)]) == (0,1)",
+        "fraction_sum([]) == (0,1)"
+      ],
+      "reference_solution": "def fraction_sum(terms):\n    from fractions import Fraction\n    total = Fraction(0, 1)\n    for numerator, denominator in terms:\n        total += Fraction(numerator, denominator)\n    return (total.numerator, total.denominator)\n",
+      "public_tests": [
+        {
+          "label": "different_denominators",
+          "requirement": "Addition requires a common denominator and exact arithmetic.",
+          "code": "got = fraction_sum([(1,2),(1,3)])\nexpected = (5,6)\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "negative_denominator_cancellation",
+          "requirement": "Denominator signs and canonical zero must be handled.",
+          "code": "got = fraction_sum([(1,-2),(1,2)])\nexpected = (0,1)\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "empty_terms",
+          "requirement": "The additive identity is a normalized zero fraction.",
+          "code": "got = fraction_sum([])\nexpected = (0,1)\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "reduce_single_term",
+          "requirement": "Even a single supplied fraction must be reduced.",
+          "code": "got = fraction_sum([(6,8)])\nexpected = (3,4)\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "two_negative_signs",
+          "requirement": "Two negative signs form a positive fraction.",
+          "code": "got = fraction_sum([(-2,-3),(1,6)])\nexpected = (5,6)\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "coprime_denominators",
+          "requirement": "Repeated exact addition must retain the correct denominator.",
+          "code": "got = fraction_sum([(1,7),(1,11),(1,13)])\nexpected = (311,1001)\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "large_exact_cancellation",
+          "requirement": "Valid large integers must not lose precision to floating point.",
+          "code": "got = fraction_sum([(10**50+1,10**50),(-1,10**50)])\nexpected = (1,1)\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "negative_final_result",
+          "requirement": "A negative result keeps its sign in the numerator.",
+          "code": "got = fraction_sum([(-1,2),(-1,6)])\nexpected = (-2,3)\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "zero_terms",
+          "requirement": "Zero values with arbitrary denominator signs normalize identically.",
+          "code": "got = fraction_sum([(0,-7),(0,2)])\nexpected = (0,1)\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "input_unchanged",
+          "requirement": "Computing the sum must not consume or rewrite the caller's terms.",
+          "code": "terms=[(1,4),(1,4)]\nbefore=terms.copy()\nassert fraction_sum(terms) == (1,2)\nassert terms == before"
+        }
+      ]
+    },
+    {
+      "id": "wildcard_match",
+      "function": "wildcard_match",
+      "family": "whole-string wildcard dynamic programming",
+      "contract": "Implement wildcard_match(text, pattern). Return a bool indicating whether the entire text matches pattern. '?' matches exactly one Python Unicode character. '*' matches any sequence of characters, including empty and newline characters. Every other pattern character is literal, including regex punctuation and backslashes; there is no escape syntax. Matching is case sensitive. Text and pattern each have at most 200 characters.",
+      "public_examples": [
+        "wildcard_match('abef','a*f') == True",
+        "wildcard_match('abc','a?') == False",
+        "wildcard_match('','*') == True"
+      ],
+      "reference_solution": "def wildcard_match(text, pattern):\n    previous = [True] + [False] * len(text)\n    for token in pattern:\n        current = [False] * (len(text) + 1)\n        if token == '*':\n            current[0] = previous[0]\n        for j, ch in enumerate(text, 1):\n            if token == '*':\n                current[j] = previous[j] or current[j - 1]\n            else:\n                current[j] = previous[j - 1] and (token == '?' or token == ch)\n        previous = current\n    return previous[-1]\n",
+      "public_tests": [
+        {
+          "label": "star_spans_middle",
+          "requirement": "Star can consume multiple characters.",
+          "code": "got = wildcard_match('abef','a*f')\nexpected = True\nassert got == expected, f\"expected={expected!r}; got={got!r}\"\nassert type(got) is bool, f\"expected bool; got type={type(got).__name__}\""
+        },
+        {
+          "label": "whole_string_required",
+          "requirement": "A matching prefix is insufficient.",
+          "code": "got = wildcard_match('abc','a?')\nexpected = False\nassert got == expected, f\"expected={expected!r}; got={got!r}\"\nassert type(got) is bool, f\"expected bool; got type={type(got).__name__}\""
+        },
+        {
+          "label": "empty_star",
+          "requirement": "Star may consume no characters.",
+          "code": "got = wildcard_match('','*')\nexpected = True\nassert got == expected, f\"expected={expected!r}; got={got!r}\"\nassert type(got) is bool, f\"expected bool; got type={type(got).__name__}\""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "both_empty",
+          "requirement": "An empty pattern matches empty text.",
+          "code": "got = wildcard_match('','')\nexpected = True\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "question_requires_character",
+          "requirement": "Question mark cannot consume an empty sequence.",
+          "code": "got = wildcard_match('','?')\nexpected = False\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "consecutive_stars",
+          "requirement": "Adjacent stars must not cause incorrect consumption.",
+          "code": "got = wildcard_match('abc','a**?c')\nexpected = True\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "regex_punctuation_is_literal",
+          "requirement": "Regex metacharacters and backslashes have no special meaning here.",
+          "code": "assert wildcard_match('[a].','[a].') is True\nassert wildcard_match('ax','a.') is False\nassert wildcard_match(chr(92),chr(92)) is True"
+        },
+        {
+          "label": "newline_and_unicode",
+          "requirement": "Wildcards include newline and count Unicode characters, not bytes.",
+          "code": "assert wildcard_match('a'+chr(10)+'b','a*b') is True\nassert wildcard_match('a'+chr(10)+'b','a?b') is True\nassert wildcard_match('猫a','?a') is True"
+        },
+        {
+          "label": "case_sensitive",
+          "requirement": "Literal matching must not fold case.",
+          "code": "got = wildcard_match('a','A')\nexpected = False\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "star_backtracking",
+          "requirement": "Star consumption must leave enough characters for the complete suffix.",
+          "code": "assert wildcard_match('abac','a*ac') is True\nassert wildcard_match('ac','a*ac') is False\nassert wildcard_match('aac','a*ac') is True"
+        }
+      ]
+    },
+    {
+      "id": "merge_ranked",
+      "function": "merge_ranked",
+      "family": "heap-based multiway merge with provenance",
+      "contract": "Implement merge_ranked(rows, limit). rows is a list of lists of integers; every row is sorted in nondecreasing order and may be empty. limit is a nonnegative integer. Treat each input element as (value, row_index, index_within_row), and return the first min(limit,total_elements) such tuples in lexicographic tuple order. Thus equal values are ordered by row index, then by index within that row. Return a new list and do not mutate any input list.",
+      "public_examples": [
+        "merge_ranked([[1,4],[1,3]],3) == [(1,0,0),(1,1,0),(3,1,1)]",
+        "merge_ranked([[]],5) == []",
+        "merge_ranked([[2],[1]],0) == []"
+      ],
+      "reference_solution": "def merge_ranked(rows, limit):\n    import heapq\n    heap = [(row[0], i, 0) for i, row in enumerate(rows) if row]\n    heapq.heapify(heap)\n    result = []\n    while heap and len(result) < limit:\n        value, row_index, item_index = heapq.heappop(heap)\n        result.append((value, row_index, item_index))\n        following = item_index + 1\n        if following < len(rows[row_index]):\n            heapq.heappush(heap, (rows[row_index][following], row_index, following))\n    return result\n",
+      "public_tests": [
+        {
+          "label": "merge_and_tie_order",
+          "requirement": "Merging preserves provenance and deterministic equal-value order.",
+          "code": "got = merge_ranked([[1,4],[1,3]],3)\nexpected = [(1,0,0),(1,1,0),(3,1,1)]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "only_empty_row",
+          "requirement": "Empty rows supply no heap element.",
+          "code": "got = merge_ranked([[]],5)\nexpected = []\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "zero_limit",
+          "requirement": "A zero limit emits nothing.",
+          "code": "got = merge_ranked([[2],[1]],0)\nexpected = []\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "empty_outer",
+          "requirement": "No rows imply no output elements.",
+          "code": "got = merge_ranked([],4)\nexpected = []\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "duplicate_values_within_row",
+          "requirement": "All occurrences remain distinct, and row order precedes within-row index.",
+          "code": "got = merge_ranked([[1,1],[1]],5)\nexpected = [(1,0,0),(1,0,1),(1,1,0)]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "negative_values",
+          "requirement": "Integer ordering includes negative values.",
+          "code": "got = merge_ranked([[-3,2],[-2,0]],4)\nexpected = [(-3,0,0),(-2,1,0),(0,1,1),(2,0,1)]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "limit_before_exhaustion",
+          "requirement": "Emission stops exactly at the requested limit.",
+          "code": "got = merge_ranked([[1,5],[2,3]],1)\nexpected = [(1,0,0)]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "limit_exceeds_total",
+          "requirement": "An oversized limit returns each real element exactly once.",
+          "code": "got = merge_ranked([[2,4],[],[1]],99)\nexpected = [(1,2,0),(2,0,0),(4,0,1)]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "leading_empty_rows",
+          "requirement": "Original row indices must not be renumbered after removing empty rows.",
+          "code": "got = merge_ranked([[],[7],[]],2)\nexpected = [(7,1,0)]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "nested_input_unchanged",
+          "requirement": "A merge may not pop elements from the caller's rows.",
+          "code": "rows=[[1,3],[2]]\nbefore=[row.copy() for row in rows]\nassert merge_ranked(rows,3) == [(1,0,0),(2,1,0),(3,0,1)]\nassert rows == before"
+        }
+      ]
+    },
+    {
+      "id": "column_encode",
+      "function": "column_encode",
+      "family": "bijective positional number encoding",
+      "contract": "Implement column_encode(number). number is a positive integer. Encode it using uppercase letters in bijective base 26: 1='A', 2='B', ..., 26='Z', 27='AA', 28='AB', and so on. There is no zero digit and no application-specific maximum value. Return the encoded string.",
+      "public_examples": [
+        "column_encode(1) == 'A'",
+        "column_encode(26) == 'Z'",
+        "column_encode(27) == 'AA'"
+      ],
+      "reference_solution": "def column_encode(number):\n    output = []\n    while number:\n        number, digit = divmod(number - 1, 26)\n        output.append(chr(ord('A') + digit))\n    return ''.join(reversed(output))\n",
+      "public_tests": [
+        {
+          "label": "first_digit",
+          "requirement": "Digits are one-based.",
+          "code": "got = column_encode(1)\nexpected = 'A'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "last_single_digit",
+          "requirement": "Exact multiples of 26 have a nonzero final digit.",
+          "code": "got = column_encode(26)\nexpected = 'Z'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "first_double_digit",
+          "requirement": "The first carry creates a two-letter encoding.",
+          "code": "got = column_encode(27)\nexpected = 'AA'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "double_digit_boundary",
+          "requirement": "An exact multiple of 26 does not create an invalid zero digit.",
+          "code": "got = column_encode(52)\nexpected = 'AZ'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "after_boundary",
+          "requirement": "A carry must advance the preceding letter.",
+          "code": "got = column_encode(53)\nexpected = 'BA'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "last_two_letters",
+          "requirement": "The maximum two-letter representation is handled exactly.",
+          "code": "got = column_encode(702)\nexpected = 'ZZ'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "first_three_letters",
+          "requirement": "Carry propagation can increase the encoded length.",
+          "code": "got = column_encode(703)\nexpected = 'AAA'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "three_to_four_letters",
+          "requirement": "Carry propagation must work beyond the first length transition.",
+          "code": "assert column_encode(18278) == 'ZZZ'\nassert column_encode(18279) == 'AAAA'"
+        },
+        {
+          "label": "interior_multiletter_value",
+          "requirement": "The conversion must combine multiple nontrivial digits.",
+          "code": "got = column_encode(16384)\nexpected = 'XFD'\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "unbounded_integer_size",
+          "requirement": "The specification has no spreadsheet-specific width limit or floating-point approximation.",
+          "code": "assert column_encode((26**25-1)//25) == 'A'*25\nassert column_encode(26*(26**25-1)//25) == 'Z'*25"
+        }
+      ]
+    },
+    {
+      "id": "tree_path_sums",
+      "function": "tree_path_sums",
+      "family": "binary-tree depth-first aggregation",
+      "contract": "Implement tree_path_sums(tree). A tree is None or a three-tuple (value,left,right), where value is an integer and each child is another tree. Tree height is at most 100. Return a list of the sums along every root-to-leaf path, listing the left subtree's paths before the right subtree's paths. A leaf has both children None; a node with only one child is not a leaf. Preserve duplicate sums. None returns [].",
+      "public_examples": [
+        "tree_path_sums((1,(2,None,None),(3,None,None))) == [3,4]",
+        "tree_path_sums(None) == []",
+        "tree_path_sums((5,None,(7,None,None))) == [12]"
+      ],
+      "reference_solution": "def tree_path_sums(tree):\n    result = []\n    def visit(node, total):\n        if node is None:\n            return\n        value, left, right = node\n        total += value\n        if left is None and right is None:\n            result.append(total)\n        else:\n            visit(left, total)\n            visit(right, total)\n    visit(tree, 0)\n    return result\n",
+      "public_tests": [
+        {
+          "label": "two_leaves",
+          "requirement": "Each sum includes the shared root and one leaf.",
+          "code": "got = tree_path_sums((1,(2,None,None),(3,None,None)))\nexpected = [3,4]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "empty_tree",
+          "requirement": "An empty tree has no root-to-leaf path.",
+          "code": "got = tree_path_sums(None)\nexpected = []\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "one_child_is_not_leaf",
+          "requirement": "A missing child alone does not end a path.",
+          "code": "got = tree_path_sums((5,None,(7,None,None)))\nexpected = [12]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "single_negative_node",
+          "requirement": "A single node is a leaf, and negative values are valid.",
+          "code": "got = tree_path_sums((-4,None,None))\nexpected = [-4]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "left_only_chain",
+          "requirement": "A chain contributes one complete root-to-leaf sum.",
+          "code": "got = tree_path_sums((1,(2,(3,None,None),None),None))\nexpected = [6]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "negative_branches",
+          "requirement": "Branch sums may be negative without affecting traversal order.",
+          "code": "got = tree_path_sums((5,(-7,None,None),(2,None,None)))\nexpected = [-2,7]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "uneven_tree_order",
+          "requirement": "All left-subtree paths precede right-subtree paths, even at unequal depths.",
+          "code": "got = tree_path_sums((1,(2,(4,None,None),(5,None,None)),(3,None,(6,None,None))))\nexpected = [7,8,10]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "duplicate_sums_preserved",
+          "requirement": "Different paths with equal sums remain separate results.",
+          "code": "got = tree_path_sums((0,(1,None,None),(1,None,None)))\nexpected = [1,1]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "zero_path_sum",
+          "requirement": "A zero sum is a valid path result, not an absence marker.",
+          "code": "got = tree_path_sums((-2,(2,None,None),None))\nexpected = [0]\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "maximum_declared_height",
+          "requirement": "The algorithm must handle the stated maximum height without dropping or duplicating nodes.",
+          "code": "tree=None\nfor _ in range(100): tree=(1,tree,None)\nassert tree_path_sums(tree) == [100]"
+        }
+      ]
+    },
+    {
+      "id": "one_edit_apart",
+      "function": "one_edit_apart",
+      "family": "single-step edit-distance decision",
+      "contract": "Implement one_edit_apart(first, second). Return a bool indicating whether exactly one insertion, deletion, or substitution of a single Python Unicode character transforms first into second. Identical strings return False. Swapping two characters is not a permitted single operation. Empty strings are allowed. Each input has at most 200 characters.",
+      "public_examples": [
+        "one_edit_apart('cat','cut') == True",
+        "one_edit_apart('cat','cat') == False",
+        "one_edit_apart('at','cat') == True"
+      ],
+      "reference_solution": "def one_edit_apart(first, second):\n    if len(first) > len(second):\n        first, second = second, first\n    if len(second) - len(first) > 1:\n        return False\n    i = j = differences = 0\n    while i < len(first) and j < len(second):\n        if first[i] == second[j]:\n            i += 1\n            j += 1\n        else:\n            differences += 1\n            if differences > 1:\n                return False\n            if len(first) == len(second):\n                i += 1\n            j += 1\n    return differences + len(first) - i + len(second) - j == 1\n",
+      "public_tests": [
+        {
+          "label": "one_substitution",
+          "requirement": "A substitution changes exactly one character.",
+          "code": "got = one_edit_apart('cat','cut')\nexpected = True\nassert got == expected, f\"expected={expected!r}; got={got!r}\"\nassert type(got) is bool, f\"expected bool; got type={type(got).__name__}\""
+        },
+        {
+          "label": "identical_is_zero_edits",
+          "requirement": "The requirement is exactly one edit, not at most one.",
+          "code": "got = one_edit_apart('cat','cat')\nexpected = False\nassert got == expected, f\"expected={expected!r}; got={got!r}\"\nassert type(got) is bool, f\"expected bool; got type={type(got).__name__}\""
+        },
+        {
+          "label": "leading_insertion",
+          "requirement": "An insertion can occur at the beginning.",
+          "code": "got = one_edit_apart('at','cat')\nexpected = True\nassert got == expected, f\"expected={expected!r}; got={got!r}\"\nassert type(got) is bool, f\"expected bool; got type={type(got).__name__}\""
+        }
+      ],
+      "hidden_tests": [
+        {
+          "label": "both_empty",
+          "requirement": "Two empty strings differ by zero edits.",
+          "code": "got = one_edit_apart('','')\nexpected = False\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "one_empty",
+          "requirement": "Insertion and deletion must be symmetric when one string is empty.",
+          "code": "assert one_edit_apart('','x') is True\nassert one_edit_apart('x','') is True"
+        },
+        {
+          "label": "trailing_deletion",
+          "requirement": "A trailing unmatched character counts as one edit in either direction.",
+          "code": "assert one_edit_apart('cats','cat') is True\nassert one_edit_apart('cat','cats') is True"
+        },
+        {
+          "label": "middle_deletion",
+          "requirement": "Deleting a middle character must realign the remaining suffix.",
+          "code": "got = one_edit_apart('abcd','acd')\nexpected = True\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "multiple_changes",
+          "requirement": "A length difference of one does not imply only one edit.",
+          "code": "got = one_edit_apart('abc','axyd')\nexpected = False\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "transposition_is_two_edits",
+          "requirement": "Transposition is not an allowed single operation.",
+          "code": "got = one_edit_apart('ab','ba')\nexpected = False\nassert got == expected, f\"expected={expected!r}; got={got!r}\""
+        },
+        {
+          "label": "unicode_character_edits",
+          "requirement": "Unicode characters count as single edit units.",
+          "code": "assert one_edit_apart('猫a','猫β') is True\nassert one_edit_apart('猫','犬') is True"
+        }
+      ]
+    }
+  ]
+}

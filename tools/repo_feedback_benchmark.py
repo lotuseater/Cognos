@@ -48,10 +48,10 @@ def utc_now() -> str:
     return datetime.datetime.now(datetime.timezone.utc).isoformat()
 
 
-def load_fixture(path: Path) -> dict:
+def load_fixture(path: Path, expected_task_count: int = 8) -> dict:
     fixture = json.loads(path.read_text(encoding="utf-8"))
-    if fixture.get("schema_version") != 1 or len(fixture.get("tasks", [])) != 8:
-        raise ValueError("this frozen experiment requires exactly eight tasks")
+    if fixture.get("schema_version") != 1 or len(fixture.get("tasks", [])) != expected_task_count:
+        raise ValueError(f"this frozen experiment requires exactly {expected_task_count} tasks")
     identifiers = [task["id"] for task in fixture["tasks"]]
     if len(set(identifiers)) != len(identifiers):
         raise ValueError("duplicate task identifiers")
@@ -231,21 +231,30 @@ def policy_summary(rows: list[dict]) -> dict:
     return summary
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def main(*, default_tasks: Path = DEFAULT_TASKS, expected_task_count: int = 8,
+         default_candidate_envelope: str = "markers", protocol_label: str | None = None,
+         candidate_envelope_choices: tuple[str, ...] = ("markers", "code-fence"),
+         entrypoint: Path | None = None, description: str | None = None) -> int:
+    # Named configuration lets a fresh suite reuse the same generation, gating,
+    # diagnostic and grading logic without changing the original CLI defaults.
+    entrypoint = (entrypoint or Path(__file__)).resolve()
+    controller = Path(__file__).resolve()
+    parser = argparse.ArgumentParser(description=description or __doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ("binary", "model", "llama-cli", "output"):
         parser.add_argument("--" + name, type=Path)
-    parser.add_argument("--tasks", type=Path, default=DEFAULT_TASKS)
+    parser.add_argument("--tasks", type=Path, default=default_tasks)
     parser.add_argument("--generation-timeout", type=float, default=180)
     parser.add_argument("--test-timeout", type=float, default=3)
     parser.add_argument("--cli-description", default="No hardware or seed claim supplied")
-    parser.add_argument("--candidate-envelope", choices=["markers", "code-fence"], default="markers",
-                        help="code-fence is the post-discovery diagnostic protocol; original default is markers")
+    parser.add_argument("--candidate-envelope", choices=candidate_envelope_choices,
+                        default=default_candidate_envelope,
+                        help="current-candidate framing; recorded explicitly in the frozen manifest")
     parser.add_argument("--validate-fixtures", action="store_true")
     args = parser.parse_args()
     if args.generation_timeout <= 0 or args.test_timeout <= 0:
         parser.error("timeouts must be positive")
-    fixture = load_fixture(args.tasks)
+    fixture = load_fixture(args.tasks, expected_task_count)
     validation = validate_references(fixture, args.test_timeout)
     if args.validate_fixtures:
         print(json.dumps(validation, indent=2))
@@ -261,11 +270,14 @@ def main() -> int:
         parser.error("output directory must be new or empty")
     args.output.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(args.tasks, args.output / "predeclared_tasks.json")
-    shutil.copyfile(Path(__file__), args.output / "runner_snapshot.py")
+    shutil.copyfile(entrypoint, args.output / "runner_snapshot.py")
+    if controller != entrypoint:
+        shutil.copyfile(controller, args.output / "controller_snapshot.py")
     shutil.copyfile(Path(base.__file__), args.output / "grading_helper_snapshot.py")
     manifest = {
         "schema_version": 1, "suite_id": fixture["suite_id"], "frozen_at": utc_now(),
-        "fixture_sha256": base.sha256(args.tasks), "runner_sha256": base.sha256(Path(__file__)),
+        "fixture_sha256": base.sha256(args.tasks), "runner_sha256": base.sha256(entrypoint),
+        "controller_sha256": base.sha256(controller),
         "grading_helper_sha256": base.sha256(Path(base.__file__)), "binary_sha256": base.sha256(args.binary),
         "model_sha256": base.sha256(args.model), "llama_cli_sha256": base.sha256(args.llama_cli),
         "binary_path": str(args.binary), "model_path": str(args.model), "llama_cli_path": str(args.llama_cli),
@@ -273,8 +285,8 @@ def main() -> int:
         "policies": POLICIES, "initial_cap": INITIAL_CAP, "repair_cap": REPAIR_CAP,
         "direct_control_cap": CONTROL_CAP, "temperature": 0, "context_size": 4096,
         "candidate_envelope": args.candidate_envelope,
-        "protocol_label": ("post-discovery same-task diagnostic" if args.candidate_envelope == "code-fence"
-                           else "original marker-envelope protocol"),
+        "protocol_label": protocol_label or ("post-discovery same-task diagnostic" if args.candidate_envelope == "code-fence"
+                                             else "original marker-envelope protocol"),
         "generation_timeout_seconds": args.generation_timeout, "test_timeout_seconds": args.test_timeout,
         "reference_validation": validation, "actual_token_count": None,
         "order": [{"task": task["id"], "control_first": index % 2 == 0,
@@ -284,7 +296,7 @@ def main() -> int:
         "selection_policy": "Both repair policies retain the shared initial code iff all public checks pass. Otherwise each makes exactly one repair call and retains that repair, even if its public checks fail. No hidden-check result affects generation or selection.",
         "diagnostic_policy": "At most the first three failing public-check diagnostics in fixture order, each truncated to 160 characters. Generic review knows public checks failed but receives no individual outcomes.",
         "interpretation": [
-            "Eight custom fresh tasks; a small pilot, not a standardized or representative benchmark.",
+            f"{len(fixture['tasks'])} custom tasks; not a standardized or representative benchmark. Reuse status is stated in protocol_label.",
             "This controller uses real LlamaCppRuntime directly, not TeamOrchestrator, Pi, or Codex execution.",
             "Initial and direct1024 prompts are identical. Repair prompts differ only in their feedback section.",
             "Public examples are visible in every contract; hidden checks and references are never model inputs.",
@@ -370,7 +382,8 @@ def main() -> int:
                   "generation_wall_seconds": sum(item["generation_process"]["elapsed_seconds"] for item in attempts.values()),
                   "experiment_wall_seconds": time.monotonic() - started, "actual_token_count": None},
               "inputs_unchanged": {"fixture": base.sha256(args.tasks) == manifest["fixture_sha256"],
-                  "runner": base.sha256(Path(__file__)) == manifest["runner_sha256"],
+                  "runner": base.sha256(entrypoint) == manifest["runner_sha256"],
+                  "controller": base.sha256(controller) == manifest["controller_sha256"],
                   "grading_helper": base.sha256(Path(base.__file__)) == manifest["grading_helper_sha256"],
                   "binary": base.sha256(args.binary) == manifest["binary_sha256"]},
               "results": rows, "attempts": list(attempts.values())}

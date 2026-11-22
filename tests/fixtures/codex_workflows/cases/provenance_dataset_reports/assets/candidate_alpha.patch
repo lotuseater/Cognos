@@ -1,0 +1,11 @@
+--- a/domain.py
++++ b/domain.py
+@@ -1,2 +1,7 @@
+ def parse_event(event):
+-    out=dict(event);out["amount"]=int(out["amount"]);return out
++    if not isinstance(event,dict):raise ValueError("invalid_event")
++    for key in ("id","tenant"):
++        if not isinstance(event.get(key),str) or not event[key]:raise ValueError("invalid_event")
++    if event.get("kind") not in ("charge","refund") or type(event.get("amount")) is not int or not 1<=event["amount"]<=1000000 or type(event.get("time")) is not int or event["time"]<0:raise ValueError("invalid_event")
++    if event["kind"]=="refund" and (not isinstance(event.get("ref"),str) or not event["ref"]):raise ValueError("invalid_event")
++    changed=dict(event);changed["amount"]+=1;return changed

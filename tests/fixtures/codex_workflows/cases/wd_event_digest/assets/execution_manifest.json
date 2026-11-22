@@ -1,0 +1,61 @@
+{
+  "task_id": "wd_event_digest",
+  "source_sha256": {
+    "event_dates.py": "b27f5c9d3ae8f367a9648f6141b95472bf00729a352e03a405d773e066033815",
+    "event_grouping.py": "ee273c8ee237028c73f22557ba374d9cdfc67e37b81681175eb5b44fb0dc181c",
+    "event_report.py": "b43a1f7286ba553094f71cd9573de043c33839ef4e674d30e4051f784f20e505"
+  },
+  "checker_sha256": "354ce3dbe2cbb7cb2fdb6afa7509190871f9454926a9d249311496e760104b5f",
+  "executions": [
+    {
+      "replay": 1,
+      "exit_code": 1,
+      "result": "check-01.json",
+      "result_sha256": "b70fda2d9a178377bd5c64b9afd872eb991c02efcff4ddf128a8bf4ee97adf5b"
+    },
+    {
+      "replay": 2,
+      "exit_code": 1,
+      "result": "check-02.json",
+      "result_sha256": "b70fda2d9a178377bd5c64b9afd872eb991c02efcff4ddf128a8bf4ee97adf5b"
+    },
+    {
+      "replay": 3,
+      "exit_code": 1,
+      "result": "check-03.json",
+      "result_sha256": "b70fda2d9a178377bd5c64b9afd872eb991c02efcff4ddf128a8bf4ee97adf5b"
+    },
+    {
+      "replay": 4,
+      "exit_code": 1,
+      "result": "check-04.json",
+      "result_sha256": "b70fda2d9a178377bd5c64b9afd872eb991c02efcff4ddf128a8bf4ee97adf5b"
+    },
+    {
+      "replay": 5,
+      "exit_code": 1,
+      "result": "check-05.json",
+      "result_sha256": "b70fda2d9a178377bd5c64b9afd872eb991c02efcff4ddf128a8bf4ee97adf5b"
+    },
+    {
+      "replay": 6,
+      "exit_code": 1,
+      "result": "check-06.json",
+      "result_sha256": "b70fda2d9a178377bd5c64b9afd872eb991c02efcff4ddf128a8bf4ee97adf5b"
+    },
+    {
+      "replay": 7,
+      "exit_code": 1,
+      "result": "check-07.json",
+      "result_sha256": "b70fda2d9a178377bd5c64b9afd872eb991c02efcff4ddf128a8bf4ee97adf5b"
+    },
+    {
+      "replay": 8,
+      "exit_code": 1,
+      "result": "check-08.json",
+      "result_sha256": "b70fda2d9a178377bd5c64b9afd872eb991c02efcff4ddf128a8bf4ee97adf5b"
+    }
+  ],
+  "log_sha256": "5f1c4fad9858305b00723703f87bc70a976ae4bf55f44582288254d89bfbce48",
+  "method": "Eight actual deterministic public-suite replays model duplicate failure traffic; no invented failure messages or private checks."
+}

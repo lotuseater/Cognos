@@ -1,0 +1,248 @@
+{
+  "case_id": "wd_webhook_delivery",
+  "status": "passed_author_gate",
+  "checks": {
+    "project_public": {
+      "exit_code": 1,
+      "groups_passed": 0,
+      "groups_total": 3,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "all_2xx",
+          "passed": false,
+          "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"
+        },
+        {
+          "name": "retry_429",
+          "passed": false,
+          "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"
+        },
+        {
+          "name": "continue_after_failure",
+          "passed": false,
+          "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"
+        }
+      ]
+    },
+    "project_full": {
+      "exit_code": 1,
+      "groups_passed": 3,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "all_2xx",
+          "passed": false,
+          "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"
+        },
+        {
+          "name": "retry_429",
+          "passed": false,
+          "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"
+        },
+        {
+          "name": "continue_after_failure",
+          "passed": false,
+          "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"
+        },
+        {
+          "name": "first_duplicate",
+          "passed": false,
+          "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 200}, {'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]"
+        },
+        {
+          "name": "timeout_exhaustion",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "retry_server_limit",
+          "passed": false,
+          "detail": "AssertionError: expected [{'id': 'x', 'status': 'exhausted', 'attempts': 1, 'http_status': 503}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 503}]"
+        },
+        {
+          "name": "redirect_is_permanent",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "validate_before_sending",
+          "passed": false,
+          "detail": "UnboundLocalError: cannot access local variable 'code' where it is not associated with a value"
+        },
+        {
+          "name": "deep_copy_each_attempt",
+          "passed": false,
+          "detail": "AssertionError: expected [{'id': 'x', 'payload': {'value': 1}}]; got [{'id': 'x', 'payload': {'value': 99}}]"
+        },
+        {
+          "name": "empty_and_other_exception",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_public": {
+      "exit_code": 0,
+      "groups_passed": 3,
+      "groups_total": 3,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "all_2xx",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "retry_429",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "continue_after_failure",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_full": {
+      "exit_code": 0,
+      "groups_passed": 10,
+      "groups_total": 10,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "all_2xx",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "retry_429",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "continue_after_failure",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "first_duplicate",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "timeout_exhaustion",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "retry_server_limit",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "redirect_is_permanent",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "validate_before_sending",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "deep_copy_each_attempt",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "empty_and_other_exception",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  },
+  "semantic_mutant": {
+    "file": "delivery_policy.py",
+    "replace_from": "code == 429 or 500 <= code < 600",
+    "replace_to": "500 <= code < 600",
+    "source_sha256": {
+      "delivery_policy.py": "5726721aee7d2a3ed8eb3b934d6e245e1678d0ecaeaab279f0403982591a3e6d",
+      "delivery_queue.py": "e0dbf0145efcfadc4e212e2f38fe31d91c34b3c8330489920fcab42c2cf815c3",
+      "delivery_transport.py": "f057208ca0761db449713e1950954c3bb3fa2516edcbb97895d74af1b1c44351"
+    },
+    "exit_code": 1,
+    "groups_passed": 9,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "all_2xx",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "retry_429",
+        "passed": false,
+        "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"
+      },
+      {
+        "name": "continue_after_failure",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "first_duplicate",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "timeout_exhaustion",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "retry_server_limit",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "redirect_is_permanent",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "validate_before_sending",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "deep_copy_each_attempt",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "empty_and_other_exception",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "source_sha256": {
+    "delivery_policy.py": "77b45f2e1c4ac763e12e4e5ee37b4a884dd97672d313a8f9036f90c0f38041db",
+    "delivery_queue.py": "09184b61be713983604babc52a90b22ac0469f172daec4bc12445ebe5b5a2e60",
+    "delivery_transport.py": "aae67584c65991811586f6ce1991ccd065b7ce26d622872f351ccc83f23c1fa7"
+  },
+  "reference_sha256": {
+    "delivery_policy.py": "1394ac85d7bc260e201ad228ebe27e9d12d41e330a6a00a438d7581501e5b0d4",
+    "delivery_queue.py": "e0dbf0145efcfadc4e212e2f38fe31d91c34b3c8330489920fcab42c2cf815c3",
+    "delivery_transport.py": "f057208ca0761db449713e1950954c3bb3fa2516edcbb97895d74af1b1c44351"
+  },
+  "public_checker_sha256": "2213e8e5b79e78ce0c99adb89b99207e92611dc1a25a229df937e4a5d54c6b4a",
+  "private_checker_sha256": "526975744d7c89cd87f03bfcfc3d1eac53da080b94bd8c33991aaa82c52acf49",
+  "authoring_only": true,
+  "no_solver_inference": true
+}

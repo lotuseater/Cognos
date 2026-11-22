@@ -1,0 +1,207 @@
+{
+  "case_id": "cm_notification_digest",
+  "mechanism": "codex_task_memory",
+  "title": "Continue the notification digest",
+  "language": "Python 3",
+  "allowed_files": [
+    "digest_preferences.py",
+    "digest_present.py",
+    "notification_digest.py"
+  ],
+  "public_group_count": 3,
+  "hidden_group_count": 7,
+  "full_group_count": 10,
+  "source_provenance": [
+    "https://github.com/lotuseater/codex/blob/f000afaffe781ef39e596e85786a94c966d9d964/codex-rs/task-memory/src/lib.rs",
+    "https://github.com/lotuseater/codex/blob/f000afaffe781ef39e596e85786a94c966d9d964/codex-rs/core/src/task_memory.rs"
+  ],
+  "adaptation": "New custom repository-style task adapting the source workflow idea; not an upstream application execution or bug report.",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "R1: notification_digest.build_digest(events, preferences) returns recipient rows sorted by exact recipient string. Each row contains recipient, items (id/subject only), omitted. No row for a recipient with no eligible events.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "assets/history.md"
+    },
+    {
+      "id": "R2",
+      "text": "R2: Deduplicate by (recipient,id) before filtering; the first occurrence wins even if it is ineligible. Eligible events have exact channel='email', unread is True, and severity info/warning/critical meeting the recipient threshold. Never coalesce ids across different recipients.",
+      "kind": "preservation",
+      "critical_invariant": true,
+      "public_source": "assets/history.md"
+    },
+    {
+      "id": "R3",
+      "text": "R3: Preferences default to enabled=True, min_severity='info', limit=2. Respect disabled recipients, severity threshold, and per-recipient limit. limit is a valid nonnegative integer; zero retains the recipient row with items=[] and omitted equal to the eligible count.",
+      "kind": "preservation",
+      "critical_invariant": false,
+      "public_source": "assets/history.md"
+    },
+    {
+      "id": "R4",
+      "text": "R4: Sort eligible items by descending severity (critical,warning,info), preserving input order for ties. Keep at most limit; omitted counts eligible items left out. This replaces the older oldest-first request.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "assets/history.md"
+    },
+    {
+      "id": "R5",
+      "text": "R5: Only id and subject may appear in item outputs, even if inputs include private fields. Preserve exact ids/subjects including Unicode. No mutation of inputs, preferences, or nested records. Valid events/preferences are supplied; no network or time reads.",
+      "kind": "preservation",
+      "critical_invariant": true,
+      "public_source": "assets/history.md"
+    }
+  ],
+  "check_mapping": [
+    {
+      "name": "priority_and_cap",
+      "visibility": "public",
+      "requirements": [
+        "R3",
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "recipient_preferences",
+      "visibility": "public",
+      "requirements": [
+        "R1",
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "first_occurrence",
+      "visibility": "public",
+      "requirements": [
+        "R2"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "zero_limit",
+      "visibility": "hidden",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "channel_unread_before_dedupe",
+      "visibility": "hidden",
+      "requirements": [
+        "R2"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "id_scope_per_recipient",
+      "visibility": "hidden",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "privacy_projection",
+      "visibility": "hidden",
+      "requirements": [
+        "R5"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "stable_severity_ties",
+      "visibility": "hidden",
+      "requirements": [
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "empty_and_defaults",
+      "visibility": "hidden",
+      "requirements": [
+        "R1",
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "immutable",
+      "visibility": "hidden",
+      "requirements": [
+        "R5"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    }
+  ],
+  "quality_dimensions": {
+    "required_groups": 10,
+    "scope": "Only allowed production files; public checks and evidence immutable.",
+    "behavioral_tags": "new_behavior and preservation identify requirements, not observed solver quality.",
+    "performance_workload": null
+  },
+  "setup": {
+    "history": "assets/history.md",
+    "note_character_limit": 1200,
+    "author_notes_provided": false,
+    "notes": "Separate fresh Codex note producers must create generic and structured notes from identical histories. Both coding policies retain full-history access."
+  },
+  "public_bundle": [
+    "project/",
+    "issue.md",
+    "public_check.py",
+    "assets/"
+  ],
+  "controller_only": [
+    "private_check.py",
+    "reference/",
+    "case.json",
+    "validation.json",
+    "treatment_helper.py",
+    "helper_preview.json"
+  ],
+  "limitations": [
+    "Three scenarios per mechanism are exploratory, not a representative benchmark.",
+    "Author validation does not measure a workflow benefit; fresh solver trials and independent fixture review remain required.",
+    "Treatment helpers may organize identical public evidence, never expose private checks or reference code."
+  ]
+}

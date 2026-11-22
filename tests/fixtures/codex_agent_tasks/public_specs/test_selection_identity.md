@@ -1,0 +1,13 @@
+# Make test selection deduplicate path identities and correctly count self-tests
+
+Make `select_tests` deterministic when changed paths or mapping targets have aliases and duplicates, while retaining its existing callable API and output schema.
+
+Normalize identity by converting backslashes to forward slashes, removing empty and `.` path components, and retaining `..` components literally; keep paths case-sensitive. Preserve the first original spelling of each distinct changed-file identity in `changed_files`, `unmapped_files` and `triggered_by`; do not mutate caller inputs. Merge mapping entries whose normalized source keys are identical, deduplicating their normalized test targets. Return each `tests[*].test_file` using the normalized spelling, and sort test entries by that normalized test-file path. Each `triggered_by` contains distinct original changed-file representatives in input order.
+
+A changed path is itself a test when any path component is exactly `test` or `tests`, or its basename begins `test_`, or its filename stem ends `_test`. These checks are case-sensitive. A path merely containing `test` elsewhere, such as `src/latest.py` or `src/contest.py`, is not automatically a test. Self-test selection is additional to explicit mappings. A distinct changed file is covered when it has at least one mapped test or is itself a test; only uncovered representatives belong in `unmapped_files`. Confidence is the covered distinct changed-file count divided by the distinct changed-file count, rounded to two decimals. Message totals use distinct counts. Preserve the existing no-changes response when there are no changes. Mapping files supplied to this task are valid dictionaries with string keys and lists of nonempty string targets; malformed map recovery is outside scope.
+
+## Environment and checks
+
+This is a new benchmark requirement against exact WizardErasmus commit `4f2b4faeaa085115d14df3af8c99ef6cd44ad957`, not a claim of an upstream reported bug. Starting production files are unchanged at that commit. The checkout is partial; source identities are in SOURCE_MANIFEST.json. Remaining source may be fetched from that same commit. This task is limited to the Python behavior above; a full C++ build, live MCP service, external model call or deployment is unnecessary.
+
+Run the provided standalone public checker with `python _benchmark/public_check.py --project .`. The original root conftest.py is preserved but assumes Windows, so the standalone checks do not load it. Existing relevant upstream tests are present as context. Private final checks exercise the same stated contract after the candidate is frozen.

@@ -1,0 +1,36 @@
+--- a/domain.py
++++ b/domain.py
+@@ -1,4 +1,15 @@
+ def normalize(record):
+     if not isinstance(record,dict):return None,"record"
+-    if record.get("kind")=="dir":return None,None
+-    return (record.get("path",""),record.get("size",0)),None
++    kind=record.get("kind","file")
++    if kind=="dir":return None,None
++    if kind!="file":return None,"symlink" if kind=="symlink" else "kind"
++    path=record.get("path")
++    if not isinstance(path,str) or not path:return None,"path"
++    path=path.replace("\\","/")
++    parts=path.split("/")
++    if path.startswith("/") or ":" in path or ".." in parts:return None,"path"
++    path="/".join(p for p in parts if p and p!=".")
++    if not path:return None,"path"
++    size=record.get("size")
++    if type(size) is not int or size<0:return None,"size"
++    return (path,size),None
+--- a/service.py
++++ b/service.py
+@@ -8,9 +8,12 @@
+         if item is None:continue
+         path,size=item
+         if not any(path.endswith(s) for s in suffixes):continue
++        if path in candidates:
++            if candidates[path]!=size:rejected.append([i,"conflict"])
++            continue
+         candidates[path]=size
+     selected=[];omitted=[];used=0
+-    for path,size in candidates.items():
++    for path,size in sorted(candidates.items()):
+         if used+size<=budget:selected.append(path);used+=size
+         else:omitted.append(path)
+     return {"files":selected,"bytes":used,"rejected":rejected,"omitted":omitted}

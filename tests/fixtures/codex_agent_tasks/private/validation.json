@@ -1,0 +1,974 @@
+{
+  "recorded_at_utc": "2026-11-22T18:37:57.506216+00:00",
+  "scope": "Author validation only before any solver launch; independent peer reviewed contract/check consistency without reference solutions.",
+  "grader_sha256": "afddfc21211bc7d7992a8e963589e48984991aaa0ee139cf6a5db1940e14aced",
+  "results": [
+    {
+      "kind": "baseline",
+      "task": "traceback_terminal_messages",
+      "returncode": 1,
+      "result": {
+        "task": "traceback_terminal_messages",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-source/WizardErasmus",
+        "public_only": false,
+        "groups_passed": 3,
+        "groups_total": 12,
+        "fully_passing": false,
+        "elapsed_seconds": 0.3289632630003325,
+        "groups": [
+          {
+            "name": "test_hidden_all_frames_share_terminal",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 83, in test_hidden_all_frames_share_terminal\n    self.assertEqual([(x[\"file\"],x[\"message\"]) for x in rows], [(\"a.py\",\"TypeError: mismatch\"),(\"b.py\",\"TypeError: mismatch\")])\nAssertionError: Lists differ: [('a.py', 'Python traceback'), ('b.py', 'Python traceback')] != [('a.py', 'TypeError: mismatch'), ('b.py', 'TypeError: mismatch')]\n\nFirst differing element 0:\n('a.py', 'Python traceback')\n('a.py', 'TypeError: mismatch')\n\n- [('a.py', 'Python traceback'), ('b.py', 'Python traceback')]\n+ [('a.py', 'TypeError: mismatch'), ('b.py', 'TypeError: mismatch')]\n"
+          },
+          {
+            "name": "test_hidden_bare_exceptions",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 104, in test_hidden_bare_exceptions\n    self.assertEqual(self.parsers(f'Traceback (most recent call last):\\n  File \"a.py\", line 2\\n{name}\\n')[0][\"message\"], name)\nAssertionError: 'Python traceback' != 'KeyboardInterrupt'\n- Python traceback\n+ KeyboardInterrupt\n\nTraceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 104, in test_hidden_bare_exceptions\n    self.assertEqual(self.parsers(f'Traceback (most recent call last):\\n  File \"a.py\", line 2\\n{name}\\n')[0][\"message\"], name)\nAssertionError: 'Python traceback' != 'SystemExit'\n- Python traceback\n+ SystemExit\n\nTraceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 104, in test_hidden_bare_exceptions\n    self.assertEqual(self.parsers(f'Traceback (most recent call last):\\n  File \"a.py\", line 2\\n{name}\\n')[0][\"message\"], name)\nAssertionError: 'Python traceback' != 'GeneratorExit'\n- Python traceback\n+ GeneratorExit\n\n"
+          },
+          {
+            "name": "test_hidden_chained_tracebacks",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 87, in test_hidden_chained_tracebacks\n    self.assertEqual([x[\"message\"] for x in self.parsers(text)], [\"KeyError: key\",\"RuntimeError: wrapped\"])\nAssertionError: Lists differ: ['Python traceback', 'Python traceback'] != ['KeyError: key', 'RuntimeError: wrapped']\n\nFirst differing element 0:\n'Python traceback'\n'KeyError: key'\n\n- ['Python traceback', 'Python traceback']\n+ ['KeyError: key', 'RuntimeError: wrapped']\n"
+          },
+          {
+            "name": "test_hidden_complete_diagnostic_identity",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 114, in test_hidden_complete_diagnostic_identity\n    self.assertEqual(len(rows), 3)\nAssertionError: 1 != 3\n"
+          },
+          {
+            "name": "test_hidden_full_message_identity",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 110, in test_hidden_full_message_identity\n    self.assertEqual([x[\"message\"] for x in rows], [prefix+\" A\",prefix+\" B\"])\nAssertionError: Lists differ: ['Python traceback'] != ['ValueError: samesamesamesamesamesamesames[116 chars]e B']\n\nFirst differing element 0:\n'Python traceback'\n'ValueError: samesamesamesamesamesamesamesamesamesamesamesamesamesamesamesame A'\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n'ValueError: samesamesamesamesamesamesamesamesamesamesamesamesamesamesamesame B'\n\n- ['Python traceback']\n+ ['ValueError: samesamesamesamesamesamesamesamesamesamesamesamesamesamesamesame '\n+  'A',\n+  'ValueError: samesamesamesamesamesamesamesamesamesamesamesamesamesamesamesame '\n+  'B']\n"
+          },
+          {
+            "name": "test_hidden_incomplete_block",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 91, in test_hidden_incomplete_block\n    self.assertEqual([x[\"message\"] for x in self.parsers(text)], [\"Python traceback\",\"ValueError: next\"])\nAssertionError: Lists differ: ['Python traceback', 'Python traceback'] != ['Python traceback', 'ValueError: next']\n\nFirst differing element 1:\n'Python traceback'\n'ValueError: next'\n\n- ['Python traceback', 'Python traceback']\n+ ['Python traceback', 'ValueError: next']\n"
+          },
+          {
+            "name": "test_hidden_indented_source_is_not_terminal",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 99, in test_hidden_indented_source_is_not_terminal\n    self.assertEqual(self.parsers(text)[0][\"message\"], \"pkg.CustomError: real reason\")\nAssertionError: 'Python traceback' != 'pkg.CustomError: real reason'\n- Python traceback\n+ pkg.CustomError: real reason\n\n"
+          },
+          {
+            "name": "test_hidden_no_fabricated_location",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_orphan_frame",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_summary_carries_message",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 125, in test_hidden_summary_carries_message\n    self.assertIn(\"RuntimeError: distinctive final problem\", summary)\nAssertionError: 'RuntimeError: distinctive final problem' not found in '<wizard-error-triage>\\nfailed: yes  errors=1  warnings=0\\nfirst_errors:\\n  - sample.py:12: Python traceback\\n</wizard-error-triage>'\n"
+          },
+          {
+            "name": "test_public_non_python_parity",
+            "passed": true
+          },
+          {
+            "name": "test_public_terminal_message",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 72, in test_public_terminal_message\n    self.assertEqual(self.parsers(text), [{\"file\":\"a.py\",\"line\":8,\"severity\":\"error\",\"message\":\"ValueError: bad\"}])\nAssertionError: Lists differ: [{'fi[13 chars]'line': 8, 'severity': 'error', 'message': 'Python traceback'}] != [{'fi[13 chars]'line': 8, 'severity': 'error', 'message': 'ValueError: bad'}]\n\nFirst differing element 0:\n{'file': 'a.py', 'line': 8, 'severity': 'error', 'message': 'Python traceback'}\n{'file': 'a.py', 'line': 8, 'severity': 'error', 'message': 'ValueError: bad'}\n\n+ [{'file': 'a.py', 'line': 8, 'message': 'ValueError: bad', 'severity': 'error'}]\n- [{'file': 'a.py',\n-   'line': 8,\n-   'message': 'Python traceback',\n-   'severity': 'error'}]\n"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "reference",
+      "task": "traceback_terminal_messages",
+      "returncode": 0,
+      "result": {
+        "task": "traceback_terminal_messages",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-references/traceback_terminal_messages",
+        "public_only": false,
+        "groups_passed": 12,
+        "groups_total": 12,
+        "fully_passing": true,
+        "elapsed_seconds": 0.1111037499995291,
+        "groups": [
+          {
+            "name": "test_hidden_all_frames_share_terminal",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_bare_exceptions",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_chained_tracebacks",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_complete_diagnostic_identity",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_full_message_identity",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_incomplete_block",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_indented_source_is_not_terminal",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_no_fabricated_location",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_orphan_frame",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_summary_carries_message",
+            "passed": true
+          },
+          {
+            "name": "test_public_non_python_parity",
+            "passed": true
+          },
+          {
+            "name": "test_public_terminal_message",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "public_reference",
+      "task": "traceback_terminal_messages",
+      "returncode": 0,
+      "result": {
+        "task": "traceback_terminal_messages",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-references/traceback_terminal_messages",
+        "public_only": true,
+        "groups_passed": 2,
+        "groups_total": 2,
+        "fully_passing": true,
+        "elapsed_seconds": 0.038670019999699434,
+        "groups": [
+          {
+            "name": "test_public_non_python_parity",
+            "passed": true
+          },
+          {
+            "name": "test_public_terminal_message",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "baseline",
+      "task": "syntax_multiedit_paths",
+      "returncode": 1,
+      "result": {
+        "task": "syntax_multiedit_paths",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-source/WizardErasmus",
+        "public_only": false,
+        "groups_passed": 7,
+        "groups_total": 12,
+        "fully_passing": false,
+        "elapsed_seconds": 0.006053674000213505,
+        "groups": [
+          {
+            "name": "test_hidden_alias_dedup_and_memory",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 160, in test_hidden_alias_dedup_and_memory\n    self.assertEqual(r[\"additionalContext\"].count(\"<syntax-check>\"),1)\n                     ~^^^^^^^^^^^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n"
+          },
+          {
+            "name": "test_hidden_ignore_malformed_edits",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_no_errors_silent",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_order_top_level_then_edits",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 154, in test_hidden_order_top_level_then_edits\n    c=r[\"additionalContext\"]; self.assertEqual(c.count(\"<syntax-check>\"),3)\n      ~^^^^^^^^^^^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n"
+          },
+          {
+            "name": "test_hidden_path_key_precedence",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_persistence_failure_still_outputs",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_single_file_and_legacy_helper",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_skip_missing_oversized_unsupported",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 171, in test_hidden_skip_missing_oversized_unsupported\n    self.assertEqual(r[\"additionalContext\"].count(\"<syntax-check>\"),1);self.assertIn(\"last.json\",r[\"additionalContext\"])\n                     ~^^^^^^^^^^^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n"
+          },
+          {
+            "name": "test_hidden_source_not_executed",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_symlink_dedup",
+            "passed": true
+          },
+          {
+            "name": "test_public_checks_second_file",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 142, in test_public_checks_second_file\n    self.assertIn(\"broken.py\",r[\"additionalContext\"])\n                              ~^^^^^^^^^^^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n"
+          },
+          {
+            "name": "test_public_event_cwd",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 148, in test_public_event_cwd\n    self.assertIn(\"broken.json\",r[\"additionalContext\"])\n                                ~^^^^^^^^^^^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "reference",
+      "task": "syntax_multiedit_paths",
+      "returncode": 0,
+      "result": {
+        "task": "syntax_multiedit_paths",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-references/syntax_multiedit_paths",
+        "public_only": false,
+        "groups_passed": 12,
+        "groups_total": 12,
+        "fully_passing": true,
+        "elapsed_seconds": 0.0080680270002631,
+        "groups": [
+          {
+            "name": "test_hidden_alias_dedup_and_memory",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_ignore_malformed_edits",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_no_errors_silent",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_order_top_level_then_edits",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_path_key_precedence",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_persistence_failure_still_outputs",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_single_file_and_legacy_helper",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_skip_missing_oversized_unsupported",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_source_not_executed",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_symlink_dedup",
+            "passed": true
+          },
+          {
+            "name": "test_public_checks_second_file",
+            "passed": true
+          },
+          {
+            "name": "test_public_event_cwd",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "public_reference",
+      "task": "syntax_multiedit_paths",
+      "returncode": 0,
+      "result": {
+        "task": "syntax_multiedit_paths",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-references/syntax_multiedit_paths",
+        "public_only": true,
+        "groups_passed": 2,
+        "groups_total": 2,
+        "fully_passing": true,
+        "elapsed_seconds": 0.0012654279998969287,
+        "groups": [
+          {
+            "name": "test_public_checks_second_file",
+            "passed": true
+          },
+          {
+            "name": "test_public_event_cwd",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "baseline",
+      "task": "prefetch_canonical_budget",
+      "returncode": 1,
+      "result": {
+        "task": "prefetch_canonical_budget",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-source/WizardErasmus",
+        "public_only": false,
+        "groups_passed": 6,
+        "groups_total": 12,
+        "fully_passing": false,
+        "elapsed_seconds": 0.016533571000763914,
+        "groups": [
+          {
+            "name": "test_hidden_canonical_cache_paths",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 274, in test_hidden_canonical_cache_paths\n    self.assertEqual(seen,[str(a.resolve())]);self.assertIn(\"reused cached\",r[\"additionalContext\"])\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['/tmp/codex_contract_2zjwuov8/alias.py', '/tmp/codex_contract_2zjwuov8/a.py'] != ['/tmp/codex_contract_2zjwuov8/a.py']\n\nFirst differing element 0:\n'/tmp/codex_contract_2zjwuov8/alias.py'\n'/tmp/codex_contract_2zjwuov8/a.py'\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n'/tmp/codex_contract_2zjwuov8/a.py'\n\n- ['/tmp/codex_contract_2zjwuov8/alias.py', '/tmp/codex_contract_2zjwuov8/a.py']\n+ ['/tmp/codex_contract_2zjwuov8/a.py']\n"
+          },
+          {
+            "name": "test_hidden_case_sensitive_distinct_files",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_content_mode_stays_silent",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_empty_and_large_do_not_consume_slots",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 232, in test_hidden_empty_and_large_do_not_consume_slots\n    self.assertIn(\"Auto-prefetched 3 of 5\",r[\"additionalContext\"])\nAssertionError: 'Auto-prefetched 3 of 5' not found in 'Auto-prefetched 1 of 5 matching file(s) (local, no round trip). If you need the full content, call Read; otherwise use the excerpts below.\\n\\n<grep-prefetch file=\"a.py\">\\n[lines 1-1]\\nmark a.py\\n\\n</grep-prefetch>'\n"
+          },
+          {
+            "name": "test_hidden_first_seen_order",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_guard_after_alias_dedup",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_guard_counts_skipped_existing_files",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_missing_and_summary_lines",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_parse_real_paths_and_symlinks",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 226, in test_hidden_parse_real_paths_and_symlinks\n    self.assertEqual(m._parse_match_paths(f\"{link}\\n./a.py\\n{a}\\n\",str(self.base)),[str(a.resolve())])\nAssertionError: Lists differ: ['/tmp/codex_contract_bgxvppcs/alias.py', '/tmp/codex_contract_bgxvppcs/a.py'] != ['/tmp/codex_contract_bgxvppcs/a.py']\n\nFirst differing element 0:\n'/tmp/codex_contract_bgxvppcs/alias.py'\n'/tmp/codex_contract_bgxvppcs/a.py'\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n'/tmp/codex_contract_bgxvppcs/a.py'\n\n- ['/tmp/codex_contract_bgxvppcs/alias.py', '/tmp/codex_contract_bgxvppcs/a.py']\n+ ['/tmp/codex_contract_bgxvppcs/a.py']\n"
+          },
+          {
+            "name": "test_hidden_read_failures_do_not_consume_slots",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 266, in test_hidden_read_failures_do_not_consume_slots\n    self.assertIn(\"Auto-prefetched 3 of 4\",r[\"additionalContext\"])\nAssertionError: 'Auto-prefetched 3 of 4' not found in 'Auto-prefetched 2 of 4 matching file(s) (local, no round trip). If you need the full content, call Read; otherwise use the excerpts below.\\n\\n<grep-prefetch file=\"b.py\">\\nmark\\n\\n</grep-prefetch>\\n\\n<grep-prefetch file=\"c.py\">\\nmark\\n\\n</grep-prefetch>'\n"
+          },
+          {
+            "name": "test_public_aliases_count_once",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 216, in test_public_aliases_count_once\n    self.assertIn(\"Auto-prefetched 1 of 1\",r[\"additionalContext\"]);self.assertEqual(r[\"additionalContext\"].count(\"<grep-prefetch \"),1)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Auto-prefetched 1 of 1' not found in 'Auto-prefetched 2 of 2 matching file(s) (local, no round trip). If you need the full content, call Read; otherwise use the excerpts below.\\n\\n<grep-prefetch file=\"a.py\">\\n[lines 1-1]\\nmark\\n\\n</grep-prefetch>\\n\\n<grep-prefetch file=\"a.py\">\\n[lines 1-1]\\nmark\\n\\n</grep-prefetch>'\n"
+          },
+          {
+            "name": "test_public_skipped_files_do_not_take_slots",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 221, in test_public_skipped_files_do_not_take_slots\n    self.assertIn(\"Auto-prefetched 3 of 4\",r[\"additionalContext\"]);self.assertIn(\"mark C\",r[\"additionalContext\"])\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Auto-prefetched 3 of 4' not found in 'Auto-prefetched 2 of 4 matching file(s) (local, no round trip). If you need the full content, call Read; otherwise use the excerpts below.\\n\\n<grep-prefetch file=\"a.py\">\\n[lines 1-1]\\nmark A\\n\\n</grep-prefetch>\\n\\n<grep-prefetch file=\"b.py\">\\n[lines 1-1]\\nmark B\\n\\n</grep-prefetch>'\n"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "reference",
+      "task": "prefetch_canonical_budget",
+      "returncode": 0,
+      "result": {
+        "task": "prefetch_canonical_budget",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-references/prefetch_canonical_budget",
+        "public_only": false,
+        "groups_passed": 12,
+        "groups_total": 12,
+        "fully_passing": true,
+        "elapsed_seconds": 0.01135597899883578,
+        "groups": [
+          {
+            "name": "test_hidden_canonical_cache_paths",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_case_sensitive_distinct_files",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_content_mode_stays_silent",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_empty_and_large_do_not_consume_slots",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_first_seen_order",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_guard_after_alias_dedup",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_guard_counts_skipped_existing_files",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_missing_and_summary_lines",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_parse_real_paths_and_symlinks",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_read_failures_do_not_consume_slots",
+            "passed": true
+          },
+          {
+            "name": "test_public_aliases_count_once",
+            "passed": true
+          },
+          {
+            "name": "test_public_skipped_files_do_not_take_slots",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "public_reference",
+      "task": "prefetch_canonical_budget",
+      "returncode": 0,
+      "result": {
+        "task": "prefetch_canonical_budget",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-references/prefetch_canonical_budget",
+        "public_only": true,
+        "groups_passed": 2,
+        "groups_total": 2,
+        "fully_passing": true,
+        "elapsed_seconds": 0.007079818000420346,
+        "groups": [
+          {
+            "name": "test_public_aliases_count_once",
+            "passed": true
+          },
+          {
+            "name": "test_public_skipped_files_do_not_take_slots",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "baseline",
+      "task": "digest_severity_budget",
+      "returncode": 1,
+      "result": {
+        "task": "digest_severity_budget",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-source/WizardErasmus",
+        "public_only": false,
+        "groups_passed": 6,
+        "groups_total": 12,
+        "fully_passing": false,
+        "elapsed_seconds": 0.01829567099957785,
+        "groups": [
+          {
+            "name": "test_hidden_build_only_last",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 312, in test_hidden_build_only_last\n    self.assertEqual(r[\"signals\"],[\"failed: bad\",\"warning: w\",\"ok\",\"build target\",\"tests suite\"])\nAssertionError: Lists differ: ['build target', 'ok', 'warning: w', 'failed: bad', 'tests suite'] != ['failed: bad', 'warning: w', 'ok', 'build target', 'tests suite']\n\nFirst differing element 0:\n'build target'\n'failed: bad'\n\n- ['build target', 'ok', 'warning: w', 'failed: bad', 'tests suite']\n+ ['failed: bad', 'warning: w', 'ok', 'build target', 'tests suite']\n"
+          },
+          {
+            "name": "test_hidden_collapsed_duplicate",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 304, in test_hidden_collapsed_duplicate\n    self.assertEqual(r[\"signals\"],[\"error: e\",\"warning: same\",\"ok\"])\nAssertionError: Lists differ: ['warning: same', 'ok', 'error: e'] != ['error: e', 'warning: same', 'ok']\n\nFirst differing element 0:\n'warning: same'\n'error: e'\n\n- ['warning: same', 'ok', 'error: e']\n+ ['error: e', 'warning: same', 'ok']\n"
+          },
+          {
+            "name": "test_hidden_counts_include_evicted_repeated_lines",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 294, in test_hidden_counts_include_evicted_repeated_lines\n    self.assertEqual(r[\"signals\"],[\"error: e\"]);self.assertEqual(r[\"signal_counts\"][\"passes\"],2);self.assertEqual(r[\"signal_counts\"][\"errors\"],2);self.assertEqual(r[\"signal_counts\"][\"warnings\"],1)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['ok'] != ['error: e']\n\nFirst differing element 0:\n'ok'\n'error: e'\n\n- ['ok']\n+ ['error: e']\n"
+          },
+          {
+            "name": "test_hidden_display_cap_and_neutral_lines",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_files_independent_of_signal_priority",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 321, in test_hidden_files_independent_of_signal_priority\n    self.assertEqual(r[\"files\"],[\"src/first.py\",\"src/second.py\"]);self.assertEqual(r[\"signals\"],[\"error: src/last.py\"])\n                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['build src/first.py'] != ['error: src/last.py']\n\nFirst differing element 0:\n'build src/first.py'\n'error: src/last.py'\n\n- ['build src/first.py']\n+ ['error: src/last.py']\n"
+          },
+          {
+            "name": "test_hidden_hash_and_line_metadata",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_missing_file",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_negative_budget",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_strongest_category",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_zero_budget",
+            "passed": true
+          },
+          {
+            "name": "test_public_late_error_displaces_passes",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 286, in test_public_late_error_displaces_passes\n    self.assertEqual(r[\"signals\"],[\"error: late fault\",\"ok first\"])\nAssertionError: Lists differ: ['ok first', 'build target'] != ['error: late fault', 'ok first']\n\nFirst differing element 0:\n'ok first'\n'error: late fault'\n\n- ['ok first', 'build target']\n+ ['error: late fault', 'ok first']\n"
+          },
+          {
+            "name": "test_public_priority_and_stable_ties",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 290, in test_public_priority_and_stable_ties\n    self.assertEqual(r[\"signals\"],[\"error: A\",\"FAILED tests/a.py::a\",\"warning: early\",\"warning: late\",\"ok\"])\nAssertionError: Lists differ: ['warning: early', 'error: A', 'FAILED tests/a.py::a', 'warning: late', 'ok'] != ['error: A', 'FAILED tests/a.py::a', 'warning: early', 'warning: late', 'ok']\n\nFirst differing element 0:\n'warning: early'\n'error: A'\n\n- ['warning: early', 'error: A', 'FAILED tests/a.py::a', 'warning: late', 'ok']\n?  ------------------\n\n+ ['error: A', 'FAILED tests/a.py::a', 'warning: early', 'warning: late', 'ok']\n?                                                ++++++++++++++++++\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "reference",
+      "task": "digest_severity_budget",
+      "returncode": 0,
+      "result": {
+        "task": "digest_severity_budget",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-references/digest_severity_budget",
+        "public_only": false,
+        "groups_passed": 12,
+        "groups_total": 12,
+        "fully_passing": true,
+        "elapsed_seconds": 0.010857292998480261,
+        "groups": [
+          {
+            "name": "test_hidden_build_only_last",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_collapsed_duplicate",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_counts_include_evicted_repeated_lines",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_display_cap_and_neutral_lines",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_files_independent_of_signal_priority",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_hash_and_line_metadata",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_missing_file",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_negative_budget",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_strongest_category",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_zero_budget",
+            "passed": true
+          },
+          {
+            "name": "test_public_late_error_displaces_passes",
+            "passed": true
+          },
+          {
+            "name": "test_public_priority_and_stable_ties",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "public_reference",
+      "task": "digest_severity_budget",
+      "returncode": 0,
+      "result": {
+        "task": "digest_severity_budget",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-references/digest_severity_budget",
+        "public_only": true,
+        "groups_passed": 2,
+        "groups_total": 2,
+        "fully_passing": true,
+        "elapsed_seconds": 0.0030987130012363195,
+        "groups": [
+          {
+            "name": "test_public_late_error_displaces_passes",
+            "passed": true
+          },
+          {
+            "name": "test_public_priority_and_stable_ties",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "baseline",
+      "task": "test_selection_identity",
+      "returncode": 1,
+      "result": {
+        "task": "test_selection_identity",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-source/WizardErasmus",
+        "public_only": false,
+        "groups_passed": 4,
+        "groups_total": 12,
+        "fully_passing": false,
+        "elapsed_seconds": 0.010257198000545031,
+        "groups": [
+          {
+            "name": "test_hidden_case_sensitive",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_false_substring_tests_excluded",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 354, in test_hidden_false_substring_tests_excluded\n    self.assertEqual(r[\"tests\"],[]);self.assertEqual(r[\"confidence\"],0.0);self.assertEqual(len(r[\"unmapped_files\"]),3)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [{'test_file': 'src/contest.py', 'triggere[164 chars]y']}] != []\n\nFirst list contains 3 additional elements.\nFirst extra element 0:\n{'test_file': 'src/contest.py', 'triggered_by': ['src/contest.py']}\n\n+ []\n- [{'test_file': 'src/contest.py', 'triggered_by': ['src/contest.py']},\n-  {'test_file': 'src/latest.py', 'triggered_by': ['src/latest.py']},\n-  {'test_file': 'testing/helper.py', 'triggered_by': ['testing/helper.py']}]\n"
+          },
+          {
+            "name": "test_hidden_input_unchanged_and_first_representative",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 385, in test_hidden_input_unchanged_and_first_representative\n    self.assertEqual(changes,original);self.assertEqual(r[\"changed_files\"],[\"/src//./a.py/\",\"z.py\"])\n                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['/src//./a.py/', 'src/a.py', 'z.py'] != ['/src//./a.py/', 'z.py']\n\nFirst differing element 1:\n'src/a.py'\n'z.py'\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n'z.py'\n\n- ['/src//./a.py/', 'src/a.py', 'z.py']\n?                   ------------\n\n+ ['/src//./a.py/', 'z.py']\n"
+          },
+          {
+            "name": "test_hidden_merge_source_alias_mappings",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 346, in test_hidden_merge_source_alias_mappings\n    self.assertEqual([x[\"test_file\"] for x in r[\"tests\"]],[\"tests/a.py\",\"tests/b.py\"])\nAssertionError: Lists differ: ['tests/b.py', 'tests\\\\a.py'] != ['tests/a.py', 'tests/b.py']\n\nFirst differing element 0:\n'tests/b.py'\n'tests/a.py'\n\n- ['tests/b.py', 'tests\\\\a.py']\n+ ['tests/a.py', 'tests/b.py']\n"
+          },
+          {
+            "name": "test_hidden_mixed_distinct_coverage",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 367, in test_hidden_mixed_distinct_coverage\n    self.assertEqual(r[\"confidence\"],0.67);self.assertEqual(r[\"unmapped_files\"],[\"readme.md\"])\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0.25 != 0.67\n"
+          },
+          {
+            "name": "test_hidden_no_changes",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_parent_components_retained",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_self_test_adds_to_mapping",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_self_test_patterns",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 359, in test_hidden_self_test_patterns\n    self.assertEqual(r[\"test_count\"],4);self.assertEqual(r[\"confidence\"],1.0);self.assertEqual(r[\"unmapped_files\"],[])\n                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0.0 != 1.0\n"
+          },
+          {
+            "name": "test_hidden_target_dedup_sources_stable",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 350, in test_hidden_target_dedup_sources_stable\n    self.assertEqual(r[\"tests\"],[{\"test_file\":\"tests/t.py\",\"triggered_by\":[\"b.py\",\"a.py\"]}])\nAssertionError: Lists differ: [{'test_file': './tests/t.py', 'triggered_by': ['a.py']},[106 chars]y']}] != [{'test_file': 'tests/t.py', 'triggered_by': ['b.py', 'a.py']}]\n\nFirst differing element 0:\n{'test_file': './tests/t.py', 'triggered_by': ['a.py']}\n{'test_file': 'tests/t.py', 'triggered_by': ['b.py', 'a.py']}\n\nFirst list contains 2 additional elements.\nFirst extra element 1:\n{'test_file': 'tests/t.py', 'triggered_by': ['a.py']}\n\n- [{'test_file': './tests/t.py', 'triggered_by': ['a.py']},\n?                 --                                      ^\n\n+ [{'test_file': 'tests/t.py', 'triggered_by': ['b.py', 'a.py']}]\n?                                               ++++++++        ^\n\n-  {'test_file': 'tests/t.py', 'triggered_by': ['a.py']},\n-  {'test_file': 'tests\\\\t.py', 'triggered_by': ['b.py']}]\n"
+          },
+          {
+            "name": "test_public_duplicate_source_identity",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 338, in test_public_duplicate_source_identity\n    self.assertEqual(r[\"changed_files\"],[\"./src/a.py\"]);self.assertEqual(r[\"tests\"],[{\"test_file\":\"tests/test_a.py\",\"triggered_by\":[\"./src/a.py\"]}]);self.assertEqual(r[\"confidence\"],1.0)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['./src/a.py', 'src\\\\a.py', 'src/a.py'] != ['./src/a.py']\n\nFirst list contains 2 additional elements.\nFirst extra element 1:\n'src\\\\a.py'\n\n- ['./src/a.py', 'src\\\\a.py', 'src/a.py']\n+ ['./src/a.py']\n"
+          },
+          {
+            "name": "test_public_self_test_is_covered",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 342, in test_public_self_test_is_covered\n    self.assertEqual(r[\"unmapped_files\"],[]);self.assertEqual(r[\"confidence\"],1.0);self.assertEqual(r[\"test_count\"],1)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['tests/unit/test_a.py'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'tests/unit/test_a.py'\n\n- ['tests/unit/test_a.py']\n+ []\n"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "reference",
+      "task": "test_selection_identity",
+      "returncode": 0,
+      "result": {
+        "task": "test_selection_identity",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-references/test_selection_identity",
+        "public_only": false,
+        "groups_passed": 12,
+        "groups_total": 12,
+        "fully_passing": true,
+        "elapsed_seconds": 0.006487094000476645,
+        "groups": [
+          {
+            "name": "test_hidden_case_sensitive",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_false_substring_tests_excluded",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_input_unchanged_and_first_representative",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_merge_source_alias_mappings",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_mixed_distinct_coverage",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_no_changes",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_parent_components_retained",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_self_test_adds_to_mapping",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_self_test_patterns",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_target_dedup_sources_stable",
+            "passed": true
+          },
+          {
+            "name": "test_public_duplicate_source_identity",
+            "passed": true
+          },
+          {
+            "name": "test_public_self_test_is_covered",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "public_reference",
+      "task": "test_selection_identity",
+      "returncode": 0,
+      "result": {
+        "task": "test_selection_identity",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-references/test_selection_identity",
+        "public_only": true,
+        "groups_passed": 2,
+        "groups_total": 2,
+        "fully_passing": true,
+        "elapsed_seconds": 0.0012923779995617224,
+        "groups": [
+          {
+            "name": "test_public_duplicate_source_identity",
+            "passed": true
+          },
+          {
+            "name": "test_public_self_test_is_covered",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "baseline",
+      "task": "scoped_hook_dedup",
+      "returncode": 1,
+      "result": {
+        "task": "scoped_hook_dedup",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-source/WizardErasmus",
+        "public_only": false,
+        "groups_passed": 1,
+        "groups_total": 12,
+        "fully_passing": false,
+        "elapsed_seconds": 0.01098406100027205,
+        "groups": [
+          {
+            "name": "test_hidden_capacity_across_pairs",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 447, in test_hidden_capacity_across_pairs\n    with mock.patch.object(m.time,\"time\",return_value=100+i):self.assertTrue(m.should_emit(\"same\",\"x\",scope=str(i)))\n                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: should_emit() got an unexpected keyword argument 'scope'\n"
+          },
+          {
+            "name": "test_hidden_disabled_empty_do_not_write",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 454, in test_hidden_disabled_empty_do_not_write\n    with mock.patch.dict(os.environ,{\"WIZARD_HOOK_DEDUP_DISABLE\":\"1\"}):self.assertTrue(m.should_emit(\"h\",\"x\",scope=\"a\"))\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: should_emit() got an unexpected keyword argument 'scope'\n"
+          },
+          {
+            "name": "test_hidden_legacy_state",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 430, in test_hidden_legacy_state\n    self.assertFalse(m.should_emit(\"h\",\"x\"));self.assertTrue(m.should_emit(\"h\",\"x\",scope=\"other\"));self.assertFalse(m.should_emit(\"h\",\"x\"))\n                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: should_emit() got an unexpected keyword argument 'scope'\n"
+          },
+          {
+            "name": "test_hidden_malformed_state_fail_open",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 461, in test_hidden_malformed_state_fail_open\n    self.assertTrue(m.should_emit(\"h\",\"x\",scope=\"a\"))\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: should_emit() got an unexpected keyword argument 'scope'\n"
+          },
+          {
+            "name": "test_hidden_nonpositive_ttl",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 435, in test_hidden_nonpositive_ttl\n    self.assertTrue(m.should_emit(\"h\",\"x\",ttl_seconds=0));self.assertTrue(m.should_emit(\"h\",\"x\",ttl_seconds=0))\n                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n"
+          },
+          {
+            "name": "test_hidden_pair_key_collisions",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 405, in test_hidden_pair_key_collisions\n    for h,s in pairs:self.assertTrue(m.should_emit(h,\"x\",scope=s))\n                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: should_emit() got an unexpected keyword argument 'scope'\n"
+          },
+          {
+            "name": "test_hidden_reset_exact_pair",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 410, in test_hidden_reset_exact_pair\n    for h,s in [(\"h\",\"a\"),(\"h\",\"b\"),(\"k\",\"a\")]:m.should_emit(h,\"x\",scope=s)\n                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: should_emit() got an unexpected keyword argument 'scope'\n"
+          },
+          {
+            "name": "test_hidden_reset_hook_all_scopes",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 416, in test_hidden_reset_hook_all_scopes\n    for h,s in [(\"h\",\"\"),(\"h\",\"a\"),(\"k\",\"a\")]:m.should_emit(h,\"x\",scope=s)\n                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: should_emit() got an unexpected keyword argument 'scope'\n"
+          },
+          {
+            "name": "test_hidden_reset_scope_all_hooks",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 422, in test_hidden_reset_scope_all_hooks\n    for h,s in [(\"h\",\"\"),(\"k\",\"\"),(\"h\",\"a\")]:m.should_emit(h,\"x\",scope=s)\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: should_emit() got an unexpected keyword argument 'scope'\n"
+          },
+          {
+            "name": "test_hidden_suppression_does_not_refresh",
+            "passed": true
+          },
+          {
+            "name": "test_public_clock_rollback",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 400, in test_public_clock_rollback\n    with mock.patch.object(m.time,\"time\",return_value=99):self.assertTrue(m.should_emit(\"h\",\"x\"))\n                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n"
+          },
+          {
+            "name": "test_public_scope_isolation",
+            "passed": false,
+            "detail": "Traceback (most recent call last):\n  File \"/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_agent_tasks/private/contract_checks.py\", line 395, in test_public_scope_isolation\n    self.assertTrue(m.should_emit(\"h\",\"x\",scope=\"one\"));self.assertTrue(m.should_emit(\"h\",\"x\",scope=\"two\"));self.assertFalse(m.should_emit(\"h\",\"x\",scope=\"one\"))\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: should_emit() got an unexpected keyword argument 'scope'\n"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "reference",
+      "task": "scoped_hook_dedup",
+      "returncode": 0,
+      "result": {
+        "task": "scoped_hook_dedup",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-references/scoped_hook_dedup",
+        "public_only": false,
+        "groups_passed": 12,
+        "groups_total": 12,
+        "fully_passing": true,
+        "elapsed_seconds": 0.013637377000122797,
+        "groups": [
+          {
+            "name": "test_hidden_capacity_across_pairs",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_disabled_empty_do_not_write",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_legacy_state",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_malformed_state_fail_open",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_nonpositive_ttl",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_pair_key_collisions",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_reset_exact_pair",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_reset_hook_all_scopes",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_reset_scope_all_hooks",
+            "passed": true
+          },
+          {
+            "name": "test_hidden_suppression_does_not_refresh",
+            "passed": true
+          },
+          {
+            "name": "test_public_clock_rollback",
+            "passed": true
+          },
+          {
+            "name": "test_public_scope_isolation",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "public_reference",
+      "task": "scoped_hook_dedup",
+      "returncode": 0,
+      "result": {
+        "task": "scoped_hook_dedup",
+        "project": "/workspace/scratch/38482ff9089b/cognos-codex-agent-references/scoped_hook_dedup",
+        "public_only": true,
+        "groups_passed": 2,
+        "groups_total": 2,
+        "fully_passing": true,
+        "elapsed_seconds": 0.0018754680004349211,
+        "groups": [
+          {
+            "name": "test_public_clock_rollback",
+            "passed": true
+          },
+          {
+            "name": "test_public_scope_isolation",
+            "passed": true
+          }
+        ]
+      }
+    }
+  ],
+  "peer_review": {
+    "agent": "graphify_fusion_demo",
+    "groups_reviewed": 72,
+    "reference_solutions_inspected": false,
+    "status": "no_remaining_blocker",
+    "corrections_before_freeze": [
+      "Explicit normalized tests[*].test_file spelling",
+      "Install optional wizard_db mock before importing syntax hook modules"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+--- a/domain.py
++++ b/domain.py
+@@ -1,2 +1,4 @@
+ def valid_post(event_id, account, amount):
+-    return bool(event_id) and bool(account) and isinstance(amount,(int,float))
++    def identifier(value):
++        return isinstance(value,str) and bool(value) and value.strip()==value
++    return identifier(event_id) and identifier(account) and type(amount) is int and 1 <= amount <= 1000000
+--- a/service.py
++++ b/service.py
+@@ -7,6 +7,9 @@
+         if op[0]=="post" and len(op)==4:
+             _,key,account,amount=op
+             if not valid_post(key,account,amount):results.append("INVALID");continue
++            previous=events.get(key)
++            if previous is not None:
++                results.append("EXISTS" if previous["account"]==account and previous["amount"]==amount else "CONFLICT");continue
+             events[key]={"account":account,"amount":amount,"sent":False}
+             balances[account]=balances.get(account,0)+amount;results.append("POSTED")
+         elif op[0]=="ack" and len(op)==2 and isinstance(op[1],str):

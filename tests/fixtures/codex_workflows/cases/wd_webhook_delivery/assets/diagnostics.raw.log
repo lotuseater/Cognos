@@ -1,0 +1,224 @@
+=== Actual public-check replay 1/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/assets/check-01.json", "--verbose"]
+CHECK_FAILURE {"name": "all_2xx", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:all_2xx", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]
+CHECK_FAILURE {"name": "retry_429", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:retry_429", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]
+CHECK_FAILURE {"name": "continue_after_failure", "passed": false, "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:continue_after_failure", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "all_2xx", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"}, {"name": "retry_429", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"}, {"name": "continue_after_failure", "passed": false, "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 2/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/assets/check-02.json", "--verbose"]
+CHECK_FAILURE {"name": "all_2xx", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:all_2xx", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]
+CHECK_FAILURE {"name": "retry_429", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:retry_429", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]
+CHECK_FAILURE {"name": "continue_after_failure", "passed": false, "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:continue_after_failure", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "all_2xx", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"}, {"name": "retry_429", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"}, {"name": "continue_after_failure", "passed": false, "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 3/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/assets/check-03.json", "--verbose"]
+CHECK_FAILURE {"name": "all_2xx", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:all_2xx", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]
+CHECK_FAILURE {"name": "retry_429", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:retry_429", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]
+CHECK_FAILURE {"name": "continue_after_failure", "passed": false, "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:continue_after_failure", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "all_2xx", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"}, {"name": "retry_429", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"}, {"name": "continue_after_failure", "passed": false, "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 4/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/assets/check-04.json", "--verbose"]
+CHECK_FAILURE {"name": "all_2xx", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:all_2xx", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]
+CHECK_FAILURE {"name": "retry_429", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:retry_429", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]
+CHECK_FAILURE {"name": "continue_after_failure", "passed": false, "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:continue_after_failure", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "all_2xx", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"}, {"name": "retry_429", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"}, {"name": "continue_after_failure", "passed": false, "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 5/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/assets/check-05.json", "--verbose"]
+CHECK_FAILURE {"name": "all_2xx", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:all_2xx", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]
+CHECK_FAILURE {"name": "retry_429", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:retry_429", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]
+CHECK_FAILURE {"name": "continue_after_failure", "passed": false, "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:continue_after_failure", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "all_2xx", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"}, {"name": "retry_429", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"}, {"name": "continue_after_failure", "passed": false, "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 6/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/assets/check-06.json", "--verbose"]
+CHECK_FAILURE {"name": "all_2xx", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:all_2xx", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]
+CHECK_FAILURE {"name": "retry_429", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:retry_429", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]
+CHECK_FAILURE {"name": "continue_after_failure", "passed": false, "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:continue_after_failure", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "all_2xx", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"}, {"name": "retry_429", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"}, {"name": "continue_after_failure", "passed": false, "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 7/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/assets/check-07.json", "--verbose"]
+CHECK_FAILURE {"name": "all_2xx", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:all_2xx", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]
+CHECK_FAILURE {"name": "retry_429", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:retry_429", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]
+CHECK_FAILURE {"name": "continue_after_failure", "passed": false, "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:continue_after_failure", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "all_2xx", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"}, {"name": "retry_429", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"}, {"name": "continue_after_failure", "passed": false, "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 8/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/assets/check-08.json", "--verbose"]
+CHECK_FAILURE {"name": "all_2xx", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:all_2xx", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]
+CHECK_FAILURE {"name": "retry_429", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:retry_429", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]
+CHECK_FAILURE {"name": "continue_after_failure", "passed": false, "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py:continue_after_failure", line 5, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "all_2xx", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 204}]"}, {"name": "retry_429", "passed": false, "detail": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_status': 429}]"}, {"name": "continue_after_failure", "passed": false, "detail": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 200}]; got [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}]"}]}
+PROCESS_EXIT 1

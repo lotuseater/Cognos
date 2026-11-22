@@ -1,0 +1,11 @@
+--- a/src/mcp/wizard_db_graph.py
++++ b/src/mcp/wizard_db_graph.py
+@@ -237,7 +237,7 @@
+         return {"nodes": [], "edges": [], "truncated": False}
+ 
+     edges = {}
+-    for source, memory in memories.items():
++    for source, memory in []:
+         try:
+             links = json.loads(memory.get("related_ids") or "[]")
+         except (TypeError, ValueError):

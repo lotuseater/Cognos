@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "case_id": "review_paginated_sync",
+  "mechanism": "cognos_independent_review",
+  "title": "Commit versioned sync pages without partial updates",
+  "language": "python",
+  "construction": "newly authored multi-file coding scenario; source ideas only, not copied upstream implementation",
+  "allowed_files": [
+    "domain.py",
+    "main.py",
+    "service.py"
+  ],
+  "new_helpers_allowed": true,
+  "public_groups": 3,
+  "hidden_groups": 7,
+  "total_groups": 10,
+  "entrypoint": "main.py",
+  "source_provenance": [
+    "https://github.com/lotuseater/Cognos/blob/9d6580da975977a3c4839b29c7a638bd5c854788/src/orchestration/team_orchestrator.cpp",
+    "https://github.com/lotuseater/Cognos/blob/9d6580da975977a3c4839b29c7a638bd5c854788/src/orchestration/evidence_fusion.cpp"
+  ],
+  "source_snapshot_sha256": {
+    "domain.py": "81c4d5bbf92c6d6c6d49f88b16b63cf82cfc35231a1cc7c36fda8db96529940a",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "4b7712a0dcc01d109e10582da1287ec7a63657e4356437c1694477b895ef557a"
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "Follow pages by cursor starting at input.start (default null), not array order. Each page has cursor,next,items; next null ends successfully. Output rows sorted by id, visited as successfully committed cursor values in traversal order, and error null on success."
+    },
+    {
+      "id": "R2",
+      "text": "For each id, retain the highest version reached. A strictly newer item replaces the previous value. Nondeleted output rows contain exactly id,version,value."
+    },
+    {
+      "id": "R3",
+      "text": "A deleted=true item is a versioned tombstone and is excluded from output rows; it still prevents an older later value from resurrecting the id. Deleted items need no value."
+    },
+    {
+      "id": "R4",
+      "text": "Older items are ignored. Equal-version identical items are idempotent and leave state unchanged."
+    },
+    {
+      "id": "R5",
+      "text": "Equal-version different content, including value or deletion status, is conflict. Apply each page atomically: on conflict keep all earlier pages and none of the offending page; do not append its cursor to visited."
+    },
+    {
+      "id": "R6",
+      "text": "Items must be dictionaries with a nonempty string id, exact nonnegative integer version (booleans excluded), optional exact-boolean deleted, and a value when not deleted. items must be a list. An invalid item/page returns invalid_page with no partial page commit. Cursor/next must be null or strings."
+    },
+    {
+      "id": "R7",
+      "text": "Revisiting a successfully committed cursor stops with error cycle; do not apply that page again. Previously committed state and visited are preserved."
+    },
+    {
+      "id": "R8",
+      "text": "A requested cursor absent from the page index stops with error missing, preserving all earlier committed pages and visited. Empty pages with next links are valid."
+    },
+    {
+      "id": "R9",
+      "text": "An explicit start cursor may select a suffix; unvisited pages do not contribute records. Initial missing cursor returns empty rows/visited and missing."
+    },
+    {
+      "id": "R10",
+      "text": "Duplicate page cursor definitions invalidate the entire input before any page is processed, returning empty rows/visited and duplicate_cursor. Null is a real cursor identity for this check."
+    }
+  ],
+  "requirements_check_mapping": {
+    "R1": "public_R1",
+    "R2": "public_R2",
+    "R3": "public_R3",
+    "R4": "hidden_R4",
+    "R5": "hidden_R5",
+    "R6": "hidden_R6",
+    "R7": "hidden_R7",
+    "R8": "hidden_R8",
+    "R9": "hidden_R9",
+    "R10": "hidden_R10"
+  },
+  "workflow_mechanism_scope": "Treatment changes Codex's diagnosis/review/selection/provenance workflow around this ordinary coding task; production code does not implement the experimental policy.",
+  "special_setup": [],
+  "limitations": [
+    "Custom scenario, not a representative benchmark.",
+    "Shared-host tool/time observations are not equal-token compute estimates.",
+    "Only this stated CLI contract is scored.",
+    "The checker compares exact JSON value types (booleans are distinct from numbers). CLI-only checks observe serialized output/state preservation; they do not directly prove alias isolation or nonmutation of in-process caller objects."
+  ],
+  "workflow_assets_sha256": {},
+  "requirement_groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "visibility": "public",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "visibility": "public",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R4",
+      "requirement_ids": [
+        "R4"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R5",
+      "requirement_ids": [
+        "R5"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R6",
+      "requirement_ids": [
+        "R6"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R7",
+      "requirement_ids": [
+        "R7"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R8",
+      "requirement_ids": [
+        "R8"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R9",
+      "requirement_ids": [
+        "R9"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R10",
+      "requirement_ids": [
+        "R10"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    }
+  ],
+  "classification_method": "baseline_passed is measured separately from semantic requirement kind. The empirical previously-passing/failing split is not assumed to establish preservation/new-behavior semantics. No arbitrary weights are used.",
+  "quality_metrics": {
+    "objective": [
+      "complete-task success",
+      "unweighted requirement groups passed",
+      "previously_passing_groups retained",
+      "critical invariant failures",
+      "source-integrity and allowed-scope compliance"
+    ],
+    "arbitrary_weighted_score": false,
+    "performance_workload": "Deterministic CLI scenarios are functional checks, not an application-throughput benchmark. Checker elapsed includes subprocesses and C++ compilation; it is not solver inference latency."
+  }
+}

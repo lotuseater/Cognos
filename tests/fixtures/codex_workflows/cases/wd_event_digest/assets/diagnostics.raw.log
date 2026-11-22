@@ -1,0 +1,224 @@
+=== Actual public-check replay 1/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/assets/check-01.json", "--verbose"]
+CHECK_FAILURE {"name": "utc_offset", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:utc_offset", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []
+CHECK_FAILURE {"name": "first_duplicate", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:first_duplicate", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]
+CHECK_FAILURE {"name": "case_and_order", "passed": false, "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:case_and_order", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "utc_offset", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"}, {"name": "first_duplicate", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"}, {"name": "case_and_order", "passed": false, "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 2/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/assets/check-02.json", "--verbose"]
+CHECK_FAILURE {"name": "utc_offset", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:utc_offset", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []
+CHECK_FAILURE {"name": "first_duplicate", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:first_duplicate", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]
+CHECK_FAILURE {"name": "case_and_order", "passed": false, "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:case_and_order", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "utc_offset", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"}, {"name": "first_duplicate", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"}, {"name": "case_and_order", "passed": false, "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 3/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/assets/check-03.json", "--verbose"]
+CHECK_FAILURE {"name": "utc_offset", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:utc_offset", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []
+CHECK_FAILURE {"name": "first_duplicate", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:first_duplicate", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]
+CHECK_FAILURE {"name": "case_and_order", "passed": false, "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:case_and_order", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "utc_offset", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"}, {"name": "first_duplicate", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"}, {"name": "case_and_order", "passed": false, "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 4/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/assets/check-04.json", "--verbose"]
+CHECK_FAILURE {"name": "utc_offset", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:utc_offset", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []
+CHECK_FAILURE {"name": "first_duplicate", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:first_duplicate", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]
+CHECK_FAILURE {"name": "case_and_order", "passed": false, "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:case_and_order", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "utc_offset", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"}, {"name": "first_duplicate", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"}, {"name": "case_and_order", "passed": false, "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 5/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/assets/check-05.json", "--verbose"]
+CHECK_FAILURE {"name": "utc_offset", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:utc_offset", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []
+CHECK_FAILURE {"name": "first_duplicate", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:first_duplicate", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]
+CHECK_FAILURE {"name": "case_and_order", "passed": false, "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:case_and_order", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "utc_offset", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"}, {"name": "first_duplicate", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"}, {"name": "case_and_order", "passed": false, "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 6/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/assets/check-06.json", "--verbose"]
+CHECK_FAILURE {"name": "utc_offset", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:utc_offset", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []
+CHECK_FAILURE {"name": "first_duplicate", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:first_duplicate", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]
+CHECK_FAILURE {"name": "case_and_order", "passed": false, "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:case_and_order", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "utc_offset", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"}, {"name": "first_duplicate", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"}, {"name": "case_and_order", "passed": false, "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 7/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/assets/check-07.json", "--verbose"]
+CHECK_FAILURE {"name": "utc_offset", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:utc_offset", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []
+CHECK_FAILURE {"name": "first_duplicate", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:first_duplicate", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]
+CHECK_FAILURE {"name": "case_and_order", "passed": false, "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:case_and_order", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "utc_offset", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"}, {"name": "first_duplicate", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"}, {"name": "case_and_order", "passed": false, "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"}]}
+PROCESS_EXIT 1
+=== Actual public-check replay 8/8: original source ===
+COMMAND ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python", "-B", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", "--project", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/project", "--result", "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/assets/check-08.json", "--verbose"]
+CHECK_FAILURE {"name": "utc_offset", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:utc_offset", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []
+CHECK_FAILURE {"name": "first_duplicate", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:first_duplicate", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]
+CHECK_FAILURE {"name": "case_and_order", "passed": false, "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py:case_and_order", line 3, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]
+{"groups_passed": 0, "groups_total": 3, "fully_passing": false, "groups": [{"name": "utc_offset", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"}, {"name": "first_duplicate", "passed": false, "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"}, {"name": "case_and_order", "passed": false, "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"}]}
+PROCESS_EXIT 1

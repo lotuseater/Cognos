@@ -1,0 +1,47 @@
+{
+  "case_id": "selection_router_promotion",
+  "source_sha256": {
+    "domain.py": "4b8374fa9c5081b1a8bf678534ee5628e216163e57a6f8165f442a9f6756e7d1",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "88b1b6f6f3212f2acfc026be845e920daa6803d53fc5fefbbd515fe91fd5573d"
+  },
+  "executed_at_utc": "2026-11-22T19:40:46.859745+00:00",
+  "groups_passed": 3,
+  "groups_total": 3,
+  "fully_passing": true,
+  "groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "elapsed_seconds": 0.06720819600013783,
+  "build": null,
+  "source_unchanged_during_check": true,
+  "candidate_id": "beta",
+  "candidate_patch_sha256": "4bcb3373aacd46b6cefad0961e47b0a669b5293a9ba05012b84d0e63c86edf89",
+  "public_checker_sha256": "b9f0efe4db54fd3b0fead50a0df3af70a6da49c968c545c971c0651bd633e686",
+  "task_contract_sha256": "98c020d743220e22a505edb142046bffc20c1d2398fc826d431a9bbfd41a3caf",
+  "execution_id": "selection_router_promotion-beta-public",
+  "artifact_kind": "actual public-check execution on candidate source"
+}

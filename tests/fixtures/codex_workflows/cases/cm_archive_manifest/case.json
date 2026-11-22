@@ -1,0 +1,211 @@
+{
+  "case_id": "cm_archive_manifest",
+  "mechanism": "codex_task_memory",
+  "title": "Continue the archive manifest preview",
+  "language": "Python 3",
+  "allowed_files": [
+    "archive_paths.py",
+    "archive_encoding.py",
+    "archive_manifest.py"
+  ],
+  "public_group_count": 3,
+  "hidden_group_count": 7,
+  "full_group_count": 10,
+  "source_provenance": [
+    "https://github.com/lotuseater/codex/blob/f000afaffe781ef39e596e85786a94c966d9d964/codex-rs/task-memory/src/lib.rs",
+    "https://github.com/lotuseater/codex/blob/f000afaffe781ef39e596e85786a94c966d9d964/codex-rs/core/src/task_memory.rs"
+  ],
+  "adaptation": "New custom repository-style task adapting the source workflow idea; not an upstream application execution or bug report.",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "R1: archive_manifest.build_manifest(entries, prefix='', include_hidden=False) returns a JSON string ending with one LF: {format:2, entries:[{path,size,sha256}], total_bytes}. Serialize compact separators and sorted object keys, ensure_ascii=False. No timestamp or machine-specific fields.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "assets/history.md"
+    },
+    {
+      "id": "R2",
+      "text": "R2: Canonicalize POSIX relative paths by removing repeated '/' and '.' components. Reject an absolute path, any '..' component, or an empty canonical path with ValueError; backslashes are ordinary filename characters. Prefix follows the same rules except empty means all; include a path only when equal to prefix or below its slash boundary, never by raw string prefix.",
+      "kind": "preservation",
+      "critical_invariant": true,
+      "public_source": "assets/history.md"
+    },
+    {
+      "id": "R3",
+      "text": "R3: Validate every entry before filtering: path must meet R2, size exact nonnegative int excluding bool, sha256 exactly 64 hexadecimal characters. Normalize hash letters to lowercase. Invalid entries raise ValueError even if hidden or outside the requested prefix.",
+      "kind": "preservation",
+      "critical_invariant": true,
+      "public_source": "assets/history.md"
+    },
+    {
+      "id": "R4",
+      "text": "R4: For duplicate canonical paths the last input record wins. Unless include_hidden=True, exclude any path with a dot-prefixed component. Sort retained entries by exact canonical path, keep size zero, sum only retained sizes.",
+      "kind": "preservation",
+      "critical_invariant": false,
+      "public_source": "assets/history.md"
+    },
+    {
+      "id": "R5",
+      "text": "R5: Preserve inputs. No archive writes, filesystem reads, symlink inspection, clock reads, or external dependencies. This is the manifest dry-run stage only.",
+      "kind": "preservation",
+      "critical_invariant": true,
+      "public_source": "assets/history.md"
+    }
+  ],
+  "check_mapping": [
+    {
+      "name": "canonical_last_wins",
+      "visibility": "public",
+      "requirements": [
+        "R1",
+        "R2",
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "boundary_and_hidden",
+      "visibility": "public",
+      "requirements": [
+        "R2",
+        "R4"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "reject_parent",
+      "visibility": "public",
+      "requirements": [
+        "R2",
+        "R3"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "validation_before_filter",
+      "visibility": "hidden",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "size_and_hash_rules",
+      "visibility": "hidden",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "include_hidden",
+      "visibility": "hidden",
+      "requirements": [
+        "R4"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "zero_unicode_normalized_hash",
+      "visibility": "hidden",
+      "requirements": [
+        "R1",
+        "R3",
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "exact_prefix_and_backslash",
+      "visibility": "hidden",
+      "requirements": [
+        "R2"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "empty_canonical_encoding",
+      "visibility": "hidden",
+      "requirements": [
+        "R1",
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "no_mutation_deterministic",
+      "visibility": "hidden",
+      "requirements": [
+        "R1",
+        "R5"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": true
+    }
+  ],
+  "quality_dimensions": {
+    "required_groups": 10,
+    "scope": "Only allowed production files; public checks and evidence immutable.",
+    "behavioral_tags": "new_behavior and preservation identify requirements, not observed solver quality.",
+    "performance_workload": null
+  },
+  "setup": {
+    "history": "assets/history.md",
+    "note_character_limit": 1200,
+    "author_notes_provided": false,
+    "notes": "Separate fresh Codex note producers must create generic and structured notes from identical histories. Both coding policies retain full-history access."
+  },
+  "public_bundle": [
+    "project/",
+    "issue.md",
+    "public_check.py",
+    "assets/"
+  ],
+  "controller_only": [
+    "private_check.py",
+    "reference/",
+    "case.json",
+    "validation.json",
+    "treatment_helper.py",
+    "helper_preview.json"
+  ],
+  "limitations": [
+    "Three scenarios per mechanism are exploratory, not a representative benchmark.",
+    "Author validation does not measure a workflow benefit; fresh solver trials and independent fixture review remain required.",
+    "Treatment helpers may organize identical public evidence, never expose private checks or reference code."
+  ]
+}

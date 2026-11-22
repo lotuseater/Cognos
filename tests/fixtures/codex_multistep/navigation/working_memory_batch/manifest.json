@@ -1,0 +1,248 @@
+{
+  "task_id": "working_memory_batch",
+  "stage": "navigation",
+  "title": "Atomic working-memory reconciliation",
+  "repository": "lotuseater/WizardErasmus",
+  "source_commit": "4f2b4faeaa085115d14df3af8c99ef6cd44ad957",
+  "source_manifest": "tests/fixtures/codex_agent_tasks/source_manifest.json",
+  "source_mutations": [],
+  "materialized_preconditions": "None: every starting source file is the pinned Git blob.",
+  "public_issue": "ISSUE.md",
+  "public_contract": "CONTRACT.md",
+  "public_checker": "public_check.py",
+  "public_files": [
+    "ISSUE.md",
+    "CONTRACT.md",
+    "public_check.py"
+  ],
+  "public_copy_map": {
+    "ISSUE.md": [
+      "TASK.md",
+      "_benchmark/ISSUE.md"
+    ],
+    "CONTRACT.md": [
+      "_benchmark/CONTRACT.md"
+    ],
+    "public_check.py": [
+      "_benchmark/public_check.py"
+    ]
+  },
+  "public_check_command": "python _benchmark/public_check.py --project .",
+  "private_checker": "private/check.py",
+  "private_check_command": "python tests/fixtures/codex_multistep/navigation/working_memory_batch/private/check.py --project {project}",
+  "checker_cli": [
+    "--project",
+    "<project_root>"
+  ],
+  "checker_optional_cli": [
+    "--result",
+    "<json_path>"
+  ],
+  "checker_json_schema": {
+    "fully_passing": "boolean",
+    "groups_passed": "integer",
+    "groups_total": "integer",
+    "groups": [
+      {
+        "id": "stable requirement ID",
+        "name": "test method name",
+        "passed": "boolean",
+        "kind": "optional failure/error"
+      }
+    ]
+  },
+  "private_includes_public_groups": true,
+  "reference_patch": "private/reference.patch",
+  "original_identity_manifest": "private/original_manifest.json",
+  "validation_receipt": "private/validation.json",
+  "validation_command": "python tests/fixtures/codex_multistep/navigation/validate_fixtures.py --task working_memory_batch --source {pinned_source} --work-root {new_scratch_directory}",
+  "editable_existing_paths": [
+    "src/mcp/hooks/__init__.py",
+    "src/mcp/error_triage_hook.py",
+    "src/mcp/syntax_check_hook.py",
+    "src/mcp/grep_prefetch_hook.py",
+    "src/mcp/tool_cache.py",
+    "src/mcp/hook_utils.py",
+    "src/mcp/smart_test_select.py",
+    "src/mcp/hooks/hook_output_dedup.py",
+    "src/mcp/wizard_mcp_server.py",
+    "src/mcp/codex_preflight.py",
+    "src/mcp/codex_workflow_audit.py",
+    "src/mcp/wizard_mcp_cognitive_tools.py",
+    "src/mcp/wizard_mcp_instance_tools.py",
+    "src/mcp/wizard_mcp_memory_tools.py",
+    "src/mcp/wizard_mcp_reasoning_tools.py",
+    "src/mcp/wizard_mcp_report_tools.py",
+    "src/mcp/pulse_core.py",
+    "src/mcp/wizard_binary.py",
+    "src/mcp/history_importer.py",
+    "src/mcp/wizard_db.py",
+    "src/mcp/wizard_db_audit.py",
+    "src/mcp/wizard_db_graph.py",
+    "src/mcp/wizard_db_instances.py",
+    "src/mcp/wizard_db_reasoning.py",
+    "src/mcp/wizard_db_tool_usage.py",
+    "src/mcp/wizard_db_working_memory.py"
+  ],
+  "editable_source_globs": [
+    "src/mcp/**/*.py"
+  ],
+  "excluded_edit_globs": [
+    "**/test_*.py",
+    "**/tests/**"
+  ],
+  "permitted_new_helper_dirs": [
+    "src/mcp"
+  ],
+  "scope_disclosure": "The entire available production src/mcp Python subtree is editable; this list deliberately does not identify expected edit targets.",
+  "substantive_operation_budget": 40,
+  "active_wall_time_budget_seconds": 600,
+  "max_public_check_runs": 4,
+  "groups_total": 22,
+  "public_group_ids": [
+    "W01",
+    "W02",
+    "W03",
+    "W04"
+  ],
+  "requirement_groups": [
+    {
+      "id": "W01",
+      "name": "Registered batch tool writes and returns final state",
+      "public": true,
+      "contract_sections": "Public entry points; Response, transaction, and failures"
+    },
+    {
+      "id": "W02",
+      "name": "Exact keyed identity and stable scalar IDs",
+      "public": true,
+      "contract_sections": "Operations"
+    },
+    {
+      "id": "W03",
+      "name": "Capacity decision occurs after all ordered operations",
+      "public": true,
+      "contract_sections": "Historical keyed rows and capacity"
+    },
+    {
+      "id": "W04",
+      "name": "Validation failure rolls back preceding writes without invalidation",
+      "public": true,
+      "contract_sections": "Response, transaction, and failures"
+    },
+    {
+      "id": "W05",
+      "name": "Public fa\u00e7ade and discoverable operation schema",
+      "public": false,
+      "contract_sections": "Public entry points"
+    },
+    {
+      "id": "W06",
+      "name": "Session isolation and foreign-row rejection",
+      "public": false,
+      "contract_sections": "Operations; Response, transaction, and failures"
+    },
+    {
+      "id": "W07",
+      "name": "Repeated set sees earlier edits and shares one batch timestamp",
+      "public": false,
+      "contract_sections": "Operations; Historical keyed rows and capacity"
+    },
+    {
+      "id": "W08",
+      "name": "Historical duplicate keys coalesce to the lowest stable ID",
+      "public": false,
+      "contract_sections": "Operations"
+    },
+    {
+      "id": "W09",
+      "name": "Keyed flags are exempt from the ordinary-item budget",
+      "public": false,
+      "contract_sections": "Historical keyed rows and capacity"
+    },
+    {
+      "id": "W10",
+      "name": "Deterministic retention, full operation IDs and ascending eviction IDs",
+      "public": false,
+      "contract_sections": "Historical keyed rows and capacity; Response, transaction, and failures"
+    },
+    {
+      "id": "W11",
+      "name": "Remove semantics and ordered operation-ID reporting",
+      "public": false,
+      "contract_sections": "Operations; Response, transaction, and failures"
+    },
+    {
+      "id": "W12",
+      "name": "Long-term-memory hydration, truncation and explicit content override",
+      "public": false,
+      "contract_sections": "Operations"
+    },
+    {
+      "id": "W13",
+      "name": "Missing memory is rejected even with explicit content",
+      "public": false,
+      "contract_sections": "Operations; Response, transaction, and failures"
+    },
+    {
+      "id": "W14",
+      "name": "Operation/session shape validation and structured tool errors",
+      "public": false,
+      "contract_sections": "Public entry points; Operations; Response, transaction, and failures"
+    },
+    {
+      "id": "W15",
+      "name": "Strict numeric validation and relevance endpoints",
+      "public": false,
+      "contract_sections": "Operations"
+    },
+    {
+      "id": "W16",
+      "name": "Late SQLite failure rolls back updates and inserts",
+      "public": false,
+      "contract_sections": "Response, transaction, and failures"
+    },
+    {
+      "id": "W17",
+      "name": "One cache invalidation observes committed state",
+      "public": false,
+      "contract_sections": "Response, transaction, and failures"
+    },
+    {
+      "id": "W18",
+      "name": "Explicit database routing and preservation of other tables",
+      "public": false,
+      "contract_sections": "Response, transaction, and failures"
+    },
+    {
+      "id": "W19",
+      "name": "Scalar compatibility, capacity, clear and relevance-update preservation",
+      "public": false,
+      "contract_sections": "Public entry points; Operations; Historical keyed rows and capacity"
+    },
+    {
+      "id": "W20",
+      "name": "Empty batch is read-only, untrimmed and cache-free",
+      "public": false,
+      "contract_sections": "Historical keyed rows and capacity; Response, transaction, and failures"
+    },
+    {
+      "id": "W21",
+      "name": "Input immutability and detached result snapshot",
+      "public": false,
+      "contract_sections": "Public entry points; Response, transaction, and failures"
+    },
+    {
+      "id": "W22",
+      "name": "Historical JSON classification and read-tool capacity reporting",
+      "public": false,
+      "contract_sections": "Historical keyed rows and capacity"
+    }
+  ],
+  "newness": "New coherent feature request at the pinned revision. No injected source mutation, reverted fix, or previous traceback posthoc discovery is reused. Distinct from the six prior parser/path/cache/digest/test-selection/hook-dedup tasks.",
+  "graph_index_note": "Initial supplied source matches the pinned Graphify index commit. The index is stale for files after solver edits; working-copy source is authoritative.",
+  "author_only_material": [
+    "private/**"
+  ],
+  "author_role": "fixture author only; not a solver in any scored trial"
+}

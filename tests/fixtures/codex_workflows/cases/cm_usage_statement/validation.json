@@ -1,0 +1,248 @@
+{
+  "case_id": "cm_usage_statement",
+  "status": "passed_author_gate",
+  "checks": {
+    "project_public": {
+      "exit_code": 1,
+      "groups_passed": 0,
+      "groups_total": 3,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "allowance_and_adjustment",
+          "passed": false,
+          "detail": "AssertionError: expected {'month': '2026-04', 'accounts': [{'account': 'A', 'units': 7, 'free_units': 2, 'billable_units': 5, 'charge_cents': 35}], 'total_cents': 35}; got {'month': '2026-04', 'accounts': [{'account': 'a', 'units': 7, 'free_units': 0, 'billable_units': 7, 'charge_cents': 700}], 'total_cents': 700}"
+        },
+        {
+          "name": "case_sensitive_accounts",
+          "passed": false,
+          "detail": "AssertionError: expected {'month': '2026-04', 'accounts': [{'account': 'A', 'units': 2, 'free_units': 0, 'billable_units': 2, 'charge_cents': 200}, {'account': 'a', 'units': 1, 'free_units': 0, 'billable_units': 1, 'charge_cents': 100}], 'total_cents': 300}; got {'month': '2026-04', 'accounts': [{'account': 'a', 'units': 3, 'free_units': 0, 'billable_units': 3, 'charge_cents': 300}], 'total_cents': 300}"
+        },
+        {
+          "name": "first_duplicate",
+          "passed": false,
+          "detail": "AssertionError: expected {'month': '2026-04', 'accounts': [{'account': 'A', 'units': 2, 'free_units': 0, 'billable_units': 2, 'charge_cents': 200}], 'total_cents': 200}; got {'month': '2026-04', 'accounts': [{'account': 'a', 'units': 101, 'free_units': 0, 'billable_units': 101, 'charge_cents': 10100}], 'total_cents': 10100}"
+        }
+      ]
+    },
+    "project_full": {
+      "exit_code": 1,
+      "groups_passed": 2,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "allowance_and_adjustment",
+          "passed": false,
+          "detail": "AssertionError: expected {'month': '2026-04', 'accounts': [{'account': 'A', 'units': 7, 'free_units': 2, 'billable_units': 5, 'charge_cents': 35}], 'total_cents': 35}; got {'month': '2026-04', 'accounts': [{'account': 'a', 'units': 7, 'free_units': 0, 'billable_units': 7, 'charge_cents': 700}], 'total_cents': 700}"
+        },
+        {
+          "name": "case_sensitive_accounts",
+          "passed": false,
+          "detail": "AssertionError: expected {'month': '2026-04', 'accounts': [{'account': 'A', 'units': 2, 'free_units': 0, 'billable_units': 2, 'charge_cents': 200}, {'account': 'a', 'units': 1, 'free_units': 0, 'billable_units': 1, 'charge_cents': 100}], 'total_cents': 300}; got {'month': '2026-04', 'accounts': [{'account': 'a', 'units': 3, 'free_units': 0, 'billable_units': 3, 'charge_cents': 300}], 'total_cents': 300}"
+        },
+        {
+          "name": "first_duplicate",
+          "passed": false,
+          "detail": "AssertionError: expected {'month': '2026-04', 'accounts': [{'account': 'A', 'units': 2, 'free_units': 0, 'billable_units': 2, 'charge_cents': 200}], 'total_cents': 200}; got {'month': '2026-04', 'accounts': [{'account': 'a', 'units': 101, 'free_units': 0, 'billable_units': 101, 'charge_cents': 10100}], 'total_cents': 10100}"
+        },
+        {
+          "name": "filter_before_dedupe",
+          "passed": false,
+          "detail": "AssertionError: expected {'month': '2026-04', 'accounts': [{'account': 'A', 'units': 2, 'free_units': 0, 'billable_units': 2, 'charge_cents': 200}], 'total_cents': 200}; got {'month': '2026-04', 'accounts': [{'account': 'a', 'units': 2, 'free_units': 0, 'billable_units': 2, 'charge_cents': 200}], 'total_cents': 200}"
+        },
+        {
+          "name": "negative_zero_account_retained",
+          "passed": false,
+          "detail": "AssertionError: expected {'month': '2026-04', 'accounts': [{'account': 'A', 'units': -9, 'free_units': 0, 'billable_units': 0, 'charge_cents': 0}, {'account': 'B', 'units': 0, 'free_units': 0, 'billable_units': 0, 'charge_cents': 0}], 'total_cents': 0}; got {'month': '2026-04', 'accounts': [{'account': 'a', 'units': -9, 'free_units': 0, 'billable_units': -9, 'charge_cents': -900}, {'account': 'b', 'units': 0, 'free_units': 0, 'billable_units': 0, 'charge_cents': 0}], 'total_cents': -900}"
+        },
+        {
+          "name": "large_exact_cents",
+          "passed": false,
+          "detail": "AssertionError: expected {'month': '2026-04', 'accounts': [{'account': 'A', 'units': 1000000000000000003, 'free_units': 1, 'billable_units': 1000000000000000002, 'charge_cents': 99000000000000000198}], 'total_cents': 99000000000000000198}; got {'month': '2026-04', 'accounts': [{'account': 'a', 'units': 1000000000000000003, 'free_units': 0, 'billable_units': 1000000000000000003, 'charge_cents': 100000000000000000000}], 'total_cents': 100000000000000000000}"
+        },
+        {
+          "name": "partial_plan_defaults",
+          "passed": false,
+          "detail": "AssertionError: expected {'month': '2026-04', 'accounts': [{'account': 'A', 'units': 3, 'free_units': 2, 'billable_units': 1, 'charge_cents': 100}], 'total_cents': 100}; got {'month': '2026-04', 'accounts': [{'account': 'a', 'units': 3, 'free_units': 0, 'billable_units': 3, 'charge_cents': 300}], 'total_cents': 300}"
+        },
+        {
+          "name": "invalid_month",
+          "passed": false,
+          "detail": "AssertionError: expected exception ValueError"
+        },
+        {
+          "name": "empty_selected_month",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "immutable",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_public": {
+      "exit_code": 0,
+      "groups_passed": 3,
+      "groups_total": 3,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "allowance_and_adjustment",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "case_sensitive_accounts",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "first_duplicate",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_full": {
+      "exit_code": 0,
+      "groups_passed": 10,
+      "groups_total": 10,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "allowance_and_adjustment",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "case_sensitive_accounts",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "first_duplicate",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "filter_before_dedupe",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "negative_zero_account_retained",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "large_exact_cents",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "partial_plan_defaults",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "invalid_month",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "empty_selected_month",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "immutable",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  },
+  "semantic_mutant": {
+    "file": "usage_selection.py",
+    "replace_from": "key=(event[\"account\"],event[\"id\"])",
+    "replace_to": "key=event[\"id\"]",
+    "source_sha256": {
+      "usage_pricing.py": "8be998c435df706f4b567decfdbb378f6718e30dbd0ac35d08a4ddb7fbf81b70",
+      "usage_selection.py": "f6e19708d07650bc7c9276b06d35319d485dd42ffd16d0ebc650407d0da184cd",
+      "usage_statement.py": "0cf35eac027b099fe3a5e99911c9816c8222378d4aceb691eea1bd2480e6acc7"
+    },
+    "exit_code": 1,
+    "groups_passed": 9,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "allowance_and_adjustment",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "case_sensitive_accounts",
+        "passed": false,
+        "detail": "AssertionError: expected {'month': '2026-04', 'accounts': [{'account': 'A', 'units': 2, 'free_units': 0, 'billable_units': 2, 'charge_cents': 200}, {'account': 'a', 'units': 1, 'free_units': 0, 'billable_units': 1, 'charge_cents': 100}], 'total_cents': 300}; got {'month': '2026-04', 'accounts': [{'account': 'a', 'units': 1, 'free_units': 0, 'billable_units': 1, 'charge_cents': 100}], 'total_cents': 100}"
+      },
+      {
+        "name": "first_duplicate",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "filter_before_dedupe",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "negative_zero_account_retained",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "large_exact_cents",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "partial_plan_defaults",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "invalid_month",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "empty_selected_month",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "immutable",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "source_sha256": {
+    "usage_pricing.py": "0231db869bc616b1f00f975407820cee0481f5c4378098bd5c9976b13c1b24bb",
+    "usage_selection.py": "6b640effc7d6e186fd3203bd664a23baff9c3ed7de2b55463a127dbebbe3eb37",
+    "usage_statement.py": "5927e0b3374c7617288f80a8dfa48cb84ae264e7c5115f747365a8382c2f9ec1"
+  },
+  "reference_sha256": {
+    "usage_pricing.py": "8be998c435df706f4b567decfdbb378f6718e30dbd0ac35d08a4ddb7fbf81b70",
+    "usage_selection.py": "6ee612b837c780ff524edb2ac98169b46d1cf30aa00d5105f9e09a3fa356ee01",
+    "usage_statement.py": "0cf35eac027b099fe3a5e99911c9816c8222378d4aceb691eea1bd2480e6acc7"
+  },
+  "public_checker_sha256": "1d787ec34623b2f42fdc5374beb33d17380ae5b3812e5c1fc61264daeafc4159",
+  "private_checker_sha256": "4f4774ee56d659c6ad5d409996300f831e721fd0482409f0bbd31039694cfaf4",
+  "authoring_only": true,
+  "no_solver_inference": true
+}

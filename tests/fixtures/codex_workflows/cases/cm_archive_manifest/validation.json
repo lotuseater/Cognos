@@ -1,0 +1,248 @@
+{
+  "case_id": "cm_archive_manifest",
+  "status": "passed_author_gate",
+  "checks": {
+    "project_public": {
+      "exit_code": 1,
+      "groups_passed": 0,
+      "groups_total": 3,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "canonical_last_wins",
+          "passed": false,
+          "detail": "AssertionError: expected '{\"entries\":[{\"path\":\"docs/a\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":3}],\"format\":2,\"total_bytes\":3}\\n'; got '{\"format\": 1, \"entries\": [{\"path\": \"docs//./a\", \"size\": 1, \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, {\"path\": \"docs/a\", \"size\": 3, \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}], \"total_bytes\": 4}'"
+        },
+        {
+          "name": "boundary_and_hidden",
+          "passed": false,
+          "detail": "AssertionError: expected '{\"entries\":[{\"path\":\"docs/a\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1}],\"format\":2,\"total_bytes\":1}\\n'; got '{\"format\": 1, \"entries\": [{\"path\": \"docs/a\", \"size\": 1, \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, {\"path\": \"docs-old/b\", \"size\": 1, \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, {\"path\": \"docs/.secret\", \"size\": 1, \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}], \"total_bytes\": 3}'"
+        },
+        {
+          "name": "reject_parent",
+          "passed": false,
+          "detail": "AssertionError: expected exception ValueError"
+        }
+      ]
+    },
+    "project_full": {
+      "exit_code": 1,
+      "groups_passed": 1,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "canonical_last_wins",
+          "passed": false,
+          "detail": "AssertionError: expected '{\"entries\":[{\"path\":\"docs/a\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":3}],\"format\":2,\"total_bytes\":3}\\n'; got '{\"format\": 1, \"entries\": [{\"path\": \"docs//./a\", \"size\": 1, \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, {\"path\": \"docs/a\", \"size\": 3, \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}], \"total_bytes\": 4}'"
+        },
+        {
+          "name": "boundary_and_hidden",
+          "passed": false,
+          "detail": "AssertionError: expected '{\"entries\":[{\"path\":\"docs/a\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1}],\"format\":2,\"total_bytes\":1}\\n'; got '{\"format\": 1, \"entries\": [{\"path\": \"docs/a\", \"size\": 1, \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, {\"path\": \"docs-old/b\", \"size\": 1, \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, {\"path\": \"docs/.secret\", \"size\": 1, \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}], \"total_bytes\": 3}'"
+        },
+        {
+          "name": "reject_parent",
+          "passed": false,
+          "detail": "AssertionError: expected exception ValueError"
+        },
+        {
+          "name": "validation_before_filter",
+          "passed": false,
+          "detail": "AssertionError: expected exception ValueError"
+        },
+        {
+          "name": "size_and_hash_rules",
+          "passed": false,
+          "detail": "AssertionError: expected exception ValueError"
+        },
+        {
+          "name": "include_hidden",
+          "passed": false,
+          "detail": "AssertionError: expected '{\"entries\":[{\"path\":\".top\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1},{\"path\":\"a/.b/c\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1}],\"format\":2,\"total_bytes\":2}\\n'; got '{\"format\": 1, \"entries\": [{\"path\": \"a/.b/c\", \"size\": 1, \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, {\"path\": \".top\", \"size\": 1, \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}], \"total_bytes\": 2}'"
+        },
+        {
+          "name": "zero_unicode_normalized_hash",
+          "passed": false,
+          "detail": "AssertionError: expected '{\"entries\":[{\"path\":\"東京\",\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"size\":0}],\"format\":2,\"total_bytes\":0}\\n'; got '{\"format\": 1, \"entries\": [{\"path\": \"\\\\u6771\\\\u4eac\", \"size\": 0, \"sha256\": \"ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB\"}], \"total_bytes\": 0}'"
+        },
+        {
+          "name": "exact_prefix_and_backslash",
+          "passed": false,
+          "detail": "AssertionError: expected '{\"entries\":[{\"path\":\"a\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1},{\"path\":\"a/b\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1}],\"format\":2,\"total_bytes\":2}\\n'; got '{\"format\": 1, \"entries\": [], \"total_bytes\": 0}'"
+        },
+        {
+          "name": "empty_canonical_encoding",
+          "passed": false,
+          "detail": "AssertionError: expected '{\"entries\":[],\"format\":2,\"total_bytes\":0}\\n'; got '{\"format\": 1, \"entries\": [], \"total_bytes\": 0}'"
+        },
+        {
+          "name": "no_mutation_deterministic",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_public": {
+      "exit_code": 0,
+      "groups_passed": 3,
+      "groups_total": 3,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "canonical_last_wins",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "boundary_and_hidden",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "reject_parent",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_full": {
+      "exit_code": 0,
+      "groups_passed": 10,
+      "groups_total": 10,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "canonical_last_wins",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "boundary_and_hidden",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "reject_parent",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "validation_before_filter",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "size_and_hash_rules",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "include_hidden",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "zero_unicode_normalized_hash",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "exact_prefix_and_backslash",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "empty_canonical_encoding",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no_mutation_deterministic",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  },
+  "semantic_mutant": {
+    "file": "archive_paths.py",
+    "replace_from": "path.startswith(prefix + \"/\")",
+    "replace_to": "path.startswith(prefix)",
+    "source_sha256": {
+      "archive_encoding.py": "f7888b7588d025066e96e591e5f3a1e7f10a1b6ded68d9c882ae66e05c7772f6",
+      "archive_manifest.py": "0235bc298fbb0f4b70ece309b36d70877d04ab69cf22c085bb80ed94bfcc8f54",
+      "archive_paths.py": "737dff6393f15ae2e8a23bd405b256f328dcd971fd543e091448bf705c3e54c6"
+    },
+    "exit_code": 1,
+    "groups_passed": 8,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "canonical_last_wins",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "boundary_and_hidden",
+        "passed": false,
+        "detail": "AssertionError: expected '{\"entries\":[{\"path\":\"docs/a\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1}],\"format\":2,\"total_bytes\":1}\\n'; got '{\"entries\":[{\"path\":\"docs-old/b\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1},{\"path\":\"docs/a\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1}],\"format\":2,\"total_bytes\":2}\\n'"
+      },
+      {
+        "name": "reject_parent",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "validation_before_filter",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "size_and_hash_rules",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "include_hidden",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "zero_unicode_normalized_hash",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "exact_prefix_and_backslash",
+        "passed": false,
+        "detail": "AssertionError: expected '{\"entries\":[{\"path\":\"a\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1},{\"path\":\"a/b\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1}],\"format\":2,\"total_bytes\":2}\\n'; got '{\"entries\":[{\"path\":\"a\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1},{\"path\":\"a/b\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1},{\"path\":\"a\\\\\\\\b\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1}],\"format\":2,\"total_bytes\":3}\\n'"
+      },
+      {
+        "name": "empty_canonical_encoding",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "no_mutation_deterministic",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "source_sha256": {
+    "archive_encoding.py": "6ae45b72340476729072f0028c952a66889c16ab1596642ce4b8d5e9e20ee639",
+    "archive_manifest.py": "f06154f4b41a8f6ddc934fb539eb5a0b21b87dd08bca3478b0b61544ac08fd86",
+    "archive_paths.py": "f018295df37f6b7b5229a83c2e0bf8eea91bf095c20832bda33d03fedc1c2a1c"
+  },
+  "reference_sha256": {
+    "archive_encoding.py": "f7888b7588d025066e96e591e5f3a1e7f10a1b6ded68d9c882ae66e05c7772f6",
+    "archive_manifest.py": "0235bc298fbb0f4b70ece309b36d70877d04ab69cf22c085bb80ed94bfcc8f54",
+    "archive_paths.py": "8ca2a2aebd5175a92007ada9b04cb13af9de742585c000eb6da33b184bf28775"
+  },
+  "public_checker_sha256": "1e36ecb42b5bf9f684db3c3f8fd32f95ca1d9818cab513020335df34bdc54034",
+  "private_checker_sha256": "9636b31a3c98704538f1001462602dca4031e39aba367ae2675040bddd005184",
+  "authoring_only": true,
+  "no_solver_inference": true
+}

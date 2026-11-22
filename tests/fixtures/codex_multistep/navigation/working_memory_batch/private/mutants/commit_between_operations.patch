@@ -1,0 +1,10 @@
+--- a/src/mcp/wizard_db_working_memory.py
++++ b/src/mcp/wizard_db_working_memory.py
+@@ -84,6 +84,7 @@
+     with get_db(db_path) as conn:
+         conn.execute("BEGIN IMMEDIATE")
+         for operation in operations:
++            conn.commit()
+             if not isinstance(operation, dict):
+                 raise ValueError("each operation must be an object")
+             kind = operation.get("op")

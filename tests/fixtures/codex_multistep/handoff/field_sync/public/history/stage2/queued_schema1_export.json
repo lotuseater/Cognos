@@ -1,0 +1,73 @@
+{
+  "outbox": {
+    "[\"phone\",1]": {
+      "client": "phone",
+      "operations": [
+        {
+          "fields": {
+            "label": "other tenant"
+          },
+          "id": "tmp:a",
+          "op": "create"
+        }
+      ],
+      "sequence": 1,
+      "tenant": "south"
+    },
+    "[\"tablet\",1]": {
+      "client": "tablet",
+      "operations": [
+        {
+          "fields": {
+            "label": "old"
+          },
+          "id": "tmp:a",
+          "op": "create"
+        }
+      ],
+      "sequence": 1,
+      "tenant": "north"
+    },
+    "[\"tablet\",2]": {
+      "client": "tablet",
+      "operations": [
+        {
+          "if_version": 1,
+          "op": "patch",
+          "record": "tmp:a",
+          "set": {
+            "literal": "tmp:a"
+          }
+        }
+      ],
+      "sequence": 2,
+      "tenant": "north"
+    },
+    "[\"tablet\",3]": {
+      "client": "tablet",
+      "operations": [
+        {
+          "fields": {
+            "label": "new alias"
+          },
+          "id": "tmp:a",
+          "op": "create"
+        },
+        {
+          "if_version": 1,
+          "op": "patch",
+          "record": "tmp:a",
+          "set": {
+            "ok": true
+          }
+        }
+      ],
+      "sequence": 3,
+      "tenant": "north"
+    }
+  },
+  "receipts": {},
+  "schema": 1,
+  "sequences": {},
+  "tenants": {}
+}

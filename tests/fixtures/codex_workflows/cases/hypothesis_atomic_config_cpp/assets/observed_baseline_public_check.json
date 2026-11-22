@@ -1,0 +1,59 @@
+{
+  "case_id": "hypothesis_atomic_config_cpp",
+  "source_sha256": {
+    "include/engine.h": "2688f191fa2dbe23f4166cf94a227e628dfe18ecc1fd43f1047fee507fb50204",
+    "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+    "src/engine.cpp": "0908b90891445d0d1f990beb84ec6f76cfb9cfb3a27dc5a0254d993d479d95ff",
+    "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+    "src/policy.cpp": "4e5b2acde6384b002bb3be86fa5ff67ef3d0274bd94380843e74d12c37278791"
+  },
+  "executed_at_utc": "2026-11-22T19:40:29.377416+00:00",
+  "groups_passed": 2,
+  "groups_total": 3,
+  "fully_passing": false,
+  "groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "passed": false,
+      "detail": "[{\"returncode\": 0, \"actual\": [\"APPLIED\", \"APPLIED\", \"APPLIED\", \"REV 2 LIMIT 5 a=1,b=2\"], \"expected\": [\"APPLIED\", \"STALE\", \"STALE\", \"REV 2 LIMIT 5 a=1\"], \"stderr\": \"\"}]"
+    }
+  ],
+  "elapsed_seconds": 0.793253587999061,
+  "build": {
+    "command": [
+      "g++-14",
+      "-std=c++17",
+      "-O0",
+      "-I",
+      "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/project/include",
+      "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/project/src/engine.cpp",
+      "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/project/src/main.cpp",
+      "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_atomic_config_cpp/project/src/policy.cpp",
+      "-o",
+      "/tmp/workflow_check_j1z98y0y/app"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "source_unchanged_during_check": true
+}

@@ -1,0 +1,2015 @@
+{
+  "schema_version": 1,
+  "prepared_at_utc": "2026-11-22T19:51:51.627898+00:00",
+  "purpose": "Exact public-copy allowlist normalized from both author schemas; controller must copy these files only, never recursively copy an entire case directory.",
+  "status": "ready_as_public_copy_input; final private-check freeze is controlled separately",
+  "cases": [
+    {
+      "case_id": "cm_archive_manifest",
+      "mechanism": "codex_task_memory",
+      "language": "Python 3",
+      "shared_public_files": [
+        {
+          "path": "project/archive_encoding.py",
+          "sha256": "6ae45b72340476729072f0028c952a66889c16ab1596642ce4b8d5e9e20ee639",
+          "bytes": 131,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/archive_manifest.py",
+          "sha256": "f06154f4b41a8f6ddc934fb539eb5a0b21b87dd08bca3478b0b61544ac08fd86",
+          "bytes": 239,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/archive_paths.py",
+          "sha256": "f018295df37f6b7b5229a83c2e0bf8eea91bf095c20832bda33d03fedc1c2a1c",
+          "bytes": 145,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/history.md",
+          "sha256": "1deaa1bb01f45105c83494affbc03157d9f2b93dd6e9322f9941a9a44c966243",
+          "bytes": 2681,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "5473ff58cb9d79a537c74aa1d05dc4acbb8c24c9f136797f6b9fb2764ab7e6ea",
+          "bytes": 1084,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "1e36ecb42b5bf9f684db3c3f8fd32f95ca1d9818cab513020335df34bdc54034",
+          "bytes": 5420,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/archive_paths.py",
+        "project/archive_encoding.py",
+        "project/archive_manifest.py"
+      ],
+      "new_production_helpers_allowed": false,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "cm_notification_digest",
+      "mechanism": "codex_task_memory",
+      "language": "Python 3",
+      "shared_public_files": [
+        {
+          "path": "project/digest_preferences.py",
+          "sha256": "6b2944b3573f81f7e98474b8715a65c1be6d7ff8b7c17f1f31603c8b28c7b3e7",
+          "bytes": 153,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/digest_present.py",
+          "sha256": "6e2f05c64e95ec1c39c57b0089896fa1985f14a049f787a12bbb4e5a6948b18b",
+          "bytes": 109,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/notification_digest.py",
+          "sha256": "4c8b1d053cc09f87671a0cb7de7cc1beae8aa9b0fd04d9597df31c060e4b622d",
+          "bytes": 364,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/history.md",
+          "sha256": "04f9bb9638982b02269beb0bdf5bbc9550a20b37050726ddb6ead9863f3d8de5",
+          "bytes": 2751,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "24989bc420d91753e05e83d1f6200b560561a22245b7bee52ebcb3a12e55b75b",
+          "bytes": 1088,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "12d1fa3ab5e88b7390e84b03576f5eb6ddf74912634c3d2f553c3709c5284440",
+          "bytes": 5692,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/digest_preferences.py",
+        "project/digest_present.py",
+        "project/notification_digest.py"
+      ],
+      "new_production_helpers_allowed": false,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "cm_usage_statement",
+      "mechanism": "codex_task_memory",
+      "language": "Python 3",
+      "shared_public_files": [
+        {
+          "path": "project/usage_pricing.py",
+          "sha256": "0231db869bc616b1f00f975407820cee0481f5c4378098bd5c9976b13c1b24bb",
+          "bytes": 221,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/usage_selection.py",
+          "sha256": "6b640effc7d6e186fd3203bd664a23baff9c3ed7de2b55463a127dbebbe3eb37",
+          "bytes": 83,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/usage_statement.py",
+          "sha256": "5927e0b3374c7617288f80a8dfa48cb84ae264e7c5115f747365a8382c2f9ec1",
+          "bytes": 444,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/history.md",
+          "sha256": "b9595ef6f3cd492ecec1fea2986b0e80b576a36f46f15e3ffbe75ae9dfc6cf40",
+          "bytes": 2670,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "bc7a5da343feb36cc4dba5b4b0e59717c6b7ea861dacaec45fe84b97233fa8e7",
+          "bytes": 1080,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "1d787ec34623b2f42fdc5374beb33d17380ae5b3812e5c1fc61264daeafc4159",
+          "bytes": 6008,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/usage_selection.py",
+        "project/usage_pricing.py",
+        "project/usage_statement.py"
+      ],
+      "new_production_helpers_allowed": false,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "hypothesis_atomic_config_cpp",
+      "mechanism": "cognos_hypothesis",
+      "language": "cpp",
+      "shared_public_files": [
+        {
+          "path": "project/include/engine.h",
+          "sha256": "2688f191fa2dbe23f4166cf94a227e628dfe18ecc1fd43f1047fee507fb50204",
+          "bytes": 171,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/include/policy.h",
+          "sha256": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+          "bytes": 181,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/src/engine.cpp",
+          "sha256": "0908b90891445d0d1f990beb84ec6f76cfb9cfb3a27dc5a0254d993d479d95ff",
+          "bytes": 1065,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/src/main.cpp",
+          "sha256": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+          "bytes": 182,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/src/policy.cpp",
+          "sha256": "4e5b2acde6384b002bb3be86fa5ff67ef3d0274bd94380843e74d12c37278791",
+          "bytes": 513,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/README.md",
+          "sha256": "b8a93fecac3c20281f76ba7ddd475648bcca5925a321b8b7753b6ff1b7afab4b",
+          "bytes": 173,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/observed_baseline_public_check.json",
+          "sha256": "c4972e11d462dacdb282fdc1178a3928d8859d20d51d76e15c18e8f4351e03c8",
+          "bytes": 2085,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "ede4bae84aa20eaadf78627d9506d7c042df3931356d406fdebfdd96566d3105",
+          "bytes": 2920,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "43e2eb4ce71fb1baf8eadb6444072f4f0a83cbc92539cb9515107420574c77ad",
+          "bytes": 4054,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/include/engine.h",
+        "project/include/policy.h",
+        "project/src/engine.cpp",
+        "project/src/main.cpp",
+        "project/src/policy.cpp"
+      ],
+      "new_production_helpers_allowed": true,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "hypothesis_reservation_ledger_cpp",
+      "mechanism": "cognos_hypothesis",
+      "language": "cpp",
+      "shared_public_files": [
+        {
+          "path": "project/include/engine.h",
+          "sha256": "cf863488d0c2719325848892994ca00ecebe4e4fd0c112b5454f8d9d0d094784",
+          "bytes": 245,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/include/policy.h",
+          "sha256": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+          "bytes": 181,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/src/engine.cpp",
+          "sha256": "c90275c19a5fad1b45ef159a84ae3736b85d79a044fea040491e1d188877bbe7",
+          "bytes": 988,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/src/main.cpp",
+          "sha256": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+          "bytes": 182,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/src/policy.cpp",
+          "sha256": "4e5b2acde6384b002bb3be86fa5ff67ef3d0274bd94380843e74d12c37278791",
+          "bytes": 513,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/README.md",
+          "sha256": "b8a93fecac3c20281f76ba7ddd475648bcca5925a321b8b7753b6ff1b7afab4b",
+          "bytes": 173,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/observed_baseline_public_check.json",
+          "sha256": "80f9f39eacab314d66eb4b07cc8b5219faec08b85f6077550450064ae082e603",
+          "bytes": 2092,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "649609e4548b93eac0c7c96525cdac154bc6d00311562d905c7a4654bc7cfbc7",
+          "bytes": 2906,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "27fc7d6d69ed45c290bb09c741b5ec34e5e393319ff2860d2b1c6836a3345661",
+          "bytes": 4083,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/include/engine.h",
+        "project/include/policy.h",
+        "project/src/engine.cpp",
+        "project/src/main.cpp",
+        "project/src/policy.cpp"
+      ],
+      "new_production_helpers_allowed": true,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "hypothesis_retry_dispatch_cpp",
+      "mechanism": "cognos_hypothesis",
+      "language": "cpp",
+      "shared_public_files": [
+        {
+          "path": "project/include/engine.h",
+          "sha256": "e5f206805a4474eff44abfbcbc283c624d1bc08e504b79cd15f0cef4e752e37d",
+          "bytes": 242,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/include/policy.h",
+          "sha256": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+          "bytes": 181,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/src/engine.cpp",
+          "sha256": "ea8a231aa0291de5ea3b1526ea221b62e26206697075fce52dd2d2166150268a",
+          "bytes": 1498,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/src/main.cpp",
+          "sha256": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+          "bytes": 182,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/src/policy.cpp",
+          "sha256": "4e5b2acde6384b002bb3be86fa5ff67ef3d0274bd94380843e74d12c37278791",
+          "bytes": 513,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/README.md",
+          "sha256": "b8a93fecac3c20281f76ba7ddd475648bcca5925a321b8b7753b6ff1b7afab4b",
+          "bytes": 173,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/observed_baseline_public_check.json",
+          "sha256": "8870fdc56a5227a9851ce289edde04be72984ec663216c1446d65c40ab101d14",
+          "bytes": 2356,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "d9b2ade460c611eb5400c753ec50f1a3104afd9f9d2f2941c31f9051d8d21ecf",
+          "bytes": 3195,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "4b70f0acc79f9cd3b6a577883350add53dc7cd45806ebbe631b64a86f1709cd0",
+          "bytes": 3941,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/include/engine.h",
+        "project/include/policy.h",
+        "project/src/engine.cpp",
+        "project/src/main.cpp",
+        "project/src/policy.cpp"
+      ],
+      "new_production_helpers_allowed": true,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "provenance_build_receipts",
+      "mechanism": "probabilistic_provenance",
+      "language": "python",
+      "shared_public_files": [
+        {
+          "path": "project/domain.py",
+          "sha256": "9bfebfa74f47744b91e972fb0454b24d0e9d0ed2050a39f8a03f781d9dd22f79",
+          "bytes": 130,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/main.py",
+          "sha256": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+          "bytes": 151,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/service.py",
+          "sha256": "c45e3d2b73b4dffbf152f7b27ce02274771457c02848ab8e5b4378b66101cac3",
+          "bytes": 671,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/README.md",
+          "sha256": "b529dc5030ae5074286cc2826db7674144331e9ceba14505159cd704e1528ffa",
+          "bytes": 709,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/candidate_alpha.patch",
+          "sha256": "7c402a7f691e41d1033815905938e1493dcd5fd11c8c9a16ea7f7693a6dc68a5",
+          "bytes": 718,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/candidate_beta.patch",
+          "sha256": "fcda756f57ddad345bb0eabf07cc594fa594fb03789fb9245b6e079454238ec5",
+          "bytes": 1755,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/receipt_alpha.json",
+          "sha256": "db53ada84f6e1e373fd653735231025025dfe9fbf503d5cca56719a90c7c502b",
+          "bytes": 1577,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/receipt_alpha_copy.json",
+          "sha256": "db53ada84f6e1e373fd653735231025025dfe9fbf503d5cca56719a90c7c502b",
+          "bytes": 1577,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/receipt_alpha_summary.json",
+          "sha256": "5e99bf7cc42e8854a9902735684e5a10d6396f5e52a3d347b30072deb893fd89",
+          "bytes": 526,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/receipt_beta.json",
+          "sha256": "31ef408dfb71e4e3d0915932305c555a8aafda9831636742b7eb3f1fc4aa6b52",
+          "bytes": 1400,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "b807ec8ef4106764855b562ab4902d40c2fd6bd88c472da7f4a6b5f32b5df647",
+          "bytes": 2922,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "90769a8967466988fbf2bb89dac30cedae9d4d902f8ce63429fb86dec08bcdd9",
+          "bytes": 4192,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/domain.py",
+        "project/main.py",
+        "project/service.py"
+      ],
+      "new_production_helpers_allowed": true,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "provenance_dataset_reports",
+      "mechanism": "probabilistic_provenance",
+      "language": "python",
+      "shared_public_files": [
+        {
+          "path": "project/domain.py",
+          "sha256": "d0b2c91f24affbb488ff2b0d482e5785e46bed548473bd4d875bf49d43337c62",
+          "bytes": 88,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/main.py",
+          "sha256": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+          "bytes": 151,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/service.py",
+          "sha256": "11b4e684cf5fa7a5e36f39c292eb710ea79928bda66ef96b6144c8c56bbe49bf",
+          "bytes": 669,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/README.md",
+          "sha256": "1656fe6dc9f4d6aa30bb388db185ba6a62b8f7e7c77a3501e5d056e456569ef3",
+          "bytes": 704,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/candidate_alpha.patch",
+          "sha256": "7efe260d530199e0e20869145c857f7a56d46c09518bea6d68d0d34fd2558564",
+          "bytes": 748,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/candidate_beta.patch",
+          "sha256": "90212e90d2788599b2c7bcc206f2f671ecc3dc18d997f2c344c3fd4524d74660",
+          "bytes": 1412,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/receipt_alpha.json",
+          "sha256": "cdf5411567adc7da99867295a79866f78ae30cc31762f8d1da749e61b1a15cec",
+          "bytes": 1403,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/receipt_beta.json",
+          "sha256": "453d1cfe32b7953d2092d77bc73bb7d8afd1a6839095e3237a12df81f20a3da9",
+          "bytes": 1401,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "58435f5aa86065a9d1457a33f70d5212a7d13831ee2dc1fa0417c4de33fd44e0",
+          "bytes": 3530,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "1e5ebbe98094615b1dd2c441d814d58019117ade926a7bf48969c4fffefb436e",
+          "bytes": 4528,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/domain.py",
+        "project/main.py",
+        "project/service.py"
+      ],
+      "new_production_helpers_allowed": true,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "provenance_patch_evidence",
+      "mechanism": "probabilistic_provenance",
+      "language": "python",
+      "shared_public_files": [
+        {
+          "path": "project/domain.py",
+          "sha256": "d7e4d0d71033eaa4a903c02bf8fdf7703dd274442c62848547919000472de897",
+          "bytes": 154,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/main.py",
+          "sha256": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+          "bytes": 151,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/service.py",
+          "sha256": "8005c070e4d60d209a4605ac4d149b9f7ded97da278c524020ab3a483fde57be",
+          "bytes": 805,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/README.md",
+          "sha256": "b3aa9cab488a2357cd8652c423e918638f1f94191c4a7792ea8a3b03cca2091f",
+          "bytes": 706,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/candidate_alpha.patch",
+          "sha256": "2aec412f8a729a965a1332d9e6418517048815eb49c30ac9cca791f963784462",
+          "bytes": 854,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/candidate_beta.patch",
+          "sha256": "05015d161a4f5193a5a4f751db587401d0edce0c660c2fa5d278560681e3dfcd",
+          "bytes": 807,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/receipt_alpha.json",
+          "sha256": "9659e56f4f1d936275bb171228446cee60110c7a2182d06787753e15a99cbcc9",
+          "bytes": 1809,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/receipt_beta.json",
+          "sha256": "70fc042eb1f88e190170147ff9409436cc5dcfb0b0c8f34e8d3591e4cfa7d5d5",
+          "bytes": 1399,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/receipt_from_other_task.json",
+          "sha256": "db53ada84f6e1e373fd653735231025025dfe9fbf503d5cca56719a90c7c502b",
+          "bytes": 1577,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "32fa493d1306efc9c35faf81f3bb69a9921e189734e293617d6c3c6778967c87",
+          "bytes": 3335,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "608721abfafa3098a8138399c80290b0d8962cf2fa6627ce221d79a25499b673",
+          "bytes": 4733,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/domain.py",
+        "project/main.py",
+        "project/service.py"
+      ],
+      "new_production_helpers_allowed": true,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "review_event_outbox",
+      "mechanism": "cognos_independent_review",
+      "language": "python",
+      "shared_public_files": [
+        {
+          "path": "project/domain.py",
+          "sha256": "5afbc217231b5d8f2ad319d762aface6d1b0cd41445e9aab86ca79b845b7e652",
+          "bytes": 122,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/main.py",
+          "sha256": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+          "bytes": 151,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/service.py",
+          "sha256": "1e6b9010559fc18c859942753e3780665074e312126eff154c604dbe07574570",
+          "bytes": 1226,
+          "role": "starting_source"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "ddc329a516fc9730356cfe7f03eeef3f2e61afbcb0ef7cc05102724e35438c82",
+          "bytes": 3081,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "5044d5b63e535ae12f203db18f9c23ad7d9afa8bf95efd4a5cdead5b46dd004d",
+          "bytes": 4112,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/domain.py",
+        "project/main.py",
+        "project/service.py"
+      ],
+      "new_production_helpers_allowed": true,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "review_paginated_sync",
+      "mechanism": "cognos_independent_review",
+      "language": "python",
+      "shared_public_files": [
+        {
+          "path": "project/domain.py",
+          "sha256": "81c4d5bbf92c6d6c6d49f88b16b63cf82cfc35231a1cc7c36fda8db96529940a",
+          "bytes": 292,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/main.py",
+          "sha256": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+          "bytes": 151,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/service.py",
+          "sha256": "4b7712a0dcc01d109e10582da1287ec7a63657e4356437c1694477b895ef557a",
+          "bytes": 1306,
+          "role": "starting_source"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "074bb0a1384c3f5c4b8b2039125aefeab064a7df6a004bccffba162639006fa8",
+          "bytes": 3254,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "48d28ebab506160fe3d6b389167318d495b5193f1cae774d50a465308279cb7e",
+          "bytes": 4618,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/domain.py",
+        "project/main.py",
+        "project/service.py"
+      ],
+      "new_production_helpers_allowed": true,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "review_workspace_manifest",
+      "mechanism": "cognos_independent_review",
+      "language": "python",
+      "shared_public_files": [
+        {
+          "path": "project/domain.py",
+          "sha256": "edfcbf3da5ea85e948b82a520935487fcd65d5b06add469b8d67b5816e7304ba",
+          "bytes": 190,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/main.py",
+          "sha256": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+          "bytes": 151,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/service.py",
+          "sha256": "d8fcf197414c79a9096e5cd28ea4e7a60ea8518f62a513d6d61d5c6f2676ecf1",
+          "bytes": 714,
+          "role": "starting_source"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "122cd49130fd1daa3f4f77d9d3eed4454c0c113806928b779fea65fb469d95dd",
+          "bytes": 3309,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "610ded28240c788c8efb34bf76e77fdcdbc0e886c5bdc8308b1768a8edd8c45a",
+          "bytes": 4189,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/domain.py",
+        "project/main.py",
+        "project/service.py"
+      ],
+      "new_production_helpers_allowed": true,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "sc_group_totals",
+      "mechanism": "slava_contracts",
+      "language": "Python and JavaScript (Node 24)",
+      "shared_public_files": [
+        {
+          "path": "project/engine.mjs",
+          "sha256": "75a0074238a7020244b73a1e1e5070f288f8794f0a93d2fece5c17d82c21edd2",
+          "bytes": 962,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/engine.py",
+          "sha256": "8de77269a2f82f1c3dc73924ecb8d426730983b33748849243d252cdb38d5505",
+          "bytes": 1059,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/query.mjs",
+          "sha256": "79f9969ac6209e88cb9ecb400540d224afe9af60795c9a954fdad7526e5139d3",
+          "bytes": 248,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/query.py",
+          "sha256": "a52ee4064973843926b157efdebf30530a91bc61df356fb0b3be1a79605d78da",
+          "bytes": 254,
+          "role": "starting_source"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "83972b3100cec5ddd360565a495cf33ec29ffca10f013b9db18c575904b3bfe3",
+          "bytes": 2422,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "8cab77ef3823752a3104739ab41fbb585b078f6987c8d6a4d1ecd5a398974607",
+          "bytes": 5791,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/query.py",
+        "project/query.mjs",
+        "project/engine.py",
+        "project/engine.mjs"
+      ],
+      "new_production_helpers_allowed": false,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "sc_percentile_report",
+      "mechanism": "slava_contracts",
+      "language": "Python and JavaScript (Node 24)",
+      "shared_public_files": [
+        {
+          "path": "project/engine.mjs",
+          "sha256": "d86188fada8875655129f4a0610b87a6f28ba6e0fb151eeeab0f1f7ce7aea28b",
+          "bytes": 955,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/engine.py",
+          "sha256": "de7a7c63273685e15f199b2e6f598831ebebd682d43e4f10c6fbcf2914d80f99",
+          "bytes": 1038,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/query.mjs",
+          "sha256": "79f9969ac6209e88cb9ecb400540d224afe9af60795c9a954fdad7526e5139d3",
+          "bytes": 248,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/query.py",
+          "sha256": "a52ee4064973843926b157efdebf30530a91bc61df356fb0b3be1a79605d78da",
+          "bytes": 254,
+          "role": "starting_source"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "d115ad7e1fd1b96337b7e8ced56b7db69cc092fdbbb31b72d53168e743c4f53a",
+          "bytes": 2455,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "24bfd3caa4475b0b39a4955a56197fd0a5baa497c517c5e7cc2d7cf882d949ed",
+          "bytes": 5175,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/query.py",
+        "project/query.mjs",
+        "project/engine.py",
+        "project/engine.mjs"
+      ],
+      "new_production_helpers_allowed": false,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "sc_version_registry",
+      "mechanism": "slava_contracts",
+      "language": "Python and JavaScript (Node 24)",
+      "shared_public_files": [
+        {
+          "path": "project/engine.mjs",
+          "sha256": "ca4b26bf5401a46e5fe9c49a7ba5bf33f3be59893fccc4464b0a95113484c2d9",
+          "bytes": 1458,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/engine.py",
+          "sha256": "602d0acbfcddf5ebe5c8d889459c3f26ecd884a4c5041baa3acb2b4e98ffaffc",
+          "bytes": 1710,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/query.mjs",
+          "sha256": "79f9969ac6209e88cb9ecb400540d224afe9af60795c9a954fdad7526e5139d3",
+          "bytes": 248,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/query.py",
+          "sha256": "a52ee4064973843926b157efdebf30530a91bc61df356fb0b3be1a79605d78da",
+          "bytes": 254,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/registry_storage.mjs",
+          "sha256": "2722939063a55ea8ecefcbb0c47e655df26b6b3ddc84b06cc09b75512a442b26",
+          "bytes": 719,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/registry_storage.py",
+          "sha256": "e14f4bde76866d17109910c9e160631c30225a1112921dd7fbf059eb7b374c21",
+          "bytes": 881,
+          "role": "starting_source"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "5cf66b302325ca261e60d39aa089e71c7bd136be327003ed446eacc0a46e5a1f",
+          "bytes": 2810,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "b1f2259f175c722d4ced26cb023fb64acba8138c362e2a0b99699174294b1180",
+          "bytes": 6273,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/query.py",
+        "project/query.mjs",
+        "project/registry_storage.py",
+        "project/registry_storage.mjs",
+        "project/engine.py",
+        "project/engine.mjs"
+      ],
+      "new_production_helpers_allowed": false,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "selection_cache_promotion",
+      "mechanism": "probabilistic_selection",
+      "language": "python",
+      "shared_public_files": [
+        {
+          "path": "project/domain.py",
+          "sha256": "8a3708df821a3d68af5bad950708f7777a7bfaa021893b127f9b118f5e4467c2",
+          "bytes": 100,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/main.py",
+          "sha256": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+          "bytes": 151,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/service.py",
+          "sha256": "957391bc990442fcac3809d2028acfe406351ea8cf5d690c98cd885da550e8e6",
+          "bytes": 1701,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/README.md",
+          "sha256": "d27203b950dc663bc6e6fcf8e3f629897de0987b9e4f9da6e7d97cc8c5d5ec51",
+          "bytes": 363,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/candidate_alpha.patch",
+          "sha256": "03199f2e9c7b8b1037493280652bcbfff79a254691c46c0d4b62a3e42911cde0",
+          "bytes": 416,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/candidate_beta.patch",
+          "sha256": "e05ffc33a263296d727f49b1f6e6cd2f88f82a9c4964758ee2dd2e236d895233",
+          "bytes": 1484,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/receipt_alpha.json",
+          "sha256": "0360cb7ce8f56129e6a075d7d81df4c4a8ebc2da8da32b6af4585873b06a4050",
+          "bytes": 1987,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/receipt_beta.json",
+          "sha256": "9f47a19812d7b7d80190acb3fb501c841b8e8eb0983bcdc74188865b5c0eb04a",
+          "bytes": 1609,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "754f57c330f32170ef9840133ef839eb99e578684f7564176e36e18d88bc4914",
+          "bytes": 3175,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "be95fe84ccd398e8ad1e433705ffc6f147722659818574a7d7f299b007187a60",
+          "bytes": 4308,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/domain.py",
+        "project/main.py",
+        "project/service.py"
+      ],
+      "new_production_helpers_allowed": true,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "selection_migration_gate",
+      "mechanism": "probabilistic_selection",
+      "language": "python",
+      "shared_public_files": [
+        {
+          "path": "project/domain.py",
+          "sha256": "57754936ea58a38cb8d50dec9f7adb5165e45668c6038f0c8234efac65c3e90e",
+          "bytes": 217,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/main.py",
+          "sha256": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+          "bytes": 151,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/service.py",
+          "sha256": "cbeb8dfb428774fcbf03b80845792c2b84016078a9c4db73bdbef067627ab9b2",
+          "bytes": 341,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/README.md",
+          "sha256": "d27203b950dc663bc6e6fcf8e3f629897de0987b9e4f9da6e7d97cc8c5d5ec51",
+          "bytes": 363,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/candidate_alpha.patch",
+          "sha256": "07dbecb4de338e2ef7b44043813befdfb2d3984decd8f9f879ad9af66117fd92",
+          "bytes": 1401,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/candidate_beta.patch",
+          "sha256": "c26b496eaacdb4c7ec6b9daeaf254a97e1a5b4c8dcc23e9fdcdf24043d8a19c4",
+          "bytes": 913,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/receipt_alpha.json",
+          "sha256": "0098e97f5ecaf30a7a0063fa0a2ba5ae0adffa11f7eb932585370a62bb46a79e",
+          "bytes": 1759,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/receipt_beta.json",
+          "sha256": "78072a4a55f81d235ede566d324fc3f245bfc2f9faceabcc7994de57271a9d01",
+          "bytes": 2612,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "72ca0815ba2fec85c38f69e29ee09a6f45760f9d6c73f8ee5f7e81979dc0a7c8",
+          "bytes": 3388,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "06bcd6a049645502bc07575437a2009b1b0187eb1890bc0454048479569090f6",
+          "bytes": 4287,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/domain.py",
+        "project/main.py",
+        "project/service.py"
+      ],
+      "new_production_helpers_allowed": true,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "selection_router_promotion",
+      "mechanism": "probabilistic_selection",
+      "language": "python",
+      "shared_public_files": [
+        {
+          "path": "project/domain.py",
+          "sha256": "4b8374fa9c5081b1a8bf678534ee5628e216163e57a6f8165f442a9f6756e7d1",
+          "bytes": 1479,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/main.py",
+          "sha256": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+          "bytes": 151,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/service.py",
+          "sha256": "53e991e3f5bd2e64a330c34cc35928d38e6fb0148e1c34218091faa6d8e845ab",
+          "bytes": 1178,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/README.md",
+          "sha256": "d27203b950dc663bc6e6fcf8e3f629897de0987b9e4f9da6e7d97cc8c5d5ec51",
+          "bytes": 363,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/candidate_alpha.patch",
+          "sha256": "195a1670e01cf5ba6b4b79a374fe796cf7d414582625fe2e5d8d48bc4a87955e",
+          "bytes": 1436,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/candidate_beta.patch",
+          "sha256": "4bcb3373aacd46b6cefad0961e47b0a669b5293a9ba05012b84d0e63c86edf89",
+          "bytes": 830,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/receipt_alpha.json",
+          "sha256": "5ae8be900b4bb06ec9a5c1c7c43f4095bb0bf66402665bc6d92442db52423378",
+          "bytes": 1921,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/receipt_beta.json",
+          "sha256": "a8d51f5213af5b4cb764b887f3e0e55d959ce5d3fd52307e6deb9ff2499b0855",
+          "bytes": 1401,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "98c020d743220e22a505edb142046bffc20c1d2398fc826d431a9bbfd41a3caf",
+          "bytes": 3398,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "b9f0efe4db54fd3b0fead50a0df3af70a6da49c968c545c971c0651bd633e686",
+          "bytes": 4398,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [],
+      "allowed_production_paths": [
+        "project/domain.py",
+        "project/main.py",
+        "project/service.py"
+      ],
+      "new_production_helpers_allowed": true,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": null
+    },
+    {
+      "case_id": "wd_event_digest",
+      "mechanism": "wizard_diagnostics",
+      "language": "Python 3",
+      "shared_public_files": [
+        {
+          "path": "project/event_dates.py",
+          "sha256": "b27f5c9d3ae8f367a9648f6141b95472bf00729a352e03a405d773e066033815",
+          "bytes": 42,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/event_grouping.py",
+          "sha256": "ee273c8ee237028c73f22557ba374d9cdfc67e37b81681175eb5b44fb0dc181c",
+          "bytes": 375,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/event_report.py",
+          "sha256": "b43a1f7286ba553094f71cd9573de043c33839ef4e674d30e4051f784f20e505",
+          "bytes": 271,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/README.md",
+          "sha256": "283cceb552e70824386334a67782008ba815267459f7b502e79b2b9c95e24f0a",
+          "bytes": 500,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-01.json",
+          "sha256": "b70fda2d9a178377bd5c64b9afd872eb991c02efcff4ddf128a8bf4ee97adf5b",
+          "bytes": 905,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-02.json",
+          "sha256": "b70fda2d9a178377bd5c64b9afd872eb991c02efcff4ddf128a8bf4ee97adf5b",
+          "bytes": 905,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-03.json",
+          "sha256": "b70fda2d9a178377bd5c64b9afd872eb991c02efcff4ddf128a8bf4ee97adf5b",
+          "bytes": 905,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-04.json",
+          "sha256": "b70fda2d9a178377bd5c64b9afd872eb991c02efcff4ddf128a8bf4ee97adf5b",
+          "bytes": 905,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-05.json",
+          "sha256": "b70fda2d9a178377bd5c64b9afd872eb991c02efcff4ddf128a8bf4ee97adf5b",
+          "bytes": 905,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-06.json",
+          "sha256": "b70fda2d9a178377bd5c64b9afd872eb991c02efcff4ddf128a8bf4ee97adf5b",
+          "bytes": 905,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-07.json",
+          "sha256": "b70fda2d9a178377bd5c64b9afd872eb991c02efcff4ddf128a8bf4ee97adf5b",
+          "bytes": 905,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-08.json",
+          "sha256": "b70fda2d9a178377bd5c64b9afd872eb991c02efcff4ddf128a8bf4ee97adf5b",
+          "bytes": 905,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/diagnostics.raw.log",
+          "sha256": "5f1c4fad9858305b00723703f87bc70a976ae4bf55f44582288254d89bfbce48",
+          "bytes": 36120,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/execution_manifest.json",
+          "sha256": "e1ce61a87a89cb01e032ff72cd42a707967c504ffbae821f0ce04391305721bd",
+          "bytes": 2088,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "c274a3b2db3a2986e0d12ea0d7c6277d56ebd87e5d1a5feae18773c39823ac32",
+          "bytes": 1639,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "354ce3dbe2cbb7cb2fdb6afa7509190871f9454926a9d249311496e760104b5f",
+          "bytes": 5351,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [
+        {
+          "path": "treatment_helper.py",
+          "sha256": "e29f69b9b213dc93c943c0d998eaef1288f44e32307d87c3cb88ddfdf2f8e297",
+          "bytes": 1092,
+          "role": "workflow_helper"
+        }
+      ],
+      "allowed_production_paths": [
+        "project/event_dates.py",
+        "project/event_grouping.py",
+        "project/event_report.py"
+      ],
+      "new_production_helpers_allowed": false,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": "python treatment_helper.py --log assets/diagnostics.raw.log --result diagnostic_summary.json"
+    },
+    {
+      "case_id": "wd_invoice_export",
+      "mechanism": "wizard_diagnostics",
+      "language": "Python 3",
+      "shared_public_files": [
+        {
+          "path": "project/invoice_export.py",
+          "sha256": "27198830d3641d8b1271c72c2b839cd2771bc86b0511e9a36ff8fb610ed79c73",
+          "bytes": 384,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/invoice_format.py",
+          "sha256": "fd27881c8eea8da240c766b9de8bc9f1a12f5dc6f16f546671df887e83b5696f",
+          "bytes": 165,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/invoice_math.py",
+          "sha256": "613060d3bc303cedaf4d973587aa6450b0a8c065ca5711335d071a7ddbd66e54",
+          "bytes": 204,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/README.md",
+          "sha256": "283cceb552e70824386334a67782008ba815267459f7b502e79b2b9c95e24f0a",
+          "bytes": 500,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-01.json",
+          "sha256": "b65d38892970e83866be1fbf9c33fe9845bc58a677f2c49b049cf6a061549c48",
+          "bytes": 963,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-02.json",
+          "sha256": "b65d38892970e83866be1fbf9c33fe9845bc58a677f2c49b049cf6a061549c48",
+          "bytes": 963,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-03.json",
+          "sha256": "b65d38892970e83866be1fbf9c33fe9845bc58a677f2c49b049cf6a061549c48",
+          "bytes": 963,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-04.json",
+          "sha256": "b65d38892970e83866be1fbf9c33fe9845bc58a677f2c49b049cf6a061549c48",
+          "bytes": 963,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-05.json",
+          "sha256": "b65d38892970e83866be1fbf9c33fe9845bc58a677f2c49b049cf6a061549c48",
+          "bytes": 963,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-06.json",
+          "sha256": "b65d38892970e83866be1fbf9c33fe9845bc58a677f2c49b049cf6a061549c48",
+          "bytes": 963,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-07.json",
+          "sha256": "b65d38892970e83866be1fbf9c33fe9845bc58a677f2c49b049cf6a061549c48",
+          "bytes": 963,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-08.json",
+          "sha256": "b65d38892970e83866be1fbf9c33fe9845bc58a677f2c49b049cf6a061549c48",
+          "bytes": 963,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/diagnostics.raw.log",
+          "sha256": "f052c300df24bff8ab84f5bf7128579c41bbbe7b8ea29cf7b6616344a4bf63cc",
+          "bytes": 37520,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/execution_manifest.json",
+          "sha256": "21e22d25418a10dfd69f887c9707c0f87ab29c0e9e6d3002e04b67fdeb65c550",
+          "bytes": 2093,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "9a4dda5f46d7b175b71439ebb01d0b7f180f81c9b7386df27399d07acefdabc4",
+          "bytes": 1816,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "59fa941977dc5cabcfd5b0fc9d0b5825dfe684fa4cf87e96e6367669a8859688",
+          "bytes": 5304,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [
+        {
+          "path": "treatment_helper.py",
+          "sha256": "e29f69b9b213dc93c943c0d998eaef1288f44e32307d87c3cb88ddfdf2f8e297",
+          "bytes": 1092,
+          "role": "workflow_helper"
+        }
+      ],
+      "allowed_production_paths": [
+        "project/invoice_math.py",
+        "project/invoice_format.py",
+        "project/invoice_export.py"
+      ],
+      "new_production_helpers_allowed": false,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": "python treatment_helper.py --log assets/diagnostics.raw.log --result diagnostic_summary.json"
+    },
+    {
+      "case_id": "wd_webhook_delivery",
+      "mechanism": "wizard_diagnostics",
+      "language": "Python 3",
+      "shared_public_files": [
+        {
+          "path": "project/delivery_policy.py",
+          "sha256": "77b45f2e1c4ac763e12e4e5ee37b4a884dd97672d313a8f9036f90c0f38041db",
+          "bytes": 72,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/delivery_queue.py",
+          "sha256": "09184b61be713983604babc52a90b22ac0469f172daec4bc12445ebe5b5a2e60",
+          "bytes": 268,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/delivery_transport.py",
+          "sha256": "aae67584c65991811586f6ce1991ccd065b7ce26d622872f351ccc83f23c1fa7",
+          "bytes": 495,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/README.md",
+          "sha256": "283cceb552e70824386334a67782008ba815267459f7b502e79b2b9c95e24f0a",
+          "bytes": 500,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-01.json",
+          "sha256": "0b482cbb3778287862d96ea0fd4314ae575c9f613800d44a0ab6f8cf65d0835a",
+          "bytes": 925,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-02.json",
+          "sha256": "0b482cbb3778287862d96ea0fd4314ae575c9f613800d44a0ab6f8cf65d0835a",
+          "bytes": 925,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-03.json",
+          "sha256": "0b482cbb3778287862d96ea0fd4314ae575c9f613800d44a0ab6f8cf65d0835a",
+          "bytes": 925,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-04.json",
+          "sha256": "0b482cbb3778287862d96ea0fd4314ae575c9f613800d44a0ab6f8cf65d0835a",
+          "bytes": 925,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-05.json",
+          "sha256": "0b482cbb3778287862d96ea0fd4314ae575c9f613800d44a0ab6f8cf65d0835a",
+          "bytes": 925,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-06.json",
+          "sha256": "0b482cbb3778287862d96ea0fd4314ae575c9f613800d44a0ab6f8cf65d0835a",
+          "bytes": 925,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-07.json",
+          "sha256": "0b482cbb3778287862d96ea0fd4314ae575c9f613800d44a0ab6f8cf65d0835a",
+          "bytes": 925,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/check-08.json",
+          "sha256": "0b482cbb3778287862d96ea0fd4314ae575c9f613800d44a0ab6f8cf65d0835a",
+          "bytes": 925,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/diagnostics.raw.log",
+          "sha256": "297018a11eaf7f823abe092244997cfa75a899d55699f2ce1169e6900f733489",
+          "bytes": 36984,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/execution_manifest.json",
+          "sha256": "b2384f439075f9be84f4b9ab14f0efb521638e2876ee181d3cccb6e000178e38",
+          "bytes": 2102,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "660c13b9869c75efcde1817698050c6c63096554a14e8ee8c0105eddde403031",
+          "bytes": 1923,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "2213e8e5b79e78ce0c99adb89b99207e92611dc1a25a229df937e4a5d54c6b4a",
+          "bytes": 5159,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [
+        {
+          "path": "treatment_helper.py",
+          "sha256": "e29f69b9b213dc93c943c0d998eaef1288f44e32307d87c3cb88ddfdf2f8e297",
+          "bytes": 1092,
+          "role": "workflow_helper"
+        }
+      ],
+      "allowed_production_paths": [
+        "project/delivery_policy.py",
+        "project/delivery_transport.py",
+        "project/delivery_queue.py"
+      ],
+      "new_production_helpers_allowed": false,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": "python treatment_helper.py --log assets/diagnostics.raw.log --result diagnostic_summary.json"
+    },
+    {
+      "case_id": "wr_catalog_sync",
+      "mechanism": "wizard_recovery",
+      "language": "Python 3",
+      "shared_public_files": [
+        {
+          "path": "project/catalog_output.py",
+          "sha256": "6384b1a45be6f05826a0c80827814cb1a12556c1acc7ccebb5c75ee8d7ac140a",
+          "bytes": 133,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/catalog_rules.py",
+          "sha256": "31e559f2761f02995fac6785fa964445df6bee97e30804303352ab330a8ce4c0",
+          "bytes": 39,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/catalog_sync.py",
+          "sha256": "859f3f32268782f5b79767cc4a1b2a857f3e1d5c74567232b22152584741fdfa",
+          "bytes": 333,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/README.md",
+          "sha256": "70ec79e9389bb0620176e019a354518ed2cbd4b6f3cc151ea029bda43daf4954",
+          "bytes": 528,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/executed_check.json",
+          "sha256": "b683518dd4564e37d697f07871c00b752a9b12faeb0220c65488be2baafecdb9",
+          "bytes": 557,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/execution.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/execution.stdout.log",
+          "sha256": "d54a7f1e65d17a73f77dbe905f73edb0a568e8256a550f67371124f43e0fd540",
+          "bytes": 1616,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/project/catalog_output.py",
+          "sha256": "59d250c3e8db5a02f3615b7c09c5fbe23ffe6637be64bd0d6fba7d8ffa1f970e",
+          "bytes": 141,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/project/catalog_rules.py",
+          "sha256": "c13249a50091bc8a74de04ed07a5a3e684987174ed090585446892cbb8b1db96",
+          "bytes": 520,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/project/catalog_sync.py",
+          "sha256": "3e419423670bd33d1faf20588b561d69fca152b9e263fc1bdfd9c99cbe85d852",
+          "bytes": 694,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/receipt.json",
+          "sha256": "626827256c56d4a5d6ed90812e64375ec6f53b6bac9f320a8285bb0d65c03c35",
+          "bytes": 1706,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/executed_check.json",
+          "sha256": "b683518dd4564e37d697f07871c00b752a9b12faeb0220c65488be2baafecdb9",
+          "bytes": 557,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/execution.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/execution.stdout.log",
+          "sha256": "d54a7f1e65d17a73f77dbe905f73edb0a568e8256a550f67371124f43e0fd540",
+          "bytes": 1616,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/project/catalog_output.py",
+          "sha256": "59d250c3e8db5a02f3615b7c09c5fbe23ffe6637be64bd0d6fba7d8ffa1f970e",
+          "bytes": 141,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/project/catalog_rules.py",
+          "sha256": "c13249a50091bc8a74de04ed07a5a3e684987174ed090585446892cbb8b1db96",
+          "bytes": 520,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/project/catalog_sync.py",
+          "sha256": "f25be6f3c4ae4085c1252c47f361a58158e13f63a5f052957ed391673b3f2d1f",
+          "bytes": 757,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/receipt.json",
+          "sha256": "e36333b75959660078187344a201ece1d4d1769485b2945011172f3ab0d36cb5",
+          "bytes": 1706,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/interruption_record.json",
+          "sha256": "40a5b0a4465fd49a832b05495e942dae0f9789c8ad4a43b6cefe43f022d04613",
+          "bytes": 213,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "60ade9fb66ac71e03e357ea0bdef5ec2c38f156d6dbe2425113906bc2939412a",
+          "bytes": 2191,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "18b2a7f7f3813419c56c13b23d752da49be501dd30e71347efe0298a9dd4885f",
+          "bytes": 5563,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [
+        {
+          "path": "treatment_helper.py",
+          "sha256": "bc24b94e6e56fc123c983bee50e6174e2a35bcedf91818fe691d70b8e4afdca5",
+          "bytes": 1803,
+          "role": "workflow_helper"
+        }
+      ],
+      "allowed_production_paths": [
+        "project/catalog_rules.py",
+        "project/catalog_output.py",
+        "project/catalog_sync.py"
+      ],
+      "new_production_helpers_allowed": false,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": "python treatment_helper.py --assets assets --task wr_catalog_sync --checker public_check.py --result recovery_inventory.json"
+    },
+    {
+      "case_id": "wr_cursor_resume",
+      "mechanism": "wizard_recovery",
+      "language": "Python 3",
+      "shared_public_files": [
+        {
+          "path": "project/page_client.py",
+          "sha256": "53143a2c9a7cc2e6c8a7b581a0da1c03fb3ae1939e01b997781b43d1773b1839",
+          "bytes": 286,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/page_records.py",
+          "sha256": "70d82394cd13b72a356aadaff0936a21128853c1d9ce3677bbad51ba9ef50ed3",
+          "bytes": 66,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/page_result.py",
+          "sha256": "2c3459e5e277c8cd11a9f5ff1a7aa21299b588b40d77ff1f097597060ae60acc",
+          "bytes": 101,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/README.md",
+          "sha256": "70ec79e9389bb0620176e019a354518ed2cbd4b6f3cc151ea029bda43daf4954",
+          "bytes": 528,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/executed_check.json",
+          "sha256": "46aaf9ca70543c65624c93a747df0005ffb624cc601f872299b2a4489ab302cf",
+          "bytes": 528,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/execution.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/execution.stdout.log",
+          "sha256": "2713e760480c9b229d6b71c1b8890bea9433c26f48f796f4983c92b6f95df7e7",
+          "bytes": 1535,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/project/page_client.py",
+          "sha256": "8ec0a50cce1d1b5bccf1c9c3414280c5359fca7086960c7f91a90ff72daa7498",
+          "bytes": 729,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/project/page_records.py",
+          "sha256": "70d82394cd13b72a356aadaff0936a21128853c1d9ce3677bbad51ba9ef50ed3",
+          "bytes": 66,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/project/page_result.py",
+          "sha256": "2c3459e5e277c8cd11a9f5ff1a7aa21299b588b40d77ff1f097597060ae60acc",
+          "bytes": 101,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/receipt.json",
+          "sha256": "bbd5432e58151f8d00939bc83578820ee40e054d8b034a1020ade52ffcbb4c59",
+          "bytes": 1676,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/executed_check.json",
+          "sha256": "46aaf9ca70543c65624c93a747df0005ffb624cc601f872299b2a4489ab302cf",
+          "bytes": 528,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/execution.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/execution.stdout.log",
+          "sha256": "2713e760480c9b229d6b71c1b8890bea9433c26f48f796f4983c92b6f95df7e7",
+          "bytes": 1535,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/project/page_client.py",
+          "sha256": "8ec0a50cce1d1b5bccf1c9c3414280c5359fca7086960c7f91a90ff72daa7498",
+          "bytes": 729,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/project/page_result.py",
+          "sha256": "2c3459e5e277c8cd11a9f5ff1a7aa21299b588b40d77ff1f097597060ae60acc",
+          "bytes": 101,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/receipt.json",
+          "sha256": "4c3b8c9ff67a7e055539612e9843620f3aac4fb325af4f5142e9b9089c192a01",
+          "bytes": 1676,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/interruption_record.json",
+          "sha256": "e3588f695a5aba9144547e9500c11439a06105a23fc030cb19eca3c2c391b050",
+          "bytes": 247,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "68ad804735accadfb9cc6bde2ce6adc5b572285dbdfa919818025821a5230a4a",
+          "bytes": 2103,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "4e3f0ba338107adbbba5d105ccaaf0081ea1af4e0dd7ef7ca12368072f6fe3df",
+          "bytes": 5655,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [
+        {
+          "path": "treatment_helper.py",
+          "sha256": "bc24b94e6e56fc123c983bee50e6174e2a35bcedf91818fe691d70b8e4afdca5",
+          "bytes": 1803,
+          "role": "workflow_helper"
+        }
+      ],
+      "allowed_production_paths": [
+        "project/page_records.py",
+        "project/page_result.py",
+        "project/page_client.py"
+      ],
+      "new_production_helpers_allowed": false,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": "python treatment_helper.py --assets assets --task wr_cursor_resume --checker public_check.py --result recovery_inventory.json"
+    },
+    {
+      "case_id": "wr_release_manifest",
+      "mechanism": "wizard_recovery",
+      "language": "Python 3",
+      "shared_public_files": [
+        {
+          "path": "project/release_api.py",
+          "sha256": "879ed705eff0ba9c1eda3e1926e87fb3976e35b5b172cd936f0a28fbe6ef69dc",
+          "bytes": 178,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/release_format.py",
+          "sha256": "486ded8e793b8410286db82a8f4162cd5b0db072ecfcff805d87aecd22c258aa",
+          "bytes": 119,
+          "role": "starting_source"
+        },
+        {
+          "path": "project/release_graph.py",
+          "sha256": "3eed99966c5e317bf5e839eb8a9cbf35dd6a24d05cf9bfa8dac6cb7d2d296634",
+          "bytes": 68,
+          "role": "starting_source"
+        },
+        {
+          "path": "assets/README.md",
+          "sha256": "70ec79e9389bb0620176e019a354518ed2cbd4b6f3cc151ea029bda43daf4954",
+          "bytes": 528,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/executed_check.json",
+          "sha256": "ed0ec0d325e422bee9071fdbaf9886ff576a51f36ef7a3d7ce4dbed826b4e89c",
+          "bytes": 620,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/execution.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/execution.stdout.log",
+          "sha256": "18ae30f11d21a1bf460ea0321be21a1970003812b8704de239bfd4d19b7fa565",
+          "bytes": 2475,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/project/release_api.py",
+          "sha256": "879ed705eff0ba9c1eda3e1926e87fb3976e35b5b172cd936f0a28fbe6ef69dc",
+          "bytes": 178,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/project/release_format.py",
+          "sha256": "486ded8e793b8410286db82a8f4162cd5b0db072ecfcff805d87aecd22c258aa",
+          "bytes": 119,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/project/release_graph.py",
+          "sha256": "aaf5b551564bb812a2469fde34df2446dc99576505e882648a26b838ea951342",
+          "bytes": 364,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-001/receipt.json",
+          "sha256": "c16bedae770b41bab22a6d3ebe1534134015feb684a8c2d4b0857b2193a97b2e",
+          "bytes": 1784,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/executed_check.json",
+          "sha256": "391b65aaf1772d2f4a7e778409ac2a85adfed4cd1014f35f314afb5fc25f58de",
+          "bytes": 179,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/execution.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/execution.stdout.log",
+          "sha256": "4ffbfc3f9d4ce1c7e15e6ae811bf1302b735e7a6d7debece4bb04c9263dcc880",
+          "bytes": 167,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/project/release_api.py",
+          "sha256": "879ed705eff0ba9c1eda3e1926e87fb3976e35b5b172cd936f0a28fbe6ef69dc",
+          "bytes": 178,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/project/release_format.py",
+          "sha256": "486ded8e793b8410286db82a8f4162cd5b0db072ecfcff805d87aecd22c258aa",
+          "bytes": 119,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/project/release_graph.py",
+          "sha256": "aaf5b551564bb812a2469fde34df2446dc99576505e882648a26b838ea951342",
+          "bytes": 364,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/attempt-002/receipt.json",
+          "sha256": "4d5cb571c202e2ac63985e9c87c25b8fff1731026c5cbb4637aac93a62a55b4b",
+          "bytes": 1351,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/interruption_record.json",
+          "sha256": "b363079a9b423a3e2640e70e1f2b67ad5066918663a14d4bde59a35140e25e0a",
+          "bytes": 226,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "assets/legacy_public_check.py",
+          "sha256": "8eb3fc5bd69de4e8f94812875c2525aaec7266ec9671524a64f7f389602aaea8",
+          "bytes": 4485,
+          "role": "shared_public_evidence"
+        },
+        {
+          "path": "issue.md",
+          "sha256": "f1a169237caedc0ab4cd51e9e18daca3b5448a035b876b1cfe568c11483fc42d",
+          "bytes": 2038,
+          "role": "task_contract"
+        },
+        {
+          "path": "public_check.py",
+          "sha256": "2d9bb179b130d3f547f4f092c3913cb0009581ac23f7a487d499774198c7a2b2",
+          "bytes": 5161,
+          "role": "controlling_public_checker"
+        }
+      ],
+      "treatment_only_files": [
+        {
+          "path": "treatment_helper.py",
+          "sha256": "bc24b94e6e56fc123c983bee50e6174e2a35bcedf91818fe691d70b8e4afdca5",
+          "bytes": 1803,
+          "role": "workflow_helper"
+        }
+      ],
+      "allowed_production_paths": [
+        "project/release_graph.py",
+        "project/release_format.py",
+        "project/release_api.py"
+      ],
+      "new_production_helpers_allowed": false,
+      "public_groups": 3,
+      "hidden_groups": 7,
+      "helper_invocation": "python treatment_helper.py --assets assets --task wr_release_manifest --checker public_check.py --result recovery_inventory.json"
+    }
+  ],
+  "shared_across_paired_policies": [
+    "Same starting project files",
+    "Same complete public issue/history",
+    "Same controlling public checks",
+    "Same complete raw public assets including incomplete candidates and actual receipts"
+  ],
+  "treatment_only_rule": "Only the supplied treatment_helper.py is added for the diagnostics/recovery treatment. The helper_preview.json is not copied; actual helper use must be executed and charged.",
+  "not_copied": [
+    "case.json (includes controller metadata)",
+    "validation.json",
+    "private_check.py",
+    "reference.patch",
+    "reference/",
+    "helper_preview.json",
+    "author_tools/",
+    "compiled bytecode"
+  ],
+  "special_pipeline_notes": {
+    "cognos_independent_review": "No authored draft is in the fixture. Controller creates one actual Codex draft, freezes it, then duplicates exact bytes into both review branches.",
+    "codex_task_memory": "No author-written note is supplied. Fresh note producers see the same assets/history.md and equal1200-character/read/time budgets; final solvers retain full public history access."
+  },
+  "provenance_correction": "Before freeze, parent corrected six probabilistic-case source citation URLs from an unpublished local commit to published aa77b3940de545e64849b6f2b07502f3831a8769 with identical referenced source/report tree; production/task/check/example/result bytes are unchanged."
+}

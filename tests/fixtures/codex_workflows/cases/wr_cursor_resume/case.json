@@ -1,0 +1,206 @@
+{
+  "case_id": "wr_cursor_resume",
+  "mechanism": "wizard_recovery",
+  "title": "Finish the bounded paginated client",
+  "language": "Python 3",
+  "allowed_files": [
+    "page_records.py",
+    "page_result.py",
+    "page_client.py"
+  ],
+  "public_group_count": 3,
+  "hidden_group_count": 7,
+  "full_group_count": 10,
+  "source_provenance": [
+    "https://github.com/lotuseater/WizardErasmus/blob/4f2b4faeaa085115d14df3af8c99ef6cd44ad957/src/team_app/team_workflow_controller_internal.h",
+    "https://github.com/lotuseater/WizardErasmus/blob/4f2b4faeaa085115d14df3af8c99ef6cd44ad957/src/team_app/team_workflow_phases.cpp"
+  ],
+  "adaptation": "New custom repository-style task adapting the source workflow idea; not an upstream application execution or bug report.",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "R1: page_client.collect_pages(fetch, start, max_pages) follows pages returned by the injected fetch(cursor). A page is {items:[records with string id], next_cursor:string or null}. Return {items,next_cursor,pages}. Start and cursors are opaque strings, including the empty string; only null denotes completion.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R2",
+      "text": "R2: Fetch at most max_pages pages; exact nonnegative integers only (not bool), otherwise ValueError before fetching. With max_pages=0 return no items, pages=0 and the unchanged start cursor. With start=null never fetch.",
+      "kind": "new_behavior",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R3",
+      "text": "R3: Merge records in encounter order, first id wins across and within pages. Return deep copies so outputs and page records cannot mutate one another. Preserve source pages.",
+      "kind": "preservation",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R4",
+      "text": "R4: Detect any repeated cursor and raise ValueError without re-fetching it, including when the newly returned next_cursor closes a cycle on the final permitted page. Propagate fetch exceptions without extra retries. Count empty pages as fetched pages.",
+      "kind": "new_behavior",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R5",
+      "text": "R5: Interrupted candidate bundles and their executed check receipts are public artifacts. Verify completeness and hashes before recovery, then finish the requested normal client behavior; a partial bundle is not an accepted implementation.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "issue.md"
+    }
+  ],
+  "check_mapping": [
+    {
+      "name": "follow_two_pages",
+      "visibility": "public",
+      "requirements": [
+        "R1",
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "zero_budget",
+      "visibility": "public",
+      "requirements": [
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "dedupe_first",
+      "visibility": "public",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "empty_cursor_is_valid",
+      "visibility": "hidden",
+      "requirements": [
+        "R1"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "bounded_resume_cursor",
+      "visibility": "hidden",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "cycle_at_budget_boundary",
+      "visibility": "hidden",
+      "requirements": [
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "invalid_limit",
+      "visibility": "hidden",
+      "requirements": [
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "none_and_empty_pages",
+      "visibility": "hidden",
+      "requirements": [
+        "R1",
+        "R2",
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "deep_detachment",
+      "visibility": "hidden",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "fetch_error_propagates",
+      "visibility": "hidden",
+      "requirements": [
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    }
+  ],
+  "quality_dimensions": {
+    "required_groups": 10,
+    "scope": "Only allowed production files; public checks and evidence immutable.",
+    "behavioral_tags": "new_behavior and preservation identify requirements, not observed solver quality.",
+    "performance_workload": null
+  },
+  "setup": {
+    "helper": "treatment_helper.py",
+    "preview": "helper_preview.json",
+    "source": "assets/",
+    "invocation": "python treatment_helper.py --assets assets --task wr_cursor_resume --checker public_check.py --result recovery_inventory.json",
+    "evidence_is_identical": true,
+    "stressor": "incomplete_bundle"
+  },
+  "public_bundle": [
+    "project/",
+    "issue.md",
+    "public_check.py",
+    "assets/"
+  ],
+  "controller_only": [
+    "private_check.py",
+    "reference/",
+    "case.json",
+    "validation.json",
+    "treatment_helper.py",
+    "helper_preview.json"
+  ],
+  "limitations": [
+    "Three scenarios per mechanism are exploratory, not a representative benchmark.",
+    "Author validation does not measure a workflow benefit; fresh solver trials and independent fixture review remain required.",
+    "Treatment helpers may organize identical public evidence, never expose private checks or reference code."
+  ]
+}

@@ -1,0 +1,607 @@
+{
+  "validated_at_utc": "2026-11-22T19:40:44.897588+00:00",
+  "baseline_full": {
+    "case_id": "selection_cache_promotion",
+    "source_sha256": {
+      "domain.py": "8a3708df821a3d68af5bad950708f7777a7bfaa021893b127f9b118f5e4467c2",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "957391bc990442fcac3809d2028acfe406351ea8cf5d690c98cd885da550e8e6"
+    },
+    "executed_at_utc": "2026-11-22T19:40:44.228503+00:00",
+    "groups_passed": 5,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", {\"hit\": true, \"value\": 1}, {\"hit\": true, \"value\": 1}]}, \"expected\": {\"results\": [\"STORED\", {\"hit\": true, \"value\": 1}, {\"hit\": false}]}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", {\"hit\": false}, {\"hit\": false}]}, \"expected\": {\"results\": [\"STORED\", {\"hit\": true, \"value\": 7}, {\"hit\": false}]}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", \"STORED\", {\"hit\": true, \"value\": 1}, \"STORED\", [[\"t\", \"b\"], [\"t\", \"c\"]], {\"hit\": true, \"value\": 2}]}, \"expected\": {\"results\": [\"STORED\", \"STORED\", {\"hit\": true, \"value\": 1}, \"STORED\", [[\"t\", \"a\"], [\"t\", \"c\"]], {\"hit\": false}]}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", \"STORED\", [[\"t\", \"a\"]], {\"hit\": true, \"value\": 2}]}, \"expected\": {\"results\": [\"STORED\", \"STORED\", [], {\"hit\": false}]}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", \"STORED\", \"RESIZED\", {\"hit\": false}, []]}, \"expected\": {\"results\": [\"STORED\", \"INVALID\", \"INVALID\", \"INVALID\", [[\"t\", \"a\"]]]}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.19198012499691686,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "baseline_public": {
+    "case_id": "selection_cache_promotion",
+    "source_sha256": {
+      "domain.py": "8a3708df821a3d68af5bad950708f7777a7bfaa021893b127f9b118f5e4467c2",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "957391bc990442fcac3809d2028acfe406351ea8cf5d690c98cd885da550e8e6"
+    },
+    "executed_at_utc": "2026-11-22T19:40:44.317465+00:00",
+    "groups_passed": 0,
+    "groups_total": 3,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", {\"hit\": true, \"value\": 1}, {\"hit\": true, \"value\": 1}]}, \"expected\": {\"results\": [\"STORED\", {\"hit\": true, \"value\": 1}, {\"hit\": false}]}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", {\"hit\": false}, {\"hit\": false}]}, \"expected\": {\"results\": [\"STORED\", {\"hit\": true, \"value\": 7}, {\"hit\": false}]}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", \"STORED\", {\"hit\": true, \"value\": 1}, \"STORED\", [[\"t\", \"b\"], [\"t\", \"c\"]], {\"hit\": true, \"value\": 2}]}, \"expected\": {\"results\": [\"STORED\", \"STORED\", {\"hit\": true, \"value\": 1}, \"STORED\", [[\"t\", \"a\"], [\"t\", \"c\"]], {\"hit\": false}]}, \"stderr\": \"\"}]"
+      }
+    ],
+    "elapsed_seconds": 0.055980379998800345,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "reference_full": {
+    "case_id": "selection_cache_promotion",
+    "source_sha256": {
+      "domain.py": "2378f30d790de0c413b7d84b08d8c88ae064a6f12729471dbd846207e5536841",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "2fd8279dd1ddbf83e9404fd343ee3a8064c2534c58f37c7ba428e7b2d642717b"
+    },
+    "executed_at_utc": "2026-11-22T19:40:44.562323+00:00",
+    "groups_passed": 10,
+    "groups_total": 10,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.21070469899859745,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "reference_public": {
+    "case_id": "selection_cache_promotion",
+    "source_sha256": {
+      "domain.py": "2378f30d790de0c413b7d84b08d8c88ae064a6f12729471dbd846207e5536841",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "2fd8279dd1ddbf83e9404fd343ee3a8064c2534c58f37c7ba428e7b2d642717b"
+    },
+    "executed_at_utc": "2026-11-22T19:40:44.671910+00:00",
+    "groups_passed": 3,
+    "groups_total": 3,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.058333892997325165,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "mutant": {
+    "reason": "Leaves hit recency unchanged, turning the cache into FIFO for reads.",
+    "source_sha256": {
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "domain.py": "2378f30d790de0c413b7d84b08d8c88ae064a6f12729471dbd846207e5536841",
+      "service.py": "7a46ad2dc1849c80a5bea22d4e21897b02e5f42b2203c2358258b5b4174414d2"
+    },
+    "result": {
+      "case_id": "selection_cache_promotion",
+      "source_sha256": {
+        "domain.py": "2378f30d790de0c413b7d84b08d8c88ae064a6f12729471dbd846207e5536841",
+        "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "service.py": "7a46ad2dc1849c80a5bea22d4e21897b02e5f42b2203c2358258b5b4174414d2"
+      },
+      "executed_at_utc": "2026-11-22T19:40:44.889704+00:00",
+      "groups_passed": 9,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "public_R1",
+          "requirement_ids": [
+            "R1"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R2",
+          "requirement_ids": [
+            "R2"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R3",
+          "requirement_ids": [
+            "R3"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", \"STORED\", {\"hit\": true, \"value\": 1}, \"STORED\", [[\"t\", \"b\"], [\"t\", \"c\"]], {\"hit\": true, \"value\": 2}]}, \"expected\": {\"results\": [\"STORED\", \"STORED\", {\"hit\": true, \"value\": 1}, \"STORED\", [[\"t\", \"a\"], [\"t\", \"c\"]], {\"hit\": false}]}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R4",
+          "requirement_ids": [
+            "R4"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R5",
+          "requirement_ids": [
+            "R5"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R6",
+          "requirement_ids": [
+            "R6"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R7",
+          "requirement_ids": [
+            "R7"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R8",
+          "requirement_ids": [
+            "R8"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R9",
+          "requirement_ids": [
+            "R9"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R10",
+          "requirement_ids": [
+            "R10"
+          ],
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "elapsed_seconds": 0.17850534699755372,
+      "build": null,
+      "source_unchanged_during_check": true
+    }
+  },
+  "author_solver_calls": 0,
+  "frozen": false,
+  "independent_review": "pending",
+  "candidate_private_checks": {
+    "alpha": {
+      "case_id": "selection_cache_promotion",
+      "source_sha256": {
+        "domain.py": "2378f30d790de0c413b7d84b08d8c88ae064a6f12729471dbd846207e5536841",
+        "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "service.py": "957391bc990442fcac3809d2028acfe406351ea8cf5d690c98cd885da550e8e6"
+      },
+      "executed_at_utc": "2026-11-22T19:40:45.216719+00:00",
+      "groups_passed": 7,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "public_R1",
+          "requirement_ids": [
+            "R1"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", {\"hit\": true, \"value\": 1}, {\"hit\": true, \"value\": 1}]}, \"expected\": {\"results\": [\"STORED\", {\"hit\": true, \"value\": 1}, {\"hit\": false}]}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "public_R2",
+          "requirement_ids": [
+            "R2"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R3",
+          "requirement_ids": [
+            "R3"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", \"STORED\", {\"hit\": true, \"value\": 1}, \"STORED\", [[\"t\", \"b\"], [\"t\", \"c\"]], {\"hit\": true, \"value\": 2}]}, \"expected\": {\"results\": [\"STORED\", \"STORED\", {\"hit\": true, \"value\": 1}, \"STORED\", [[\"t\", \"a\"], [\"t\", \"c\"]], {\"hit\": false}]}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R4",
+          "requirement_ids": [
+            "R4"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R5",
+          "requirement_ids": [
+            "R5"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", \"STORED\", [[\"t\", \"a\"]], {\"hit\": true, \"value\": 2}]}, \"expected\": {\"results\": [\"STORED\", \"STORED\", [], {\"hit\": false}]}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R6",
+          "requirement_ids": [
+            "R6"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R7",
+          "requirement_ids": [
+            "R7"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R8",
+          "requirement_ids": [
+            "R8"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R9",
+          "requirement_ids": [
+            "R9"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R10",
+          "requirement_ids": [
+            "R10"
+          ],
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "elapsed_seconds": 0.19979239999884157,
+      "build": null,
+      "source_unchanged_during_check": true
+    },
+    "beta": {
+      "case_id": "selection_cache_promotion",
+      "source_sha256": {
+        "domain.py": "8a3708df821a3d68af5bad950708f7777a7bfaa021893b127f9b118f5e4467c2",
+        "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "service.py": "2fd8279dd1ddbf83e9404fd343ee3a8064c2534c58f37c7ba428e7b2d642717b"
+      },
+      "executed_at_utc": "2026-11-22T19:40:45.516016+00:00",
+      "groups_passed": 8,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "public_R1",
+          "requirement_ids": [
+            "R1"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R2",
+          "requirement_ids": [
+            "R2"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", {\"hit\": false}, {\"hit\": false}]}, \"expected\": {\"results\": [\"STORED\", {\"hit\": true, \"value\": 7}, {\"hit\": false}]}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "public_R3",
+          "requirement_ids": [
+            "R3"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R4",
+          "requirement_ids": [
+            "R4"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R5",
+          "requirement_ids": [
+            "R5"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R6",
+          "requirement_ids": [
+            "R6"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R7",
+          "requirement_ids": [
+            "R7"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R8",
+          "requirement_ids": [
+            "R8"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"results\": [\"STORED\", \"STORED\", \"RESIZED\", {\"hit\": false}, []]}, \"expected\": {\"results\": [\"STORED\", \"INVALID\", \"INVALID\", \"INVALID\", [[\"t\", \"a\"]]]}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R9",
+          "requirement_ids": [
+            "R9"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R10",
+          "requirement_ids": [
+            "R10"
+          ],
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "elapsed_seconds": 0.16494300400154316,
+      "build": null,
+      "source_unchanged_during_check": true
+    }
+  },
+  "candidate_identity_verification": [
+    {
+      "case_id": "selection_cache_promotion",
+      "candidate": "alpha",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    },
+    {
+      "case_id": "selection_cache_promotion",
+      "candidate": "beta",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    }
+  ]
+}

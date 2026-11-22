@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "case_id": "hypothesis_reservation_ledger_cpp",
+  "mechanism": "cognos_hypothesis",
+  "title": "Preserve inventory across reservation replays and lifecycle changes",
+  "language": "cpp",
+  "construction": "newly authored multi-file coding scenario; source ideas only, not copied upstream implementation",
+  "allowed_files": [
+    "include/engine.h",
+    "include/policy.h",
+    "src/engine.cpp",
+    "src/main.cpp",
+    "src/policy.cpp"
+  ],
+  "new_helpers_allowed": true,
+  "public_groups": 3,
+  "hidden_groups": 7,
+  "total_groups": 10,
+  "entrypoint": "src/main.cpp",
+  "source_provenance": [
+    "https://github.com/lotuseater/Cognos/blob/9d6580da975977a3c4839b29c7a638bd5c854788/src/orchestration/team_orchestrator.cpp",
+    "https://github.com/lotuseater/Cognos/blob/9d6580da975977a3c4839b29c7a638bd5c854788/src/orchestration/evidence_fusion.cpp"
+  ],
+  "source_snapshot_sha256": {
+    "include/engine.h": "cf863488d0c2719325848892994ca00ecebe4e4fd0c112b5454f8d9d0d094784",
+    "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+    "src/engine.cpp": "c90275c19a5fad1b45ef159a84ae3736b85d79a044fea040491e1d188877bbe7",
+    "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+    "src/policy.cpp": "4e5b2acde6384b002bb3be86fa5ff67ef3d0274bd94380843e74d12c37278791"
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "ADD sku quantity adds inventory and returns ADDED. RESERVE token sku quantity deducts available stock and returns RESERVED; RELEASE token restores an active reservation and returns RELEASED. BALANCE sku returns BALANCE n, treating unseen sku as zero."
+    },
+    {
+      "id": "R2",
+      "text": "Reservation tokens are permanent idempotency keys. Repeating an identical token/sku/quantity request returns EXISTS without changing stock, regardless of active/released/committed status."
+    },
+    {
+      "id": "R3",
+      "text": "If insufficient stock exists, RESERVE returns SHORT and creates no token; a later retry after ADD may succeed."
+    },
+    {
+      "id": "R4",
+      "text": "RELEASE refunds exactly once: a second release returns ALREADY. Unknown token releases return MISSING. No operation may manufacture stock by repeatedly releasing."
+    },
+    {
+      "id": "R5",
+      "text": "Reusing a token with a different sku or quantity returns CONFLICT and changes no stock or reservation state."
+    },
+    {
+      "id": "R6",
+      "text": "COMMIT consumes an active reservation permanently and returns COMMITTED; repeated COMMIT returns ALREADY. RELEASE of committed or COMMIT of released returns IGNORED without mutation."
+    },
+    {
+      "id": "R7",
+      "text": "Reservations and refunds are isolated by sku; actions on one sku leave another sku's balance unchanged."
+    },
+    {
+      "id": "R8",
+      "text": "Quantities are decimal integers in [0,1000000000]; ADD permits zero, RESERVE requires positive. Negative, suffixed or oversized quantities are INVALID and leave state unchanged."
+    },
+    {
+      "id": "R9",
+      "text": "ADD/RESERVE ids contain only nonempty ASCII letters/digits/underscore/hyphen. Invalid command names or argument counts are INVALID, and malformed requests do not allocate tokens."
+    },
+    {
+      "id": "R10",
+      "text": "Multiple distinct reservations may coexist. Releasing one restores only its own quantity, and released tokens cannot be reactivated by identical reservation replay."
+    }
+  ],
+  "requirements_check_mapping": {
+    "R1": "public_R1",
+    "R2": "public_R2",
+    "R3": "public_R3",
+    "R4": "hidden_R4",
+    "R5": "hidden_R5",
+    "R6": "hidden_R6",
+    "R7": "hidden_R7",
+    "R8": "hidden_R8",
+    "R9": "hidden_R9",
+    "R10": "hidden_R10"
+  },
+  "workflow_mechanism_scope": "Treatment changes Codex's diagnosis/review/selection/provenance workflow around this ordinary coding task; production code does not implement the experimental policy.",
+  "special_setup": [
+    "g++-14 -std=c++17 is used by the checker"
+  ],
+  "limitations": [
+    "Custom scenario, not a representative benchmark.",
+    "Shared-host tool/time observations are not equal-token compute estimates.",
+    "Only this stated CLI contract is scored.",
+    "The checker compares exact JSON value types (booleans are distinct from numbers). CLI-only checks observe serialized output/state preservation; they do not directly prove alias isolation or nonmutation of in-process caller objects."
+  ],
+  "workflow_assets_sha256": {
+    "README.md": "b8a93fecac3c20281f76ba7ddd475648bcca5925a321b8b7753b6ff1b7afab4b",
+    "observed_baseline_public_check.json": "80f9f39eacab314d66eb4b07cc8b5219faec08b85f6077550450064ae082e603"
+  },
+  "requirement_groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "visibility": "public",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "visibility": "public",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R4",
+      "requirement_ids": [
+        "R4"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R5",
+      "requirement_ids": [
+        "R5"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R6",
+      "requirement_ids": [
+        "R6"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R7",
+      "requirement_ids": [
+        "R7"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R8",
+      "requirement_ids": [
+        "R8"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R9",
+      "requirement_ids": [
+        "R9"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R10",
+      "requirement_ids": [
+        "R10"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    }
+  ],
+  "classification_method": "baseline_passed is measured separately from semantic requirement kind. The empirical previously-passing/failing split is not assumed to establish preservation/new-behavior semantics. No arbitrary weights are used.",
+  "quality_metrics": {
+    "objective": [
+      "complete-task success",
+      "unweighted requirement groups passed",
+      "previously_passing_groups retained",
+      "critical invariant failures",
+      "source-integrity and allowed-scope compliance"
+    ],
+    "arbitrary_weighted_score": false,
+    "performance_workload": "Deterministic CLI scenarios are functional checks, not an application-throughput benchmark. Checker elapsed includes subprocesses and C++ compilation; it is not solver inference latency."
+  }
+}

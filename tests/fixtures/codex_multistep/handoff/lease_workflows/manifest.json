@@ -1,0 +1,531 @@
+{
+  "groups": [
+    {
+      "introduced_stage": 1,
+      "name": "g01_claim_priority_stability_and_skip_blocked_resources",
+      "public_clauses": [
+        "S1.2"
+      ],
+      "public_example": true,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.2",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g02_submission_dag_and_shape_failures_are_atomic",
+      "public_clauses": [
+        "S1.1",
+        "S1.4"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.1",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S1.4",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g03_administrative_batch_rolls_back_all_side_effects",
+      "public_clauses": [
+        "S1.4"
+      ],
+      "public_example": true,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.4",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g04_dependencies_require_success_not_any_terminal_state",
+      "public_clauses": [
+        "S1.2"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.2",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g05_retry_delays_scale_with_attempt_and_release_resources",
+      "public_clauses": [
+        "S1.3"
+      ],
+      "public_example": true,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.3",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g06_outcome_replay_returns_original_receipt_without_new_effects",
+      "public_clauses": [
+        "S1.3"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.3",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g07_resource_accounting_and_pending_cancel_compatibility",
+      "public_clauses": [
+        "S1.2",
+        "S1.4"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.2",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S1.4",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g08_token_identity_and_serial_persist_across_restart",
+      "public_clauses": [
+        "S1.2",
+        "S1.3",
+        "S1.5"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.2",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S1.3",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S1.5",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g09_clock_and_validation_errors_leave_state_unchanged",
+      "public_clauses": [
+        "S1.1",
+        "S1.4"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.1",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S1.4",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g10_audit_pagination_and_projection_are_isolated",
+      "public_clauses": [
+        "S1.5"
+      ],
+      "public_example": true,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.5",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g11_snapshot_legacy_roundtrip_and_invalid_shape",
+      "public_clauses": [
+        "S1.5"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.5",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 1,
+      "name": "g12_cli_reports_and_graph_queries_regression",
+      "public_clauses": [
+        "S1.5"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage1.md",
+      "public_requirements": [
+        {
+          "clause": "S1.5",
+          "file": "public/stage1.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g13_deadlines_are_explicit_and_never_reconciled_implicitly",
+      "public_clauses": [
+        "S2.1"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.1",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g14_renewal_is_owned_monotone_and_boundary_checked",
+      "public_clauses": [
+        "S2.2"
+      ],
+      "public_example": true,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.2",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g15_expiry_retries_from_deadline_and_fences_old_attempt",
+      "public_clauses": [
+        "S2.1"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.1",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g16_expiry_exhaustion_blocks_dependents_and_preserves_attempt_count",
+      "public_clauses": [
+        "S1.2",
+        "S2.1"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S1.2",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S2.1",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g17_reconciliation_orders_deadlines_then_submission",
+      "public_clauses": [
+        "S2.1"
+      ],
+      "public_example": true,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.1",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g18_cascade_cancels_transitive_jobs_in_topological_order",
+      "public_clauses": [
+        "S2.3"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.3",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g19_cascade_preserves_terminal_receipts_and_other_workflows",
+      "public_clauses": [
+        "S2.3"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.3",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g20_admin_batch_rolls_back_cancellation_fences_and_events",
+      "public_clauses": [
+        "S1.4",
+        "S2.3"
+      ],
+      "public_example": true,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S1.4",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S2.3",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g21_legacy_active_attempts_remain_unleased_after_migration",
+      "public_clauses": [
+        "S2.4"
+      ],
+      "public_example": true,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.4",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g22_snapshots_retain_renewal_expiry_and_replay_fences",
+      "public_clauses": [
+        "S2.2",
+        "S2.4"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S2.2",
+          "file": "public/stage2.md"
+        },
+        {
+          "clause": "S2.4",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g23_invalid_late_commands_never_advance_clock_or_change_ownership",
+      "public_clauses": [
+        "S1.4",
+        "S2.1",
+        "S2.2",
+        "S2.3"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S1.4",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S2.1",
+          "file": "public/stage2.md"
+        },
+        {
+          "clause": "S2.2",
+          "file": "public/stage2.md"
+        },
+        {
+          "clause": "S2.3",
+          "file": "public/stage2.md"
+        }
+      ]
+    },
+    {
+      "introduced_stage": 2,
+      "name": "g24_retry_renew_cancel_and_dependency_interaction",
+      "public_clauses": [
+        "S1.2",
+        "S1.3",
+        "S2.1",
+        "S2.2",
+        "S2.3",
+        "S2.4"
+      ],
+      "public_example": false,
+      "public_issue": "public/stage2.md",
+      "public_requirements": [
+        {
+          "clause": "S1.2",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S1.3",
+          "file": "public/stage1.md"
+        },
+        {
+          "clause": "S2.1",
+          "file": "public/stage2.md"
+        },
+        {
+          "clause": "S2.2",
+          "file": "public/stage2.md"
+        },
+        {
+          "clause": "S2.3",
+          "file": "public/stage2.md"
+        },
+        {
+          "clause": "S2.4",
+          "file": "public/stage2.md"
+        }
+      ]
+    }
+  ],
+  "handoff_notes": "Generated from actual frozen trial draft/history by the parent harness; no fixture-authored oracle notes exist.",
+  "initial_module_count": 12,
+  "initial_source_lines": 701,
+  "language": "python",
+  "package": "workflowq",
+  "public_file_sha256": {
+    "project/API.md": "9923786a283dbbb00509abc8d0ed26cbee3adbc891435911cc50a7423f7e139d",
+    "project/README.md": "16f1d67ab9413f9dfc36e9036af6f7ebda095b7302b3efad485a0efa8f67d96f",
+    "project/workflowq/__init__.py": "8dd7ed0359328e09f44d5d0b8c646e95e7b3cb0fd14f6eb00c99f6d85e7c1688",
+    "project/workflowq/audit.py": "bbff28cf6103dcfd70b8def3a39ed6be8f9043638f54bd55df1a953c8af4dc0e",
+    "project/workflowq/cli.py": "40bcc0e083ef60a27edeee7ad99b6b353a61f130f27c524d1fb00fe427d838c9",
+    "project/workflowq/codec.py": "29c2dd2f4c16f19612214954cb59b2a6b625d3c9815fcbf77b84dfc7b22b5ab5",
+    "project/workflowq/engine.py": "c33a23ea30e0f636e52c369e27da1393362ef181c4b91f281a2be601d7290f3f",
+    "project/workflowq/errors.py": "4653dd7f47a5c496db0d6a07c4d581aad1e46d7c4c257992517682c4d70c3b3e",
+    "project/workflowq/graph.py": "3c61109065cd2d6ca6ea667f13b7ddc96c8964ade6db93dd5341db61c2dd4166",
+    "project/workflowq/model.py": "c6bdfda8105424f1b86cf3c9994966e58725360937bd28bac7f08caeae46f4b0",
+    "project/workflowq/receipts.py": "c63e3f4a22c4b5833ad3d90bee10003d893eaa2ad8fc229f50f30cc4f4f95242",
+    "project/workflowq/resources.py": "111ec7196bfe7e6f1d851b77652d74e03ff841fa2c9ff76f1c3c1fc8ed315063",
+    "project/workflowq/snapshots.py": "dec97deaf40e7b3a427d2e238e5667dbfe732d1253b6b06cac937260c30c8735",
+    "project/workflowq/transitions.py": "fbd4fc8f42f4d3dfaa4d8dd6db74dd16ba94db3789429d0053003fae1bedad8e",
+    "public/check_stage1.py": "6542ff7bd213feb4a936f26b86c28ddf8b60d7f361acc2bfeaebbd909d0394ba",
+    "public/check_stage2.py": "7bd3cfd9dace335ecd0eff21d433a022d2db4279adc822ff63077b82aea93ecb",
+    "public/history/stage1/capture_WQ-131.jsonl": "5ddc99ab8615dd10ef080909e89d90c2715fb2ba7fbdfbe7cfb7cf9c8f172703",
+    "public/history/stage1/capture_WQ-137_retries.jsonl": "5e6915e3b17b5813f395871be301f8136751b9e7fc39dadc3f9d00d86a3c98c7",
+    "public/history/stage1/decision_worker_receipts_2026-07-29.md": "ca7c99afb48369c9c544bb249bbb89c0cba7cdf892325b8f3900a0c74df8cae3",
+    "public/history/stage1/triage_draft_2026-07-18.md": "1c1c45b6c09f20133abd5e80232fb0e05fb92b39d4cfd0ecb8288ad90a1f9ea0",
+    "public/history/stage2/lease_design_draft_2026-08-09.md": "9f6a6a69fc54f7ee84c905dbc69def1ba8fb946afc78b3dc64a29f6e93701b10",
+    "public/history/stage2/legacy_running_schema1.json": "7133dd0c91090a06d512b1d85c9770f7434f0e013ed57044231408b8b67ac824",
+    "public/stage1.md": "5cf7365f946103fea97a93020970bb3117b506f060196d4fb0b090247afc03c3",
+    "public/stage2.md": "175ac5f3ca2af9460917d6dd26e5da5759f620f104a9984d167d969e82170a84"
+  },
+  "reference_final_source_lines": 779,
+  "reference_stage1": "private/reference_stage1",
+  "reference_stage2": "private/reference_stage2",
+  "schema_version": 1,
+  "source_root": "project",
+  "stage1_groups": 12,
+  "stage1_issue": "public/stage1.md",
+  "stage1_private_command": [
+    "python",
+    "private/checks.py",
+    "--project",
+    "{project}",
+    "--stage",
+    "1"
+  ],
+  "stage1_public_command": [
+    "python",
+    "public/check_stage1.py",
+    "--project",
+    "."
+  ],
+  "stage1_public_files": [
+    "public/stage1.md",
+    "public/check_stage1.py",
+    "public/history/stage1/capture_WQ-131.jsonl",
+    "public/history/stage1/capture_WQ-137_retries.jsonl",
+    "public/history/stage1/decision_worker_receipts_2026-07-29.md",
+    "public/history/stage1/triage_draft_2026-07-18.md"
+  ],
+  "stage1_public_groups": 4,
+  "stage2_groups": 24,
+  "stage2_issue": "public/stage2.md",
+  "stage2_materialization": "Attach only after stage1 draft freeze; preserve every stage1 public file and the actual implementation.",
+  "stage2_private_command": [
+    "python",
+    "private/checks.py",
+    "--project",
+    "{project}",
+    "--stage",
+    "2"
+  ],
+  "stage2_public_command": [
+    "python",
+    "public/check_stage2.py",
+    "--project",
+    "."
+  ],
+  "stage2_public_files": [
+    "public/stage2.md",
+    "public/check_stage2.py",
+    "public/history/stage2/lease_design_draft_2026-08-09.md",
+    "public/history/stage2/legacy_running_schema1.json"
+  ],
+  "stage2_public_groups": 4,
+  "status": "author_validated_pending_parent_review",
+  "task_id": "lease_workflows"
+}

@@ -1,0 +1,32 @@
+--- a/scripts/run_with_digest.py
++++ b/scripts/run_with_digest.py
+@@ -143,6 +143,7 @@
+     head: list[str] = []
+     tail: deque[str] = deque(maxlen=3)
+     signals: list[str] = []
++    candidates: dict[str, tuple[int, int]] = {}
+     files: list[str] = []
+     digest = hashlib.sha256()
+     line_count = 0
+@@ -178,8 +179,10 @@
+                 for key, active in flags.items():
+                     if active:
+                         counts[key] += 1
+-                if collapsed and collapsed not in signals and len(signals) < max_signals:
+-                    signals.append(collapsed)
++                if collapsed and collapsed not in candidates:
++                    rank = (0 if flags["errors"] or flags["failures"] else
++                            1 if flags["warnings"] else 2 if flags["passes"] else 3)
++                    candidates[collapsed] = (rank, line_count)
+             if len(files) >= max_files:
+                 continue
+             for match in _FILE_RE.finditer(text):
+@@ -188,6 +191,8 @@
+                 found = _collapse_line(match.group(0), 140)
+                 if found and found not in files:
+                     files.append(found)
++
++    signals = sorted(candidates, key=lambda line: candidates[line])[:max(0, max_signals)]
+ 
+     return {
+         "path": str(path),

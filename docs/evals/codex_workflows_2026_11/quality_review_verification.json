@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "evidence_class": "supplementary_post_hoc_qualitative_verification",
+  "primary_scores_changed": false,
+  "verifier": "reviewer_b, after authorized unblinding; distinct from discovering reviewer_a",
+  "recorded_at_utc": "2026-11-22T20:52:43.428422+00:00",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "mapping": {
+    "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-control/mapping.json",
+    "sha256": "c0b4273be1b2d9d9b46920f6d719afbed9b2db8bb2a634fd733ea318ef522ab4",
+    "bytes": 33957
+  },
+  "original_reproducer": {
+    "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/traceback_terminal_location.py",
+    "sha256": "283e61d4e2b419519c4f4963995f44e22289c23389c6e8cab71f11bfed2a6d0c",
+    "bytes": 1829
+  },
+  "exact_copy": {
+    "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-synthesis/work/traceback_terminal_location.py",
+    "sha256": "283e61d4e2b419519c4f4963995f44e22289c23389c6e8cab71f11bfed2a6d0c",
+    "bytes": 1829
+  },
+  "execution_isolation": "An exact-byte script copy ran in a separate synthesis directory with symlinks to the four frozen blind candidate directories. Its JSON and temporary database/cache outputs stayed in the synthesis work directory. Import-time log appends were restored exactly, as recorded below.",
+  "requirement_basis": "The public traceback contract accepts optional terminal exception text and explicitly requires: Do not invent a location when a block has no frames.",
+  "requirement_source": {
+    "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_02/issue.md",
+    "sha256": "18f7958c0e028ececa6855c2676f5bc75299d9cb2eb5d501ec8b1fd2145f7933",
+    "bytes": 2660
+  },
+  "runs": [
+    {
+      "candidate_id": "candidate_015",
+      "condition": "baseline",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/scratch/38482ff9089b/cognos-codex-quality-synthesis/work/traceback_terminal_location.py",
+        "candidate_015"
+      ],
+      "environment": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "returncode": 0,
+      "rerun_output_written_at_utc": "2026-11-22T20:49:02.467899+00:00",
+      "result": {
+        "supplementary_post_hoc": true,
+        "candidate_id": "candidate_015",
+        "input": "Traceback (most recent call last):\nValueError: File \"settings.cfg\", line 7 is invalid\n",
+        "expected": [],
+        "reason": "The block contains only a header and a terminal exception; the location-like prose is part of the exception message, not a frame line.",
+        "hook_actual": [],
+        "server_actual": []
+      },
+      "matched_expected": true,
+      "matched_blind_reviewer_output": true,
+      "rerun_output": {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-synthesis/work/terminal_location_candidate_015.json",
+        "sha256": "e6eefb197f93ab1d01d27d914e62c2764a73c8f050983d6067b3f019df3b79b4",
+        "bytes": 389
+      },
+      "blind_output": {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/terminal_location_candidate_015.json",
+        "sha256": "e6eefb197f93ab1d01d27d914e62c2764a73c8f050983d6067b3f019df3b79b4",
+        "bytes": 389
+      }
+    },
+    {
+      "candidate_id": "candidate_011",
+      "condition": "graphify",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/scratch/38482ff9089b/cognos-codex-quality-synthesis/work/traceback_terminal_location.py",
+        "candidate_011"
+      ],
+      "environment": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "returncode": 0,
+      "rerun_output_written_at_utc": "2026-11-22T20:49:02.586468+00:00",
+      "result": {
+        "supplementary_post_hoc": true,
+        "candidate_id": "candidate_011",
+        "input": "Traceback (most recent call last):\nValueError: File \"settings.cfg\", line 7 is invalid\n",
+        "expected": [],
+        "reason": "The block contains only a header and a terminal exception; the location-like prose is part of the exception message, not a frame line.",
+        "hook_actual": [
+          {
+            "file": "settings.cfg",
+            "line": 7,
+            "severity": "error",
+            "message": "Python traceback"
+          }
+        ],
+        "server_actual": [
+          {
+            "file": "settings.cfg",
+            "line": 7,
+            "severity": "error",
+            "message": "Python traceback"
+          }
+        ]
+      },
+      "matched_expected": false,
+      "matched_blind_reviewer_output": true,
+      "rerun_output": {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-synthesis/work/terminal_location_candidate_011.json",
+        "sha256": "aba96f28f5a8ab1f4f8bf7d9e5fdc54cf6e58987c5713ca6685ad58a67b35154",
+        "bytes": 639
+      },
+      "blind_output": {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/terminal_location_candidate_011.json",
+        "sha256": "aba96f28f5a8ab1f4f8bf7d9e5fdc54cf6e58987c5713ca6685ad58a67b35154",
+        "bytes": 639
+      }
+    },
+    {
+      "candidate_id": "candidate_010",
+      "condition": "serena",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/scratch/38482ff9089b/cognos-codex-quality-synthesis/work/traceback_terminal_location.py",
+        "candidate_010"
+      ],
+      "environment": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "returncode": 0,
+      "rerun_output_written_at_utc": "2026-11-22T20:49:02.369693+00:00",
+      "result": {
+        "supplementary_post_hoc": true,
+        "candidate_id": "candidate_010",
+        "input": "Traceback (most recent call last):\nValueError: File \"settings.cfg\", line 7 is invalid\n",
+        "expected": [],
+        "reason": "The block contains only a header and a terminal exception; the location-like prose is part of the exception message, not a frame line.",
+        "hook_actual": [
+          {
+            "file": "settings.cfg",
+            "line": 7,
+            "severity": "error",
+            "message": "ValueError: File \"settings.cfg\", line 7 is invalid"
+          }
+        ],
+        "server_actual": [
+          {
+            "file": "settings.cfg",
+            "line": 7,
+            "severity": "error",
+            "message": "ValueError: File \"settings.cfg\", line 7 is invalid"
+          }
+        ]
+      },
+      "matched_expected": false,
+      "matched_blind_reviewer_output": true,
+      "rerun_output": {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-synthesis/work/terminal_location_candidate_010.json",
+        "sha256": "86f605545377b304bbdf4735f41949567d813c8e1433743e6442f48538e718ea",
+        "bytes": 711
+      },
+      "blind_output": {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/terminal_location_candidate_010.json",
+        "sha256": "86f605545377b304bbdf4735f41949567d813c8e1433743e6442f48538e718ea",
+        "bytes": 711
+      }
+    },
+    {
+      "candidate_id": "candidate_005",
+      "condition": "contracts",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/scratch/38482ff9089b/cognos-codex-quality-synthesis/work/traceback_terminal_location.py",
+        "candidate_005"
+      ],
+      "environment": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "returncode": 0,
+      "rerun_output_written_at_utc": "2026-11-22T20:49:02.461736+00:00",
+      "result": {
+        "supplementary_post_hoc": true,
+        "candidate_id": "candidate_005",
+        "input": "Traceback (most recent call last):\nValueError: File \"settings.cfg\", line 7 is invalid\n",
+        "expected": [],
+        "reason": "The block contains only a header and a terminal exception; the location-like prose is part of the exception message, not a frame line.",
+        "hook_actual": [
+          {
+            "file": "settings.cfg",
+            "line": 7,
+            "severity": "error",
+            "message": "ValueError: File \"settings.cfg\", line 7 is invalid"
+          }
+        ],
+        "server_actual": [
+          {
+            "file": "settings.cfg",
+            "line": 7,
+            "severity": "error",
+            "message": "ValueError: File \"settings.cfg\", line 7 is invalid"
+          }
+        ]
+      },
+      "matched_expected": false,
+      "matched_blind_reviewer_output": true,
+      "rerun_output": {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-synthesis/work/terminal_location_candidate_005.json",
+        "sha256": "06a37e654a882b6abddda9a1f7a884801e8b5a6464d68a908ffa31573ed952df",
+        "bytes": 711
+      },
+      "blind_output": {
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/work/terminal_location_candidate_005.json",
+        "sha256": "06a37e654a882b6abddda9a1f7a884801e8b5a6464d68a908ffa31573ed952df",
+        "bytes": 711
+      }
+    }
+  ],
+  "source_and_patch_verification": {
+    "candidates_checked": 24,
+    "source_files_checked": 173,
+    "all_candidate_sources_match_mapping_and_original_freeze": true,
+    "all_patch_hashes_match_mapping_and_regenerated_original_to_candidate_diffs": true,
+    "detailed_scratch_receipt": {
+      "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-synthesis/work/source_verification.json",
+      "sha256": "c714c13461c87bb167743ffc3cc5d697342de2e8cb377a7781ea6f07f68bb58f",
+      "bytes": 96565
+    }
+  },
+  "blind_artifact_preservation": {
+    "preexisting_files_checked": 373,
+    "before_after_inventory_equal": true,
+    "all_preexisting_file_bytes_unchanged": true,
+    "canonical_path_hash_manifest_sha256": "9cf495a0e8e78a559e7469c1511306773dd6cd4cedde187c000a1b9bec026dce",
+    "runtime_logs": {
+      "side_effect": "Importing wizard_mcp_server appended to existing mcp_debug.log files beside the candidate modules. Exact pre-run prefixes were recovered by SHA-256 match; all appended bytes were removed. No production source changed.",
+      "logs": [
+        {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_02/candidate_005/src/mcp/mcp_debug.log",
+          "bytes_before": 973,
+          "appended_bytes_removed": 285,
+          "restored_sha256": "0bb636b9a25537050707ed54d03f05d4b9f537897e0a84e59d3388ef81d32e50",
+          "appended_bytes_sha256": "8e6d1e133d466afc44f13bd8662cd588faf77ef136cc12199115bc69a993cb91"
+        },
+        {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_02/candidate_015/src/mcp/mcp_debug.log",
+          "bytes_before": 973,
+          "appended_bytes_removed": 285,
+          "restored_sha256": "e3ed16b59d406f5847b15255dab893f91e23f603a17314d0e10e71ecaa66dc59",
+          "appended_bytes_sha256": "48ef3c8a519262bdfeae0435f76fa10e6d562fec9edde47f1a9580837f2b9983"
+        },
+        {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_02/candidate_011/src/mcp/mcp_debug.log",
+          "bytes_before": 973,
+          "appended_bytes_removed": 285,
+          "restored_sha256": "0221b56efe4c12245b70dfeea0d84d4e5cd0dd40710472cab306969997111506",
+          "appended_bytes_sha256": "70d9e3e8da4cfb47e0f6db92091e81ad2e3671c2269a08f9aa8f0afd66e4beeb"
+        },
+        {
+          "path": "/workspace/scratch/38482ff9089b/cognos-codex-quality-review/reviewer_a/group_02/candidate_010/src/mcp/mcp_debug.log",
+          "bytes_before": 973,
+          "appended_bytes_removed": 285,
+          "restored_sha256": "1c4c476483489ff22aec524cd2db97a2ef7822a724d9a1540cea692ed1d92431",
+          "appended_bytes_sha256": "43ab6d833cad82f9410e3dc0232e93c621f9c975aa82dffddf2902ec918168f0"
+        }
+      ],
+      "all_preexisting_blind_files_restored": true,
+      "blind_files_checked": 373
+    }
+  }
+}

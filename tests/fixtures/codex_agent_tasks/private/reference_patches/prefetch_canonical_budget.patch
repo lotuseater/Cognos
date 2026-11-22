@@ -1,0 +1,21 @@
+--- a/src/mcp/grep_prefetch_hook.py
++++ b/src/mcp/grep_prefetch_hook.py
+@@ -78,6 +78,7 @@
+             p = line
+         else:
+             p = os.path.join(cwd or os.getcwd(), line)
++        p = os.path.realpath(p)
+         if p in seen:
+             continue
+         seen.add(p)
+@@ -222,7 +223,9 @@
+ 
+     blocks: list[str] = []
+     cache_hits = 0
+-    for path in paths[:MAX_FILES]:
++    for path in paths:
++        if len(blocks) >= MAX_FILES:
++            break
+         snippet, from_cache = _cached_or_read_snippet(
+             path, pattern if isinstance(pattern, str) else None, cwd
+         )

@@ -1,0 +1,19 @@
+{
+  "scope": "offline synthetic importer verification, not model benchmark or native usage measurement",
+  "test_command": "python -m unittest discover -s tests -p test_import_codex_native_usage.py -q",
+  "test_cases": 34,
+  "test_result": "pass",
+  "all_model_usage_events_in_tests_are_synthetic": true,
+  "native_preflight_acceptance_passed": false,
+  "native_preflight_gate": "preflight_native_usage_gate.json",
+  "actual_token_codex_repeats_status": "blocked_pending_native_counter_access",
+  "source_sha256": {
+    "tools/import_codex_native_usage.py": "685accd62ad2dba6e34040942831e8eb889f63f1ece42c4b1d1176863721c109",
+    "tests/test_import_codex_native_usage.py": "22d33c29ba244f704e20efc1d1c750d494174fcd59c0c31748119a26829f538a",
+    "docs/research/codex_native_usage_import.md": "72619a86fe38029aaafae8290930666de4e178fca5856f77ce2d380dc934a107"
+  },
+  "review_fixes": [
+    "Hardlink protection for stdout, baseline and stderr evidence files.",
+    "Continuation capture must begin at or above baseline; below-baseline reset followed by recovery is rejected."
+  ]
+}

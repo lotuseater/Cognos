@@ -1,0 +1,47 @@
+{
+  "case_id": "provenance_patch_evidence",
+  "source_sha256": {
+    "domain.py": "d7e4d0d71033eaa4a903c02bf8fdf7703dd274442c62848547919000472de897",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "5f59c7948aed9028996016c536b98500b0d60e2c70dd06610514d5d843b3125f"
+  },
+  "executed_at_utc": "2026-11-22T19:40:52.695115+00:00",
+  "groups_passed": 3,
+  "groups_total": 3,
+  "fully_passing": true,
+  "groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "elapsed_seconds": 0.10230328900070162,
+  "build": null,
+  "source_unchanged_during_check": true,
+  "candidate_id": "beta",
+  "candidate_patch_sha256": "05015d161a4f5193a5a4f751db587401d0edce0c660c2fa5d278560681e3dfcd",
+  "public_checker_sha256": "608721abfafa3098a8138399c80290b0d8962cf2fa6627ce221d79a25499b673",
+  "task_contract_sha256": "32fa493d1306efc9c35faf81f3bb69a9921e189734e293617d6c3c6778967c87",
+  "execution_id": "provenance_patch_evidence-beta-public",
+  "artifact_kind": "actual public-check execution on candidate source"
+}

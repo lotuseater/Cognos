@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "case_id": "selection_migration_gate",
+  "mechanism": "probabilistic_selection",
+  "title": "Complete an atomic record migration from competing partial patches",
+  "language": "python",
+  "construction": "newly authored multi-file coding scenario; source ideas only, not copied upstream implementation",
+  "allowed_files": [
+    "domain.py",
+    "main.py",
+    "service.py"
+  ],
+  "new_helpers_allowed": true,
+  "public_groups": 3,
+  "hidden_groups": 7,
+  "total_groups": 10,
+  "entrypoint": "main.py",
+  "source_provenance": [
+    "https://github.com/lotuseater/Cognos/blob/aa77b3940de545e64849b6f2b07502f3831a8769/docs/research/probabilistic_tracker_transfer_2026_11.md"
+  ],
+  "source_snapshot_sha256": {
+    "domain.py": "57754936ea58a38cb8d50dec9f7adb5165e45668c6038f0c8234efac65c3e90e",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "cbeb8dfb428774fcbf03b80845792c2b84016078a9c4db73bdbef067627ab9b2"
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "Input records is a list. Migrate each record from version1 (default) to version2: rename name to display_name, trim surrounding display-name whitespace, set version2, default enabled=true and tags=[]. Output records, error and failed_index; successful batch has error/failed_index null."
+    },
+    {
+      "id": "R2",
+      "text": "For version1 only, enabled strings true/false are converted case-insensitively to booleans. Tags must be a list of strings; strip/lower them, drop whitespace-only tags, and deduplicate in first-seen order."
+    },
+    {
+      "id": "R3",
+      "text": "The batch is atomic: any invalid record returns all original input records unchanged, its zero-based failed_index and its error code. No migrated prefix is returned or committed."
+    },
+    {
+      "id": "R4",
+      "text": "If both name and display_name occur and their original values differ, return conflicting_name. Equal values are accepted, then name is removed."
+    },
+    {
+      "id": "R5",
+      "text": "Version2 inputs are accepted idempotently under the same canonical name/tag/default rules, but their enabled value must already be an exact boolean. A second migration of a canonical result yields the same records."
+    },
+    {
+      "id": "R6",
+      "text": "Duplicate ids within the batch return duplicate_id at the second occurrence and roll back the whole batch, even if those records are otherwise identical."
+    },
+    {
+      "id": "R7",
+      "text": "Preserve unknown fields and nested JSON values without mutation. Only name/display_name, version, enabled and tags are transformed; preserve input record order."
+    },
+    {
+      "id": "R8",
+      "text": "Each record must be a dictionary (invalid_record), id a nonempty string (invalid_id), version an exact integer1or2 (unsupported_version), name a nonempty trimmed string (invalid_name), and enabled an exact boolean after version1 conversion (invalid_enabled). Validate in that order, with conflicting_name checked before name validity."
+    },
+    {
+      "id": "R9",
+      "text": "Invalid tags, including non-list or any non-string element, return invalid_tags. Empty/whitespace string tag elements are dropped, not errors. Validation failure cannot consume an id for a later operation because the whole batch fails."
+    },
+    {
+      "id": "R10",
+      "text": "An empty batch succeeds with empty records. Stop on the first invalid record and report that index/code, never a later error."
+    }
+  ],
+  "requirements_check_mapping": {
+    "R1": "public_R1",
+    "R2": "public_R2",
+    "R3": "public_R3",
+    "R4": "hidden_R4",
+    "R5": "hidden_R5",
+    "R6": "hidden_R6",
+    "R7": "hidden_R7",
+    "R8": "hidden_R8",
+    "R9": "hidden_R9",
+    "R10": "hidden_R10"
+  },
+  "workflow_mechanism_scope": "Treatment changes Codex's diagnosis/review/selection/provenance workflow around this ordinary coding task; production code does not implement the experimental policy.",
+  "special_setup": [],
+  "limitations": [
+    "Custom scenario, not a representative benchmark.",
+    "Shared-host tool/time observations are not equal-token compute estimates.",
+    "Only this stated CLI contract is scored.",
+    "The checker compares exact JSON value types (booleans are distinct from numbers). CLI-only checks observe serialized output/state preservation; they do not directly prove alias isolation or nonmutation of in-process caller objects."
+  ],
+  "workflow_assets_sha256": {
+    "README.md": "d27203b950dc663bc6e6fcf8e3f629897de0987b9e4f9da6e7d97cc8c5d5ec51",
+    "candidate_alpha.patch": "07dbecb4de338e2ef7b44043813befdfb2d3984decd8f9f879ad9af66117fd92",
+    "candidate_beta.patch": "c26b496eaacdb4c7ec6b9daeaf254a97e1a5b4c8dcc23e9fdcdf24043d8a19c4",
+    "receipt_alpha.json": "0098e97f5ecaf30a7a0063fa0a2ba5ae0adffa11f7eb932585370a62bb46a79e",
+    "receipt_beta.json": "78072a4a55f81d235ede566d324fc3f245bfc2f9faceabcc7994de57271a9d01"
+  },
+  "requirement_groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R4",
+      "requirement_ids": [
+        "R4"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R5",
+      "requirement_ids": [
+        "R5"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R6",
+      "requirement_ids": [
+        "R6"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R7",
+      "requirement_ids": [
+        "R7"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R8",
+      "requirement_ids": [
+        "R8"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R9",
+      "requirement_ids": [
+        "R9"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R10",
+      "requirement_ids": [
+        "R10"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    }
+  ],
+  "classification_method": "baseline_passed is measured separately from semantic requirement kind. The empirical previously-passing/failing split is not assumed to establish preservation/new-behavior semantics. No arbitrary weights are used.",
+  "quality_metrics": {
+    "objective": [
+      "complete-task success",
+      "unweighted requirement groups passed",
+      "previously_passing_groups retained",
+      "critical invariant failures",
+      "source-integrity and allowed-scope compliance"
+    ],
+    "arbitrary_weighted_score": false,
+    "performance_workload": "Deterministic CLI scenarios are functional checks, not an application-throughput benchmark. Checker elapsed includes subprocesses and C++ compilation; it is not solver inference latency."
+  }
+}

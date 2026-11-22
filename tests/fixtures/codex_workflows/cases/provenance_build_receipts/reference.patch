@@ -1,0 +1,50 @@
+--- a/domain.py
++++ b/domain.py
+@@ -1,2 +1,7 @@
+ def parse_modules(raw):
+-    return {item["name"]:{"deps":item.get("deps",[]),"enabled":item.get("enabled",True)} for item in raw}
++    modules={}
++    for item in raw:
++        if not isinstance(item,dict) or not isinstance(item.get("name"),str) or not item["name"] or not isinstance(item.get("deps",[]),list) or any(not isinstance(x,str) or not x for x in item.get("deps",[])) or type(item.get("enabled",True)) is not bool:raise ValueError("invalid_module")
++        if item["name"] in modules:raise ValueError("duplicate_module")
++        modules[item["name"]]={"deps":list(dict.fromkeys(item.get("deps",[]))),"enabled":item.get("enabled",True)}
++    return modules
+--- a/service.py
++++ b/service.py
+@@ -1,16 +1,25 @@
++import heapq
+ from domain import parse_modules
+ def run(payload):
+     try:modules=parse_modules(payload.get("modules",[]))
+     except ValueError as exc:return {"order":[],"error":str(exc)}
+-    seen=set();order=[]
+-    def visit(name):
+-        if name not in modules:raise ValueError("unknown_module")
+-        if not modules[name]["enabled"]:raise ValueError("disabled_module")
+-        if name in seen:return
+-        seen.add(name)
+-        for dep in modules[name]["deps"]:visit(dep)
+-        order.append(name)
+-    try:
+-        for target in payload.get("targets",[]):visit(target)
+-    except ValueError as exc:return {"order":[],"error":str(exc)}
++    needed=set();pending=list(payload.get("targets",[]))
++    while pending:
++        name=pending.pop()
++        if name not in modules:return {"order":[],"error":"unknown_module"}
++        if not modules[name]["enabled"]:return {"order":[],"error":"disabled_module"}
++        if name in needed:continue
++        needed.add(name);pending.extend(modules[name]["deps"])
++    indegree={name:sum(dep in needed for dep in modules[name]["deps"]) for name in needed}
++    outgoing={name:[] for name in needed}
++    for name in needed:
++        for dep in modules[name]["deps"]:
++            if dep in needed:outgoing[dep].append(name)
++    ready=[name for name,count in indegree.items() if count==0];heapq.heapify(ready);order=[]
++    while ready:
++        name=heapq.heappop(ready);order.append(name)
++        for target in outgoing[name]:
++            indegree[target]-=1
++            if indegree[target]==0:heapq.heappush(ready,target)
++    if len(order)!=len(needed):return {"order":[],"error":"cycle"}
+     return {"order":order,"error":None}

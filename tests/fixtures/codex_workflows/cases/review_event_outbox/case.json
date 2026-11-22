@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "case_id": "review_event_outbox",
+  "mechanism": "cognos_independent_review",
+  "title": "Make account credit and outbox replay consistent",
+  "language": "python",
+  "construction": "newly authored multi-file coding scenario; source ideas only, not copied upstream implementation",
+  "allowed_files": [
+    "domain.py",
+    "main.py",
+    "service.py"
+  ],
+  "new_helpers_allowed": true,
+  "public_groups": 3,
+  "hidden_groups": 7,
+  "total_groups": 10,
+  "entrypoint": "main.py",
+  "source_provenance": [
+    "https://github.com/lotuseater/Cognos/blob/9d6580da975977a3c4839b29c7a638bd5c854788/src/orchestration/team_orchestrator.cpp",
+    "https://github.com/lotuseater/Cognos/blob/9d6580da975977a3c4839b29c7a638bd5c854788/src/orchestration/evidence_fusion.cpp"
+  ],
+  "source_snapshot_sha256": {
+    "domain.py": "5afbc217231b5d8f2ad319d762aface6d1b0cd41445e9aab86ca79b845b7e652",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "1e6b9010559fc18c859942753e3780665074e312126eff154c604dbe07574570"
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "The JSON API consumes ops, an ordered list of command arrays. post,id,account,amount atomically credits the account and creates one unsent outbox event, returning POSTED. balance,account returns the current integer balance, or zero for an unseen account."
+    },
+    {
+      "id": "R2",
+      "text": "An event id is an idempotency key: replaying the same account and amount returns EXISTS and does not credit again or create another event."
+    },
+    {
+      "id": "R3",
+      "text": "ack,id marks an unsent event sent and returns ACKED. pending returns unsent ids in creation order. The final response is {results:[one result per op],balances:{...},pending:[...]}. Acknowledgements never alter balances."
+    },
+    {
+      "id": "R4",
+      "text": "Reusing an event id with a different account or amount returns CONFLICT and leaves all balances and event fields unchanged."
+    },
+    {
+      "id": "R5",
+      "text": "Post ids/accounts must be nonempty strings without surrounding whitespace. Amount must have exact integer type (booleans/floats excluded) in [1,1000000]. Invalid posts return INVALID without creating an account or event."
+    },
+    {
+      "id": "R6",
+      "text": "Acknowledging an unknown id returns MISSING; acknowledging an already-sent event returns ALREADY. Both leave state unchanged."
+    },
+    {
+      "id": "R7",
+      "text": "Pending order follows first successful post order and remains stable after removals; it is not lexical or recent-ack order."
+    },
+    {
+      "id": "R8",
+      "text": "Accounts are independent and case-sensitive; posting or acknowledging another account never changes the first balance."
+    },
+    {
+      "id": "R9",
+      "text": "Unknown commands, wrong argument counts and non-list/empty operations return INVALID and processing continues with later operations. Non-string ack/balance keys are invalid."
+    },
+    {
+      "id": "R10",
+      "text": "Replaying an identical post after acknowledgement still returns EXISTS and must not requeue the sent event or credit it again."
+    }
+  ],
+  "requirements_check_mapping": {
+    "R1": "public_R1",
+    "R2": "public_R2",
+    "R3": "public_R3",
+    "R4": "hidden_R4",
+    "R5": "hidden_R5",
+    "R6": "hidden_R6",
+    "R7": "hidden_R7",
+    "R8": "hidden_R8",
+    "R9": "hidden_R9",
+    "R10": "hidden_R10"
+  },
+  "workflow_mechanism_scope": "Treatment changes Codex's diagnosis/review/selection/provenance workflow around this ordinary coding task; production code does not implement the experimental policy.",
+  "special_setup": [],
+  "limitations": [
+    "Custom scenario, not a representative benchmark.",
+    "Shared-host tool/time observations are not equal-token compute estimates.",
+    "Only this stated CLI contract is scored.",
+    "The checker compares exact JSON value types (booleans are distinct from numbers). CLI-only checks observe serialized output/state preservation; they do not directly prove alias isolation or nonmutation of in-process caller objects."
+  ],
+  "workflow_assets_sha256": {},
+  "requirement_groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "visibility": "public",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "visibility": "public",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R4",
+      "requirement_ids": [
+        "R4"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R5",
+      "requirement_ids": [
+        "R5"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R6",
+      "requirement_ids": [
+        "R6"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R7",
+      "requirement_ids": [
+        "R7"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R8",
+      "requirement_ids": [
+        "R8"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R9",
+      "requirement_ids": [
+        "R9"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R10",
+      "requirement_ids": [
+        "R10"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    }
+  ],
+  "classification_method": "baseline_passed is measured separately from semantic requirement kind. The empirical previously-passing/failing split is not assumed to establish preservation/new-behavior semantics. No arbitrary weights are used.",
+  "quality_metrics": {
+    "objective": [
+      "complete-task success",
+      "unweighted requirement groups passed",
+      "previously_passing_groups retained",
+      "critical invariant failures",
+      "source-integrity and allowed-scope compliance"
+    ],
+    "arbitrary_weighted_score": false,
+    "performance_workload": "Deterministic CLI scenarios are functional checks, not an application-throughput benchmark. Checker elapsed includes subprocesses and C++ compilation; it is not solver inference latency."
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "schema_version": 1,
+  "auditor": "independent graphify_fusion_demo reviewer",
+  "completed_at_utc": "2026-11-22T20:42:49.759541+00:00",
+  "scope": "Read-only collector/code review and independent recomputation from existing artifacts; no inference, private grader execution, candidate edits or rescoring.",
+  "scripts": {
+    "tools/collect_codex_workflow_trials.py": "bd2df7f4457df9b03e2949eb2049ddd9412dc7f72f161b038d186c6e10b3d14c",
+    "tools/summarize_codex_metrics.py": "acd6318c0ddb8ab129a6d0c884a5de90df18156834aa104c3809bc498c141c9f",
+    "tools/codex_observed_tool.py": "c246a38111ad09309c4dffd1eb5ceced98362f333ed4f303dcde61768d8156f1",
+    "tools/attach_codex_workflow_stage.py": "41cf33e999779429c1fd7575fa8c16fd40f7ababc6026e9a16e16cd8c4a30a03"
+  },
+  "checks_by_section": {
+    "navigation": 3933,
+    "workflow_integrity": 1321,
+    "workflow": 7279,
+    "workflow_quality": 624,
+    "workflow_attachments": 66,
+    "workflow_accounting": 1086,
+    "workflow_relocation": 3
+  },
+  "checks_total": 14312,
+  "failed_checks": [],
+  "status": "pass",
+  "navigation": {
+    "final_outcomes": 24,
+    "correctness_passes": 24,
+    "required_groups_passed": 288,
+    "required_groups_total": 288,
+    "metrics_summary_sha256": "00af82fc830e00131391c9e01e0da3c723002f48aec52ce46ce9c19ece526c40",
+    "condition_totals": {
+      "baseline": {
+        "elapsed_seconds": 466.5609774069999,
+        "recorded_operation_seconds": 3.0911535269879096,
+        "external_tool_seconds": 0,
+        "substantive_operations": 40,
+        "attempted_substantive_operations": 40,
+        "public_check_invocations": 7,
+        "failed_operations": 1,
+        "failed_public_checks": 1,
+        "timeouts": 0,
+        "rejected_operations": 0,
+        "truncated_responses": 0,
+        "request_text_tokens_o200k": 9805,
+        "returned_text_tokens_o200k": 33962
+      },
+      "graphify": {
+        "elapsed_seconds": 476.47347925400027,
+        "recorded_operation_seconds": 2.3326188340106455,
+        "external_tool_seconds": 7.27,
+        "substantive_operations": 41,
+        "attempted_substantive_operations": 41,
+        "public_check_invocations": 7,
+        "failed_operations": 0,
+        "failed_public_checks": 0,
+        "timeouts": 0,
+        "rejected_operations": 0,
+        "truncated_responses": 1,
+        "request_text_tokens_o200k": 9507,
+        "returned_text_tokens_o200k": 41807
+      },
+      "serena": {
+        "elapsed_seconds": 488.48535806799555,
+        "recorded_operation_seconds": 18.48103409098985,
+        "external_tool_seconds": 0,
+        "substantive_operations": 47,
+        "attempted_substantive_operations": 47,
+        "public_check_invocations": 6,
+        "failed_operations": 2,
+        "failed_public_checks": 0,
+        "timeouts": 0,
+        "rejected_operations": 0,
+        "truncated_responses": 0,
+        "request_text_tokens_o200k": 11217,
+        "returned_text_tokens_o200k": 41324
+      },
+      "contracts": {
+        "elapsed_seconds": 488.64515794600084,
+        "recorded_operation_seconds": 1.7940821109914395,
+        "external_tool_seconds": 0,
+        "substantive_operations": 47,
+        "attempted_substantive_operations": 47,
+        "public_check_invocations": 6,
+        "failed_operations": 1,
+        "failed_public_checks": 0,
+        "timeouts": 0,
+        "rejected_operations": 0,
+        "truncated_responses": 0,
+        "request_text_tokens_o200k": 9084,
+        "returned_text_tokens_o200k": 37602
+      }
+    },
+    "recorded_graphify_calls": [
+      {
+        "task": "syntax_multiedit_paths",
+        "tool": "mcp__codex_apps__graphify_query_graph",
+        "commitSha": [
+          "4f2b4faeaa085115d14df3af8c99ef6cd44ad957"
+        ],
+        "record": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-logs/graphify/syntax_multiedit_paths/operation_004/record.json"
+      },
+      {
+        "task": "prefetch_canonical_budget",
+        "tool": "mcp__codex_apps__graphify_graphify_node",
+        "commitSha": [
+          "4f2b4faeaa085115d14df3af8c99ef6cd44ad957"
+        ],
+        "record": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-logs/graphify/prefetch_canonical_budget/operation_003/record.json"
+      },
+      {
+        "task": "digest_severity_budget",
+        "tool": "mcp__codex_apps__graphify_graphify_node",
+        "commitSha": [
+          "4f2b4faeaa085115d14df3af8c99ef6cd44ad957"
+        ],
+        "record": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-logs/graphify/digest_severity_budget/operation_003/record.json"
+      },
+      {
+        "task": "test_selection_identity",
+        "tool": "mcp__codex_apps__graphify_graphify_node",
+        "commitSha": [
+          "4f2b4faeaa085115d14df3af8c99ef6cd44ad957"
+        ],
+        "record": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-logs/graphify/test_selection_identity/operation_003/record.json"
+      },
+      {
+        "task": "scoped_hook_dedup",
+        "tool": "mcp__codex_apps__graphify_graphify_node",
+        "commitSha": [
+          "4f2b4faeaa085115d14df3af8c99ef6cd44ad957"
+        ],
+        "record": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-logs/graphify/scoped_hook_dedup/operation_003/record.json"
+      },
+      {
+        "task": "traceback_terminal_messages",
+        "tool": "mcp__codex_apps__graphify_query_graph",
+        "commitSha": [
+          "4f2b4faeaa085115d14df3af8c99ef6cd44ad957"
+        ],
+        "record": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-logs/graphify/traceback_terminal_messages/operation_003/record.json"
+      }
+    ],
+    "recorded_serena_calls": [
+      {
+        "task": "prefetch_canonical_budget",
+        "tool": "find_symbol",
+        "ok": true,
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/prefetch_canonical_budget/_benchmark/work/serena_result_1.json"
+      },
+      {
+        "task": "prefetch_canonical_budget",
+        "tool": "find_symbol",
+        "ok": true,
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/prefetch_canonical_budget/_benchmark/work/serena_result_1.json"
+      },
+      {
+        "task": "digest_severity_budget",
+        "tool": "find_symbol",
+        "ok": true,
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/digest_severity_budget/_benchmark/work/serena_result_1.json"
+      },
+      {
+        "task": "digest_severity_budget",
+        "tool": "find_symbol",
+        "ok": true,
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/digest_severity_budget/_benchmark/work/serena_result_1.json"
+      },
+      {
+        "task": "test_selection_identity",
+        "tool": "find_symbol",
+        "ok": true,
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/test_selection_identity/_benchmark/work/serena_result_1.json"
+      },
+      {
+        "task": "scoped_hook_dedup",
+        "tool": "find_symbol",
+        "ok": true,
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/scoped_hook_dedup/_benchmark/work/serena_result_1.json"
+      },
+      {
+        "task": "scoped_hook_dedup",
+        "tool": "find_symbol",
+        "ok": true,
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/scoped_hook_dedup/_benchmark/work/serena_result_1.json"
+      },
+      {
+        "task": "traceback_terminal_messages",
+        "tool": "get_symbols_overview",
+        "ok": true,
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/traceback_terminal_messages/_benchmark/work/serena_result_1.json"
+      },
+      {
+        "task": "traceback_terminal_messages",
+        "tool": "find_symbol",
+        "ok": true,
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/traceback_terminal_messages/_benchmark/work/serena_result_1.json"
+      },
+      {
+        "task": "syntax_multiedit_paths",
+        "tool": "find_symbol",
+        "ok": true,
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/syntax_multiedit_paths/_benchmark/work/serena_result_1.json"
+      },
+      {
+        "task": "syntax_multiedit_paths",
+        "tool": "find_symbol",
+        "ok": true,
+        "path": "/workspace/scratch/38482ff9089b/cognos-codex-agent-metrics-trials/serena/syntax_multiedit_paths/_benchmark/work/serena_result_1.json"
+      }
+    ],
+    "serena_call_breakdown": {
+      "find_symbol": 10,
+      "get_symbols_overview": 1,
+      "successful_calls": 11,
+      "body_source_checks": "Returned definition bodies matched the pinned original Git source."
+    }
+  },
+  "broader_workflows": {
+    "final_outcomes": 48,
+    "final_passes": 48,
+    "required_groups_passed": 480,
+    "required_groups_total": 480,
+    "ancillary_stages": 9,
+    "all_measured_stages_within_budget": true,
+    "physical_totals": {
+      "elapsed_seconds": 3816.7858615379955,
+      "recorded_operation_seconds": 98.48443265097012,
+      "external_tool_seconds": 0,
+      "substantive_operations": 345,
+      "attempted_substantive_operations": 345,
+      "public_check_invocations": 57,
+      "failed_operations": 17,
+      "failed_public_checks": 6,
+      "timeouts": 0,
+      "rejected_operations": 0,
+      "truncated_responses": 2,
+      "request_text_tokens_o200k": 99088,
+      "returned_text_tokens_o200k": 177127,
+      "scheduled_tasks": 57,
+      "median_task_seconds": 62.95958269900075,
+      "final_public_bindings": 51,
+      "budget_compliant_tasks": 57,
+      "recorder_audit_checks": 5452,
+      "recorder_audit_violations": 0,
+      "model_input_tokens": null,
+      "model_output_tokens": null,
+      "reasoning_tokens": null
+    },
+    "shared_draft_charging": "Each review comparison is charged one shared draft plus own revision; each physical draft counted once.",
+    "note_charging": "Each final memory condition charged its corresponding actual note producer; all six notes and their three-read limits verified.",
+    "source_and_check_binding": "All 448 frozen fixture hashes, all protected stage files and metadata, all final source registries/copies/public check outputs, twelve upstream attachment records and attached Git snapshots checked.",
+    "quality": "Original-group preservation/fixes and author critical/preservation flags independently matched exact saved named-group outcomes.",
+    "summary_sha256": "91325469f946e5cb0a9d9563503216d0c096bb547d196c5a949f4cfddbeea7f1",
+    "freeze_sha256": "becb73393c4df5a72791b155f4a94c6e259b3936e426d57092faf4b4fa199fba",
+    "candidates_frozen_sha256": "48190632395a32d1dd1d776bea7f885cb0195da1e5b9de445ddd00e3cb05e698",
+    "group_descriptors": {
+      "originally_passing_groups_preserved": 168,
+      "originally_passing_groups_total": 168,
+      "originally_failing_groups_fixed": 312,
+      "originally_failing_groups_total": 312,
+      "author_tagged_critical_groups_passed": 300,
+      "author_tagged_critical_groups_total": 300,
+      "independent_statistical_samples": false
+    }
+  },
+  "relocation": {
+    "disclosed": true,
+    "old_path": "/workspace/scratch/38482ff908b/cognos-codex-workflow-logs/codex_task_memory/structured_memory/cm_archive_manifest",
+    "current_path": "/workspace/scratch/38482ff9089b/cognos-codex-workflow-logs/codex_task_memory/structured_memory/cm_archive_manifest",
+    "clock_and_chain_consistent": true,
+    "limitation": "A directory rename has no independent before-move snapshot here; preserved original clock/journal consistency is supported by saved hash chain, not proof against coordinated rewriting."
+  },
+  "staged_new_patch_paths": [],
+  "native_usage": {
+    "input_tokens": null,
+    "output_tokens": null,
+    "reasoning_tokens": null,
+    "note": "No native or billing usage inferred. o200k_base counts exact recorded serialized requests (excluding external_response) and exact returned text, not full conversations."
+  },
+  "code_review_findings": [
+    {
+      "severity": "nonblocking_reusable_code_defect",
+      "file": "tools/summarize_codex_metrics.py",
+      "location": "measure_task patch_size: git diff additions plus all new scope files",
+      "finding": "A newly staged production file appears in git diff --numstat and in scope minus original, so its added lines would be counted twice. Untracked new helpers are counted once.",
+      "current_study_impact": "None. Independently computed deduplicated patch statistics for every stage; no newly staged production file was present, and all saved statistics match.",
+      "suggested_followup": "Add whole-file lines only for new paths not already included in numstat."
+    },
+    {
+      "severity": "nonblocking_integrity_hardening_gap",
+      "file": "tools/collect_codex_workflow_trials.py",
+      "location": "ancillary-stage branch and upstream attachment loop",
+      "finding": "Collector checks all final-stage protected inputs, but ancillary stages return before the equivalent checks. It trusts review attachment metadata and does not itself revalidate all recorded upstream receipt hashes or both attached Git snapshots. It also reports producer/note budget limits separately rather than propagating them into final policy validity.",
+      "current_study_impact": "None. This independent audit checked protected draft/note inputs, all twelve upstream receipts, exact draft/note bytes in attached Git snapshots, producer-to-attachment-to-solver clock order, and note/read/stage budgets; all pass.",
+      "suggested_followup": "Apply the same protected-input validation to ancillary stages and include attachment identity and upstream compliance checks in future collection."
+    },
+    {
+      "severity": "reporting_unit_clarification",
+      "file": "tools/collect_codex_workflow_trials.py",
+      "location": "physical_metrics aggregate",
+      "finding": "physical_metrics.scheduled_tasks is 57 measured stages, including 48 final outcomes, 3 shared drafts and 6 note producers. Its 51 final_public_bindings comprise the 48 coding outcomes plus 3 drafts; notes do not run code checks.",
+      "current_study_impact": "Arithmetic is correct. Label the unit as physical stages and show stage composition to avoid implying 57 independent coding tasks."
+    }
+  ],
+  "limitations": [
+    "Native Codex input/output/reasoning and billing counters remain unavailable/null. o200k_base is a consistent visible-text proxy, not asserted to be the hidden model tokenizer or to represent complete input/output usage.",
+    "Request tokens count compact JSON serialization of each task-tool request excluding external_response. Returned tokens count the exact recorder display including wrapper text and truncation marker. Full retained raw output may be longer; it is not silently substituted into the observed-text count.",
+    "Counts omit unexposed prompts, internal reasoning, provider framing, repeated context processing, bootstrap and between-task conversation text. They include start/finish recorder text. Request/return directions are tool traffic, not native model input/output categories.",
+    "Task elapsed time includes inference between recorded operations and disclosed path-retry/administrative delay within the active clock. It omits setup/between-stage activity and does not isolate model compute or shared-host contention. Recorded operation time and external-tool time have separate scopes and should not be added to elapsed time as extra cost.",
+    "Six Graphify external response artifacts bind the pinned repository commit, and eleven actual Serena adapter calls are retained. This is observed tool-use evidence, not a guarantee that every tool output was useful or a native usage meter.",
+    "All final outcomes pass the frozen required checks, so these studies have a correctness ceiling. No accuracy gain is demonstrated by any treatment here. Group counts and three scenarios per broader mechanism do not support population-level accuracy or statistical significance claims.",
+    "Hash chains and source snapshots establish internal consistency in a controlled workspace; they are not tamper-proof attestation against coordinated rewriting. The relocated archive journal is consistent with one original clock and an unbroken chain, but no independent before-move filesystem snapshot exists.",
+    "Independent audit read saved private assessments only after all candidates were frozen. It did not execute private graders, inference, candidate code, fixture changes, or rescoring."
+  ],
+  "check_count_definition": "Each count is one independently evaluated artifact, hash, byte/text-token, arithmetic, identity, source, clock, or accounting assertion. These are audit assertions, not additional product test cases or independent statistical samples.",
+  "blocking_defects": []
+}

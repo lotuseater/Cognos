@@ -1,0 +1,22 @@
+{
+  "diagnostics": [
+    {
+      "group": "utc_offset",
+      "message": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []",
+      "source": "diagnostics.raw.log:L3"
+    },
+    {
+      "group": "first_duplicate",
+      "message": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]",
+      "source": "diagnostics.raw.log:L11"
+    },
+    {
+      "group": "case_and_order",
+      "message": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z",
+      "source": "diagnostics.raw.log:L19"
+    }
+  ],
+  "raw_log": "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_event_digest/assets/diagnostics.raw.log",
+  "distinct_failures": 3,
+  "limitation": "Public check observations only; summaries are truncated and do not certify a repair."
+}

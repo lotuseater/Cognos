@@ -1,0 +1,22 @@
+{
+  "diagnostics": [
+    {
+      "group": "all_2xx",
+      "message": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 1, 'http_status': 204}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_stat",
+      "source": "diagnostics.raw.log:L3"
+    },
+    {
+      "group": "retry_429",
+      "message": "AssertionError: expected [{'id': 'x', 'status': 'delivered', 'attempts': 3, 'http_status': 201}]; got [{'id': 'x', 'status': 'failed', 'attempts': 1, 'http_stat",
+      "source": "diagnostics.raw.log:L11"
+    },
+    {
+      "group": "continue_after_failure",
+      "message": "AssertionError: expected [{'id': 'a', 'status': 'failed', 'attempts': 1, 'http_status': 400}, {'id': 'b', 'status': 'delivered', 'attempts': 1, 'http_status': 2",
+      "source": "diagnostics.raw.log:L19"
+    }
+  ],
+  "raw_log": "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_webhook_delivery/assets/diagnostics.raw.log",
+  "distinct_failures": 3,
+  "limitation": "Public check observations only; summaries are truncated and do not certify a repair."
+}

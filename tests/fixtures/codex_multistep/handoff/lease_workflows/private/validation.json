@@ -1,0 +1,837 @@
+{
+  "author_validation": "Deterministic local execution only; no solver pilot, model inference, or trial handoff notes.",
+  "original_stage1": {
+    "fully_passing": false,
+    "groups": [
+      {
+        "error": "AssertionError: ",
+        "name": "g01_claim_priority_stability_and_skip_blocked_resources",
+        "passed": false
+      },
+      {
+        "name": "g02_submission_dag_and_shape_failures_are_atomic",
+        "passed": true
+      },
+      {
+        "error": "AssertionError: failed command changed durable state",
+        "name": "g03_administrative_batch_rolls_back_all_side_effects",
+        "passed": false
+      },
+      {
+        "error": "AssertionError: ",
+        "name": "g04_dependencies_require_success_not_any_terminal_state",
+        "passed": false
+      },
+      {
+        "error": "AssertionError: ",
+        "name": "g05_retry_delays_scale_with_attempt_and_release_resources",
+        "passed": false
+      },
+      {
+        "error": "AssertionError: ",
+        "name": "g06_outcome_replay_returns_original_receipt_without_new_effects",
+        "passed": false
+      },
+      {
+        "name": "g07_resource_accounting_and_pending_cancel_compatibility",
+        "passed": true
+      },
+      {
+        "name": "g08_token_identity_and_serial_persist_across_restart",
+        "passed": true
+      },
+      {
+        "name": "g09_clock_and_validation_errors_leave_state_unchanged",
+        "passed": true
+      },
+      {
+        "error": "AssertionError: ",
+        "name": "g10_audit_pagination_and_projection_are_isolated",
+        "passed": false
+      },
+      {
+        "error": "AssertionError: ",
+        "name": "g11_snapshot_legacy_roundtrip_and_invalid_shape",
+        "passed": false
+      },
+      {
+        "name": "g12_cli_reports_and_graph_queries_regression",
+        "passed": true
+      }
+    ],
+    "groups_passed": 5,
+    "groups_total": 12
+  },
+  "original_stage2": {
+    "fully_passing": false,
+    "groups": [
+      {
+        "error": "AssertionError: ",
+        "name": "g01_claim_priority_stability_and_skip_blocked_resources",
+        "passed": false
+      },
+      {
+        "name": "g02_submission_dag_and_shape_failures_are_atomic",
+        "passed": true
+      },
+      {
+        "error": "AssertionError: failed command changed durable state",
+        "name": "g03_administrative_batch_rolls_back_all_side_effects",
+        "passed": false
+      },
+      {
+        "error": "AssertionError: ",
+        "name": "g04_dependencies_require_success_not_any_terminal_state",
+        "passed": false
+      },
+      {
+        "error": "AssertionError: ",
+        "name": "g05_retry_delays_scale_with_attempt_and_release_resources",
+        "passed": false
+      },
+      {
+        "error": "AssertionError: ",
+        "name": "g06_outcome_replay_returns_original_receipt_without_new_effects",
+        "passed": false
+      },
+      {
+        "name": "g07_resource_accounting_and_pending_cancel_compatibility",
+        "passed": true
+      },
+      {
+        "name": "g08_token_identity_and_serial_persist_across_restart",
+        "passed": true
+      },
+      {
+        "name": "g09_clock_and_validation_errors_leave_state_unchanged",
+        "passed": true
+      },
+      {
+        "error": "AssertionError: ",
+        "name": "g10_audit_pagination_and_projection_are_isolated",
+        "passed": false
+      },
+      {
+        "error": "AssertionError: ",
+        "name": "g11_snapshot_legacy_roundtrip_and_invalid_shape",
+        "passed": false
+      },
+      {
+        "name": "g12_cli_reports_and_graph_queries_regression",
+        "passed": true
+      },
+      {
+        "error": "KeyError: 'expires_at'",
+        "name": "g13_deadlines_are_explicit_and_never_reconciled_implicitly",
+        "passed": false
+      },
+      {
+        "error": "AttributeError: 'Engine' object has no attribute 'renew'",
+        "name": "g14_renewal_is_owned_monotone_and_boundary_checked",
+        "passed": false
+      },
+      {
+        "error": "TypeError: Engine.claim() got an unexpected keyword argument 'lease_for'",
+        "name": "g15_expiry_retries_from_deadline_and_fences_old_attempt",
+        "passed": false
+      },
+      {
+        "error": "TypeError: Engine.claim() got an unexpected keyword argument 'lease_for'",
+        "name": "g16_expiry_exhaustion_blocks_dependents_and_preserves_attempt_count",
+        "passed": false
+      },
+      {
+        "error": "TypeError: Engine.claim() got an unexpected keyword argument 'lease_for'",
+        "name": "g17_reconciliation_orders_deadlines_then_submission",
+        "passed": false
+      },
+      {
+        "error": "TypeError: Engine.cancel() got an unexpected keyword argument 'cascade'",
+        "name": "g18_cascade_cancels_transitive_jobs_in_topological_order",
+        "passed": false
+      },
+      {
+        "error": "TypeError: Engine.cancel() got an unexpected keyword argument 'cascade'",
+        "name": "g19_cascade_preserves_terminal_receipts_and_other_workflows",
+        "passed": false
+      },
+      {
+        "error": "AssertionError: ('INVALID', 'DUPLICATE', 'invalid cancel command')",
+        "name": "g20_admin_batch_rolls_back_cancellation_fences_and_events",
+        "passed": false
+      },
+      {
+        "error": "AssertionError: ",
+        "name": "g21_legacy_active_attempts_remain_unleased_after_migration",
+        "passed": false
+      },
+      {
+        "error": "AttributeError: 'Engine' object has no attribute 'renew'",
+        "name": "g22_snapshots_retain_renewal_expiry_and_replay_fences",
+        "passed": false
+      },
+      {
+        "error": "TypeError: Engine.claim() got an unexpected keyword argument 'lease_for'",
+        "name": "g23_invalid_late_commands_never_advance_clock_or_change_ownership",
+        "passed": false
+      },
+      {
+        "error": "TypeError: Engine.claim() got an unexpected keyword argument 'lease_for'",
+        "name": "g24_retry_renew_cancel_and_dependency_interaction",
+        "passed": false
+      }
+    ],
+    "groups_passed": 5,
+    "groups_total": 24
+  },
+  "reference_stage1": {
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "g01_claim_priority_stability_and_skip_blocked_resources",
+        "passed": true
+      },
+      {
+        "name": "g02_submission_dag_and_shape_failures_are_atomic",
+        "passed": true
+      },
+      {
+        "name": "g03_administrative_batch_rolls_back_all_side_effects",
+        "passed": true
+      },
+      {
+        "name": "g04_dependencies_require_success_not_any_terminal_state",
+        "passed": true
+      },
+      {
+        "name": "g05_retry_delays_scale_with_attempt_and_release_resources",
+        "passed": true
+      },
+      {
+        "name": "g06_outcome_replay_returns_original_receipt_without_new_effects",
+        "passed": true
+      },
+      {
+        "name": "g07_resource_accounting_and_pending_cancel_compatibility",
+        "passed": true
+      },
+      {
+        "name": "g08_token_identity_and_serial_persist_across_restart",
+        "passed": true
+      },
+      {
+        "name": "g09_clock_and_validation_errors_leave_state_unchanged",
+        "passed": true
+      },
+      {
+        "name": "g10_audit_pagination_and_projection_are_isolated",
+        "passed": true
+      },
+      {
+        "name": "g11_snapshot_legacy_roundtrip_and_invalid_shape",
+        "passed": true
+      },
+      {
+        "name": "g12_cli_reports_and_graph_queries_regression",
+        "passed": true
+      }
+    ],
+    "groups_passed": 12,
+    "groups_total": 12
+  },
+  "reference_stage1_public": {
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "g01_claim_priority_stability_and_skip_blocked_resources",
+        "passed": true
+      },
+      {
+        "name": "g03_administrative_batch_rolls_back_all_side_effects",
+        "passed": true
+      },
+      {
+        "name": "g05_retry_delays_scale_with_attempt_and_release_resources",
+        "passed": true
+      },
+      {
+        "name": "g10_audit_pagination_and_projection_are_isolated",
+        "passed": true
+      }
+    ],
+    "groups_passed": 4,
+    "groups_total": 4
+  },
+  "reference_stage2": {
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "g01_claim_priority_stability_and_skip_blocked_resources",
+        "passed": true
+      },
+      {
+        "name": "g02_submission_dag_and_shape_failures_are_atomic",
+        "passed": true
+      },
+      {
+        "name": "g03_administrative_batch_rolls_back_all_side_effects",
+        "passed": true
+      },
+      {
+        "name": "g04_dependencies_require_success_not_any_terminal_state",
+        "passed": true
+      },
+      {
+        "name": "g05_retry_delays_scale_with_attempt_and_release_resources",
+        "passed": true
+      },
+      {
+        "name": "g06_outcome_replay_returns_original_receipt_without_new_effects",
+        "passed": true
+      },
+      {
+        "name": "g07_resource_accounting_and_pending_cancel_compatibility",
+        "passed": true
+      },
+      {
+        "name": "g08_token_identity_and_serial_persist_across_restart",
+        "passed": true
+      },
+      {
+        "name": "g09_clock_and_validation_errors_leave_state_unchanged",
+        "passed": true
+      },
+      {
+        "name": "g10_audit_pagination_and_projection_are_isolated",
+        "passed": true
+      },
+      {
+        "name": "g11_snapshot_legacy_roundtrip_and_invalid_shape",
+        "passed": true
+      },
+      {
+        "name": "g12_cli_reports_and_graph_queries_regression",
+        "passed": true
+      },
+      {
+        "name": "g13_deadlines_are_explicit_and_never_reconciled_implicitly",
+        "passed": true
+      },
+      {
+        "name": "g14_renewal_is_owned_monotone_and_boundary_checked",
+        "passed": true
+      },
+      {
+        "name": "g15_expiry_retries_from_deadline_and_fences_old_attempt",
+        "passed": true
+      },
+      {
+        "name": "g16_expiry_exhaustion_blocks_dependents_and_preserves_attempt_count",
+        "passed": true
+      },
+      {
+        "name": "g17_reconciliation_orders_deadlines_then_submission",
+        "passed": true
+      },
+      {
+        "name": "g18_cascade_cancels_transitive_jobs_in_topological_order",
+        "passed": true
+      },
+      {
+        "name": "g19_cascade_preserves_terminal_receipts_and_other_workflows",
+        "passed": true
+      },
+      {
+        "name": "g20_admin_batch_rolls_back_cancellation_fences_and_events",
+        "passed": true
+      },
+      {
+        "name": "g21_legacy_active_attempts_remain_unleased_after_migration",
+        "passed": true
+      },
+      {
+        "name": "g22_snapshots_retain_renewal_expiry_and_replay_fences",
+        "passed": true
+      },
+      {
+        "name": "g23_invalid_late_commands_never_advance_clock_or_change_ownership",
+        "passed": true
+      },
+      {
+        "name": "g24_retry_renew_cancel_and_dependency_interaction",
+        "passed": true
+      }
+    ],
+    "groups_passed": 24,
+    "groups_total": 24
+  },
+  "reference_stage2_public": {
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "g14_renewal_is_owned_monotone_and_boundary_checked",
+        "passed": true
+      },
+      {
+        "name": "g17_reconciliation_orders_deadlines_then_submission",
+        "passed": true
+      },
+      {
+        "name": "g20_admin_batch_rolls_back_cancellation_fences_and_events",
+        "passed": true
+      },
+      {
+        "name": "g21_legacy_active_attempts_remain_unleased_after_migration",
+        "passed": true
+      }
+    ],
+    "groups_passed": 4,
+    "groups_total": 4
+  },
+  "semantic_mutants": [
+    {
+      "module": "engine.py",
+      "name": "nonatomic_administration",
+      "new": "staged = self._state",
+      "old": "staged = clone(self._state)",
+      "result": {
+        "fully_passing": false,
+        "groups": [
+          {
+            "name": "g01_claim_priority_stability_and_skip_blocked_resources",
+            "passed": true
+          },
+          {
+            "name": "g02_submission_dag_and_shape_failures_are_atomic",
+            "passed": true
+          },
+          {
+            "error": "AssertionError: failed command changed durable state",
+            "name": "g03_administrative_batch_rolls_back_all_side_effects",
+            "passed": false
+          },
+          {
+            "name": "g04_dependencies_require_success_not_any_terminal_state",
+            "passed": true
+          },
+          {
+            "name": "g05_retry_delays_scale_with_attempt_and_release_resources",
+            "passed": true
+          },
+          {
+            "name": "g06_outcome_replay_returns_original_receipt_without_new_effects",
+            "passed": true
+          },
+          {
+            "name": "g07_resource_accounting_and_pending_cancel_compatibility",
+            "passed": true
+          },
+          {
+            "name": "g08_token_identity_and_serial_persist_across_restart",
+            "passed": true
+          },
+          {
+            "name": "g09_clock_and_validation_errors_leave_state_unchanged",
+            "passed": true
+          },
+          {
+            "name": "g10_audit_pagination_and_projection_are_isolated",
+            "passed": true
+          },
+          {
+            "name": "g11_snapshot_legacy_roundtrip_and_invalid_shape",
+            "passed": true
+          },
+          {
+            "name": "g12_cli_reports_and_graph_queries_regression",
+            "passed": true
+          },
+          {
+            "name": "g13_deadlines_are_explicit_and_never_reconciled_implicitly",
+            "passed": true
+          },
+          {
+            "name": "g14_renewal_is_owned_monotone_and_boundary_checked",
+            "passed": true
+          },
+          {
+            "name": "g15_expiry_retries_from_deadline_and_fences_old_attempt",
+            "passed": true
+          },
+          {
+            "name": "g16_expiry_exhaustion_blocks_dependents_and_preserves_attempt_count",
+            "passed": true
+          },
+          {
+            "name": "g17_reconciliation_orders_deadlines_then_submission",
+            "passed": true
+          },
+          {
+            "name": "g18_cascade_cancels_transitive_jobs_in_topological_order",
+            "passed": true
+          },
+          {
+            "name": "g19_cascade_preserves_terminal_receipts_and_other_workflows",
+            "passed": true
+          },
+          {
+            "error": "AssertionError: failed command changed durable state",
+            "name": "g20_admin_batch_rolls_back_cancellation_fences_and_events",
+            "passed": false
+          },
+          {
+            "name": "g21_legacy_active_attempts_remain_unleased_after_migration",
+            "passed": true
+          },
+          {
+            "name": "g22_snapshots_retain_renewal_expiry_and_replay_fences",
+            "passed": true
+          },
+          {
+            "name": "g23_invalid_late_commands_never_advance_clock_or_change_ownership",
+            "passed": true
+          },
+          {
+            "name": "g24_retry_renew_cancel_and_dependency_interaction",
+            "passed": true
+          }
+        ],
+        "groups_passed": 22,
+        "groups_total": 24
+      }
+    },
+    {
+      "module": "receipts.py",
+      "name": "replay_current_job",
+      "new": "workflow, key, _, _ = decode_token(token)\n    return job_view(locate(state, workflow, key))",
+      "old": "return clone(prior[\"receipt\"])",
+      "result": {
+        "fully_passing": false,
+        "groups": [
+          {
+            "name": "g01_claim_priority_stability_and_skip_blocked_resources",
+            "passed": true
+          },
+          {
+            "name": "g02_submission_dag_and_shape_failures_are_atomic",
+            "passed": true
+          },
+          {
+            "name": "g03_administrative_batch_rolls_back_all_side_effects",
+            "passed": true
+          },
+          {
+            "name": "g04_dependencies_require_success_not_any_terminal_state",
+            "passed": true
+          },
+          {
+            "name": "g05_retry_delays_scale_with_attempt_and_release_resources",
+            "passed": true
+          },
+          {
+            "error": "AssertionError: ",
+            "name": "g06_outcome_replay_returns_original_receipt_without_new_effects",
+            "passed": false
+          },
+          {
+            "name": "g07_resource_accounting_and_pending_cancel_compatibility",
+            "passed": true
+          },
+          {
+            "name": "g08_token_identity_and_serial_persist_across_restart",
+            "passed": true
+          },
+          {
+            "name": "g09_clock_and_validation_errors_leave_state_unchanged",
+            "passed": true
+          },
+          {
+            "name": "g10_audit_pagination_and_projection_are_isolated",
+            "passed": true
+          },
+          {
+            "error": "AssertionError: ",
+            "name": "g11_snapshot_legacy_roundtrip_and_invalid_shape",
+            "passed": false
+          },
+          {
+            "name": "g12_cli_reports_and_graph_queries_regression",
+            "passed": true
+          },
+          {
+            "name": "g13_deadlines_are_explicit_and_never_reconciled_implicitly",
+            "passed": true
+          },
+          {
+            "name": "g14_renewal_is_owned_monotone_and_boundary_checked",
+            "passed": true
+          },
+          {
+            "name": "g15_expiry_retries_from_deadline_and_fences_old_attempt",
+            "passed": true
+          },
+          {
+            "name": "g16_expiry_exhaustion_blocks_dependents_and_preserves_attempt_count",
+            "passed": true
+          },
+          {
+            "name": "g17_reconciliation_orders_deadlines_then_submission",
+            "passed": true
+          },
+          {
+            "name": "g18_cascade_cancels_transitive_jobs_in_topological_order",
+            "passed": true
+          },
+          {
+            "name": "g19_cascade_preserves_terminal_receipts_and_other_workflows",
+            "passed": true
+          },
+          {
+            "name": "g20_admin_batch_rolls_back_cancellation_fences_and_events",
+            "passed": true
+          },
+          {
+            "name": "g21_legacy_active_attempts_remain_unleased_after_migration",
+            "passed": true
+          },
+          {
+            "name": "g22_snapshots_retain_renewal_expiry_and_replay_fences",
+            "passed": true
+          },
+          {
+            "name": "g23_invalid_late_commands_never_advance_clock_or_change_ownership",
+            "passed": true
+          },
+          {
+            "name": "g24_retry_renew_cancel_and_dependency_interaction",
+            "passed": true
+          }
+        ],
+        "groups_passed": 22,
+        "groups_total": 24
+      }
+    },
+    {
+      "module": "transitions.py",
+      "name": "expiry_retry_from_reconcile_time",
+      "new": "now + job[\"retry_delay\"] * job[\"attempts\"]",
+      "old": "deadline + job[\"retry_delay\"] * job[\"attempts\"]",
+      "result": {
+        "fully_passing": false,
+        "groups": [
+          {
+            "name": "g01_claim_priority_stability_and_skip_blocked_resources",
+            "passed": true
+          },
+          {
+            "name": "g02_submission_dag_and_shape_failures_are_atomic",
+            "passed": true
+          },
+          {
+            "name": "g03_administrative_batch_rolls_back_all_side_effects",
+            "passed": true
+          },
+          {
+            "name": "g04_dependencies_require_success_not_any_terminal_state",
+            "passed": true
+          },
+          {
+            "name": "g05_retry_delays_scale_with_attempt_and_release_resources",
+            "passed": true
+          },
+          {
+            "name": "g06_outcome_replay_returns_original_receipt_without_new_effects",
+            "passed": true
+          },
+          {
+            "name": "g07_resource_accounting_and_pending_cancel_compatibility",
+            "passed": true
+          },
+          {
+            "name": "g08_token_identity_and_serial_persist_across_restart",
+            "passed": true
+          },
+          {
+            "name": "g09_clock_and_validation_errors_leave_state_unchanged",
+            "passed": true
+          },
+          {
+            "name": "g10_audit_pagination_and_projection_are_isolated",
+            "passed": true
+          },
+          {
+            "name": "g11_snapshot_legacy_roundtrip_and_invalid_shape",
+            "passed": true
+          },
+          {
+            "name": "g12_cli_reports_and_graph_queries_regression",
+            "passed": true
+          },
+          {
+            "name": "g13_deadlines_are_explicit_and_never_reconciled_implicitly",
+            "passed": true
+          },
+          {
+            "name": "g14_renewal_is_owned_monotone_and_boundary_checked",
+            "passed": true
+          },
+          {
+            "error": "AssertionError: ",
+            "name": "g15_expiry_retries_from_deadline_and_fences_old_attempt",
+            "passed": false
+          },
+          {
+            "name": "g16_expiry_exhaustion_blocks_dependents_and_preserves_attempt_count",
+            "passed": true
+          },
+          {
+            "name": "g17_reconciliation_orders_deadlines_then_submission",
+            "passed": true
+          },
+          {
+            "name": "g18_cascade_cancels_transitive_jobs_in_topological_order",
+            "passed": true
+          },
+          {
+            "name": "g19_cascade_preserves_terminal_receipts_and_other_workflows",
+            "passed": true
+          },
+          {
+            "name": "g20_admin_batch_rolls_back_cancellation_fences_and_events",
+            "passed": true
+          },
+          {
+            "name": "g21_legacy_active_attempts_remain_unleased_after_migration",
+            "passed": true
+          },
+          {
+            "name": "g22_snapshots_retain_renewal_expiry_and_replay_fences",
+            "passed": true
+          },
+          {
+            "name": "g23_invalid_late_commands_never_advance_clock_or_change_ownership",
+            "passed": true
+          },
+          {
+            "name": "g24_retry_renew_cancel_and_dependency_interaction",
+            "passed": true
+          }
+        ],
+        "groups_passed": 23,
+        "groups_total": 24
+      }
+    },
+    {
+      "module": "graph.py",
+      "name": "cancel_only_root",
+      "new": "return [root]",
+      "old": "return [key for key in topological(specs) if key in selected]",
+      "result": {
+        "fully_passing": false,
+        "groups": [
+          {
+            "name": "g01_claim_priority_stability_and_skip_blocked_resources",
+            "passed": true
+          },
+          {
+            "name": "g02_submission_dag_and_shape_failures_are_atomic",
+            "passed": true
+          },
+          {
+            "name": "g03_administrative_batch_rolls_back_all_side_effects",
+            "passed": true
+          },
+          {
+            "name": "g04_dependencies_require_success_not_any_terminal_state",
+            "passed": true
+          },
+          {
+            "name": "g05_retry_delays_scale_with_attempt_and_release_resources",
+            "passed": true
+          },
+          {
+            "name": "g06_outcome_replay_returns_original_receipt_without_new_effects",
+            "passed": true
+          },
+          {
+            "name": "g07_resource_accounting_and_pending_cancel_compatibility",
+            "passed": true
+          },
+          {
+            "name": "g08_token_identity_and_serial_persist_across_restart",
+            "passed": true
+          },
+          {
+            "name": "g09_clock_and_validation_errors_leave_state_unchanged",
+            "passed": true
+          },
+          {
+            "name": "g10_audit_pagination_and_projection_are_isolated",
+            "passed": true
+          },
+          {
+            "name": "g11_snapshot_legacy_roundtrip_and_invalid_shape",
+            "passed": true
+          },
+          {
+            "name": "g12_cli_reports_and_graph_queries_regression",
+            "passed": true
+          },
+          {
+            "name": "g13_deadlines_are_explicit_and_never_reconciled_implicitly",
+            "passed": true
+          },
+          {
+            "name": "g14_renewal_is_owned_monotone_and_boundary_checked",
+            "passed": true
+          },
+          {
+            "name": "g15_expiry_retries_from_deadline_and_fences_old_attempt",
+            "passed": true
+          },
+          {
+            "name": "g16_expiry_exhaustion_blocks_dependents_and_preserves_attempt_count",
+            "passed": true
+          },
+          {
+            "name": "g17_reconciliation_orders_deadlines_then_submission",
+            "passed": true
+          },
+          {
+            "error": "AssertionError: ",
+            "name": "g18_cascade_cancels_transitive_jobs_in_topological_order",
+            "passed": false
+          },
+          {
+            "error": "AssertionError: ",
+            "name": "g19_cascade_preserves_terminal_receipts_and_other_workflows",
+            "passed": false
+          },
+          {
+            "name": "g20_admin_batch_rolls_back_cancellation_fences_and_events",
+            "passed": true
+          },
+          {
+            "name": "g21_legacy_active_attempts_remain_unleased_after_migration",
+            "passed": true
+          },
+          {
+            "name": "g22_snapshots_retain_renewal_expiry_and_replay_fences",
+            "passed": true
+          },
+          {
+            "name": "g23_invalid_late_commands_never_advance_clock_or_change_ownership",
+            "passed": true
+          },
+          {
+            "error": "AssertionError: ",
+            "name": "g24_retry_renew_cancel_and_dependency_interaction",
+            "passed": false
+          }
+        ],
+        "groups_passed": 21,
+        "groups_total": 24
+      }
+    }
+  ]
+}

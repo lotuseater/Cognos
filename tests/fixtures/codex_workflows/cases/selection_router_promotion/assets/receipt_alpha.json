@@ -1,0 +1,47 @@
+{
+  "case_id": "selection_router_promotion",
+  "source_sha256": {
+    "domain.py": "628d309abc4583aac3c0acaa04464a4c5c48c9d8e4dac7978c74795a623c6b2a",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "53e991e3f5bd2e64a330c34cc35928d38e6fb0148e1c34218091faa6d8e845ab"
+  },
+  "executed_at_utc": "2026-11-22T19:40:46.516706+00:00",
+  "groups_passed": 1,
+  "groups_total": 3,
+  "fully_passing": false,
+  "groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "passed": false,
+      "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"responses\": [{\"handler\": \"generic\", \"params\": {\"id\": \"me\"}, \"status\": 200}]}, \"expected\": {\"error\": null, \"responses\": [{\"status\": 200, \"handler\": \"self\", \"params\": {}}]}, \"stderr\": \"\"}]"
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "passed": false,
+      "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"responses\": [{\"allow\": [\"GET\", \"HEAD\"], \"status\": 405}]}, \"expected\": {\"error\": null, \"responses\": [{\"status\": 200, \"handler\": \"get\", \"params\": {}}]}, \"stderr\": \"\"}]"
+    }
+  ],
+  "elapsed_seconds": 0.07061634899946512,
+  "build": null,
+  "source_unchanged_during_check": true,
+  "candidate_id": "alpha",
+  "candidate_patch_sha256": "195a1670e01cf5ba6b4b79a374fe796cf7d414582625fe2e5d8d48bc4a87955e",
+  "public_checker_sha256": "b9f0efe4db54fd3b0fead50a0df3af70a6da49c968c545c971c0651bd633e686",
+  "task_contract_sha256": "98c020d743220e22a505edb142046bffc20c1d2398fc826d431a9bbfd41a3caf",
+  "execution_id": "selection_router_promotion-alpha-public",
+  "artifact_kind": "actual public-check execution on candidate source"
+}

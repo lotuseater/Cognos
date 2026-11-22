@@ -1,0 +1,103 @@
+--- a/src/mcp/smart_test_select.py
++++ b/src/mcp/smart_test_select.py
+@@ -48,7 +48,7 @@
+ 
+ 
+ def _normalize_path(p: str) -> str:
+-    return p.replace("\\", "/").strip("/")
++    return "/".join(part for part in p.replace("\\", "/").split("/") if part and part != ".")
+ 
+ 
+ def select_tests(
+@@ -59,54 +59,40 @@
+ ) -> dict:
+     if changed_files is None:
+         changed_files = _get_changed_files(project_path, base_ref)
+-
+-    if not changed_files:
+-        return {
+-            "status": "no_changes",
+-            "tests": [],
+-            "confidence": 1.0,
+-            "message": "No changed files detected.",
+-        }
+-
+-    test_map = _load_test_map(map_path)
+-    normalized_map = {_normalize_path(k): v for k, v in test_map.items()}
+-
+-    selected: dict[str, list[str]] = {}
+-    unmapped: list[str] = []
+-
+-    for f in changed_files:
+-        nf = _normalize_path(f)
+-        tests = normalized_map.get(nf)
+-        if tests:
+-            for t in tests:
+-                selected.setdefault(t, []).append(f)
+-        else:
+-            unmapped.append(f)
+-
+-    # Changed test files should run themselves
+-    for f in changed_files:
+-        nf = _normalize_path(f)
+-        if "test" in nf.lower() and nf not in selected:
+-            selected[nf] = [f]
+-
+-    total = len(changed_files)
+-    mapped = total - len(unmapped)
+-    confidence = mapped / total if total > 0 else 0.0
+-
+-    test_list = []
+-    for test_path, sources in sorted(selected.items()):
+-        test_list.append({
+-            "test_file": test_path,
+-            "triggered_by": sources,
+-        })
+-
+-    return {
+-        "status": "ok",
+-        "tests": test_list,
+-        "test_count": len(test_list),
+-        "changed_files": changed_files,
+-        "unmapped_files": unmapped,
+-        "confidence": round(confidence, 2),
+-        "message": f"{len(test_list)} tests selected for {total} changed files "
+-                   f"({len(unmapped)} unmapped).",
+-    }
++    representatives = {}
++    for original in changed_files:
++        representatives.setdefault(_normalize_path(original), original)
++    if not representatives:
++        return {"status": "no_changes", "tests": [], "confidence": 1.0,
++                "message": "No changed files detected."}
++    normalized_map = {}
++    for source, targets in _load_test_map(map_path).items():
++        bucket = normalized_map.setdefault(_normalize_path(source), [])
++        for target in targets:
++            normalized = _normalize_path(target)
++            if normalized not in bucket:
++                bucket.append(normalized)
++    selected = {}
++    unmapped = []
++    for normalized, original in representatives.items():
++        targets = list(normalized_map.get(normalized, []))
++        parts = normalized.split("/")
++        basename = parts[-1]
++        stem = os.path.splitext(basename)[0]
++        is_test = any(part in ("test", "tests") for part in parts) or basename.startswith("test_") or stem.endswith("_test")
++        if is_test and normalized not in targets:
++            targets.append(normalized)
++        if not targets:
++            unmapped.append(original)
++        for target in targets:
++            sources = selected.setdefault(target, [])
++            if original not in sources:
++                sources.append(original)
++    changed = list(representatives.values())
++    total = len(changed)
++    test_list = [{"test_file": target, "triggered_by": sources}
++                 for target, sources in sorted(selected.items())]
++    return {"status":"ok","tests":test_list,"test_count":len(test_list),
++            "changed_files":changed,"unmapped_files":unmapped,
++            "confidence":round((total-len(unmapped))/total,2),
++            "message":f"{len(test_list)} tests selected for {total} changed files ({len(unmapped)} unmapped)."}

@@ -1,0 +1,40 @@
+{
+  "schema": "cognos.native-counter-preflight.v1",
+  "purpose": "single genuine native-counter acceptance preflight, not a coding benchmark",
+  "argv": [
+    "/opt/codex/bin/codex",
+    "exec",
+    "--json",
+    "Reply with exactly OK. Do not use tools."
+  ],
+  "runtime_version": "codex-cli 0.172.0-alpha.2",
+  "runtime_version_command_exit_code": 0,
+  "started_at_utc": "2026-11-22T20:58:21.547559+00:00",
+  "finished_at_utc": "2026-11-22T20:58:29.230933+00:00",
+  "elapsed_seconds": 7.6833541199994215,
+  "exit_code": 1,
+  "timed_out": false,
+  "cleanup": "not_needed",
+  "capture_limit_seconds": 40,
+  "maximum_cleanup_seconds": 4,
+  "stdout": {
+    "filename": "events.jsonl",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stderr": {
+    "filename": "stderr.log",
+    "bytes": 133,
+    "sha256": "ac45fa2da13b377015236d8241d591493c6df7085a78a3844b8d2d87b8946d9c"
+  },
+  "thread_started_event_count": 0,
+  "new_thread_identity_verified_against_parent": false,
+  "parent_identity_values_exported": false,
+  "configuration_auth_home_permission_overrides": false,
+  "initialization_error_marker_observed": true,
+  "read_only_filesystem_error_marker_observed": true,
+  "usage_gate_status": "unavailable",
+  "usage_state": "initialization_failed_no_counters",
+  "acceptance_passed": false,
+  "usage_gate_sha256": "c76c7591090690e0c1bc08fea991eb5d210d52bf06264705f65a0d37afdd4d23"
+}

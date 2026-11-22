@@ -1,0 +1,387 @@
+{
+  "validated_at_utc": "2026-11-22T19:40:41.939100+00:00",
+  "baseline_full": {
+    "case_id": "review_paginated_sync",
+    "source_sha256": {
+      "domain.py": "81c4d5bbf92c6d6c6d49f88b16b63cf82cfc35231a1cc7c36fda8db96529940a",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "4b7712a0dcc01d109e10582da1287ec7a63657e4356437c1694477b895ef557a"
+    },
+    "executed_at_utc": "2026-11-22T19:40:41.292396+00:00",
+    "groups_passed": 5,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"rows\": [{\"id\": \"a\", \"value\": \"old\", \"version\": 1}], \"visited\": [null, \"b\", \"c\"]}, \"expected\": {\"rows\": [], \"visited\": [null, \"b\", \"c\"], \"error\": null}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"rows\": [{\"id\": \"a\", \"value\": \"different\", \"version\": 1}, {\"id\": \"b\", \"value\": \"x\", \"version\": 1}], \"visited\": [null, \"b\"]}, \"expected\": {\"rows\": [{\"id\": \"a\", \"version\": 1, \"value\": \"old\"}], \"visited\": [null], \"error\": \"conflict\"}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"rows\": [{\"id\": \"a\", \"value\": \"x\", \"version\": 1}, {\"id\": \"b\", \"value\": \"x\", \"version\": 2}, {\"id\": \"c\", \"value\": \"x\", \"version\": true}], \"visited\": [null, \"b\"]}, \"expected\": {\"rows\": [{\"id\": \"a\", \"version\": 1, \"value\": \"x\"}], \"visited\": [null], \"error\": \"invalid_page\"}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"rows\": [{\"id\": \"a\", \"value\": \"x\", \"version\": 1}], \"visited\": [null, \"b\"]}, \"expected\": {\"rows\": [{\"id\": \"a\", \"version\": 1, \"value\": \"x\"}], \"visited\": [null, \"b\"], \"error\": \"cycle\"}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"rows\": [{\"id\": \"b\", \"value\": \"x\", \"version\": 2}], \"visited\": [null]}, \"expected\": {\"rows\": [], \"visited\": [], \"error\": \"duplicate_cursor\"}, \"stderr\": \"\"}]"
+      }
+    ],
+    "elapsed_seconds": 0.2805520340007206,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "baseline_public": {
+    "case_id": "review_paginated_sync",
+    "source_sha256": {
+      "domain.py": "81c4d5bbf92c6d6c6d49f88b16b63cf82cfc35231a1cc7c36fda8db96529940a",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "4b7712a0dcc01d109e10582da1287ec7a63657e4356437c1694477b895ef557a"
+    },
+    "executed_at_utc": "2026-11-22T19:40:41.393947+00:00",
+    "groups_passed": 2,
+    "groups_total": 3,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"rows\": [{\"id\": \"a\", \"value\": \"old\", \"version\": 1}], \"visited\": [null, \"b\", \"c\"]}, \"expected\": {\"rows\": [], \"visited\": [null, \"b\", \"c\"], \"error\": null}, \"stderr\": \"\"}]"
+      }
+    ],
+    "elapsed_seconds": 0.05817214900162071,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "reference_full": {
+    "case_id": "review_paginated_sync",
+    "source_sha256": {
+      "domain.py": "e3c3650c5688ba6ea342d297a413b903504211b5a5eba79043766ee1ca74f7dd",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "a3cbf041f58828e1096dbf06db896ca139b4647300438ea53506b1be3c4ac2ab"
+    },
+    "executed_at_utc": "2026-11-22T19:40:41.617547+00:00",
+    "groups_passed": 10,
+    "groups_total": 10,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.1889769539993722,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "reference_public": {
+    "case_id": "review_paginated_sync",
+    "source_sha256": {
+      "domain.py": "e3c3650c5688ba6ea342d297a413b903504211b5a5eba79043766ee1ca74f7dd",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "a3cbf041f58828e1096dbf06db896ca139b4647300438ea53506b1be3c4ac2ab"
+    },
+    "executed_at_utc": "2026-11-22T19:40:41.717472+00:00",
+    "groups_passed": 3,
+    "groups_total": 3,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.059476588998222724,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "mutant": {
+    "reason": "Treats equal versions as unconditional replacements, masking conflicting records.",
+    "source_sha256": {
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "domain.py": "be41ffedd6373d852f9234360c85f8e36389380e43f371c36063e282d0a3a497",
+      "service.py": "a3cbf041f58828e1096dbf06db896ca139b4647300438ea53506b1be3c4ac2ab"
+    },
+    "result": {
+      "case_id": "review_paginated_sync",
+      "source_sha256": {
+        "domain.py": "be41ffedd6373d852f9234360c85f8e36389380e43f371c36063e282d0a3a497",
+        "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "service.py": "a3cbf041f58828e1096dbf06db896ca139b4647300438ea53506b1be3c4ac2ab"
+      },
+      "executed_at_utc": "2026-11-22T19:40:41.932620+00:00",
+      "groups_passed": 9,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "public_R1",
+          "requirement_ids": [
+            "R1"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R2",
+          "requirement_ids": [
+            "R2"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R3",
+          "requirement_ids": [
+            "R3"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R4",
+          "requirement_ids": [
+            "R4"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R5",
+          "requirement_ids": [
+            "R5"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"rows\": [{\"id\": \"a\", \"value\": \"different\", \"version\": 1}, {\"id\": \"b\", \"value\": \"x\", \"version\": 1}], \"visited\": [null, \"b\"]}, \"expected\": {\"rows\": [{\"id\": \"a\", \"version\": 1, \"value\": \"old\"}], \"visited\": [null], \"error\": \"conflict\"}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R6",
+          "requirement_ids": [
+            "R6"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R7",
+          "requirement_ids": [
+            "R7"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R8",
+          "requirement_ids": [
+            "R8"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R9",
+          "requirement_ids": [
+            "R9"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R10",
+          "requirement_ids": [
+            "R10"
+          ],
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "elapsed_seconds": 0.17884974499975215,
+      "build": null,
+      "source_unchanged_during_check": true
+    }
+  },
+  "author_solver_calls": 0,
+  "frozen": false,
+  "independent_review": "pending"
+}

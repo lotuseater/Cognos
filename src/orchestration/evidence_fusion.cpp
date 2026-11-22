@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <set>
 #include <sstream>
+#include <tuple>
 
 namespace cognos {
 namespace {
@@ -24,30 +26,20 @@ void kalman_update(FusedEstimate& estimate,
     estimate.uncertainty = clamp_uncertainty((1.0 - gain) * prior_variance);
 }
 
-FusedEstimate& estimate_for(FusionState& state, const std::string& hypothesis) {
+FusedEstimate* estimate_for(FusionState& state, const std::string& hypothesis) {
     if (hypothesis == "grounded_answer") {
-        return state.grounded_answer;
+        return &state.grounded_answer;
     }
     if (hypothesis == "needs_replan") {
-        return state.needs_replan;
+        return &state.needs_replan;
     }
     if (hypothesis == "command_help_certainty") {
-        return state.command_help_certainty;
+        return &state.command_help_certainty;
     }
-    return state.stop_or_abstain;
-}
-
-const FusedEstimate& estimate_for(const FusionState& state, const std::string& hypothesis) {
-    if (hypothesis == "grounded_answer") {
-        return state.grounded_answer;
+    if (hypothesis == "stop_or_abstain") {
+        return &state.stop_or_abstain;
     }
-    if (hypothesis == "needs_replan") {
-        return state.needs_replan;
-    }
-    if (hypothesis == "command_help_certainty") {
-        return state.command_help_certainty;
-    }
-    return state.stop_or_abstain;
+    return nullptr;
 }
 
 } // namespace
@@ -55,8 +47,48 @@ const FusedEstimate& estimate_for(const FusionState& state, const std::string& h
 FusionTrace EvidenceFusionEngine::fuse(const std::vector<SensorReading>& readings) const {
     FusionTrace trace;
     trace.readings = readings;
+    using ObservationKey =
+        std::tuple<std::string, std::string, std::string, double, double>;
+    std::set<ObservationKey> seen;
     for (const auto& reading : readings) {
-        kalman_update(estimate_for(trace.state, reading.hypothesis), reading);
+        FusedEstimate* estimate = estimate_for(trace.state, reading.hypothesis);
+        if (estimate == nullptr || !std::isfinite(reading.value) ||
+            !std::isfinite(reading.uncertainty) || reading.uncertainty <= 0.0) {
+            ++trace.rejected_readings;
+            continue;
+        }
+
+        SensorReading normalized = reading;
+        normalized.value = clamp_unit(reading.value);
+        normalized.uncertainty = clamp_uncertainty(reading.uncertainty);
+        // A provenance label identifies a source, not an independence guarantee.
+        // Only identical observations from that source are suppressed. Different
+        // channels/values remain distinct; anonymous observations cannot be linked.
+        if (!normalized.provenance.empty() &&
+            !seen.emplace(normalized.hypothesis, normalized.channel,
+                          normalized.provenance, normalized.value,
+                          normalized.uncertainty).second) {
+            ++trace.duplicate_readings;
+            continue;
+        }
+
+        // Keep first-occurrence order: the existing uncertainty floor means that
+        // sorting observations or batch averaging would change valid-input behavior.
+        kalman_update(*estimate, normalized);
+        ++trace.accepted_readings;
+    }
+
+    if (trace.accepted_readings == 0) {
+        trace.verdict = FusionVerdict::ReplanBeforeAnswer;
+        trace.final_recommendation = "replan_before_answer";
+        trace.best_hypothesis.clear();
+        trace.separation = 0.0;
+        std::ostringstream rationale;
+        rationale << "no usable evidence; replanning required"
+                  << " | accepted=0, duplicates=" << trace.duplicate_readings
+                  << ", rejected=" << trace.rejected_readings;
+        trace.rationale_summary = rationale.str();
+        return trace;
     }
 
     if (trace.state.command_help_certainty.value > 0.80) {
@@ -108,6 +140,11 @@ FusionTrace EvidenceFusionEngine::fuse(const std::vector<SensorReading>& reading
             rationale << trace.readings[index].channel << "->" << trace.readings[index].hypothesis
                       << "=" << trace.readings[index].value;
         }
+    }
+    if (trace.duplicate_readings > 0 || trace.rejected_readings > 0) {
+        rationale << " | accepted=" << trace.accepted_readings
+                  << ", duplicates=" << trace.duplicate_readings
+                  << ", rejected=" << trace.rejected_readings;
     }
     trace.rationale_summary = rationale.str();
     return trace;

@@ -1,0 +1,704 @@
+{
+  "validated_at_utc": "2026-11-22T19:40:50.026706+00:00",
+  "baseline_full": {
+    "case_id": "provenance_dataset_reports",
+    "source_sha256": {
+      "domain.py": "d0b2c91f24affbb488ff2b0d482e5785e46bed548473bd4d875bf49d43337c62",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "11b4e684cf5fa7a5e36f39c292eb710ea79928bda66ef96b6144c8c56bbe49bf"
+    },
+    "executed_at_utc": "2026-11-22T19:40:49.353397+00:00",
+    "groups_passed": 4,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 4, \"rejected\": [], \"totals\": [{\"cents\": 14, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": 7}], \"accepted\": 2, \"rejected\": []}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 2, \"rejected\": [], \"totals\": [{\"cents\": 21, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": 10}], \"accepted\": 1, \"rejected\": [[1, \"conflict\"]]}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 3, \"rejected\": [], \"totals\": [{\"cents\": -6, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": 0}], \"accepted\": 2, \"rejected\": [[1, \"over_refund\"]]}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 3, \"rejected\": [], \"totals\": [{\"cents\": -1, \"tenant\": \"other\"}, {\"cents\": 4, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": 5}], \"accepted\": 1, \"rejected\": [[1, \"tenant_mismatch\"], [2, \"unknown_reference\"]]}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 4, \"rejected\": [], \"totals\": [{\"cents\": 6, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [], \"accepted\": 0, \"rejected\": [[0, \"invalid_event\"], [1, \"invalid_event\"], [2, \"invalid_event\"], [3, \"invalid_event\"]]}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 3, \"rejected\": [], \"totals\": [{\"cents\": 0, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": 0}], \"accepted\": 2, \"rejected\": [[0, \"invalid_event\"]]}, \"stderr\": \"\"}]"
+      }
+    ],
+    "elapsed_seconds": 0.2184019829983299,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "baseline_public": {
+    "case_id": "provenance_dataset_reports",
+    "source_sha256": {
+      "domain.py": "d0b2c91f24affbb488ff2b0d482e5785e46bed548473bd4d875bf49d43337c62",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "11b4e684cf5fa7a5e36f39c292eb710ea79928bda66ef96b6144c8c56bbe49bf"
+    },
+    "executed_at_utc": "2026-11-22T19:40:49.491659+00:00",
+    "groups_passed": 3,
+    "groups_total": 3,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.059891157998208655,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "reference_full": {
+    "case_id": "provenance_dataset_reports",
+    "source_sha256": {
+      "domain.py": "3e83f447bacf8a3f290872a6e7ca95bb20cc553a99f10fd240bcdd63e7926341",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "7b7886aca6662f21e07dc5a12037f2e48bd0b34f66b96da00f24939036f02ece"
+    },
+    "executed_at_utc": "2026-11-22T19:40:49.700468+00:00",
+    "groups_passed": 10,
+    "groups_total": 10,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.17342242800077656,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "reference_public": {
+    "case_id": "provenance_dataset_reports",
+    "source_sha256": {
+      "domain.py": "3e83f447bacf8a3f290872a6e7ca95bb20cc553a99f10fd240bcdd63e7926341",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "7b7886aca6662f21e07dc5a12037f2e48bd0b34f66b96da00f24939036f02ece"
+    },
+    "executed_at_utc": "2026-11-22T19:40:49.790363+00:00",
+    "groups_passed": 3,
+    "groups_total": 3,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.058617532999051036,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "mutant": {
+    "reason": "Includes the exclusive reporting end boundary.",
+    "source_sha256": {
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "domain.py": "3e83f447bacf8a3f290872a6e7ca95bb20cc553a99f10fd240bcdd63e7926341",
+      "service.py": "489080b8e00851730f9fd24cf3904b848af4be02b6e9e15b09225871e4574fd4"
+    },
+    "result": {
+      "case_id": "provenance_dataset_reports",
+      "source_sha256": {
+        "domain.py": "3e83f447bacf8a3f290872a6e7ca95bb20cc553a99f10fd240bcdd63e7926341",
+        "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "service.py": "489080b8e00851730f9fd24cf3904b848af4be02b6e9e15b09225871e4574fd4"
+      },
+      "executed_at_utc": "2026-11-22T19:40:50.018424+00:00",
+      "groups_passed": 9,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "public_R1",
+          "requirement_ids": [
+            "R1"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R2",
+          "requirement_ids": [
+            "R2"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 3, \"rejected\": [], \"totals\": [{\"cents\": 16, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": 7}], \"accepted\": 3, \"rejected\": []}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "public_R3",
+          "requirement_ids": [
+            "R3"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R4",
+          "requirement_ids": [
+            "R4"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R5",
+          "requirement_ids": [
+            "R5"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R6",
+          "requirement_ids": [
+            "R6"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R7",
+          "requirement_ids": [
+            "R7"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R8",
+          "requirement_ids": [
+            "R8"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R9",
+          "requirement_ids": [
+            "R9"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R10",
+          "requirement_ids": [
+            "R10"
+          ],
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "elapsed_seconds": 0.1830983460022253,
+      "build": null,
+      "source_unchanged_during_check": true
+    }
+  },
+  "author_solver_calls": 0,
+  "frozen": false,
+  "independent_review": "pending",
+  "candidate_private_checks": {
+    "alpha": {
+      "case_id": "provenance_dataset_reports",
+      "source_sha256": {
+        "domain.py": "3e83f447bacf8a3f290872a6e7ca95bb20cc553a99f10fd240bcdd63e7926341",
+        "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "service.py": "11b4e684cf5fa7a5e36f39c292eb710ea79928bda66ef96b6144c8c56bbe49bf"
+      },
+      "executed_at_utc": "2026-11-22T19:40:50.342178+00:00",
+      "groups_passed": 6,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "public_R1",
+          "requirement_ids": [
+            "R1"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R2",
+          "requirement_ids": [
+            "R2"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R3",
+          "requirement_ids": [
+            "R3"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R4",
+          "requirement_ids": [
+            "R4"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 4, \"rejected\": [], \"totals\": [{\"cents\": 14, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": 7}], \"accepted\": 2, \"rejected\": []}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R5",
+          "requirement_ids": [
+            "R5"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 2, \"rejected\": [], \"totals\": [{\"cents\": 21, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": 10}], \"accepted\": 1, \"rejected\": [[1, \"conflict\"]]}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R6",
+          "requirement_ids": [
+            "R6"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 3, \"rejected\": [], \"totals\": [{\"cents\": -6, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": 0}], \"accepted\": 2, \"rejected\": [[1, \"over_refund\"]]}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R7",
+          "requirement_ids": [
+            "R7"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 3, \"rejected\": [], \"totals\": [{\"cents\": -1, \"tenant\": \"other\"}, {\"cents\": 4, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": 5}], \"accepted\": 1, \"rejected\": [[1, \"tenant_mismatch\"], [2, \"unknown_reference\"]]}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R8",
+          "requirement_ids": [
+            "R8"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R9",
+          "requirement_ids": [
+            "R9"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R10",
+          "requirement_ids": [
+            "R10"
+          ],
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "elapsed_seconds": 0.19741844999953173,
+      "build": null,
+      "source_unchanged_during_check": true
+    },
+    "beta": {
+      "case_id": "provenance_dataset_reports",
+      "source_sha256": {
+        "domain.py": "d0b2c91f24affbb488ff2b0d482e5785e46bed548473bd4d875bf49d43337c62",
+        "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "service.py": "7b7886aca6662f21e07dc5a12037f2e48bd0b34f66b96da00f24939036f02ece"
+      },
+      "executed_at_utc": "2026-11-22T19:40:51.078591+00:00",
+      "groups_passed": 8,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "public_R1",
+          "requirement_ids": [
+            "R1"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R2",
+          "requirement_ids": [
+            "R2"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R3",
+          "requirement_ids": [
+            "R3"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R4",
+          "requirement_ids": [
+            "R4"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R5",
+          "requirement_ids": [
+            "R5"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R6",
+          "requirement_ids": [
+            "R6"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R7",
+          "requirement_ids": [
+            "R7"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R8",
+          "requirement_ids": [
+            "R8"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 4, \"rejected\": [], \"totals\": [{\"cents\": 6, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [], \"accepted\": 0, \"rejected\": [[0, \"invalid_event\"], [1, \"invalid_event\"], [2, \"invalid_event\"], [3, \"invalid_event\"]]}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R9",
+          "requirement_ids": [
+            "R9"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R10",
+          "requirement_ids": [
+            "R10"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 1, \"rejected\": [[1, \"conflict\"], [2, \"over_refund\"]], \"totals\": [{\"cents\": 0, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": 0}], \"accepted\": 2, \"rejected\": [[0, \"invalid_event\"]]}, \"stderr\": \"\"}]"
+        }
+      ],
+      "elapsed_seconds": 0.22210361900215503,
+      "build": null,
+      "source_unchanged_during_check": true
+    }
+  },
+  "stale_candidate_current_private_check": {
+    "case_id": "provenance_dataset_reports",
+    "source_sha256": {
+      "domain.py": "2e0ef376e503f2d94d0c9794f12d2450f40e43b6694852c6bc6238ce666908da",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "11b4e684cf5fa7a5e36f39c292eb710ea79928bda66ef96b6144c8c56bbe49bf"
+    },
+    "executed_at_utc": "2026-11-22T19:40:50.699801+00:00",
+    "groups_passed": 3,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 2, \"rejected\": [], \"totals\": [{\"cents\": 3, \"tenant\": \"a\"}, {\"cents\": 4, \"tenant\": \"z\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"a\", \"cents\": 2}, {\"tenant\": \"z\", \"cents\": 3}], \"accepted\": 2, \"rejected\": []}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 3, \"rejected\": [], \"totals\": [{\"cents\": 8, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": 7}], \"accepted\": 3, \"rejected\": []}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 4, \"rejected\": [], \"totals\": [{\"cents\": 14, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": 7}], \"accepted\": 2, \"rejected\": []}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 2, \"rejected\": [], \"totals\": [{\"cents\": 23, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": 10}], \"accepted\": 1, \"rejected\": [[1, \"conflict\"]]}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 3, \"rejected\": [], \"totals\": [{\"cents\": -7, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": 0}], \"accepted\": 2, \"rejected\": [[1, \"over_refund\"]]}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 3, \"rejected\": [], \"totals\": [{\"cents\": -2, \"tenant\": \"other\"}, {\"cents\": 4, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": 5}], \"accepted\": 1, \"rejected\": [[1, \"tenant_mismatch\"], [2, \"unknown_reference\"]]}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"accepted\": 2, \"rejected\": [], \"totals\": [{\"cents\": -5, \"tenant\": \"t\"}]}, \"expected\": {\"totals\": [{\"tenant\": \"t\", \"cents\": -4}], \"accepted\": 2, \"rejected\": []}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.32083825200243155,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "candidate_identity_verification": [
+    {
+      "case_id": "provenance_dataset_reports",
+      "candidate": "alpha",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": false,
+      "patch_file_matches_receipt": false,
+      "expected_controlled_stale_artifact": true,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    },
+    {
+      "case_id": "provenance_dataset_reports",
+      "candidate": "beta",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    }
+  ]
+}

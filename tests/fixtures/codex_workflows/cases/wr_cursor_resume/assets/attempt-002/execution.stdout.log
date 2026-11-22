@@ -1,0 +1,11 @@
+CHECK_PASS follow_two_pages
+CHECK_PASS zero_budget
+CHECK_FAILURE {"name": "dedupe_first", "passed": false, "detail": "AssertionError: expected {'items': [{'id': 'x', 'v': 1}], 'next_cursor': None, 'pages': 1}; got {'items': [{'id': 'x', 'v': 1}, {'id': 'x', 'v': 2}], 'next_cursor': None, 'pages': 1}"}
+Traceback (most recent call last):
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_cursor_resume/public_check.py", line 76, in main
+    exec(compile(check["code"], __file__ + ":" + check["name"], "exec"), scope)
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_cursor_resume/public_check.py:dedupe_first", line 12, in <module>
+  File "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_cursor_resume/public_check.py", line 35, in eq
+    raise AssertionError("expected " + repr(expected) + "; got " + repr(actual))
+AssertionError: expected {'items': [{'id': 'x', 'v': 1}], 'next_cursor': None, 'pages': 1}; got {'items': [{'id': 'x', 'v': 1}, {'id': 'x', 'v': 2}], 'next_cursor': None, 'pages': 1}
+{"groups_passed": 2, "groups_total": 3, "fully_passing": false, "groups": [{"name": "follow_two_pages", "passed": true, "detail": ""}, {"name": "zero_budget", "passed": true, "detail": ""}, {"name": "dedupe_first", "passed": false, "detail": "AssertionError: expected {'items': [{'id': 'x', 'v': 1}], 'next_cursor': None, 'pages': 1}; got {'items': [{'id': 'x', 'v': 1}, {'id': 'x', 'v': 2}], 'next_cursor': None, 'pages': 1}"}]}

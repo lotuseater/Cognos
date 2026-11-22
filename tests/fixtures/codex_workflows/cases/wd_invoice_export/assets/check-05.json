@@ -1,0 +1,22 @@
+{
+  "groups_passed": 0,
+  "groups_total": 3,
+  "fully_passing": false,
+  "groups": [
+    {
+      "name": "half_cent",
+      "passed": false,
+      "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,0,1\\n'"
+    },
+    {
+      "name": "quoted_customer",
+      "passed": false,
+      "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,A, \"B\",100,0,100\\n'"
+    },
+    {
+      "name": "cancelled_and_order",
+      "passed": false,
+      "detail": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,0,0,0\\nx,Ada,100,0,100\\nz,Ada,100,0,100\\n'"
+    }
+  ]
+}

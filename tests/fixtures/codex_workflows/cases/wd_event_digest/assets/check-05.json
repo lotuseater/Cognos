@@ -1,0 +1,22 @@
+{
+  "groups_passed": 0,
+  "groups_total": 3,
+  "fully_passing": false,
+  "groups": [
+    {
+      "name": "utc_offset",
+      "passed": false,
+      "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'failure'}]; got []"
+    },
+    {
+      "name": "first_duplicate",
+      "passed": false,
+      "detail": "AssertionError: expected [{'service': 'api', 'count': 1, 'last_message': 'first'}]; got [{'service': 'api', 'count': 1, 'last_message': 'later'}]"
+    },
+    {
+      "name": "case_and_order",
+      "passed": false,
+      "detail": "AssertionError: expected [{'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'z', 'count': 1, 'last_message': 'failure'}]; got [{'service': 'z', 'count': 1, 'last_message': 'failure'}, {'service': 'a', 'count': 1, 'last_message': 'failure'}, {'service': 'other', 'count': 1, 'last_message': 'failure'}]"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+--- a/src/mcp/syntax_check_hook.py
++++ b/src/mcp/syntax_check_hook.py
+@@ -50,60 +50,66 @@
+         event = json.load(sys.stdin)
+     except Exception:
+         sys.exit(0)
+-
+-    tool_name = event.get("tool_name", "")
++    if event.get("tool_name", "") not in ("Edit", "Write", "MultiEdit"):
++        sys.exit(0)
+     tool_input = event.get("tool_input", {})
+-
+-    if tool_name not in ("Edit", "Write", "MultiEdit"):
++    if not isinstance(tool_input, dict):
+         sys.exit(0)
+-
+-    file_path = _extract_file_path(tool_input)
+-    if not file_path:
+-        sys.exit(0)
+-
+-    ext = os.path.splitext(file_path)[1].lower()
+-    if ext not in (".py", ".json", ".yaml", ".yml", ".toml"):
+-        sys.exit(0)
+-
+-    # Skip large files (>200KB)
+-    try:
+-        if os.path.getsize(file_path) > 200_000:
+-            sys.exit(0)
+-    except OSError:
+-        sys.exit(0)
+-
+-    errors = []
+-
+-    if ext == ".py":
+-        errors = _check_python(file_path)
+-    elif ext == ".json":
+-        errors = _check_json(file_path)
+-    elif ext in (".yaml", ".yml"):
+-        errors = _check_yaml(file_path)
+-    elif ext == ".toml":
+-        errors = _check_toml(file_path)
+-
+-    if errors:
++    raw_items = [tool_input]
++    if isinstance(tool_input.get("edits"), list):
++        raw_items.extend(tool_input["edits"])
++    cwd = event.get("cwd")
++    base = cwd if isinstance(cwd, str) and cwd else os.getcwd()
++    paths, seen = [], set()
++    for item in raw_items:
++        if not isinstance(item, dict):
++            continue
++        candidate = ""
++        for key in ("file_path", "path"):
++            value = item.get(key)
++            if isinstance(value, str) and value:
++                candidate = value
++                break
++        if not candidate:
++            continue
++        path = os.path.realpath(candidate if os.path.isabs(candidate) else os.path.join(base, candidate))
++        if path not in seen:
++            seen.add(path)
++            paths.append(path)
++    sections = []
++    for file_path in paths:
++        ext = os.path.splitext(file_path)[1].lower()
++        if ext not in (".py", ".json", ".yaml", ".yml", ".toml"):
++            continue
++        try:
++            if os.path.getsize(file_path) > 200_000:
++                continue
++        except OSError:
++            continue
++        if ext == ".py":
++            errors = _check_python(file_path)
++        elif ext == ".json":
++            errors = _check_json(file_path)
++        elif ext in (".yaml", ".yml"):
++            errors = _check_yaml(file_path)
++        else:
++            errors = _check_toml(file_path)
++        if not errors:
++            continue
+         msg = "\n".join(errors)
+-        context = f"<syntax-check>\nERROR in {os.path.basename(file_path)}:\n{msg}\nFix this before proceeding.\n</syntax-check>"
+-
+-        # Persist to memory for cross-project error search
++        sections.append(f"<syntax-check>\nERROR in {os.path.basename(file_path)}:\n{msg}\nFix this before proceeding.\n</syntax-check>")
+         try:
+-            WIZARD_DIR = os.path.dirname(os.path.abspath(__file__))
+-            if WIZARD_DIR not in sys.path:
+-                sys.path.insert(0, WIZARD_DIR)
++            wizard_dir = os.path.dirname(os.path.abspath(__file__))
++            if wizard_dir not in sys.path:
++                sys.path.insert(0, wizard_dir)
+             import wizard_db as db
+-            db.save_memory(
+-                title=f"Syntax error: {os.path.basename(file_path)}: {errors[0][:50]}",
+-                content=f"File: {file_path}\n{msg}",
+-                memory_type="episodic",
+-                importance=0.6,
+-                source="syntax_check_hook",
+-            )
++            db.save_memory(title=f"Syntax error: {os.path.basename(file_path)}: {errors[0][:50]}",
++                           content=f"File: {file_path}\n{msg}",memory_type="episodic",
++                           importance=0.6,source="syntax_check_hook")
+         except Exception:
+             pass
+-        print(json.dumps({"additionalContext": context}))
+-
++    if sections:
++        print(json.dumps({"additionalContext": "\n".join(sections)}))
+     sys.exit(0)
+ 
+ 

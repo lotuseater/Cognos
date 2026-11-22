@@ -1,0 +1,11 @@
+--- a/src/mcp/wizard_db_graph.py
++++ b/src/mcp/wizard_db_graph.py
+@@ -272,7 +272,7 @@
+             if neighbor not in distances:
+                 distances[neighbor] = distances[current] + 1
+                 queue.append(neighbor)
+-    ordered = sorted(distances, key=lambda mid: (distances[mid], mid))
++    ordered = list(distances)
+     chosen = ordered[:max_nodes]
+     selected = set(chosen)
+     nodes = []

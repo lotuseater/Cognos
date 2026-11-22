@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "repository": "lotuseater/WizardErasmus",
+  "source_commit": "4f2b4faeaa085115d14df3af8c99ef6cd44ad957",
+  "status": "frozen_before_solver_launch",
+  "source_snapshot": "/workspace/scratch/38482ff9089b/cognos-codex-agent-source/WizardErasmus",
+  "source_manifest": "source_manifest.json",
+  "partial_checkout": true,
+  "source_modifications_before_solver": false,
+  "conditions_owned_by_controller": [
+    "baseline",
+    "graphify",
+    "serena",
+    "contracts"
+  ],
+  "tasks": [
+    {
+      "id": "traceback_terminal_messages",
+      "title": "Preserve terminal exception messages in both Python traceback parsers",
+      "editable_files": [
+        "src/mcp/error_triage_hook.py",
+        "src/mcp/wizard_mcp_server.py"
+      ],
+      "public_groups": 2,
+      "hidden_groups": 10,
+      "issue_spec": "public_specs/traceback_terminal_messages.md",
+      "public_check": "public_checks/traceback_terminal_messages.py",
+      "new_helper_policy": "May add local Python helpers beside the editable files; preserve entry-point APIs. Do not change other existing production files or frozen checks.",
+      "issue_sha256": "18f7958c0e028ececa6855c2676f5bc75299d9cb2eb5d501ec8b1fd2145f7933",
+      "public_check_sha256": "5757ed45fff0bc46beafbbd47b3bf7f100cc1d92e07e91e6a1b183dcdada5143"
+    },
+    {
+      "id": "syntax_multiedit_paths",
+      "title": "Syntax-check every distinct MultiEdit file using the event working directory",
+      "editable_files": [
+        "src/mcp/syntax_check_hook.py"
+      ],
+      "public_groups": 2,
+      "hidden_groups": 10,
+      "issue_spec": "public_specs/syntax_multiedit_paths.md",
+      "public_check": "public_checks/syntax_multiedit_paths.py",
+      "new_helper_policy": "May add local Python helpers beside the editable files; preserve entry-point APIs. Do not change other existing production files or frozen checks.",
+      "issue_sha256": "6a81390f61a3403dc3d51ab47b74b3220acba08f42e45d32c4f3f2e848dddd2a",
+      "public_check_sha256": "e5070a36e49722d06a9d95d81fa1079ab7006b9aa7f4fd0899ee71fb73896d14"
+    },
+    {
+      "id": "prefetch_canonical_budget",
+      "title": "Deduplicate grep paths canonically and spend the prefetch budget on readable snippets",
+      "editable_files": [
+        "src/mcp/grep_prefetch_hook.py"
+      ],
+      "public_groups": 2,
+      "hidden_groups": 10,
+      "issue_spec": "public_specs/prefetch_canonical_budget.md",
+      "public_check": "public_checks/prefetch_canonical_budget.py",
+      "new_helper_policy": "May add local Python helpers beside the editable files; preserve entry-point APIs. Do not change other existing production files or frozen checks.",
+      "issue_sha256": "7c924d9184c869bca7a76a1ef5af39869796ddec85243f91d3e70b00fb9ebe09",
+      "public_check_sha256": "f969edde2de82f46b7274c517bc4d2a007adc9e2a181015472ceedd43c6fc11f"
+    },
+    {
+      "id": "digest_severity_budget",
+      "title": "Prioritize severe late log signals within the digest display limit",
+      "editable_files": [
+        "scripts/run_with_digest.py"
+      ],
+      "public_groups": 2,
+      "hidden_groups": 10,
+      "issue_spec": "public_specs/digest_severity_budget.md",
+      "public_check": "public_checks/digest_severity_budget.py",
+      "new_helper_policy": "May add local Python helpers beside the editable files; preserve entry-point APIs. Do not change other existing production files or frozen checks.",
+      "issue_sha256": "454299bcac49151aa3099bf01d7dadc6bb46c24fd501297934ddd5c2be8e77fa",
+      "public_check_sha256": "71aa841d09bf2c7ba5ca8e73befd8ecdc9e7f6278c69c0619fa157949f72149f"
+    },
+    {
+      "id": "test_selection_identity",
+      "title": "Make test selection deduplicate path identities and correctly count self-tests",
+      "editable_files": [
+        "src/mcp/smart_test_select.py"
+      ],
+      "public_groups": 2,
+      "hidden_groups": 10,
+      "issue_spec": "public_specs/test_selection_identity.md",
+      "public_check": "public_checks/test_selection_identity.py",
+      "new_helper_policy": "May add local Python helpers beside the editable files; preserve entry-point APIs. Do not change other existing production files or frozen checks.",
+      "issue_sha256": "6a0f37f73b64115c72ad9fde1d1dec44f2c96320f7f657dc17fbbab31f21417b",
+      "public_check_sha256": "5378b4432a99dce75b1cb40b0cfd0b4ca1c7fa51742685005e4936f4845db428"
+    },
+    {
+      "id": "scoped_hook_dedup",
+      "title": "Scope hook-emission deduplication and make clock rollback safe",
+      "editable_files": [
+        "src/mcp/hooks/hook_output_dedup.py"
+      ],
+      "public_groups": 2,
+      "hidden_groups": 10,
+      "issue_spec": "public_specs/scoped_hook_dedup.md",
+      "public_check": "public_checks/scoped_hook_dedup.py",
+      "new_helper_policy": "May add local Python helpers beside the editable files; preserve entry-point APIs. Do not change other existing production files or frozen checks.",
+      "issue_sha256": "85db35a94086189ec48453d4153e5f731b30086a50e1d066bf01b76dd5f7c625",
+      "public_check_sha256": "74b830966c7921df1a887cfb3eac24b97a05ee85998a86c059634c321ad37e5c"
+    }
+  ],
+  "check_denominator": "12 independently reported unittest methods per task:2 public and10 hidden. Assertion counts within methods are not separate successes.",
+  "licensing": "No LICENSE/COPYING/NOTICE filename was found in the pinned GitHub recursive tree; do not infer an open-source license. Snapshot is source supplied through the authorized repository connection."
+}

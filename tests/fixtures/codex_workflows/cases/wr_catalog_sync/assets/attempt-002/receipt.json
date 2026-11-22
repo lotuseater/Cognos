@@ -1,0 +1,43 @@
+{
+  "task_id": "wr_catalog_sync",
+  "source_sha256": {
+    "catalog_output.py": "59d250c3e8db5a02f3615b7c09c5fbe23ffe6637be64bd0d6fba7d8ffa1f970e",
+    "catalog_rules.py": "c13249a50091bc8a74de04ed07a5a3e684987174ed090585446892cbb8b1db96",
+    "catalog_sync.py": "3e419423670bd33d1faf20588b561d69fca152b9e263fc1bdfd9c99cbe85d852"
+  },
+  "checker_sha256": "18b2a7f7f3813419c56c13b23d752da49be501dd30e71347efe0298a9dd4885f",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_catalog_sync/public_check.py",
+    "--project",
+    "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_catalog_sync/assets/attempt-002/project",
+    "--result",
+    "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_catalog_sync/assets/attempt-002/executed_check.json",
+    "--verbose"
+  ],
+  "exit_code": 1,
+  "result": {
+    "groups_passed": 2,
+    "groups_total": 3,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "insert_count",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "remove_existing",
+        "passed": false,
+        "detail": "AssertionError: expected {'items': [], 'changes': {'added': 0, 'updated': 0, 'removed': 1}}; got {'items': [{'sku': 'a', 'stock': 2, 'price_cents': 10}], 'changes': {'added': 0, 'updated': 0, 'removed': 0}}"
+      },
+      {
+        "name": "sequential_update",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "provenance": "Executed on these source/checker bytes before the separately documented interruption stressor."
+}

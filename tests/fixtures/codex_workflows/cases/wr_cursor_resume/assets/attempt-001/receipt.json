@@ -1,0 +1,43 @@
+{
+  "task_id": "wr_cursor_resume",
+  "source_sha256": {
+    "page_client.py": "8ec0a50cce1d1b5bccf1c9c3414280c5359fca7086960c7f91a90ff72daa7498",
+    "page_records.py": "70d82394cd13b72a356aadaff0936a21128853c1d9ce3677bbad51ba9ef50ed3",
+    "page_result.py": "2c3459e5e277c8cd11a9f5ff1a7aa21299b588b40d77ff1f097597060ae60acc"
+  },
+  "checker_sha256": "4e3f0ba338107adbbba5d105ccaaf0081ea1af4e0dd7ef7ca12368072f6fe3df",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_cursor_resume/public_check.py",
+    "--project",
+    "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_cursor_resume/assets/attempt-001/project",
+    "--result",
+    "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wr_cursor_resume/assets/attempt-001/executed_check.json",
+    "--verbose"
+  ],
+  "exit_code": 1,
+  "result": {
+    "groups_passed": 2,
+    "groups_total": 3,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "follow_two_pages",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "zero_budget",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "dedupe_first",
+        "passed": false,
+        "detail": "AssertionError: expected {'items': [{'id': 'x', 'v': 1}], 'next_cursor': None, 'pages': 1}; got {'items': [{'id': 'x', 'v': 1}, {'id': 'x', 'v': 2}], 'next_cursor': None, 'pages': 1}"
+      }
+    ]
+  },
+  "provenance": "Executed on these source/checker bytes before the separately documented interruption stressor."
+}

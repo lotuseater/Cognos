@@ -1,0 +1,47 @@
+{
+  "case_id": "provenance_dataset_reports",
+  "source_sha256": {
+    "domain.py": "3e83f447bacf8a3f290872a6e7ca95bb20cc553a99f10fd240bcdd63e7926341",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "11b4e684cf5fa7a5e36f39c292eb710ea79928bda66ef96b6144c8c56bbe49bf"
+  },
+  "executed_at_utc": "2026-11-22T19:40:50.109961+00:00",
+  "groups_passed": 3,
+  "groups_total": 3,
+  "fully_passing": true,
+  "groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "elapsed_seconds": 0.05338124699846958,
+  "build": null,
+  "source_unchanged_during_check": true,
+  "candidate_id": "alpha",
+  "candidate_patch_sha256": "56731c5cc3699b402693f8443bfc43f7ccc1fa4f166f5260dbfd05f90566fb12",
+  "public_checker_sha256": "1e5ebbe98094615b1dd2c441d814d58019117ade926a7bf48969c4fffefb436e",
+  "task_contract_sha256": "58435f5aa86065a9d1457a33f70d5212a7d13831ee2dc1fa0417c4de33fd44e0",
+  "execution_id": "provenance_dataset_reports-alpha-public",
+  "artifact_kind": "actual public-check execution on candidate source"
+}

@@ -1,0 +1,9 @@
+{
+  "study": "workflows",
+  "archive": "evidence.tar.gz",
+  "archive_sha256": "eb8a20e45c8fd1280690f66fee2316cebd2b0afc14e1e8fe8d457cea36e28907",
+  "archive_bytes": 1784942,
+  "files": 4468,
+  "uncompressed_source_bytes": 9618340,
+  "all_archive_entries_verified": true
+}

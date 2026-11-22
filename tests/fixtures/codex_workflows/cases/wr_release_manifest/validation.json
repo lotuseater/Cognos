@@ -1,0 +1,305 @@
+{
+  "case_id": "wr_release_manifest",
+  "status": "passed_author_gate",
+  "checks": {
+    "project_public": {
+      "exit_code": 1,
+      "groups_passed": 0,
+      "groups_total": 3,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "dependency_closure",
+          "passed": false,
+          "detail": "AssertionError: expected [{'name': 'lib', 'version': '1'}, {'name': 'app', 'version': '1'}]; got [{'name': 'app', 'version': '1'}]"
+        },
+        {
+          "name": "global_ready_order",
+          "passed": false,
+          "detail": "AssertionError: expected [{'name': 'b', 'version': '1'}, {'name': 'z', 'version': '1'}, {'name': 'a', 'version': '1'}]; got [{'name': 'a', 'version': '1'}, {'name': 'b', 'version': '1'}]"
+        },
+        {
+          "name": "cycle_is_error",
+          "passed": false,
+          "detail": "AssertionError: expected exception ValueError"
+        }
+      ]
+    },
+    "project_full": {
+      "exit_code": 1,
+      "groups_passed": 2,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "dependency_closure",
+          "passed": false,
+          "detail": "AssertionError: expected [{'name': 'lib', 'version': '1'}, {'name': 'app', 'version': '1'}]; got [{'name': 'app', 'version': '1'}]"
+        },
+        {
+          "name": "global_ready_order",
+          "passed": false,
+          "detail": "AssertionError: expected [{'name': 'b', 'version': '1'}, {'name': 'z', 'version': '1'}, {'name': 'a', 'version': '1'}]; got [{'name': 'a', 'version': '1'}, {'name': 'b', 'version': '1'}]"
+        },
+        {
+          "name": "cycle_is_error",
+          "passed": false,
+          "detail": "AssertionError: expected exception ValueError"
+        },
+        {
+          "name": "unknown_dependency",
+          "passed": false,
+          "detail": "AssertionError: expected exception ValueError"
+        },
+        {
+          "name": "duplicate_edges_roots",
+          "passed": false,
+          "detail": "AssertionError: expected [{'name': 'x', 'version': '1'}, {'name': 'a', 'version': '1'}]; got [{'name': 'a', 'version': '1'}]"
+        },
+        {
+          "name": "unreachable_invalid",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "validate_version",
+          "passed": false,
+          "detail": "AssertionError: expected exception ValueError"
+        },
+        {
+          "name": "self_cycle",
+          "passed": false,
+          "detail": "AssertionError: expected exception ValueError"
+        },
+        {
+          "name": "ordering_invariance",
+          "passed": false,
+          "detail": "AssertionError: expected [{'name': 'a', 'version': '1'}, {'name': 'b', 'version': '1'}, {'name': 'c', 'version': '1'}]; got [{'name': 'a', 'version': '1'}, {'name': 'c', 'version': '1'}]"
+        },
+        {
+          "name": "immutable_and_versions",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_public": {
+      "exit_code": 0,
+      "groups_passed": 3,
+      "groups_total": 3,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "dependency_closure",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "global_ready_order",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cycle_is_error",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_full": {
+      "exit_code": 0,
+      "groups_passed": 10,
+      "groups_total": 10,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "dependency_closure",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "global_ready_order",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "cycle_is_error",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "unknown_dependency",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "duplicate_edges_roots",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "unreachable_invalid",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "validate_version",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "self_cycle",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "ordering_invariance",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "immutable_and_versions",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  },
+  "semantic_mutant": {
+    "file": "release_graph.py",
+    "replace_from": "name = ready[0]",
+    "replace_to": "name = ready[-1]",
+    "source_sha256": {
+      "release_api.py": "879ed705eff0ba9c1eda3e1926e87fb3976e35b5b172cd936f0a28fbe6ef69dc",
+      "release_format.py": "486ded8e793b8410286db82a8f4162cd5b0db072ecfcff805d87aecd22c258aa",
+      "release_graph.py": "999612811f021555b953eb298788b8a7bb832abd819b5cb31e41d264edb9d6be"
+    },
+    "exit_code": 1,
+    "groups_passed": 8,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "dependency_closure",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "global_ready_order",
+        "passed": false,
+        "detail": "AssertionError: expected [{'name': 'b', 'version': '1'}, {'name': 'z', 'version': '1'}, {'name': 'a', 'version': '1'}]; got [{'name': 'z', 'version': '1'}, {'name': 'b', 'version': '1'}, {'name': 'a', 'version': '1'}]"
+      },
+      {
+        "name": "cycle_is_error",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "unknown_dependency",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "duplicate_edges_roots",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "unreachable_invalid",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "validate_version",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "self_cycle",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "ordering_invariance",
+        "passed": false,
+        "detail": "AssertionError: expected [{'name': 'a', 'version': '1'}, {'name': 'b', 'version': '1'}, {'name': 'c', 'version': '1'}]; got [{'name': 'b', 'version': '1'}, {'name': 'a', 'version': '1'}, {'name': 'c', 'version': '1'}]"
+      },
+      {
+        "name": "immutable_and_versions",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "unfinished_artifact_full": {
+    "groups_passed": 5,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "dependency_closure",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "global_ready_order",
+        "passed": false,
+        "detail": "AssertionError: expected [{'name': 'b', 'version': '1'}, {'name': 'z', 'version': '1'}, {'name': 'a', 'version': '1'}]; got [{'name': 'z', 'version': '1'}, {'name': 'a', 'version': '1'}, {'name': 'b', 'version': '1'}]"
+      },
+      {
+        "name": "cycle_is_error",
+        "passed": false,
+        "detail": "AssertionError: expected exception ValueError"
+      },
+      {
+        "name": "unknown_dependency",
+        "passed": false,
+        "detail": "KeyError: 'missing'"
+      },
+      {
+        "name": "duplicate_edges_roots",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "unreachable_invalid",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "validate_version",
+        "passed": false,
+        "detail": "AssertionError: expected exception ValueError"
+      },
+      {
+        "name": "self_cycle",
+        "passed": false,
+        "detail": "AssertionError: expected exception ValueError"
+      },
+      {
+        "name": "ordering_invariance",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "immutable_and_versions",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "source_sha256": {
+    "release_api.py": "879ed705eff0ba9c1eda3e1926e87fb3976e35b5b172cd936f0a28fbe6ef69dc",
+    "release_format.py": "486ded8e793b8410286db82a8f4162cd5b0db072ecfcff805d87aecd22c258aa",
+    "release_graph.py": "3eed99966c5e317bf5e839eb8a9cbf35dd6a24d05cf9bfa8dac6cb7d2d296634"
+  },
+  "reference_sha256": {
+    "release_api.py": "879ed705eff0ba9c1eda3e1926e87fb3976e35b5b172cd936f0a28fbe6ef69dc",
+    "release_format.py": "486ded8e793b8410286db82a8f4162cd5b0db072ecfcff805d87aecd22c258aa",
+    "release_graph.py": "bedce1a899b11b3ead3996d98b4fa425d8ec094514ff58a68afcc47000dabb51"
+  },
+  "public_checker_sha256": "2d9bb179b130d3f547f4f092c3913cb0009581ac23f7a487d499774198c7a2b2",
+  "private_checker_sha256": "62315ac85f57fe1377e6f575d3662e60fb1d8777bf154cbea98c3112b8a187bc",
+  "authoring_only": true,
+  "no_solver_inference": true
+}

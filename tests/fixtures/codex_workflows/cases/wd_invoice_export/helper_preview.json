@@ -1,0 +1,22 @@
+{
+  "diagnostics": [
+    {
+      "group": "half_cent",
+      "message": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,Ada,1,1,2\\n'; got 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na",
+      "source": "diagnostics.raw.log:L3"
+    },
+    {
+      "group": "quoted_customer",
+      "message": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\na,\"A, \"\"B\"\"\",100,0,100\\n'; got 'order_id,customer,subtotal_cents,tax_cents,tot",
+      "source": "diagnostics.raw.log:L11"
+    },
+    {
+      "group": "cancelled_and_order",
+      "message": "AssertionError: expected 'order_id,customer,subtotal_cents,tax_cents,total_cents\\nz,Ada,100,0,100\\na,Ada,0,0,0\\n'; got 'order_id,customer,subtotal_cents,tax_cen",
+      "source": "diagnostics.raw.log:L19"
+    }
+  ],
+  "raw_log": "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/wd_invoice_export/assets/diagnostics.raw.log",
+  "distinct_failures": 3,
+  "limitation": "Public check observations only; summaries are truncated and do not certify a repair."
+}

@@ -1,0 +1,24 @@
+--- a/domain.py
++++ b/domain.py
+@@ -1,3 +1,6 @@
+ import copy
+ def parse_patch(patch):
+-    return patch["id"],patch["expected_version"],copy.deepcopy(patch.get("changes",{})),patch.get("delete_fields",[])
++    if not isinstance(patch,dict) or not isinstance(patch.get("id"),str) or not patch["id"] or type(patch.get("expected_version")) is not int or patch["expected_version"]<0:raise ValueError("invalid_patch")
++    changes=patch.get("changes",{});deletes=patch.get("delete_fields",[])
++    if not isinstance(changes,dict) or any(not isinstance(k,str) or not k for k in changes) or not isinstance(deletes,list) or any(not isinstance(k,str) or not k for k in deletes) or len(set(deletes))!=len(deletes) or set(changes)&set(deletes):raise ValueError("invalid_patch")
++    return patch["id"],patch["expected_version"],copy.deepcopy(changes),list(deletes)
+--- a/service.py
++++ b/service.py
+@@ -7,9 +7,9 @@
+             key,expected,changes,deletes=parse_patch(raw)
+             if key not in working:raise ValueError("missing_record")
+             record=working[key]
+-
++            if record["version"]!=expected:raise ValueError("version_conflict")
+             for field in deletes:record["data"].pop(field,None)
+             record["data"].update(changes);record["version"]+=1;results.append({"id":key,"version":record["version"]})
+         except (ValueError,TypeError,KeyError) as exc:
+-            return {"records":working,"results":results,"error":str(exc),"failed_index":index}
++            return {"records":original,"results":[],"error":str(exc),"failed_index":index}
+     return {"records":working,"results":results,"error":None,"failed_index":None}

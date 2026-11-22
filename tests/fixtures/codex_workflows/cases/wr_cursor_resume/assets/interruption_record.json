@@ -1,0 +1,5 @@
+{
+  "kind": "incomplete_bundle",
+  "file": "page_records.py",
+  "action": "After actual execution of the complete bundle, this module was omitted from the copied checkpoint. The receipt still identifies the originally executed complete bundle."
+}

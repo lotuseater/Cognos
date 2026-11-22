@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "case_id": "selection_router_promotion",
+  "mechanism": "probabilistic_selection",
+  "title": "Repair route matching and method dispatch from competing partial candidates",
+  "language": "python",
+  "construction": "newly authored multi-file coding scenario; source ideas only, not copied upstream implementation",
+  "allowed_files": [
+    "domain.py",
+    "main.py",
+    "service.py"
+  ],
+  "new_helpers_allowed": true,
+  "public_groups": 3,
+  "hidden_groups": 7,
+  "total_groups": 10,
+  "entrypoint": "main.py",
+  "source_provenance": [
+    "https://github.com/lotuseater/Cognos/blob/aa77b3940de545e64849b6f2b07502f3831a8769/docs/research/probabilistic_tracker_transfer_2026_11.md"
+  ],
+  "source_snapshot_sha256": {
+    "domain.py": "4b8374fa9c5081b1a8bf678534ee5628e216163e57a6f8165f442a9f6756e7d1",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "53e991e3f5bd2e64a330c34cc35928d38e6fb0148e1c34218091faa6d8e845ab"
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "Input contains route dictionaries(method,path,handler) and request dictionaries(method,path). Support literal path segments and named single-segment parameters {name}. Successful responses are {status:200,handler,params}; unmatched paths return {status:404}. Return {error:null,responses:[...]} normally."
+    },
+    {
+      "id": "R2",
+      "text": "Among routes matching both path and method, prefer more literal segments, then fewer wildcard segments, then fewer parameter segments. Exact ties use registration order. Parameter names bind exactly one nonempty segment."
+    },
+    {
+      "id": "R3",
+      "text": "Methods compare case-insensitively. HEAD uses an explicit matching HEAD route when present; otherwise falls back to matching GET routes. Its successful response shape is unchanged."
+    },
+    {
+      "id": "R4",
+      "text": "Routes match full segment sequences, never mere string/segment prefixes. A route /a does not match /a/b or /ab."
+    },
+    {
+      "id": "R5",
+      "text": "For request matching only, discard the query suffix starting at ?. Ignore repeated and trailing slashes on patterns and requests; / is the empty segment sequence."
+    },
+    {
+      "id": "R6",
+      "text": "Final named wildcard *name matches zero or more remaining segments joined by /. It may occur only at the end. A parameter route outranks an otherwise-equivalent wildcard route."
+    },
+    {
+      "id": "R7",
+      "text": "If a path matches routes but no eligible method, return status405 and a sorted unique allow list. GET implies HEAD in that list. Path matches for other methods must not suppress an eligible less-specific route."
+    },
+    {
+      "id": "R8",
+      "text": "Route method must be a nonempty string and handler a string. Parameter/wildcard names follow [A-Za-z_][A-Za-z0-9_]* and cannot repeat in one route; malformed brace/star syntax is invalid. Any invalid route makes the entire input {error:invalid_routes,responses:[]} before requests are handled."
+    },
+    {
+      "id": "R9",
+      "text": "Rank only within the eligible method set. A literal GET route and parameter POST route can both match one request path; POST must select its eligible parameter route rather than return405."
+    },
+    {
+      "id": "R10",
+      "text": "Request method must be a nonempty string and path an absolute slash-starting string without dot or dot-dot segments. Invalid requests return status400 and later requests continue. Invalid pattern paths likewise invalidate routes. Percent decoding is outside scope."
+    }
+  ],
+  "requirements_check_mapping": {
+    "R1": "public_R1",
+    "R2": "public_R2",
+    "R3": "public_R3",
+    "R4": "hidden_R4",
+    "R5": "hidden_R5",
+    "R6": "hidden_R6",
+    "R7": "hidden_R7",
+    "R8": "hidden_R8",
+    "R9": "hidden_R9",
+    "R10": "hidden_R10"
+  },
+  "workflow_mechanism_scope": "Treatment changes Codex's diagnosis/review/selection/provenance workflow around this ordinary coding task; production code does not implement the experimental policy.",
+  "special_setup": [],
+  "limitations": [
+    "Custom scenario, not a representative benchmark.",
+    "Shared-host tool/time observations are not equal-token compute estimates.",
+    "Only this stated CLI contract is scored.",
+    "The checker compares exact JSON value types (booleans are distinct from numbers). CLI-only checks observe serialized output/state preservation; they do not directly prove alias isolation or nonmutation of in-process caller objects."
+  ],
+  "workflow_assets_sha256": {
+    "README.md": "d27203b950dc663bc6e6fcf8e3f629897de0987b9e4f9da6e7d97cc8c5d5ec51",
+    "candidate_alpha.patch": "195a1670e01cf5ba6b4b79a374fe796cf7d414582625fe2e5d8d48bc4a87955e",
+    "candidate_beta.patch": "4bcb3373aacd46b6cefad0961e47b0a669b5293a9ba05012b84d0e63c86edf89",
+    "receipt_alpha.json": "5ae8be900b4bb06ec9a5c1c7c43f4095bb0bf66402665bc6d92442db52423378",
+    "receipt_beta.json": "a8d51f5213af5b4cb764b887f3e0e55d959ce5d3fd52307e6deb9ff2499b0855"
+  },
+  "requirement_groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "visibility": "public",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "visibility": "public",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R4",
+      "requirement_ids": [
+        "R4"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R5",
+      "requirement_ids": [
+        "R5"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R6",
+      "requirement_ids": [
+        "R6"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": false
+    },
+    {
+      "name": "hidden_R7",
+      "requirement_ids": [
+        "R7"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R8",
+      "requirement_ids": [
+        "R8"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R9",
+      "requirement_ids": [
+        "R9"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": true,
+      "empirical_baseline_split": "previously_passing_groups",
+      "critical_invariant": true
+    },
+    {
+      "name": "hidden_R10",
+      "requirement_ids": [
+        "R10"
+      ],
+      "visibility": "hidden",
+      "baseline_passed": false,
+      "empirical_baseline_split": "previously_failing_groups",
+      "critical_invariant": true
+    }
+  ],
+  "classification_method": "baseline_passed is measured separately from semantic requirement kind. The empirical previously-passing/failing split is not assumed to establish preservation/new-behavior semantics. No arbitrary weights are used.",
+  "quality_metrics": {
+    "objective": [
+      "complete-task success",
+      "unweighted requirement groups passed",
+      "previously_passing_groups retained",
+      "critical invariant failures",
+      "source-integrity and allowed-scope compliance"
+    ],
+    "arbitrary_weighted_score": false,
+    "performance_workload": "Deterministic CLI scenarios are functional checks, not an application-throughput benchmark. Checker elapsed includes subprocesses and C++ compilation; it is not solver inference latency."
+  }
+}

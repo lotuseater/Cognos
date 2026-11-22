@@ -1,0 +1,42 @@
+{
+  "task_id": "graph_snapshot_query",
+  "copied_public_checker_sha256": "5cfe28343bc9f700f974d876c13d022015ad9e4ea2f8cced583c8de67d4207b7",
+  "command": [
+    "python",
+    "_benchmark/public_check.py",
+    "--project",
+    "."
+  ],
+  "working_directory": "/workspace/scratch/38482ff9089b/cognos-multistep-navigation-author/public_bundle_smoke_v2/graph_snapshot_query",
+  "exact_public_file_membership_verified": true,
+  "private_material_copied": false,
+  "file_count": 44,
+  "result": {
+    "fully_passing": true,
+    "groups": [
+      {
+        "id": "G01",
+        "name": "test_G01_public_mixed_sources",
+        "passed": true
+      },
+      {
+        "id": "G02",
+        "name": "test_G02_public_incoming_orientation",
+        "passed": true
+      },
+      {
+        "id": "G03",
+        "name": "test_G03_public_depth_and_budget",
+        "passed": true
+      },
+      {
+        "id": "G04",
+        "name": "test_G04_public_rejected_tool_request",
+        "passed": true
+      }
+    ],
+    "groups_passed": 4,
+    "groups_total": 4,
+    "task_id": "graph_snapshot_query"
+  }
+}

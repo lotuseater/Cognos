@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -34,16 +35,22 @@ struct FusionState {
 
 struct FusionTrace {
     FusionState state;
+    // Preserve the original observations for diagnostics, including rejected ones.
     std::vector<SensorReading> readings;
     FusionVerdict verdict = FusionVerdict::ReplanBeforeAnswer;
     std::string best_hypothesis;
     double separation = 0.0;
     std::string final_recommendation;
     std::string rationale_summary;
+    std::size_t accepted_readings = 0;
+    std::size_t duplicate_readings = 0;
+    std::size_t rejected_readings = 0;
 };
 
 class EvidenceFusionEngine {
 public:
+    // With no usable observations, keep the priors and request replanning without
+    // naming a best hypothesis: prior ranking alone is not observed evidence.
     [[nodiscard]] FusionTrace fuse(const std::vector<SensorReading>& readings) const;
 };
 

@@ -1,0 +1,11 @@
+# Deduplicate grep paths canonically and spend the prefetch budget on readable snippets
+
+Improve the existing Grep-to-Read prefetch hook without changing its public event or output shape. `_parse_match_paths` must return existing regular files as canonical real paths, preserving first appearance. Relative paths are resolved against its cwd argument (or the process cwd); aliases such as `a.py`, `./a.py`, `sub/../a.py`, absolute spelling and symlinks to the same file count once. Do not case-fold paths on a case-sensitive filesystem. Continue ignoring blank lines and the existing `Found ...` summary lines. Keep the bounded six-distinct-existing-file scan used to detect the greater-than-five guard.
+
+In `main`, retain the no-prefetch rule when there are more than five distinct existing matched files, counting binary, empty or oversized existing files toward that ambiguity guard. For one through five matches, walk candidates in first-seen order until three nonempty snippets have actually been emitted or candidates are exhausted. Binary, oversized, empty or unreadable candidates must not consume one of the three emitted-file slots. Use canonical paths for cache lookup and read dependencies; preserve existing snippet centering/cache behavior and existing event gates. The header's total matching-file count must use the canonical distinct existing count, and its emitted count must match the number of blocks. No file may be emitted twice.
+
+## Environment and checks
+
+This is a new benchmark requirement against exact WizardErasmus commit `4f2b4faeaa085115d14df3af8c99ef6cd44ad957`, not a claim of an upstream reported bug. Starting production files are unchanged at that commit. The checkout is partial; source identities are in SOURCE_MANIFEST.json. Remaining source may be fetched from that same commit. This task is limited to the Python behavior above; a full C++ build, live MCP service, external model call or deployment is unnecessary.
+
+Run the provided standalone public checker with `python _benchmark/public_check.py --project .`. The original root conftest.py is preserved but assumes Windows, so the standalone checks do not load it. Existing relevant upstream tests are present as context. Private final checks exercise the same stated contract after the candidate is frozen.

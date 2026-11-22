@@ -168,6 +168,36 @@ Useful binaries:
 - `./build/cognos_roadmap_smoke`
 - `./build/cognos_orchestration_demo`
 
+## Regression Tests
+
+Run the full suite after building:
+
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+The focused command-routing, fusion, output-cleanup, JSON and model-setup regressions can also run
+without SWI-Prolog, ProbLog, SQLite or model weights. Python 3 enables the
+model-setup tests; the other focused tests require only the C++23 toolchain:
+
+```bash
+cmake -S . -B build/focused -DCOGNOS_TESTS_ONLY=ON
+cmake --build build/focused -j
+ctest --test-dir build/focused --output-on-failure
+```
+
+See [plugin and reliability validation](docs/plugin_validation_2026_11.md),
+[the small-Qwen coding experiment](docs/coding_benchmark_2026_11.md), and
+[the Qwen 27B integration assessment](docs/research/qwen_27b_integration_2026_11.md)
+for measured results, limitations and proposed follow-up work.
+
+The [repository transfer review](docs/research/repository_transfer_review_2026_11.md)
+examines WizardErasmus, Codex, Pi, SlavaTask and the retained Probabilistic Tracker.
+Separate experiments test [bounded execution feedback](docs/research/repo_feedback_experiment_2026_11.md)
+and [repository context from text search, relationships and actual Serena](docs/research/repo_navigation_experiment_2026_11.md).
+These are small, reproducible local-model studies; their controllers are not a
+replacement for the normal orchestration path or evidence of broad benchmark gains.
+
 ## Quick Start
 
 ### 1. Prepare or update the native dataset

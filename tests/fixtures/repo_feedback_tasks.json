@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "suite_id": "cognos-repository-inspired-feedback-python-v1",
+  "description": "Eight fresh custom tasks declared before inference. Public examples are visible in every generation contract; hidden checks are used only after every candidate and selection is fixed.",
+  "generation_instruction": "Return only one complete Python 3 function implementation, including any needed standard-library imports. Return bare code or one Python code block, with no explanation, examples, assertions, or main program. Do not mutate input lists. All inputs satisfy the stated contract.",
+  "tasks": [
+    {
+      "id": "split_escaped",
+      "function": "split_escaped",
+      "contract": "Implement split_escaped(text). Split a string at each unescaped comma. A backslash escapes exactly the next character, whatever it is: remove that backslash and keep the next character literally. A final backslash with no next character is kept literally. Preserve empty fields, including leading and trailing ones. An empty string produces ['']. Return a list of strings; characters other than comma/backslash are unchanged.",
+      "public_examples": ["split_escaped('red,blue') == ['red', 'blue']", "split_escaped('a' + chr(92) + ',b,c') == ['a,b', 'c']", "split_escaped(',a,,') == ['', 'a', '', '']"],
+      "reference_solution": "def split_escaped(text):\n    fields, current = [], []\n    i = 0\n    while i < len(text):\n        ch = text[i]\n        if ch == '\\\\' and i + 1 < len(text):\n            i += 1\n            current.append(text[i])\n        elif ch == ',':\n            fields.append(''.join(current))\n            current = []\n        else:\n            current.append(ch)\n        i += 1\n    fields.append(''.join(current))\n    return fields\n",
+      "public_tests": [
+        {"label": "ordinary_fields", "code": "got = split_escaped('red,blue'); expected = ['red', 'blue']; assert got == expected, f'input=red,blue expected={expected!r} got={got!r}'"},
+        {"label": "escaped_comma", "code": "got = split_escaped('a' + chr(92) + ',b,c'); expected = ['a,b', 'c']; assert got == expected, f'escaped comma expected={expected!r} got={got!r}'"},
+        {"label": "empty_fields", "code": "got = split_escaped(',a,,'); expected = ['', 'a', '', '']; assert got == expected, f'input=,a,, expected={expected!r} got={got!r}'"}
+      ],
+      "hidden_tests": [
+        {"label": "empty_input", "code": "assert split_escaped('') == ['']"},
+        {"label": "trailing_escape", "code": "assert split_escaped('tail' + chr(92)) == ['tail' + chr(92)]"},
+        {"label": "escaped_backslash_before_separator", "code": "assert split_escaped('a' + chr(92) * 2 + ',b') == ['a' + chr(92), 'b']"},
+        {"label": "escape_any_character", "code": "assert split_escaped('x' + chr(92) + 'ny') == ['xny']"},
+        {"label": "unicode_and_newline", "code": "assert split_escaped('α,β' + chr(10) + 'γ') == ['α', 'β' + chr(10) + 'γ']"},
+        {"label": "consecutive_escaped_commas", "code": "assert split_escaped(chr(92) + ',' + chr(92) + ',,z') == [',,', 'z']"},
+        {"label": "only_backslashes", "code": "assert split_escaped(chr(92) * 3) == [chr(92) * 2]"}
+      ]
+    },
+    {
+      "id": "nearest_greater_distance",
+      "function": "nearest_greater_distance",
+      "contract": "Implement nearest_greater_distance(values), where values is a list of integers. For each position i, return the distance j-i to the first position j strictly to its right with values[j] > values[i]. If no such j exists, return 0 at that position. Equal values are not greater. Return a new list of the same length, and do not mutate values. Empty input returns [].",
+      "public_examples": ["nearest_greater_distance([2, 1, 4, 3]) == [2, 1, 0, 0]", "nearest_greater_distance([5, 5, 6]) == [2, 1, 0]", "nearest_greater_distance([]) == []"],
+      "reference_solution": "def nearest_greater_distance(values):\n    result = [0] * len(values)\n    pending = []\n    for j, value in enumerate(values):\n        while pending and values[pending[-1]] < value:\n            i = pending.pop()\n            result[i] = j - i\n        pending.append(j)\n    return result\n",
+      "public_tests": [
+        {"label": "first_larger_right", "code": "got = nearest_greater_distance([2, 1, 4, 3]); expected = [2, 1, 0, 0]; assert got == expected, f'input=[2,1,4,3] expected={expected!r} got={got!r}'"},
+        {"label": "equal_is_not_greater", "code": "got = nearest_greater_distance([5, 5, 6]); expected = [2, 1, 0]; assert got == expected, f'input=[5,5,6] expected={expected!r} got={got!r}'"},
+        {"label": "empty", "code": "got = nearest_greater_distance([]); assert got == [], f'input=[] expected=[] got={got!r}'"}
+      ],
+      "hidden_tests": [
+        {"label": "negative_values", "code": "assert nearest_greater_distance([-3,-5,-4,-1]) == [3,1,1,0]"},
+        {"label": "descending", "code": "assert nearest_greater_distance([9,7,5,3]) == [0,0,0,0]"},
+        {"label": "all_equal", "code": "assert nearest_greater_distance([4,4,4,4]) == [0,0,0,0]"},
+        {"label": "distant_match", "code": "assert nearest_greater_distance([5,1,1,1,6]) == [4,3,2,1,0]"},
+        {"label": "zigzag", "code": "assert nearest_greater_distance([1,4,2,5,3,6]) == [1,2,1,2,1,0]"},
+        {"label": "input_unchanged", "code": "values=[3,1,4,2]; before=values.copy(); result=nearest_greater_distance(values); assert values == before; assert result == [2,1,0,0]; assert result is not values"},
+        {"label": "ascending_and_single", "code": "assert nearest_greater_distance([1,2,3,4]) == [1,1,1,0]; assert nearest_greater_distance([8]) == [0]"}
+      ]
+    },
+    {
+      "id": "keep_last",
+      "function": "keep_last",
+      "contract": "Implement keep_last(items), where items is a list of strings. Keep exactly the last occurrence of every distinct string. Order the retained items by their original indices, from left to right. Equality is case sensitive. Return a new list, including for empty or already unique input; do not mutate items.",
+      "public_examples": ["keep_last(['a', 'b', 'a', 'c', 'b']) == ['a', 'c', 'b']", "keep_last(['', 'x', '']) == ['x', '']", "For x = ['a', 'a', 'b'], keep_last(x) == ['a', 'b'] and x remains ['a', 'a', 'b']."],
+      "reference_solution": "def keep_last(items):\n    seen = set()\n    result = []\n    for item in reversed(items):\n        if item not in seen:\n            seen.add(item)\n            result.append(item)\n    return result[::-1]\n",
+      "public_tests": [
+        {"label": "last_position_order", "code": "got = keep_last(['a','b','a','c','b']); expected = ['a','c','b']; assert got == expected, f'input=[a,b,a,c,b] expected={expected!r} got={got!r}'"},
+        {"label": "empty_string_value", "code": "got = keep_last(['','x','']); expected = ['x','']; assert got == expected, f'input=[empty,x,empty] expected={expected!r} got={got!r}'"},
+        {"label": "does_not_mutate", "code": "items=['a','a','b']; before=items.copy(); got=keep_last(items); assert items == before, f'input mutated: expected={before!r} got={items!r}'; assert got == ['a','b'], f'expected=[a,b] got={got!r}'"}
+      ],
+      "hidden_tests": [
+        {"label": "empty_fresh", "code": "items=[]; got=keep_last(items); assert got == []; assert got is not items"},
+        {"label": "case_sensitive", "code": "assert keep_last(['A','a','A']) == ['a','A']"},
+        {"label": "one_value", "code": "assert keep_last(['z']*7) == ['z']"},
+        {"label": "unique_order_and_fresh", "code": "items=['d','b','a']; got=keep_last(items); assert got == items; assert got is not items"},
+        {"label": "interleaved_last_positions", "code": "assert keep_last(['x','y','x','z','y','w','x']) == ['z','y','w','x']"},
+        {"label": "unicode", "code": "assert keep_last(['猫','α','猫','β','α']) == ['猫','β','α']"},
+        {"label": "longer_strings", "code": "assert keep_last(['ab','a','ab','aa','a']) == ['ab','aa','a']"}
+      ]
+    },
+    {
+      "id": "normalize_parts",
+      "function": "normalize_parts",
+      "contract": "Implement normalize_parts(parts) for a relative path represented as a list of string components. Ignore '' and '.'. For '..', cancel the most recent retained ordinary component if the current last retained component exists and is not '..'; otherwise retain '..'. Every other string is an ordinary component, even '...' or a string containing '/'. Do not clamp leading '..' components or treat the path as absolute. Return a new list and do not mutate parts.",
+      "public_examples": ["normalize_parts(['a', '..', 'b']) == ['b']", "normalize_parts(['..', 'a', '..', '..', 'b']) == ['..', '..', 'b']", "normalize_parts(['', '.', 'a', '', '.', 'b']) == ['a', 'b']"],
+      "reference_solution": "def normalize_parts(parts):\n    result = []\n    for part in parts:\n        if part in ('', '.'):\n            continue\n        if part == '..' and result and result[-1] != '..':\n            result.pop()\n        else:\n            result.append(part)\n    return result\n",
+      "public_tests": [
+        {"label": "cancel_component", "code": "got=normalize_parts(['a','..','b']); expected=['b']; assert got == expected, f'input=[a,..,b] expected={expected!r} got={got!r}'"},
+        {"label": "retain_leading_parents", "code": "got=normalize_parts(['..','a','..','..','b']); expected=['..','..','b']; assert got == expected, f'expected={expected!r} got={got!r}'"},
+        {"label": "ignore_empty_and_dot", "code": "got=normalize_parts(['','.','a','','.','b']); expected=['a','b']; assert got == expected, f'expected={expected!r} got={got!r}'"}
+      ],
+      "hidden_tests": [
+        {"label": "empty_fresh", "code": "parts=[]; got=normalize_parts(parts); assert got == []; assert got is not parts"},
+        {"label": "nested_cancellation", "code": "assert normalize_parts(['a','b','..','c','..','..']) == []"},
+        {"label": "walk_above_start", "code": "assert normalize_parts(['a','..','..','b','..','..']) == ['..','..']"},
+        {"label": "only_parents", "code": "assert normalize_parts(['..','..','..']) == ['..','..','..']"},
+        {"label": "ordinary_literal_components", "code": "assert normalize_parts(['...','a/b','..','.hidden']) == ['...','.hidden']"},
+        {"label": "input_unchanged", "code": "parts=['a','b','..','c']; before=parts.copy(); got=normalize_parts(parts); assert got == ['a','c']; assert parts == before"},
+        {"label": "dots_between_parents", "code": "assert normalize_parts(['..','.','','..','x','.','..']) == ['..','..']"}
+      ]
+    },
+    {
+      "id": "earliest_sum_pair",
+      "function": "earliest_sum_pair",
+      "contract": "Implement earliest_sum_pair(nums, target), where nums is a list of integers and target is an integer. Return the lexicographically smallest tuple (i, j) such that 0 <= i < j < len(nums) and nums[i] + nums[j] == target. Minimize i first, then j; this is not the pair with the earliest second index. Return None if no pair exists. Do not mutate nums.",
+      "public_examples": ["earliest_sum_pair([3, 2, 4, 3], 6) == (0, 3)", "earliest_sum_pair([1, 2, 3], 9) is None", "earliest_sum_pair([5, 5, 5], 10) == (0, 1)"],
+      "reference_solution": "def earliest_sum_pair(nums, target):\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] + nums[j] == target:\n                return (i, j)\n    return None\n",
+      "public_tests": [
+        {"label": "minimize_first_index", "code": "got=earliest_sum_pair([3,2,4,3],6); expected=(0,3); assert got == expected, f'nums=[3,2,4,3] target=6 expected={expected!r} got={got!r}'"},
+        {"label": "no_match", "code": "got=earliest_sum_pair([1,2,3],9); assert got is None, f'nums=[1,2,3] target=9 expected=None got={got!r}'"},
+        {"label": "duplicate_values", "code": "got=earliest_sum_pair([5,5,5],10); expected=(0,1); assert got == expected, f'nums=[5,5,5] target=10 expected={expected!r} got={got!r}'"}
+      ],
+      "hidden_tests": [
+        {"label": "negative_numbers", "code": "assert earliest_sum_pair([-4,7,1,4],0) == (0,3)"},
+        {"label": "multiple_valid_first_indices", "code": "assert earliest_sum_pair([8,1,7,2,6],9) == (0,1)"},
+        {"label": "first_matching_second_index", "code": "assert earliest_sum_pair([2,9,3,3],5) == (0,2)"},
+        {"label": "empty", "code": "assert earliest_sum_pair([],0) is None"},
+        {"label": "cannot_reuse_single_position", "code": "assert earliest_sum_pair([4],8) is None"},
+        {"label": "zeros", "code": "assert earliest_sum_pair([0,1,0,0],0) == (0,2)"},
+        {"label": "input_unchanged", "code": "nums=[6,4,3,7]; before=nums.copy(); assert earliest_sum_pair(nums,10) == (0,1); assert nums == before"}
+      ]
+    },
+    {
+      "id": "flatten_levels",
+      "function": "flatten_levels",
+      "contract": "Implement flatten_levels(items, depth). items is a list containing integers and arbitrarily nested lists of the same kinds; depth is a nonnegative integer. Flatten list elements by at most depth levels below the outer list, preserving order. At depth 0 return a shallow copy of the outer list. At depth 1 replace each list element with its immediate members, without flattening those members further. Empty nested lists disappear only if their level is flattened. Always return a new outer list; do not mutate any input list. Remaining nested lists may be shared.",
+      "public_examples": ["flatten_levels([[1, [2]], 3], 1) == [1, [2], 3]", "flatten_levels([[1, [2]], 3], 2) == [1, 2, 3]", "For x = [[1], 2], flatten_levels(x, 0) equals x but is a different outer list."],
+      "reference_solution": "def flatten_levels(items, depth):\n    result = []\n    for item in items:\n        if isinstance(item, list) and depth > 0:\n            result.extend(flatten_levels(item, depth - 1))\n        else:\n            result.append(item)\n    return result\n",
+      "public_tests": [
+        {"label": "one_level", "code": "got=flatten_levels([[1,[2]],3],1); expected=[1,[2],3]; assert got == expected, f'depth=1 expected={expected!r} got={got!r}'"},
+        {"label": "two_levels", "code": "got=flatten_levels([[1,[2]],3],2); expected=[1,2,3]; assert got == expected, f'depth=2 expected={expected!r} got={got!r}'"},
+        {"label": "zero_depth_fresh_copy", "code": "items=[[1],2]; got=flatten_levels(items,0); assert got == items, f'depth=0 expected={items!r} got={got!r}'; assert got is not items, 'depth=0 must return a new outer list'"}
+      ],
+      "hidden_tests": [
+        {"label": "empty", "code": "assert flatten_levels([],3) == []"},
+        {"label": "depth_beyond_nesting", "code": "assert flatten_levels([1,[2,[3,[4]]]],10) == [1,2,3,4]"},
+        {"label": "empty_lists_at_depth_zero", "code": "assert flatten_levels([[],[[]]],0) == [[],[[]]]"},
+        {"label": "empty_lists_at_depth_one", "code": "assert flatten_levels([[],[[]]],1) == [[]]"},
+        {"label": "uneven_nesting", "code": "assert flatten_levels([1,[2,[3,[]]],[[4],5]],1) == [1,2,[3,[]],[4],5]"},
+        {"label": "input_unchanged", "code": "items=[[1,[2]],[],3]; before=repr(items); assert flatten_levels(items,2) == [1,2,3]; assert repr(items) == before"},
+        {"label": "partial_three_levels", "code": "assert flatten_levels([[[[1]]],2,[[3]]],2) == [[1],2,3]"}
+      ]
+    },
+    {
+      "id": "apply_splices",
+      "function": "apply_splices",
+      "contract": "Implement apply_splices(text, edits). text is a string. edits is a list of (start, end, replacement) tuples using indices into the ORIGINAL text, with 0 <= start <= end <= len(text). Each replacement is a string. Edits have distinct start indices; after sorting by start, each end is <= the next start. An interval may end where another starts. A zero-length interval inserts at its index. Input edits may be in any order. Apply all edits simultaneously and return the resulting string. Do not mutate edits. Characters outside edited intervals remain unchanged.",
+      "public_examples": ["apply_splices('abcdef', [(1, 3, 'X'), (4, 5, 'YY')]) == 'aXdYYf'", "apply_splices('abcdef', [(4, 5, 'YY'), (1, 3, 'X')]) == 'aXdYYf'", "apply_splices('abc', [(0, 0, '<'), (3, 3, '>')]) == '<abc>'"],
+      "reference_solution": "def apply_splices(text, edits):\n    pieces = []\n    previous = 0\n    for start, end, replacement in sorted(edits):\n        pieces.append(text[previous:start])\n        pieces.append(replacement)\n        previous = end\n    pieces.append(text[previous:])\n    return ''.join(pieces)\n",
+      "public_tests": [
+        {"label": "original_coordinates", "code": "got=apply_splices('abcdef',[(1,3,'X'),(4,5,'YY')]); expected='aXdYYf'; assert got == expected, f'expected={expected!r} got={got!r}'"},
+        {"label": "unordered_edits", "code": "got=apply_splices('abcdef',[(4,5,'YY'),(1,3,'X')]); expected='aXdYYf'; assert got == expected, f'unordered edits expected={expected!r} got={got!r}'"},
+        {"label": "boundary_insertions", "code": "got=apply_splices('abc',[(0,0,'<'),(3,3,'>')]); expected='<abc>'; assert got == expected, f'boundary inserts expected={expected!r} got={got!r}'"}
+      ],
+      "hidden_tests": [
+        {"label": "replace_all", "code": "assert apply_splices('abcdef',[(0,6,'z')]) == 'z'"},
+        {"label": "deletion", "code": "assert apply_splices('abcdef',[(1,5,'')]) == 'af'"},
+        {"label": "insert_into_empty", "code": "assert apply_splices('',[(0,0,'abc')]) == 'abc'"},
+        {"label": "adjacent_intervals", "code": "assert apply_splices('abcd',[(0,2,'X'),(2,4,'Y')]) == 'XY'"},
+        {"label": "unicode_character_indices", "code": "assert apply_splices('αβ猫δ',[(1,2,'!'),(3,4,'?')]) == 'α!猫?'"},
+        {"label": "input_unchanged", "code": "edits=[(3,4,'Y'),(0,1,'X')]; before=edits.copy(); assert apply_splices('abcd',edits) == 'XbcY'; assert edits == before"},
+        {"label": "no_edits", "code": "assert apply_splices('unchanged',[]) == 'unchanged'; assert apply_splices('',[]) == ''"}
+      ]
+    },
+    {
+      "id": "transpose_ragged",
+      "function": "transpose_ragged",
+      "contract": "Implement transpose_ragged(rows, fill). rows is a list of lists of integers; fill is an integer. Return columns as new lists, using the length of the longest row as the number of columns. Every output column has len(rows) elements; use fill wherever a row has no element at that column. Empty input, or only empty rows, returns []. Do not mutate rows or its inner lists. Output columns must be distinct list objects.",
+      "public_examples": ["transpose_ragged([[1, 2], [3], []], 0) == [[1, 3, 0], [2, 0, 0]]", "transpose_ragged([[], []], -1) == []", "For x = [[7], [8, 9]], transpose_ragged(x, -1) == [[7, 8], [-1, 9]] and x is unchanged."],
+      "reference_solution": "def transpose_ragged(rows, fill):\n    width = max((len(row) for row in rows), default=0)\n    return [[row[j] if j < len(row) else fill for row in rows] for j in range(width)]\n",
+      "public_tests": [
+        {"label": "ragged_columns", "code": "got=transpose_ragged([[1,2],[3],[]],0); expected=[[1,3,0],[2,0,0]]; assert got == expected, f'expected={expected!r} got={got!r}'"},
+        {"label": "all_empty_rows", "code": "got=transpose_ragged([[],[]],-1); assert got == [], f'all empty rows expected=[] got={got!r}'"},
+        {"label": "does_not_mutate", "code": "rows=[[7],[8,9]]; before=[r.copy() for r in rows]; got=transpose_ragged(rows,-1); assert got == [[7,8],[-1,9]], f'expected=[[7,8],[-1,9]] got={got!r}'; assert rows == before, f'input mutated: {rows!r}'"}
+      ],
+      "hidden_tests": [
+        {"label": "empty_outer", "code": "assert transpose_ragged([],4) == []"},
+        {"label": "one_column", "code": "assert transpose_ragged([[1],[2],[3]],0) == [[1,2,3]]"},
+        {"label": "negative_fill", "code": "assert transpose_ragged([[0],[-2,4]],-9) == [[0,-2],[-9,4]]"},
+        {"label": "three_columns", "code": "assert transpose_ragged([[1,2,3],[4],[5,6]],8) == [[1,4,5],[2,8,6],[3,8,8]]"},
+        {"label": "independent_columns", "code": "got=transpose_ragged([[1,2],[3,4]],0); assert got == [[1,3],[2,4]]; assert got[0] is not got[1]; got[0][0]=99; assert got[1] == [2,4]"},
+        {"label": "leading_empty_rows", "code": "assert transpose_ragged([[],[],[1,2]],5) == [[5,5,1],[5,5,2]]"},
+        {"label": "single_row_new_columns", "code": "rows=[[3,2,1]]; got=transpose_ragged(rows,0); assert got == [[3],[2],[1]]; got[0][0]=8; assert rows == [[3,2,1]]"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1215 @@
+{
+  "task_id": "graph_snapshot_query",
+  "validated_at_utc": "2026-11-22T21:27:23.994481+00:00",
+  "source_repository": "lotuseater/WizardErasmus",
+  "source_commit": "4f2b4faeaa085115d14df3af8c99ef6cd44ad957",
+  "source_file_count": 40,
+  "source_identity_verified": true,
+  "checker_leaves_source_file_membership_unchanged": true,
+  "source_mutations": [],
+  "model_solver_pilot_performed": false,
+  "validation_mode": "ordinary Python execution of actual imported final modules and registered tool handlers; ephemeral SQLite databases",
+  "groups_total": 20,
+  "public_groups_total": 4,
+  "source_changed_paths": [
+    "src/mcp/wizard_mcp_server.py",
+    "src/mcp/wizard_db.py",
+    "src/mcp/wizard_db_graph.py"
+  ],
+  "reference_sha256": {
+    "src/mcp/wizard_mcp_server.py": "53a9cd6935f6e30aa3b1630aacad90e858bc0913402a321cd58fb0fb1d7be67f",
+    "src/mcp/wizard_db.py": "5d36344f1803d95b5f41843c7b97b56b26f1b67431baa3f0e2b24eecbe0aebae",
+    "src/mcp/wizard_db_graph.py": "2e35e033e362f1581f86e471f7ec0b5dab59d5fe0e8477c83931a9d7d068d4fe"
+  },
+  "fixture_sha256": {
+    "ISSUE.md": "5e7619850d7c3d8f8b3d9b90565f0a4b47d1d3da1d89305c9fe73f86b7b8f58a",
+    "CONTRACT.md": "f1def113c6eaa8a4633763f69b0ed69b12909111957bce065dad0a62fa1db8f3",
+    "public_check.py": "5cfe28343bc9f700f974d876c13d022015ad9e4ea2f8cced583c8de67d4207b7",
+    "manifest.json": "3b9c1da47a80412d3db4ff10e661794cfaa4bd2ed113fccd0d7279b598e1c9a7",
+    "private/check.py": "9abac6928de6a8c0851a08b4ffe507abebfde08076968239b7ad4e127bda4932",
+    "private/reference.patch": "7f7db64c3530f0d2086281e534474c082f51bd06aa49edee9719b4136a7f8068",
+    "private/original_manifest.json": "46ca247b414034e832754a7fdf0c3e435132aeb827356d73900cd6302670cd9d"
+  },
+  "original": {
+    "public": {
+      "task_id": "graph_snapshot_query",
+      "groups_total": 4,
+      "groups_passed": 0,
+      "fully_passing": false,
+      "groups": [
+        {
+          "id": "G01",
+          "name": "test_G01_public_mixed_sources",
+          "passed": false,
+          "kind": "failure"
+        },
+        {
+          "id": "G02",
+          "name": "test_G02_public_incoming_orientation",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "G03",
+          "name": "test_G03_public_depth_and_budget",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "G04",
+          "name": "test_G04_public_rejected_tool_request",
+          "passed": false,
+          "kind": "failure"
+        }
+      ]
+    },
+    "all": {
+      "task_id": "graph_snapshot_query",
+      "groups_total": 20,
+      "groups_passed": 0,
+      "fully_passing": false,
+      "groups": [
+        {
+          "id": "G01",
+          "name": "test_G01_public_mixed_sources",
+          "passed": false,
+          "kind": "failure"
+        },
+        {
+          "id": "G02",
+          "name": "test_G02_public_incoming_orientation",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "G03",
+          "name": "test_G03_public_depth_and_budget",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "G04",
+          "name": "test_G04_public_rejected_tool_request",
+          "passed": false,
+          "kind": "failure"
+        },
+        {
+          "id": "G05",
+          "name": "test_G05_positional_compatibility_and_metadata",
+          "passed": false,
+          "kind": "failure"
+        },
+        {
+          "id": "G06",
+          "name": "test_G06_modern_precedence_before_filter",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "G07",
+          "name": "test_G07_edge_identity_and_sort",
+          "passed": false,
+          "kind": "failure"
+        },
+        {
+          "id": "G08",
+          "name": "test_G08_malformed_legacy_fragments",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "G09",
+          "name": "test_G09_dangling_endpoints",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "G10",
+          "name": "test_G10_shortest_depth_cycles_and_both",
+          "passed": false,
+          "kind": "failure"
+        },
+        {
+          "id": "G11",
+          "name": "test_G11_global_frontier_order_before_budget",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "G12",
+          "name": "test_G12_induced_edges_include_boundary_links",
+          "passed": false,
+          "kind": "failure"
+        },
+        {
+          "id": "G13",
+          "name": "test_G13_inclusive_weight_threshold",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "G14",
+          "name": "test_G14_truncation_is_reachable_omission",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "G15",
+          "name": "test_G15_depth_zero_root_and_self_link",
+          "passed": false,
+          "kind": "failure"
+        },
+        {
+          "id": "G16",
+          "name": "test_G16_missing_root_empty_even_incoming",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "G17",
+          "name": "test_G17_strict_argument_validation_all_layers",
+          "passed": false,
+          "kind": "failure"
+        },
+        {
+          "id": "G18",
+          "name": "test_G18_tool_schema_and_uncast_values",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "G19",
+          "name": "test_G19_queries_are_read_only_and_input_unchanged",
+          "passed": false,
+          "kind": "error"
+        },
+        {
+          "id": "G20",
+          "name": "test_G20_explicit_db_routing_and_unrelated_operations",
+          "passed": false,
+          "kind": "failure"
+        }
+      ]
+    }
+  },
+  "reference": {
+    "public": {
+      "task_id": "graph_snapshot_query",
+      "groups_total": 4,
+      "groups_passed": 4,
+      "fully_passing": true,
+      "groups": [
+        {
+          "id": "G01",
+          "name": "test_G01_public_mixed_sources",
+          "passed": true
+        },
+        {
+          "id": "G02",
+          "name": "test_G02_public_incoming_orientation",
+          "passed": true
+        },
+        {
+          "id": "G03",
+          "name": "test_G03_public_depth_and_budget",
+          "passed": true
+        },
+        {
+          "id": "G04",
+          "name": "test_G04_public_rejected_tool_request",
+          "passed": true
+        }
+      ]
+    },
+    "all": {
+      "task_id": "graph_snapshot_query",
+      "groups_total": 20,
+      "groups_passed": 20,
+      "fully_passing": true,
+      "groups": [
+        {
+          "id": "G01",
+          "name": "test_G01_public_mixed_sources",
+          "passed": true
+        },
+        {
+          "id": "G02",
+          "name": "test_G02_public_incoming_orientation",
+          "passed": true
+        },
+        {
+          "id": "G03",
+          "name": "test_G03_public_depth_and_budget",
+          "passed": true
+        },
+        {
+          "id": "G04",
+          "name": "test_G04_public_rejected_tool_request",
+          "passed": true
+        },
+        {
+          "id": "G05",
+          "name": "test_G05_positional_compatibility_and_metadata",
+          "passed": true
+        },
+        {
+          "id": "G06",
+          "name": "test_G06_modern_precedence_before_filter",
+          "passed": true
+        },
+        {
+          "id": "G07",
+          "name": "test_G07_edge_identity_and_sort",
+          "passed": true
+        },
+        {
+          "id": "G08",
+          "name": "test_G08_malformed_legacy_fragments",
+          "passed": true
+        },
+        {
+          "id": "G09",
+          "name": "test_G09_dangling_endpoints",
+          "passed": true
+        },
+        {
+          "id": "G10",
+          "name": "test_G10_shortest_depth_cycles_and_both",
+          "passed": true
+        },
+        {
+          "id": "G11",
+          "name": "test_G11_global_frontier_order_before_budget",
+          "passed": true
+        },
+        {
+          "id": "G12",
+          "name": "test_G12_induced_edges_include_boundary_links",
+          "passed": true
+        },
+        {
+          "id": "G13",
+          "name": "test_G13_inclusive_weight_threshold",
+          "passed": true
+        },
+        {
+          "id": "G14",
+          "name": "test_G14_truncation_is_reachable_omission",
+          "passed": true
+        },
+        {
+          "id": "G15",
+          "name": "test_G15_depth_zero_root_and_self_link",
+          "passed": true
+        },
+        {
+          "id": "G16",
+          "name": "test_G16_missing_root_empty_even_incoming",
+          "passed": true
+        },
+        {
+          "id": "G17",
+          "name": "test_G17_strict_argument_validation_all_layers",
+          "passed": true
+        },
+        {
+          "id": "G18",
+          "name": "test_G18_tool_schema_and_uncast_values",
+          "passed": true
+        },
+        {
+          "id": "G19",
+          "name": "test_G19_queries_are_read_only_and_input_unchanged",
+          "passed": true
+        },
+        {
+          "id": "G20",
+          "name": "test_G20_explicit_db_routing_and_unrelated_operations",
+          "passed": true
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "current_edges_only",
+      "description": "Legacy edges are silently omitted.",
+      "patch": "private/mutants/current_edges_only.patch",
+      "patch_sha256": "7dbae6b1d116f99670670826a56a47836cd58a09e47e38e3293d9566c9beba61",
+      "public": {
+        "task_id": "graph_snapshot_query",
+        "groups_total": 4,
+        "groups_passed": 2,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "G01",
+            "name": "test_G01_public_mixed_sources",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G02",
+            "name": "test_G02_public_incoming_orientation",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G03",
+            "name": "test_G03_public_depth_and_budget",
+            "passed": true
+          },
+          {
+            "id": "G04",
+            "name": "test_G04_public_rejected_tool_request",
+            "passed": true
+          }
+        ]
+      },
+      "all": {
+        "task_id": "graph_snapshot_query",
+        "groups_total": 20,
+        "groups_passed": 15,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "G01",
+            "name": "test_G01_public_mixed_sources",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G02",
+            "name": "test_G02_public_incoming_orientation",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G03",
+            "name": "test_G03_public_depth_and_budget",
+            "passed": true
+          },
+          {
+            "id": "G04",
+            "name": "test_G04_public_rejected_tool_request",
+            "passed": true
+          },
+          {
+            "id": "G05",
+            "name": "test_G05_positional_compatibility_and_metadata",
+            "passed": true
+          },
+          {
+            "id": "G06",
+            "name": "test_G06_modern_precedence_before_filter",
+            "passed": true
+          },
+          {
+            "id": "G07",
+            "name": "test_G07_edge_identity_and_sort",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G08",
+            "name": "test_G08_malformed_legacy_fragments",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G09",
+            "name": "test_G09_dangling_endpoints",
+            "passed": true
+          },
+          {
+            "id": "G10",
+            "name": "test_G10_shortest_depth_cycles_and_both",
+            "passed": true
+          },
+          {
+            "id": "G11",
+            "name": "test_G11_global_frontier_order_before_budget",
+            "passed": true
+          },
+          {
+            "id": "G12",
+            "name": "test_G12_induced_edges_include_boundary_links",
+            "passed": true
+          },
+          {
+            "id": "G13",
+            "name": "test_G13_inclusive_weight_threshold",
+            "passed": true
+          },
+          {
+            "id": "G14",
+            "name": "test_G14_truncation_is_reachable_omission",
+            "passed": true
+          },
+          {
+            "id": "G15",
+            "name": "test_G15_depth_zero_root_and_self_link",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G16",
+            "name": "test_G16_missing_root_empty_even_incoming",
+            "passed": true
+          },
+          {
+            "id": "G17",
+            "name": "test_G17_strict_argument_validation_all_layers",
+            "passed": true
+          },
+          {
+            "id": "G18",
+            "name": "test_G18_tool_schema_and_uncast_values",
+            "passed": true
+          },
+          {
+            "id": "G19",
+            "name": "test_G19_queries_are_read_only_and_input_unchanged",
+            "passed": true
+          },
+          {
+            "id": "G20",
+            "name": "test_G20_explicit_db_routing_and_unrelated_operations",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "legacy_wins_overlap",
+      "description": "Legacy weight incorrectly wins overlap with the current edge table.",
+      "patch": "private/mutants/legacy_wins_overlap.patch",
+      "patch_sha256": "514cf8ff3bcc708ee5e02a1ead424103fbc7777c83f902adbf0108592cfafe90",
+      "public": {
+        "task_id": "graph_snapshot_query",
+        "groups_total": 4,
+        "groups_passed": 4,
+        "fully_passing": true,
+        "groups": [
+          {
+            "id": "G01",
+            "name": "test_G01_public_mixed_sources",
+            "passed": true
+          },
+          {
+            "id": "G02",
+            "name": "test_G02_public_incoming_orientation",
+            "passed": true
+          },
+          {
+            "id": "G03",
+            "name": "test_G03_public_depth_and_budget",
+            "passed": true
+          },
+          {
+            "id": "G04",
+            "name": "test_G04_public_rejected_tool_request",
+            "passed": true
+          }
+        ]
+      },
+      "all": {
+        "task_id": "graph_snapshot_query",
+        "groups_total": 20,
+        "groups_passed": 19,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "G01",
+            "name": "test_G01_public_mixed_sources",
+            "passed": true
+          },
+          {
+            "id": "G02",
+            "name": "test_G02_public_incoming_orientation",
+            "passed": true
+          },
+          {
+            "id": "G03",
+            "name": "test_G03_public_depth_and_budget",
+            "passed": true
+          },
+          {
+            "id": "G04",
+            "name": "test_G04_public_rejected_tool_request",
+            "passed": true
+          },
+          {
+            "id": "G05",
+            "name": "test_G05_positional_compatibility_and_metadata",
+            "passed": true
+          },
+          {
+            "id": "G06",
+            "name": "test_G06_modern_precedence_before_filter",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G07",
+            "name": "test_G07_edge_identity_and_sort",
+            "passed": true
+          },
+          {
+            "id": "G08",
+            "name": "test_G08_malformed_legacy_fragments",
+            "passed": true
+          },
+          {
+            "id": "G09",
+            "name": "test_G09_dangling_endpoints",
+            "passed": true
+          },
+          {
+            "id": "G10",
+            "name": "test_G10_shortest_depth_cycles_and_both",
+            "passed": true
+          },
+          {
+            "id": "G11",
+            "name": "test_G11_global_frontier_order_before_budget",
+            "passed": true
+          },
+          {
+            "id": "G12",
+            "name": "test_G12_induced_edges_include_boundary_links",
+            "passed": true
+          },
+          {
+            "id": "G13",
+            "name": "test_G13_inclusive_weight_threshold",
+            "passed": true
+          },
+          {
+            "id": "G14",
+            "name": "test_G14_truncation_is_reachable_omission",
+            "passed": true
+          },
+          {
+            "id": "G15",
+            "name": "test_G15_depth_zero_root_and_self_link",
+            "passed": true
+          },
+          {
+            "id": "G16",
+            "name": "test_G16_missing_root_empty_even_incoming",
+            "passed": true
+          },
+          {
+            "id": "G17",
+            "name": "test_G17_strict_argument_validation_all_layers",
+            "passed": true
+          },
+          {
+            "id": "G18",
+            "name": "test_G18_tool_schema_and_uncast_values",
+            "passed": true
+          },
+          {
+            "id": "G19",
+            "name": "test_G19_queries_are_read_only_and_input_unchanged",
+            "passed": true
+          },
+          {
+            "id": "G20",
+            "name": "test_G20_explicit_db_routing_and_unrelated_operations",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "parent_local_frontier_order",
+      "description": "Budget is applied to queue discovery order instead of globally sorted distance levels.",
+      "patch": "private/mutants/parent_local_frontier_order.patch",
+      "patch_sha256": "8074f258e403ce9e41ef5facd9b092d3d165ab9d5911d06889088c3de642465c",
+      "public": {
+        "task_id": "graph_snapshot_query",
+        "groups_total": 4,
+        "groups_passed": 4,
+        "fully_passing": true,
+        "groups": [
+          {
+            "id": "G01",
+            "name": "test_G01_public_mixed_sources",
+            "passed": true
+          },
+          {
+            "id": "G02",
+            "name": "test_G02_public_incoming_orientation",
+            "passed": true
+          },
+          {
+            "id": "G03",
+            "name": "test_G03_public_depth_and_budget",
+            "passed": true
+          },
+          {
+            "id": "G04",
+            "name": "test_G04_public_rejected_tool_request",
+            "passed": true
+          }
+        ]
+      },
+      "all": {
+        "task_id": "graph_snapshot_query",
+        "groups_total": 20,
+        "groups_passed": 19,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "G01",
+            "name": "test_G01_public_mixed_sources",
+            "passed": true
+          },
+          {
+            "id": "G02",
+            "name": "test_G02_public_incoming_orientation",
+            "passed": true
+          },
+          {
+            "id": "G03",
+            "name": "test_G03_public_depth_and_budget",
+            "passed": true
+          },
+          {
+            "id": "G04",
+            "name": "test_G04_public_rejected_tool_request",
+            "passed": true
+          },
+          {
+            "id": "G05",
+            "name": "test_G05_positional_compatibility_and_metadata",
+            "passed": true
+          },
+          {
+            "id": "G06",
+            "name": "test_G06_modern_precedence_before_filter",
+            "passed": true
+          },
+          {
+            "id": "G07",
+            "name": "test_G07_edge_identity_and_sort",
+            "passed": true
+          },
+          {
+            "id": "G08",
+            "name": "test_G08_malformed_legacy_fragments",
+            "passed": true
+          },
+          {
+            "id": "G09",
+            "name": "test_G09_dangling_endpoints",
+            "passed": true
+          },
+          {
+            "id": "G10",
+            "name": "test_G10_shortest_depth_cycles_and_both",
+            "passed": true
+          },
+          {
+            "id": "G11",
+            "name": "test_G11_global_frontier_order_before_budget",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G12",
+            "name": "test_G12_induced_edges_include_boundary_links",
+            "passed": true
+          },
+          {
+            "id": "G13",
+            "name": "test_G13_inclusive_weight_threshold",
+            "passed": true
+          },
+          {
+            "id": "G14",
+            "name": "test_G14_truncation_is_reachable_omission",
+            "passed": true
+          },
+          {
+            "id": "G15",
+            "name": "test_G15_depth_zero_root_and_self_link",
+            "passed": true
+          },
+          {
+            "id": "G16",
+            "name": "test_G16_missing_root_empty_even_incoming",
+            "passed": true
+          },
+          {
+            "id": "G17",
+            "name": "test_G17_strict_argument_validation_all_layers",
+            "passed": true
+          },
+          {
+            "id": "G18",
+            "name": "test_G18_tool_schema_and_uncast_values",
+            "passed": true
+          },
+          {
+            "id": "G19",
+            "name": "test_G19_queries_are_read_only_and_input_unchanged",
+            "passed": true
+          },
+          {
+            "id": "G20",
+            "name": "test_G20_explicit_db_routing_and_unrelated_operations",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "reverse_incoming_output",
+      "description": "Incoming traversal reverses reported edge orientation.",
+      "patch": "private/mutants/reverse_incoming_output.patch",
+      "patch_sha256": "6292eecf1d1149d4fe54ef8a527b0130a8fe0fad0f5fbf9d04fc064107ebedf1",
+      "public": {
+        "task_id": "graph_snapshot_query",
+        "groups_total": 4,
+        "groups_passed": 3,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "G01",
+            "name": "test_G01_public_mixed_sources",
+            "passed": true
+          },
+          {
+            "id": "G02",
+            "name": "test_G02_public_incoming_orientation",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G03",
+            "name": "test_G03_public_depth_and_budget",
+            "passed": true
+          },
+          {
+            "id": "G04",
+            "name": "test_G04_public_rejected_tool_request",
+            "passed": true
+          }
+        ]
+      },
+      "all": {
+        "task_id": "graph_snapshot_query",
+        "groups_total": 20,
+        "groups_passed": 19,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "G01",
+            "name": "test_G01_public_mixed_sources",
+            "passed": true
+          },
+          {
+            "id": "G02",
+            "name": "test_G02_public_incoming_orientation",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G03",
+            "name": "test_G03_public_depth_and_budget",
+            "passed": true
+          },
+          {
+            "id": "G04",
+            "name": "test_G04_public_rejected_tool_request",
+            "passed": true
+          },
+          {
+            "id": "G05",
+            "name": "test_G05_positional_compatibility_and_metadata",
+            "passed": true
+          },
+          {
+            "id": "G06",
+            "name": "test_G06_modern_precedence_before_filter",
+            "passed": true
+          },
+          {
+            "id": "G07",
+            "name": "test_G07_edge_identity_and_sort",
+            "passed": true
+          },
+          {
+            "id": "G08",
+            "name": "test_G08_malformed_legacy_fragments",
+            "passed": true
+          },
+          {
+            "id": "G09",
+            "name": "test_G09_dangling_endpoints",
+            "passed": true
+          },
+          {
+            "id": "G10",
+            "name": "test_G10_shortest_depth_cycles_and_both",
+            "passed": true
+          },
+          {
+            "id": "G11",
+            "name": "test_G11_global_frontier_order_before_budget",
+            "passed": true
+          },
+          {
+            "id": "G12",
+            "name": "test_G12_induced_edges_include_boundary_links",
+            "passed": true
+          },
+          {
+            "id": "G13",
+            "name": "test_G13_inclusive_weight_threshold",
+            "passed": true
+          },
+          {
+            "id": "G14",
+            "name": "test_G14_truncation_is_reachable_omission",
+            "passed": true
+          },
+          {
+            "id": "G15",
+            "name": "test_G15_depth_zero_root_and_self_link",
+            "passed": true
+          },
+          {
+            "id": "G16",
+            "name": "test_G16_missing_root_empty_even_incoming",
+            "passed": true
+          },
+          {
+            "id": "G17",
+            "name": "test_G17_strict_argument_validation_all_layers",
+            "passed": true
+          },
+          {
+            "id": "G18",
+            "name": "test_G18_tool_schema_and_uncast_values",
+            "passed": true
+          },
+          {
+            "id": "G19",
+            "name": "test_G19_queries_are_read_only_and_input_unchanged",
+            "passed": true
+          },
+          {
+            "id": "G20",
+            "name": "test_G20_explicit_db_routing_and_unrelated_operations",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "omit_boundary_edges",
+      "description": "Output contains traversal expansion edges rather than the retained induced graph.",
+      "patch": "private/mutants/omit_boundary_edges.patch",
+      "patch_sha256": "7c2e29e6ef7cf12e19bba4523da51bfea63f4290a782eb1495fd9b22ba0d53f2",
+      "public": {
+        "task_id": "graph_snapshot_query",
+        "groups_total": 4,
+        "groups_passed": 3,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "G01",
+            "name": "test_G01_public_mixed_sources",
+            "passed": true
+          },
+          {
+            "id": "G02",
+            "name": "test_G02_public_incoming_orientation",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G03",
+            "name": "test_G03_public_depth_and_budget",
+            "passed": true
+          },
+          {
+            "id": "G04",
+            "name": "test_G04_public_rejected_tool_request",
+            "passed": true
+          }
+        ]
+      },
+      "all": {
+        "task_id": "graph_snapshot_query",
+        "groups_total": 20,
+        "groups_passed": 17,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "G01",
+            "name": "test_G01_public_mixed_sources",
+            "passed": true
+          },
+          {
+            "id": "G02",
+            "name": "test_G02_public_incoming_orientation",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G03",
+            "name": "test_G03_public_depth_and_budget",
+            "passed": true
+          },
+          {
+            "id": "G04",
+            "name": "test_G04_public_rejected_tool_request",
+            "passed": true
+          },
+          {
+            "id": "G05",
+            "name": "test_G05_positional_compatibility_and_metadata",
+            "passed": true
+          },
+          {
+            "id": "G06",
+            "name": "test_G06_modern_precedence_before_filter",
+            "passed": true
+          },
+          {
+            "id": "G07",
+            "name": "test_G07_edge_identity_and_sort",
+            "passed": true
+          },
+          {
+            "id": "G08",
+            "name": "test_G08_malformed_legacy_fragments",
+            "passed": true
+          },
+          {
+            "id": "G09",
+            "name": "test_G09_dangling_endpoints",
+            "passed": true
+          },
+          {
+            "id": "G10",
+            "name": "test_G10_shortest_depth_cycles_and_both",
+            "passed": true
+          },
+          {
+            "id": "G11",
+            "name": "test_G11_global_frontier_order_before_budget",
+            "passed": true
+          },
+          {
+            "id": "G12",
+            "name": "test_G12_induced_edges_include_boundary_links",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G13",
+            "name": "test_G13_inclusive_weight_threshold",
+            "passed": true
+          },
+          {
+            "id": "G14",
+            "name": "test_G14_truncation_is_reachable_omission",
+            "passed": true
+          },
+          {
+            "id": "G15",
+            "name": "test_G15_depth_zero_root_and_self_link",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G16",
+            "name": "test_G16_missing_root_empty_even_incoming",
+            "passed": true
+          },
+          {
+            "id": "G17",
+            "name": "test_G17_strict_argument_validation_all_layers",
+            "passed": true
+          },
+          {
+            "id": "G18",
+            "name": "test_G18_tool_schema_and_uncast_values",
+            "passed": true
+          },
+          {
+            "id": "G19",
+            "name": "test_G19_queries_are_read_only_and_input_unchanged",
+            "passed": true
+          },
+          {
+            "id": "G20",
+            "name": "test_G20_explicit_db_routing_and_unrelated_operations",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "drop_tool_options",
+      "description": "The handler advertises options but silently drops direction and node budget.",
+      "patch": "private/mutants/drop_tool_options.patch",
+      "patch_sha256": "0866834b6babb0c6e11fff592bb127b690b2d37e9053efeb8e44f51e2ac3d20c",
+      "public": {
+        "task_id": "graph_snapshot_query",
+        "groups_total": 4,
+        "groups_passed": 1,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "G01",
+            "name": "test_G01_public_mixed_sources",
+            "passed": true
+          },
+          {
+            "id": "G02",
+            "name": "test_G02_public_incoming_orientation",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G03",
+            "name": "test_G03_public_depth_and_budget",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G04",
+            "name": "test_G04_public_rejected_tool_request",
+            "passed": false,
+            "kind": "failure"
+          }
+        ]
+      },
+      "all": {
+        "task_id": "graph_snapshot_query",
+        "groups_total": 20,
+        "groups_passed": 13,
+        "fully_passing": false,
+        "groups": [
+          {
+            "id": "G01",
+            "name": "test_G01_public_mixed_sources",
+            "passed": true
+          },
+          {
+            "id": "G02",
+            "name": "test_G02_public_incoming_orientation",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G03",
+            "name": "test_G03_public_depth_and_budget",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G04",
+            "name": "test_G04_public_rejected_tool_request",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G05",
+            "name": "test_G05_positional_compatibility_and_metadata",
+            "passed": true
+          },
+          {
+            "id": "G06",
+            "name": "test_G06_modern_precedence_before_filter",
+            "passed": true
+          },
+          {
+            "id": "G07",
+            "name": "test_G07_edge_identity_and_sort",
+            "passed": true
+          },
+          {
+            "id": "G08",
+            "name": "test_G08_malformed_legacy_fragments",
+            "passed": true
+          },
+          {
+            "id": "G09",
+            "name": "test_G09_dangling_endpoints",
+            "passed": true
+          },
+          {
+            "id": "G10",
+            "name": "test_G10_shortest_depth_cycles_and_both",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G11",
+            "name": "test_G11_global_frontier_order_before_budget",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G12",
+            "name": "test_G12_induced_edges_include_boundary_links",
+            "passed": true
+          },
+          {
+            "id": "G13",
+            "name": "test_G13_inclusive_weight_threshold",
+            "passed": true
+          },
+          {
+            "id": "G14",
+            "name": "test_G14_truncation_is_reachable_omission",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G15",
+            "name": "test_G15_depth_zero_root_and_self_link",
+            "passed": true
+          },
+          {
+            "id": "G16",
+            "name": "test_G16_missing_root_empty_even_incoming",
+            "passed": true
+          },
+          {
+            "id": "G17",
+            "name": "test_G17_strict_argument_validation_all_layers",
+            "passed": false,
+            "kind": "failure"
+          },
+          {
+            "id": "G18",
+            "name": "test_G18_tool_schema_and_uncast_values",
+            "passed": true
+          },
+          {
+            "id": "G19",
+            "name": "test_G19_queries_are_read_only_and_input_unchanged",
+            "passed": true
+          },
+          {
+            "id": "G20",
+            "name": "test_G20_explicit_db_routing_and_unrelated_operations",
+            "passed": true
+          }
+        ]
+      }
+    }
+  ],
+  "validator_sha256": "9f9005ef254ae192f352ca4d9d88861006b30e9b4b83a730d3af7d6450a6f561",
+  "reference_worktree": "/workspace/scratch/38482ff9089b/cognos-navigation-validation-04/graph_snapshot_query/reference",
+  "validation_work_root": "/workspace/scratch/38482ff9089b/cognos-navigation-validation-04/graph_snapshot_query"
+}

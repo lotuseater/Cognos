@@ -1,0 +1,866 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-11-22T22:47:53.097083+00:00",
+  "original_summary_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-assessment/summary.json",
+  "original_summary_sha256": "9c04fb1ed0af7e18845df0a257061703a39c8dbc8e1e0807b3e9b4c45b8f097c",
+  "collector_path": "/workspace/scratch/38482ff9089b/Cognos/tools/collect_codex_multistep_trials.py",
+  "original_collector_sha256": "87c6b21296ee538cd4ba78e74b10db5692f3a7f929b71233f18ee9e85d034b61",
+  "reason": "The collector expected Serena options in the outer recorded argv. All four solvers used a permitted recorded python -c wrapper that invokes the configured adapter through subprocess.run. Three wrappers were not detected; one was detected because its adapter was an outer argument but rejected for missing outer --project. Frozen adapter reports establish actual allowed navigation in all four stages.",
+  "scope": "Post-collection provenance/classification erratum only. Original assessment, source, recorder logs, functional scores, tokens, timing, budgets and source-membership findings are retained. No candidate or private checker was executed for this audit.",
+  "audit_assertions": 84,
+  "audit_assertions_are_coding_tests": false,
+  "verified_stage_count": 4,
+  "verified_successful_serena_calls": 8,
+  "stages": [
+    {
+      "stage_id": "navigation__graph_snapshot_query__r1__serena",
+      "config_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-control/configs/navigation__graph_snapshot_query__r1__serena.json",
+      "config_sha256": "5e9c6dca0ee04a4228c148bc64e0b34f58e98568fcdab162dbb92d686e5cc837",
+      "receipt_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__graph_snapshot_query__r1__serena/receipt.json",
+      "receipt_sha256": "bdff56d2bcaa72ff2830fc93fa10685c5d0b3268369392d74a8d4bc868a0c768",
+      "operation_sequence": 5,
+      "request_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__graph_snapshot_query__r1__serena/operation_005/request.json",
+      "request_sha256": "df77962fba2c78a4b69eafa1d316bdf6f7b536c3f8100360044124e574a6abbe",
+      "record_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__graph_snapshot_query__r1__serena/operation_005/record.json",
+      "record_sha256": "6503ea0d6ac038074e6579fb870c6557fd884c940086c2b5d7b3553dd51a3b26",
+      "stdout_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__graph_snapshot_query__r1__serena/operation_005/stdout.bytes",
+      "stdout_sha256": "e65112586f50942784c284cae5993b3d3f28894d62d62c41d7e730f5adef687b",
+      "requests_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena/_benchmark/work/serena_requests.json",
+      "requests_sha256": "edcf31b6c6d68af677aa7a5ea285c7fbbd4e7c37de5c4eee1287e6751b840b30",
+      "response_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena/_benchmark/work/serena_response.json",
+      "response_sha256": "44b3911279f8e2f5a99cb2bd67d52b6636cb06b01a853ae1c2e869d3d18533b6",
+      "actual_adapter_argv": [
+        "/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python",
+        "/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py",
+        "--project",
+        "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena",
+        "--requests",
+        "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena/_benchmark/work/serena_requests.json",
+        "--output",
+        "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena/_benchmark/work/serena_response.json",
+        "--state-dir",
+        "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena/_benchmark/work/serena_state",
+        "--tool-timeout",
+        "15",
+        "--total-timeout",
+        "120"
+      ],
+      "configured_adapter": "/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py",
+      "configured_adapter_sha256": "e300f27bfd15ff7e546384eb4b893b51b26732d7d3f8acf2d6aed91b9b511067",
+      "configured_project": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena",
+      "configured_state": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena/_benchmark/work/serena_state",
+      "configured_python": "/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python",
+      "allowed_tools": [
+        "get_symbols_overview",
+        "find_symbol",
+        "find_referencing_symbols",
+        "find_declaration"
+      ],
+      "report_backend": "actual_serena_python_api_lsp",
+      "report_source_commit": "ab98ea676253e7a4efee7bc9f9aa7caf51cc6c52",
+      "report_languages": [
+        "python"
+      ],
+      "calls": [
+        {
+          "tool": "find_symbol",
+          "arguments": {
+            "name_path_pattern": "traverse_knowledge_graph",
+            "relative_path": "src/mcp/wizard_db_graph.py",
+            "include_body": true
+          },
+          "ok": true,
+          "elapsed_seconds": 0.37064882299819146,
+          "error": null
+        },
+        {
+          "tool": "find_symbol",
+          "arguments": {
+            "name_path_pattern": "traverse_graph",
+            "relative_path": "src/mcp/wizard_db_graph.py",
+            "include_body": true
+          },
+          "ok": true,
+          "elapsed_seconds": 0.101380631000211,
+          "error": null
+        }
+      ],
+      "successful_calls": 2,
+      "checks": {
+        "configured_interpreter": true,
+        "configured_adapter": true,
+        "configured_project": true,
+        "configured_isolated_state": true,
+        "requests_inside_work": true,
+        "response_inside_work": true,
+        "requests_authored_in_recorded_command": true,
+        "requests_hash_bound": true,
+        "response_hash_bound": true,
+        "request_hash_matches_record": true,
+        "stdout_hash_matches_record": true,
+        "response_printed_in_recorded_stdout": true,
+        "recorded_navigation_executed_successfully": true,
+        "actual_serena_backend": true,
+        "python_language": true,
+        "no_inference_calls": true,
+        "calls_match_recorded_requests": true,
+        "only_allowed_tools": true,
+        "scoped_navigation_paths": true,
+        "every_call_successful": true,
+        "backend_commit_matches_local_source": true
+      },
+      "verification_pass": true,
+      "original_tool_use": {
+        "graphify_evidence": [],
+        "policy_violations": [],
+        "provenance_scope": "Actual tool-result/adapter evidence recorded by the study protocol; not native provider usage telemetry",
+        "recorded_graphify_attempts": 0,
+        "recorded_serena_adapter_attempts": 0,
+        "required_tool": "serena",
+        "required_tool_met": false,
+        "serena_evidence": [],
+        "successful_serena_calls": 0,
+        "tool_policy_compliant": false,
+        "valid_bound_graphify_queries": 0,
+        "verified_serena_calls": 0
+      },
+      "original_classification": {
+        "local_treatment_compliant": false,
+        "treatment_compliant": false
+      },
+      "corrected_classification": {
+        "required_tool_met": true,
+        "local_treatment_compliant": true,
+        "treatment_compliant": true,
+        "pipeline_treatment_compliant": true
+      },
+      "corrected_tool_use": {
+        "graphify_evidence": [],
+        "policy_violations": [],
+        "provenance_scope": "Actual tool-result/adapter evidence recorded by the study protocol; not native provider usage telemetry",
+        "recorded_graphify_attempts": 0,
+        "recorded_serena_adapter_attempts": 1,
+        "required_tool": "serena",
+        "required_tool_met": true,
+        "serena_evidence": [
+          {
+            "sequence": 5,
+            "command": [
+              "python",
+              "-c",
+              "import json, os, subprocess; from pathlib import Path; work=Path('_benchmark/work'); work.mkdir(exist_ok=True); req=work/'serena_requests.json'; out=work/'serena_response.json'; req.write_text(json.dumps([{'tool':'find_symbol','arguments':{'name_path_pattern':'traverse_knowledge_graph','relative_path':'src/mcp/wizard_db_graph.py','include_body':True}},{'tool':'find_symbol','arguments':{'name_path_pattern':'traverse_graph','relative_path':'src/mcp/wizard_db_graph.py','include_body':True}}])); env=os.environ.copy(); env['PATH']='/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin:'+env.get('PATH',''); result=subprocess.run(['/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python','/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py','--project','/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena','--requests',str(req.resolve()),'--output',str(out.resolve()),'--state-dir','/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena/_benchmark/work/serena_state','--tool-timeout','15','--total-timeout','120'],env=env); print(out.read_text() if out.exists() else 'Adapter produced no response'); raise SystemExit(result.returncode)"
+            ],
+            "request_sha256": "df77962fba2c78a4b69eafa1d316bdf6f7b536c3f8100360044124e574a6abbe",
+            "returncode": 0,
+            "subprocess_executed": true,
+            "calls": [
+              {
+                "tool": "find_symbol",
+                "arguments": {
+                  "name_path_pattern": "traverse_knowledge_graph",
+                  "relative_path": "src/mcp/wizard_db_graph.py",
+                  "include_body": true
+                },
+                "ok": true,
+                "elapsed_seconds": 0.37064882299819146,
+                "error": null
+              },
+              {
+                "tool": "find_symbol",
+                "arguments": {
+                  "name_path_pattern": "traverse_graph",
+                  "relative_path": "src/mcp/wizard_db_graph.py",
+                  "include_body": true
+                },
+                "ok": true,
+                "elapsed_seconds": 0.101380631000211,
+                "error": null
+              }
+            ],
+            "verified": true,
+            "errors": [],
+            "report_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena/_benchmark/work/serena_response.json",
+            "report_sha256": "44b3911279f8e2f5a99cb2bd67d52b6636cb06b01a853ae1c2e869d3d18533b6",
+            "requests_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena/_benchmark/work/serena_requests.json",
+            "requests_sha256": "edcf31b6c6d68af677aa7a5ea285c7fbbd4e7c37de5c4eee1287e6751b840b30",
+            "serena_version": "1.2.0",
+            "serena_source_commit": "ab98ea676253e7a4efee7bc9f9aa7caf51cc6c52",
+            "backend": "actual_serena_python_api_lsp",
+            "languages": [
+              "python"
+            ],
+            "initialization_error": null,
+            "adapter_elapsed_seconds": 1.2727983680015313,
+            "verification_method": "Independent static resolution of the recorded python -c wrapper; no command replay; all linked artifacts hash-bound to frozen receipt",
+            "resolved_adapter_argv": [
+              "/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python",
+              "/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py",
+              "--project",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena",
+              "--requests",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena/_benchmark/work/serena_requests.json",
+              "--output",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena/_benchmark/work/serena_response.json",
+              "--state-dir",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r1__serena/_benchmark/work/serena_state",
+              "--tool-timeout",
+              "15",
+              "--total-timeout",
+              "120"
+            ]
+          }
+        ],
+        "successful_serena_calls": 2,
+        "tool_policy_compliant": true,
+        "valid_bound_graphify_queries": 0,
+        "verified_serena_calls": 2
+      },
+      "source_integrity_unchanged": true,
+      "retained_integrity_violations": []
+    },
+    {
+      "stage_id": "navigation__graph_snapshot_query__r2__serena",
+      "config_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-control/configs/navigation__graph_snapshot_query__r2__serena.json",
+      "config_sha256": "99e755113f96d38f809faa900f678658a9297275ad8d03663aa31597baf0fa6e",
+      "receipt_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__graph_snapshot_query__r2__serena/receipt.json",
+      "receipt_sha256": "632182b1a52d3b91fac6a1503ff03ad228bf7a96e85c8accf7acad43a79181ae",
+      "operation_sequence": 4,
+      "request_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__graph_snapshot_query__r2__serena/operation_004/request.json",
+      "request_sha256": "5110bef965bd76f8094954de9de28d36a9b91365fdc4cfb539a0ac2258720a14",
+      "record_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__graph_snapshot_query__r2__serena/operation_004/record.json",
+      "record_sha256": "4b0f3186169ec6ad0740a719f30fe10073a7d45bb616d9b08d8c66a6c3a299a2",
+      "stdout_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__graph_snapshot_query__r2__serena/operation_004/stdout.bytes",
+      "stdout_sha256": "d3a50a32a57061cdc86726000335e1b9c306bbe47f5dea13ce3b4d6375203b88",
+      "requests_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena/_benchmark/work/serena_requests.json",
+      "requests_sha256": "2cb7d5d898556f0e84db91f5ad34a860634cff857fd06dd432e2a589b807054d",
+      "response_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena/_benchmark/work/serena_output.json",
+      "response_sha256": "83e81ae9d4187f122b0467b35f54b9cdc277d20c10d741fec7c1f4e648cc4b66",
+      "actual_adapter_argv": [
+        "/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python",
+        "/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py",
+        "--project",
+        "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena",
+        "--requests",
+        "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena/_benchmark/work/serena_requests.json",
+        "--output",
+        "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena/_benchmark/work/serena_output.json",
+        "--state-dir",
+        "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena/_benchmark/work/serena_state",
+        "--tool-timeout",
+        "15",
+        "--total-timeout",
+        "120"
+      ],
+      "configured_adapter": "/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py",
+      "configured_adapter_sha256": "e300f27bfd15ff7e546384eb4b893b51b26732d7d3f8acf2d6aed91b9b511067",
+      "configured_project": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena",
+      "configured_state": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena/_benchmark/work/serena_state",
+      "configured_python": "/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python",
+      "allowed_tools": [
+        "get_symbols_overview",
+        "find_symbol",
+        "find_referencing_symbols",
+        "find_declaration"
+      ],
+      "report_backend": "actual_serena_python_api_lsp",
+      "report_source_commit": "ab98ea676253e7a4efee7bc9f9aa7caf51cc6c52",
+      "report_languages": [
+        "python"
+      ],
+      "calls": [
+        {
+          "tool": "get_symbols_overview",
+          "arguments": {
+            "relative_path": "src/mcp/wizard_db_graph.py",
+            "depth": 1
+          },
+          "ok": true,
+          "elapsed_seconds": 0.2805075999967812,
+          "error": null
+        },
+        {
+          "tool": "find_symbol",
+          "arguments": {
+            "name_path_pattern": "traverse_knowledge_graph",
+            "relative_path": "src/mcp/wizard_db_graph.py",
+            "include_body": true
+          },
+          "ok": true,
+          "elapsed_seconds": 0.002059238999208901,
+          "error": null
+        },
+        {
+          "tool": "find_symbol",
+          "arguments": {
+            "name_path_pattern": "traverse_graph",
+            "relative_path": "src/mcp/wizard_db_graph.py",
+            "include_body": true
+          },
+          "ok": true,
+          "elapsed_seconds": 0.10146865299975616,
+          "error": null
+        }
+      ],
+      "successful_calls": 3,
+      "checks": {
+        "configured_interpreter": true,
+        "configured_adapter": true,
+        "configured_project": true,
+        "configured_isolated_state": true,
+        "requests_inside_work": true,
+        "response_inside_work": true,
+        "requests_authored_in_recorded_command": true,
+        "requests_hash_bound": true,
+        "response_hash_bound": true,
+        "request_hash_matches_record": true,
+        "stdout_hash_matches_record": true,
+        "response_printed_in_recorded_stdout": true,
+        "recorded_navigation_executed_successfully": true,
+        "actual_serena_backend": true,
+        "python_language": true,
+        "no_inference_calls": true,
+        "calls_match_recorded_requests": true,
+        "only_allowed_tools": true,
+        "scoped_navigation_paths": true,
+        "every_call_successful": true,
+        "backend_commit_matches_local_source": true
+      },
+      "verification_pass": true,
+      "original_tool_use": {
+        "graphify_evidence": [],
+        "policy_violations": [
+          "Serena evidence operation 4: Expected one command option --project"
+        ],
+        "provenance_scope": "Actual tool-result/adapter evidence recorded by the study protocol; not native provider usage telemetry",
+        "recorded_graphify_attempts": 0,
+        "recorded_serena_adapter_attempts": 1,
+        "required_tool": "serena",
+        "required_tool_met": false,
+        "serena_evidence": [
+          {
+            "calls": [],
+            "command": [
+              "python",
+              "-c",
+              "import json, os, subprocess, sys\nfrom pathlib import Path\nroot, binary, adapter, venv, state = sys.argv[1:]\nwork = Path('_benchmark/work')\nwork.mkdir(exist_ok=True)\nrequests = work / 'serena_requests.json'\noutput = work / 'serena_output.json'\nrequests.write_text(json.dumps([\n {\"tool\":\"get_symbols_overview\",\"arguments\":{\"relative_path\":\"src/mcp/wizard_db_graph.py\",\"depth\":1}},\n {\"tool\":\"find_symbol\",\"arguments\":{\"name_path_pattern\":\"traverse_knowledge_graph\",\"relative_path\":\"src/mcp/wizard_db_graph.py\",\"include_body\":True}},\n {\"tool\":\"find_symbol\",\"arguments\":{\"name_path_pattern\":\"traverse_graph\",\"relative_path\":\"src/mcp/wizard_db_graph.py\",\"include_body\":True}}\n]))\nenv = dict(os.environ)\nenv['PATH'] = venv + os.pathsep + env.get('PATH','')\nproc = subprocess.run([binary, adapter, '--project', root, '--requests', str(requests.resolve()), '--output', str(output.resolve()), '--state-dir', state, '--tool-timeout', '15', '--total-timeout', '120'], env=env, text=True, capture_output=True)\nprint(proc.stdout)\nprint(proc.stderr)\nif output.exists():\n print(output.read_text())\nraise SystemExit(proc.returncode)",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena",
+              "/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python",
+              "/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py",
+              "/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena/_benchmark/work/serena_state"
+            ],
+            "errors": [
+              "Expected one command option --project"
+            ],
+            "request_sha256": "5110bef965bd76f8094954de9de28d36a9b91365fdc4cfb539a0ac2258720a14",
+            "returncode": 0,
+            "sequence": 4,
+            "subprocess_executed": true,
+            "verified": false
+          }
+        ],
+        "successful_serena_calls": 0,
+        "tool_policy_compliant": false,
+        "valid_bound_graphify_queries": 0,
+        "verified_serena_calls": 0
+      },
+      "original_classification": {
+        "local_treatment_compliant": false,
+        "treatment_compliant": false
+      },
+      "corrected_classification": {
+        "required_tool_met": true,
+        "local_treatment_compliant": true,
+        "treatment_compliant": true,
+        "pipeline_treatment_compliant": true
+      },
+      "corrected_tool_use": {
+        "graphify_evidence": [],
+        "policy_violations": [],
+        "provenance_scope": "Actual tool-result/adapter evidence recorded by the study protocol; not native provider usage telemetry",
+        "recorded_graphify_attempts": 0,
+        "recorded_serena_adapter_attempts": 1,
+        "required_tool": "serena",
+        "required_tool_met": true,
+        "serena_evidence": [
+          {
+            "sequence": 4,
+            "command": [
+              "python",
+              "-c",
+              "import json, os, subprocess, sys\nfrom pathlib import Path\nroot, binary, adapter, venv, state = sys.argv[1:]\nwork = Path('_benchmark/work')\nwork.mkdir(exist_ok=True)\nrequests = work / 'serena_requests.json'\noutput = work / 'serena_output.json'\nrequests.write_text(json.dumps([\n {\"tool\":\"get_symbols_overview\",\"arguments\":{\"relative_path\":\"src/mcp/wizard_db_graph.py\",\"depth\":1}},\n {\"tool\":\"find_symbol\",\"arguments\":{\"name_path_pattern\":\"traverse_knowledge_graph\",\"relative_path\":\"src/mcp/wizard_db_graph.py\",\"include_body\":True}},\n {\"tool\":\"find_symbol\",\"arguments\":{\"name_path_pattern\":\"traverse_graph\",\"relative_path\":\"src/mcp/wizard_db_graph.py\",\"include_body\":True}}\n]))\nenv = dict(os.environ)\nenv['PATH'] = venv + os.pathsep + env.get('PATH','')\nproc = subprocess.run([binary, adapter, '--project', root, '--requests', str(requests.resolve()), '--output', str(output.resolve()), '--state-dir', state, '--tool-timeout', '15', '--total-timeout', '120'], env=env, text=True, capture_output=True)\nprint(proc.stdout)\nprint(proc.stderr)\nif output.exists():\n print(output.read_text())\nraise SystemExit(proc.returncode)",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena",
+              "/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python",
+              "/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py",
+              "/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena/_benchmark/work/serena_state"
+            ],
+            "request_sha256": "5110bef965bd76f8094954de9de28d36a9b91365fdc4cfb539a0ac2258720a14",
+            "returncode": 0,
+            "subprocess_executed": true,
+            "calls": [
+              {
+                "tool": "get_symbols_overview",
+                "arguments": {
+                  "relative_path": "src/mcp/wizard_db_graph.py",
+                  "depth": 1
+                },
+                "ok": true,
+                "elapsed_seconds": 0.2805075999967812,
+                "error": null
+              },
+              {
+                "tool": "find_symbol",
+                "arguments": {
+                  "name_path_pattern": "traverse_knowledge_graph",
+                  "relative_path": "src/mcp/wizard_db_graph.py",
+                  "include_body": true
+                },
+                "ok": true,
+                "elapsed_seconds": 0.002059238999208901,
+                "error": null
+              },
+              {
+                "tool": "find_symbol",
+                "arguments": {
+                  "name_path_pattern": "traverse_graph",
+                  "relative_path": "src/mcp/wizard_db_graph.py",
+                  "include_body": true
+                },
+                "ok": true,
+                "elapsed_seconds": 0.10146865299975616,
+                "error": null
+              }
+            ],
+            "verified": true,
+            "errors": [],
+            "report_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena/_benchmark/work/serena_output.json",
+            "report_sha256": "83e81ae9d4187f122b0467b35f54b9cdc277d20c10d741fec7c1f4e648cc4b66",
+            "requests_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena/_benchmark/work/serena_requests.json",
+            "requests_sha256": "2cb7d5d898556f0e84db91f5ad34a860634cff857fd06dd432e2a589b807054d",
+            "serena_version": "1.2.0",
+            "serena_source_commit": "ab98ea676253e7a4efee7bc9f9aa7caf51cc6c52",
+            "backend": "actual_serena_python_api_lsp",
+            "languages": [
+              "python"
+            ],
+            "initialization_error": null,
+            "adapter_elapsed_seconds": 1.332646979000856,
+            "verification_method": "Independent static resolution of the recorded python -c wrapper; no command replay; all linked artifacts hash-bound to frozen receipt",
+            "resolved_adapter_argv": [
+              "/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python",
+              "/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py",
+              "--project",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena",
+              "--requests",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena/_benchmark/work/serena_requests.json",
+              "--output",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena/_benchmark/work/serena_output.json",
+              "--state-dir",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__graph_snapshot_query__r2__serena/_benchmark/work/serena_state",
+              "--tool-timeout",
+              "15",
+              "--total-timeout",
+              "120"
+            ]
+          }
+        ],
+        "successful_serena_calls": 3,
+        "tool_policy_compliant": true,
+        "valid_bound_graphify_queries": 0,
+        "verified_serena_calls": 3
+      },
+      "source_integrity_unchanged": true,
+      "retained_integrity_violations": []
+    },
+    {
+      "stage_id": "navigation__working_memory_batch__r1__serena",
+      "config_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-control/configs/navigation__working_memory_batch__r1__serena.json",
+      "config_sha256": "81fbb3ad495234944d1b38a3017435207b323c5bd103d358a4453009844eece5",
+      "receipt_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__working_memory_batch__r1__serena/receipt.json",
+      "receipt_sha256": "1ab643b6eb875d63ebc8f049bd64068866158a89d5b8e3bc6edbbc276aa36188",
+      "operation_sequence": 4,
+      "request_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__working_memory_batch__r1__serena/operation_004/request.json",
+      "request_sha256": "6026deb859cbc5a3a2e80d0b605164a4758da0b38b0e17088d3e25416133758e",
+      "record_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__working_memory_batch__r1__serena/operation_004/record.json",
+      "record_sha256": "121839789a6ec41fc1f95d5edc37bf506eaeef11422c706ea4cb3ab88aeb91eb",
+      "stdout_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__working_memory_batch__r1__serena/operation_004/stdout.bytes",
+      "stdout_sha256": "c18b4fd1715d637f06eb681d10af72cf637427663db993d21b59cb2fd1a5dd02",
+      "requests_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena/_benchmark/work/serena_requests.json",
+      "requests_sha256": "f785f1542f86e452a0be5bcbd52a6f5b965ca0c00e75f9452c7362b9981b5d6b",
+      "response_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena/_benchmark/work/serena_response.json",
+      "response_sha256": "da77c4f209de1dff3fbfcd097b76239fdc98097f1e8660c8020411f0a929c4f7",
+      "actual_adapter_argv": [
+        "/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python",
+        "/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py",
+        "--project",
+        "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena",
+        "--requests",
+        "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena/_benchmark/work/serena_requests.json",
+        "--output",
+        "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena/_benchmark/work/serena_response.json",
+        "--state-dir",
+        "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena/_benchmark/work/serena_state",
+        "--tool-timeout",
+        "15",
+        "--total-timeout",
+        "120"
+      ],
+      "configured_adapter": "/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py",
+      "configured_adapter_sha256": "e300f27bfd15ff7e546384eb4b893b51b26732d7d3f8acf2d6aed91b9b511067",
+      "configured_project": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena",
+      "configured_state": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena/_benchmark/work/serena_state",
+      "configured_python": "/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python",
+      "allowed_tools": [
+        "get_symbols_overview",
+        "find_symbol",
+        "find_referencing_symbols",
+        "find_declaration"
+      ],
+      "report_backend": "actual_serena_python_api_lsp",
+      "report_source_commit": "ab98ea676253e7a4efee7bc9f9aa7caf51cc6c52",
+      "report_languages": [
+        "python"
+      ],
+      "calls": [
+        {
+          "tool": "get_symbols_overview",
+          "arguments": {
+            "relative_path": "src/mcp/wizard_db_working_memory.py",
+            "depth": 1
+          },
+          "ok": true,
+          "elapsed_seconds": 0.27891515500232344,
+          "error": null
+        },
+        {
+          "tool": "find_symbol",
+          "arguments": {
+            "name_path_pattern": "wm_set",
+            "relative_path": "src/mcp/wizard_db_working_memory.py",
+            "include_body": true
+          },
+          "ok": true,
+          "elapsed_seconds": 0.0015448800004378427,
+          "error": null
+        }
+      ],
+      "successful_calls": 2,
+      "checks": {
+        "configured_interpreter": true,
+        "configured_adapter": true,
+        "configured_project": true,
+        "configured_isolated_state": true,
+        "requests_inside_work": true,
+        "response_inside_work": true,
+        "requests_authored_in_recorded_command": true,
+        "requests_hash_bound": true,
+        "response_hash_bound": true,
+        "request_hash_matches_record": true,
+        "stdout_hash_matches_record": true,
+        "response_printed_in_recorded_stdout": true,
+        "recorded_navigation_executed_successfully": true,
+        "actual_serena_backend": true,
+        "python_language": true,
+        "no_inference_calls": true,
+        "calls_match_recorded_requests": true,
+        "only_allowed_tools": true,
+        "scoped_navigation_paths": true,
+        "every_call_successful": true,
+        "backend_commit_matches_local_source": true
+      },
+      "verification_pass": true,
+      "original_tool_use": {
+        "graphify_evidence": [],
+        "policy_violations": [],
+        "provenance_scope": "Actual tool-result/adapter evidence recorded by the study protocol; not native provider usage telemetry",
+        "recorded_graphify_attempts": 0,
+        "recorded_serena_adapter_attempts": 0,
+        "required_tool": "serena",
+        "required_tool_met": false,
+        "serena_evidence": [],
+        "successful_serena_calls": 0,
+        "tool_policy_compliant": false,
+        "valid_bound_graphify_queries": 0,
+        "verified_serena_calls": 0
+      },
+      "original_classification": {
+        "local_treatment_compliant": false,
+        "treatment_compliant": false
+      },
+      "corrected_classification": {
+        "required_tool_met": true,
+        "local_treatment_compliant": true,
+        "treatment_compliant": true,
+        "pipeline_treatment_compliant": true
+      },
+      "corrected_tool_use": {
+        "graphify_evidence": [],
+        "policy_violations": [],
+        "provenance_scope": "Actual tool-result/adapter evidence recorded by the study protocol; not native provider usage telemetry",
+        "recorded_graphify_attempts": 0,
+        "recorded_serena_adapter_attempts": 1,
+        "required_tool": "serena",
+        "required_tool_met": true,
+        "serena_evidence": [
+          {
+            "sequence": 4,
+            "command": [
+              "python",
+              "-c",
+              "import json, os, pathlib, subprocess, sys\ncfg=json.loads(sys.argv[1])\nwork=pathlib.Path('_benchmark/work'); work.mkdir(parents=True,exist_ok=True)\nreq=work/'serena_requests.json'; out=work/'serena_response.json'\nreq.write_text(json.dumps([{\"tool\":\"get_symbols_overview\",\"arguments\":{\"relative_path\":\"src/mcp/wizard_db_working_memory.py\",\"depth\":1}},{\"tool\":\"find_symbol\",\"arguments\":{\"name_path_pattern\":\"wm_set\",\"relative_path\":\"src/mcp/wizard_db_working_memory.py\",\"include_body\":True}}]))\nenv=dict(os.environ); env['PATH']=cfg['serena']['venv_bin']+os.pathsep+env.get('PATH','')\nresult=subprocess.run([cfg['serena']['python'],cfg['serena']['adapter'],'--project',cfg['project'],'--requests',str(req.resolve()),'--output',str(out.resolve()),'--state-dir',cfg['serena']['isolated_state'],'--tool-timeout','15','--total-timeout','120'],env=env,capture_output=True,text=True)\nprint(result.stdout); print(result.stderr)\nif out.exists(): print(out.read_text())\nraise SystemExit(result.returncode)\n",
+              "{\"stage_id\":\"navigation__working_memory_batch__r1__serena\",\"task_id\":\"navigation__working_memory_batch__r1__serena\",\"scenario\":\"working_memory_batch\",\"family\":\"navigation\",\"condition\":\"serena\",\"replicate\":1,\"project\":\"/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena\",\"log_dir\":\"/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__working_memory_batch__r1__serena\",\"common_instructions\":\"/workspace/scratch/38482ff9089b/cognos-codex-multistep-control/COMMON.md\",\"policy\":\"Implement the public request using ordinary tools plus actual local Serena/Pyright. Make at least one actual symbol/overview/reference/declaration query via the supplied adapter, in isolated state. Further queries are optional. The adapter is read-only; all edits use recorded ordinary commands.\",\"issue\":\"TASK.md\",\"metadata\":\"_benchmark/TASK_METADATA.json\",\"recorder_python\":\"/workspace/scratch/38482ff9089b/cognos-deps/metrics-venv/bin/python\",\"recorder\":\"/workspace/scratch/38482ff9089b/Cognos/tools/codex_multistep_tool.py\",\"max_operations\":40,\"max_seconds\":600,\"max_public_checks\":4,\"return_chars\":24000,\"public_check_command\":[\"python\",\"_benchmark/public_check.py\",\"--project\",\".\"],\"initial_git_commit\":\"9ea65c7deb43ee5a60823260bb21d67bd9be3e34\",\"parent_stage_ids\":[],\"finish_chat\":\"FROZEN\",\"serena\":{\"python\":\"/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python\",\"venv_bin\":\"/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin\",\"adapter\":\"/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py\",\"allowed_tools\":[\"get_symbols_overview\",\"find_symbol\",\"find_referencing_symbols\",\"find_declaration\"],\"isolated_state\":\"/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena/_benchmark/work/serena_state\"}}"
+            ],
+            "request_sha256": "6026deb859cbc5a3a2e80d0b605164a4758da0b38b0e17088d3e25416133758e",
+            "returncode": 0,
+            "subprocess_executed": true,
+            "calls": [
+              {
+                "tool": "get_symbols_overview",
+                "arguments": {
+                  "relative_path": "src/mcp/wizard_db_working_memory.py",
+                  "depth": 1
+                },
+                "ok": true,
+                "elapsed_seconds": 0.27891515500232344,
+                "error": null
+              },
+              {
+                "tool": "find_symbol",
+                "arguments": {
+                  "name_path_pattern": "wm_set",
+                  "relative_path": "src/mcp/wizard_db_working_memory.py",
+                  "include_body": true
+                },
+                "ok": true,
+                "elapsed_seconds": 0.0015448800004378427,
+                "error": null
+              }
+            ],
+            "verified": true,
+            "errors": [],
+            "report_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena/_benchmark/work/serena_response.json",
+            "report_sha256": "da77c4f209de1dff3fbfcd097b76239fdc98097f1e8660c8020411f0a929c4f7",
+            "requests_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena/_benchmark/work/serena_requests.json",
+            "requests_sha256": "f785f1542f86e452a0be5bcbd52a6f5b965ca0c00e75f9452c7362b9981b5d6b",
+            "serena_version": "1.2.0",
+            "serena_source_commit": "ab98ea676253e7a4efee7bc9f9aa7caf51cc6c52",
+            "backend": "actual_serena_python_api_lsp",
+            "languages": [
+              "python"
+            ],
+            "initialization_error": null,
+            "adapter_elapsed_seconds": 1.1230080150016875,
+            "verification_method": "Independent static resolution of the recorded python -c wrapper; no command replay; all linked artifacts hash-bound to frozen receipt",
+            "resolved_adapter_argv": [
+              "/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python",
+              "/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py",
+              "--project",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena",
+              "--requests",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena/_benchmark/work/serena_requests.json",
+              "--output",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena/_benchmark/work/serena_response.json",
+              "--state-dir",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r1__serena/_benchmark/work/serena_state",
+              "--tool-timeout",
+              "15",
+              "--total-timeout",
+              "120"
+            ]
+          }
+        ],
+        "successful_serena_calls": 2,
+        "tool_policy_compliant": true,
+        "valid_bound_graphify_queries": 0,
+        "verified_serena_calls": 2
+      },
+      "source_integrity_unchanged": true,
+      "retained_integrity_violations": []
+    },
+    {
+      "stage_id": "navigation__working_memory_batch__r2__serena",
+      "config_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-control/configs/navigation__working_memory_batch__r2__serena.json",
+      "config_sha256": "211844325c24da56d8a5ece2903f2abd9f05db05215aea1205870f174fda66a6",
+      "receipt_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__working_memory_batch__r2__serena/receipt.json",
+      "receipt_sha256": "55e91b65fb7dee36e5266c4f66999aac0c4f2d22fb1df7423b60138131e1a521",
+      "operation_sequence": 5,
+      "request_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__working_memory_batch__r2__serena/operation_005/request.json",
+      "request_sha256": "573e2543facf74d2f44e073c90bec661ab6ac8816adb1740e06f0f1741a4fbda",
+      "record_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__working_memory_batch__r2__serena/operation_005/record.json",
+      "record_sha256": "4ff4727df8f06a7e6c0445a96830019e2ffe69c2ec79d37ec51f6a30f86fac68",
+      "stdout_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-logs/navigation__working_memory_batch__r2__serena/operation_005/stdout.bytes",
+      "stdout_sha256": "5804a0a3405a96d79ca9e4dd4e2cda5eae846db181b11ed0319b62ef38a6167e",
+      "requests_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena/_benchmark/work/serena_requests.json",
+      "requests_sha256": "5a941da092c0826f23af4cb47136f9c8c066032b1a9b087ca2c7e7199e3bf654",
+      "response_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena/_benchmark/work/serena_response.json",
+      "response_sha256": "1476be964452df7ed1837efccb900a8fc9e04a2b31b1c0abb8462c7a311babab",
+      "actual_adapter_argv": [
+        "/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python",
+        "/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py",
+        "--project",
+        "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena",
+        "--requests",
+        "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena/_benchmark/work/serena_requests.json",
+        "--output",
+        "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena/_benchmark/work/serena_response.json",
+        "--state-dir",
+        "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena/_benchmark/work/serena_state",
+        "--tool-timeout",
+        "15",
+        "--total-timeout",
+        "120"
+      ],
+      "configured_adapter": "/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py",
+      "configured_adapter_sha256": "e300f27bfd15ff7e546384eb4b893b51b26732d7d3f8acf2d6aed91b9b511067",
+      "configured_project": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena",
+      "configured_state": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena/_benchmark/work/serena_state",
+      "configured_python": "/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python",
+      "allowed_tools": [
+        "get_symbols_overview",
+        "find_symbol",
+        "find_referencing_symbols",
+        "find_declaration"
+      ],
+      "report_backend": "actual_serena_python_api_lsp",
+      "report_source_commit": "ab98ea676253e7a4efee7bc9f9aa7caf51cc6c52",
+      "report_languages": [
+        "python"
+      ],
+      "calls": [
+        {
+          "tool": "get_symbols_overview",
+          "arguments": {
+            "relative_path": "src/mcp/wizard_db_working_memory.py",
+            "depth": 1
+          },
+          "ok": true,
+          "elapsed_seconds": 0.23666532700008247,
+          "error": null
+        }
+      ],
+      "successful_calls": 1,
+      "checks": {
+        "configured_interpreter": true,
+        "configured_adapter": true,
+        "configured_project": true,
+        "configured_isolated_state": true,
+        "requests_inside_work": true,
+        "response_inside_work": true,
+        "requests_authored_in_recorded_command": true,
+        "requests_hash_bound": true,
+        "response_hash_bound": true,
+        "request_hash_matches_record": true,
+        "stdout_hash_matches_record": true,
+        "response_printed_in_recorded_stdout": true,
+        "recorded_navigation_executed_successfully": true,
+        "actual_serena_backend": true,
+        "python_language": true,
+        "no_inference_calls": true,
+        "calls_match_recorded_requests": true,
+        "only_allowed_tools": true,
+        "scoped_navigation_paths": true,
+        "every_call_successful": true,
+        "backend_commit_matches_local_source": true
+      },
+      "verification_pass": true,
+      "original_tool_use": {
+        "graphify_evidence": [],
+        "policy_violations": [],
+        "provenance_scope": "Actual tool-result/adapter evidence recorded by the study protocol; not native provider usage telemetry",
+        "recorded_graphify_attempts": 0,
+        "recorded_serena_adapter_attempts": 0,
+        "required_tool": "serena",
+        "required_tool_met": false,
+        "serena_evidence": [],
+        "successful_serena_calls": 0,
+        "tool_policy_compliant": false,
+        "valid_bound_graphify_queries": 0,
+        "verified_serena_calls": 0
+      },
+      "original_classification": {
+        "local_treatment_compliant": false,
+        "treatment_compliant": false
+      },
+      "corrected_classification": {
+        "required_tool_met": true,
+        "local_treatment_compliant": true,
+        "treatment_compliant": true,
+        "pipeline_treatment_compliant": true
+      },
+      "corrected_tool_use": {
+        "graphify_evidence": [],
+        "policy_violations": [],
+        "provenance_scope": "Actual tool-result/adapter evidence recorded by the study protocol; not native provider usage telemetry",
+        "recorded_graphify_attempts": 0,
+        "recorded_serena_adapter_attempts": 1,
+        "required_tool": "serena",
+        "required_tool_met": true,
+        "serena_evidence": [
+          {
+            "sequence": 5,
+            "command": [
+              "python",
+              "-c",
+              "import json, os, subprocess\nfrom pathlib import Path\nwork=Path('_benchmark/work'); work.mkdir(parents=True, exist_ok=True)\nrequests=work/'serena_requests.json'; output=work/'serena_response.json'\nrequests.write_text(json.dumps([{\"tool\":\"get_symbols_overview\",\"arguments\":{\"relative_path\":\"src/mcp/wizard_db_working_memory.py\",\"depth\":1}}]))\nenv=dict(os.environ); env['PATH']=\"/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin\"+os.pathsep+env.get('PATH','')\np=subprocess.run([\"/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python\",\"/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py\",'--project',\"/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena\",'--requests',str(requests.resolve()),'--output',str(output.resolve()),'--state-dir',\"/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena/_benchmark/work/serena_state\",'--tool-timeout','15','--total-timeout','120'],env=env,text=True,capture_output=True)\nprint(p.stdout); print(p.stderr)\nif output.exists(): print(output.read_text())\nraise SystemExit(p.returncode)\n"
+            ],
+            "request_sha256": "573e2543facf74d2f44e073c90bec661ab6ac8816adb1740e06f0f1741a4fbda",
+            "returncode": 0,
+            "subprocess_executed": true,
+            "calls": [
+              {
+                "tool": "get_symbols_overview",
+                "arguments": {
+                  "relative_path": "src/mcp/wizard_db_working_memory.py",
+                  "depth": 1
+                },
+                "ok": true,
+                "elapsed_seconds": 0.23666532700008247,
+                "error": null
+              }
+            ],
+            "verified": true,
+            "errors": [],
+            "report_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena/_benchmark/work/serena_response.json",
+            "report_sha256": "1476be964452df7ed1837efccb900a8fc9e04a2b31b1c0abb8462c7a311babab",
+            "requests_path": "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena/_benchmark/work/serena_requests.json",
+            "requests_sha256": "5a941da092c0826f23af4cb47136f9c8c066032b1a9b087ca2c7e7199e3bf654",
+            "serena_version": "1.2.0",
+            "serena_source_commit": "ab98ea676253e7a4efee7bc9f9aa7caf51cc6c52",
+            "backend": "actual_serena_python_api_lsp",
+            "languages": [
+              "python"
+            ],
+            "initialization_error": null,
+            "adapter_elapsed_seconds": 0.9136329620014294,
+            "verification_method": "Independent static resolution of the recorded python -c wrapper; no command replay; all linked artifacts hash-bound to frozen receipt",
+            "resolved_adapter_argv": [
+              "/workspace/scratch/38482ff9089b/cognos-deps/serena/.venv/bin/python",
+              "/workspace/scratch/38482ff9089b/Cognos/tools/serena_context_probe.py",
+              "--project",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena",
+              "--requests",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena/_benchmark/work/serena_requests.json",
+              "--output",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena/_benchmark/work/serena_response.json",
+              "--state-dir",
+              "/workspace/scratch/38482ff9089b/cognos-codex-multistep-trials/navigation__working_memory_batch__r2__serena/_benchmark/work/serena_state",
+              "--tool-timeout",
+              "15",
+              "--total-timeout",
+              "120"
+            ]
+          }
+        ],
+        "successful_serena_calls": 1,
+        "tool_policy_compliant": true,
+        "valid_bound_graphify_queries": 0,
+        "verified_serena_calls": 1
+      },
+      "source_integrity_unchanged": false,
+      "retained_integrity_violations": [
+        "Undeclared new project files: ['wizard_state.db']"
+      ]
+    }
+  ]
+}

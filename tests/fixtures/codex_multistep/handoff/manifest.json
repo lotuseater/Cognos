@@ -1,0 +1,27 @@
+{
+  "isolation": "Do not copy private/, authoring/, task manifests, or future-stage files to a solver checkout.",
+  "schema_version": 1,
+  "solver_pilots": 0,
+  "status": "author_validated_pending_parent_review",
+  "suite": "actual_handoff_multistep",
+  "tasks": [
+    {
+      "initial_source_lines": 710,
+      "manifest": "field_sync/manifest.json",
+      "mutants_rejected": 4,
+      "original_stage1": 5,
+      "reference_final": 24,
+      "reference_stage1": 12,
+      "task_id": "field_sync"
+    },
+    {
+      "initial_source_lines": 701,
+      "manifest": "lease_workflows/manifest.json",
+      "mutants_rejected": 4,
+      "original_stage1": 5,
+      "reference_final": 24,
+      "reference_stage1": 12,
+      "task_id": "lease_workflows"
+    }
+  ]
+}

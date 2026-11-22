@@ -1,0 +1,59 @@
+{
+  "case_id": "hypothesis_reservation_ledger_cpp",
+  "source_sha256": {
+    "include/engine.h": "cf863488d0c2719325848892994ca00ecebe4e4fd0c112b5454f8d9d0d094784",
+    "include/policy.h": "6cb9e3838d33cb2d06a0a4486dd6e9ffe41cd04356478bbc5c63cb3525608d60",
+    "src/engine.cpp": "c90275c19a5fad1b45ef159a84ae3736b85d79a044fea040491e1d188877bbe7",
+    "src/main.cpp": "0db86249ee5e001d01519216e02d45f773db1c38c82b5c6eba1a32ae87fcf54a",
+    "src/policy.cpp": "4e5b2acde6384b002bb3be86fa5ff67ef3d0274bd94380843e74d12c37278791"
+  },
+  "executed_at_utc": "2026-11-22T19:40:34.223961+00:00",
+  "groups_passed": 2,
+  "groups_total": 3,
+  "fully_passing": false,
+  "groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "passed": false,
+      "detail": "[{\"returncode\": 0, \"actual\": [\"ADDED\", \"RESERVED\", \"RESERVED\", \"BALANCE 2\"], \"expected\": [\"ADDED\", \"RESERVED\", \"EXISTS\", \"BALANCE 5\"], \"stderr\": \"\"}]"
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "elapsed_seconds": 1.137573687999975,
+  "build": {
+    "command": [
+      "g++-14",
+      "-std=c++17",
+      "-O0",
+      "-I",
+      "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_reservation_ledger_cpp/project/include",
+      "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_reservation_ledger_cpp/project/src/engine.cpp",
+      "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_reservation_ledger_cpp/project/src/main.cpp",
+      "/workspace/scratch/38482ff9089b/Cognos/tests/fixtures/codex_workflows/cases/hypothesis_reservation_ledger_cpp/project/src/policy.cpp",
+      "-o",
+      "/tmp/workflow_check_28lgz415/app"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "source_unchanged_during_check": true
+}

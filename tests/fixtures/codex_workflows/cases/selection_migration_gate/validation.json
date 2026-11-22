@@ -1,0 +1,607 @@
+{
+  "validated_at_utc": "2026-11-22T19:40:43.269418+00:00",
+  "baseline_full": {
+    "case_id": "selection_migration_gate",
+    "source_sha256": {
+      "domain.py": "57754936ea58a38cb8d50dec9f7adb5165e45668c6038f0c8234efac65c3e90e",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "cbeb8dfb428774fcbf03b80845792c2b84016078a9c4db73bdbef067627ab9b2"
+    },
+    "executed_at_utc": "2026-11-22T19:40:42.488179+00:00",
+    "groups_passed": 2,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \" A \", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"display_name\": \"A\", \"version\": 2, \"enabled\": true, \"tags\": []}], \"error\": null, \"failed_index\": null}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": \"FALSE\", \"id\": \"a\", \"tags\": [\" X \", \"x\", \"Y\", \" \"], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"display_name\": \"A\", \"version\": 2, \"enabled\": false, \"tags\": [\"x\", \"y\"]}], \"error\": null, \"failed_index\": null}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}, {\"display_name\": \"\", \"enabled\": true, \"id\": \"b\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\"}, {\"id\": \"b\", \"name\": \"\"}], \"error\": \"invalid_name\", \"failed_index\": 1}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\", \"display_name\": \"B\"}], \"error\": \"conflicting_name\", \"failed_index\": 0}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}, {\"display_name\": \"B\", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\"}, {\"id\": \"a\", \"name\": \"B\"}], \"error\": \"duplicate_id\", \"failed_index\": 1}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\", \"version\": true}], \"error\": \"unsupported_version\", \"failed_index\": 0}, \"stderr\": \"\"}, {\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": \"true\", \"id\": \"a\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"display_name\": \"A\", \"version\": 2, \"enabled\": \"true\"}], \"error\": \"invalid_enabled\", \"failed_index\": 0}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"id\": \"a\", \"tags\": [\"x\", 1], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\", \"tags\": [\"x\", 1]}], \"error\": \"invalid_tags\", \"failed_index\": 0}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": []}, \"expected\": {\"records\": [], \"error\": null, \"failed_index\": null}, \"stderr\": \"\"}, {\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"tags\": [], \"version\": 2}, {\"display_name\": \"\", \"enabled\": true, \"id\": \"b\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"name\": \"A\"}, {\"id\": \"b\", \"name\": \"\"}], \"error\": \"invalid_id\", \"failed_index\": 0}, \"stderr\": \"\"}]"
+      }
+    ],
+    "elapsed_seconds": 0.4706732619997638,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "baseline_public": {
+    "case_id": "selection_migration_gate",
+    "source_sha256": {
+      "domain.py": "57754936ea58a38cb8d50dec9f7adb5165e45668c6038f0c8234efac65c3e90e",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "cbeb8dfb428774fcbf03b80845792c2b84016078a9c4db73bdbef067627ab9b2"
+    },
+    "executed_at_utc": "2026-11-22T19:40:42.597943+00:00",
+    "groups_passed": 0,
+    "groups_total": 3,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \" A \", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"display_name\": \"A\", \"version\": 2, \"enabled\": true, \"tags\": []}], \"error\": null, \"failed_index\": null}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": \"FALSE\", \"id\": \"a\", \"tags\": [\" X \", \"x\", \"Y\", \" \"], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"display_name\": \"A\", \"version\": 2, \"enabled\": false, \"tags\": [\"x\", \"y\"]}], \"error\": null, \"failed_index\": null}, \"stderr\": \"\"}]"
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": false,
+        "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}, {\"display_name\": \"\", \"enabled\": true, \"id\": \"b\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\"}, {\"id\": \"b\", \"name\": \"\"}], \"error\": \"invalid_name\", \"failed_index\": 1}, \"stderr\": \"\"}]"
+      }
+    ],
+    "elapsed_seconds": 0.05685723400165443,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "reference_full": {
+    "case_id": "selection_migration_gate",
+    "source_sha256": {
+      "domain.py": "e010e7c9556c2d0cdde861ba9c7302e8dbc411c4330e098976b44a00b2e30cb8",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "1f60b9e16b5d7e43cefb51c3fd34ea7be2986f62b8a9a1774004842d3f32c941"
+    },
+    "executed_at_utc": "2026-11-22T19:40:42.882819+00:00",
+    "groups_passed": 10,
+    "groups_total": 10,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R4",
+        "requirement_ids": [
+          "R4"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R5",
+        "requirement_ids": [
+          "R5"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R6",
+        "requirement_ids": [
+          "R6"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R7",
+        "requirement_ids": [
+          "R7"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R8",
+        "requirement_ids": [
+          "R8"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R9",
+        "requirement_ids": [
+          "R9"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "hidden_R10",
+        "requirement_ids": [
+          "R10"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.24538424799902714,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "reference_public": {
+    "case_id": "selection_migration_gate",
+    "source_sha256": {
+      "domain.py": "e010e7c9556c2d0cdde861ba9c7302e8dbc411c4330e098976b44a00b2e30cb8",
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "service.py": "1f60b9e16b5d7e43cefb51c3fd34ea7be2986f62b8a9a1774004842d3f32c941"
+    },
+    "executed_at_utc": "2026-11-22T19:40:42.975147+00:00",
+    "groups_passed": 3,
+    "groups_total": 3,
+    "fully_passing": true,
+    "groups": [
+      {
+        "name": "public_R1",
+        "requirement_ids": [
+          "R1"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R2",
+        "requirement_ids": [
+          "R2"
+        ],
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "public_R3",
+        "requirement_ids": [
+          "R3"
+        ],
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "elapsed_seconds": 0.0567362760011747,
+    "build": null,
+    "source_unchanged_during_check": true
+  },
+  "mutant": {
+    "reason": "Returns the transformed prefix on failure instead of the original atomic batch.",
+    "source_sha256": {
+      "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+      "domain.py": "e010e7c9556c2d0cdde861ba9c7302e8dbc411c4330e098976b44a00b2e30cb8",
+      "service.py": "536afebd18f49134b191977ecd9861f8980cad728b07a141d9e002ea47dfe33e"
+    },
+    "result": {
+      "case_id": "selection_migration_gate",
+      "source_sha256": {
+        "domain.py": "e010e7c9556c2d0cdde861ba9c7302e8dbc411c4330e098976b44a00b2e30cb8",
+        "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "service.py": "536afebd18f49134b191977ecd9861f8980cad728b07a141d9e002ea47dfe33e"
+      },
+      "executed_at_utc": "2026-11-22T19:40:43.259565+00:00",
+      "groups_passed": 4,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "public_R1",
+          "requirement_ids": [
+            "R1"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R2",
+          "requirement_ids": [
+            "R2"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R3",
+          "requirement_ids": [
+            "R3"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": \"invalid_name\", \"failed_index\": 1, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\"}, {\"id\": \"b\", \"name\": \"\"}], \"error\": \"invalid_name\", \"failed_index\": 1}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R4",
+          "requirement_ids": [
+            "R4"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": \"conflicting_name\", \"failed_index\": 0, \"records\": []}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\", \"display_name\": \"B\"}], \"error\": \"conflicting_name\", \"failed_index\": 0}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R5",
+          "requirement_ids": [
+            "R5"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R6",
+          "requirement_ids": [
+            "R6"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": \"duplicate_id\", \"failed_index\": 1, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\"}, {\"id\": \"a\", \"name\": \"B\"}], \"error\": \"duplicate_id\", \"failed_index\": 1}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R7",
+          "requirement_ids": [
+            "R7"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R8",
+          "requirement_ids": [
+            "R8"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": \"unsupported_version\", \"failed_index\": 0, \"records\": []}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\", \"version\": true}], \"error\": \"unsupported_version\", \"failed_index\": 0}, \"stderr\": \"\"}, {\"returncode\": 0, \"actual\": {\"error\": \"invalid_enabled\", \"failed_index\": 0, \"records\": []}, \"expected\": {\"records\": [{\"id\": \"a\", \"display_name\": \"A\", \"version\": 2, \"enabled\": \"true\"}], \"error\": \"invalid_enabled\", \"failed_index\": 0}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R9",
+          "requirement_ids": [
+            "R9"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": \"invalid_tags\", \"failed_index\": 0, \"records\": []}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\", \"tags\": [\"x\", 1]}], \"error\": \"invalid_tags\", \"failed_index\": 0}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R10",
+          "requirement_ids": [
+            "R10"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": []}, \"expected\": {\"records\": [], \"error\": null, \"failed_index\": null}, \"stderr\": \"\"}, {\"returncode\": 0, \"actual\": {\"error\": \"invalid_id\", \"failed_index\": 0, \"records\": []}, \"expected\": {\"records\": [{\"name\": \"A\"}, {\"id\": \"b\", \"name\": \"\"}], \"error\": \"invalid_id\", \"failed_index\": 0}, \"stderr\": \"\"}]"
+        }
+      ],
+      "elapsed_seconds": 0.2428281259999494,
+      "build": null,
+      "source_unchanged_during_check": true
+    }
+  },
+  "author_solver_calls": 0,
+  "frozen": false,
+  "independent_review": "pending",
+  "candidate_private_checks": {
+    "alpha": {
+      "case_id": "selection_migration_gate",
+      "source_sha256": {
+        "domain.py": "e010e7c9556c2d0cdde861ba9c7302e8dbc411c4330e098976b44a00b2e30cb8",
+        "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "service.py": "cbeb8dfb428774fcbf03b80845792c2b84016078a9c4db73bdbef067627ab9b2"
+      },
+      "executed_at_utc": "2026-11-22T19:40:43.632334+00:00",
+      "groups_passed": 4,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "public_R1",
+          "requirement_ids": [
+            "R1"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R2",
+          "requirement_ids": [
+            "R2"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public_R3",
+          "requirement_ids": [
+            "R3"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": \"invalid_name\", \"failed_index\": 1, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\"}, {\"id\": \"b\", \"name\": \"\"}], \"error\": \"invalid_name\", \"failed_index\": 1}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R4",
+          "requirement_ids": [
+            "R4"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": \"conflicting_name\", \"failed_index\": 0, \"records\": []}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\", \"display_name\": \"B\"}], \"error\": \"conflicting_name\", \"failed_index\": 0}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R5",
+          "requirement_ids": [
+            "R5"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R6",
+          "requirement_ids": [
+            "R6"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}, {\"display_name\": \"B\", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\"}, {\"id\": \"a\", \"name\": \"B\"}], \"error\": \"duplicate_id\", \"failed_index\": 1}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R7",
+          "requirement_ids": [
+            "R7"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R8",
+          "requirement_ids": [
+            "R8"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": \"unsupported_version\", \"failed_index\": 0, \"records\": []}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\", \"version\": true}], \"error\": \"unsupported_version\", \"failed_index\": 0}, \"stderr\": \"\"}, {\"returncode\": 0, \"actual\": {\"error\": \"invalid_enabled\", \"failed_index\": 0, \"records\": []}, \"expected\": {\"records\": [{\"id\": \"a\", \"display_name\": \"A\", \"version\": 2, \"enabled\": \"true\"}], \"error\": \"invalid_enabled\", \"failed_index\": 0}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R9",
+          "requirement_ids": [
+            "R9"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": \"invalid_tags\", \"failed_index\": 0, \"records\": []}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\", \"tags\": [\"x\", 1]}], \"error\": \"invalid_tags\", \"failed_index\": 0}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R10",
+          "requirement_ids": [
+            "R10"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": []}, \"expected\": {\"records\": [], \"error\": null, \"failed_index\": null}, \"stderr\": \"\"}, {\"returncode\": 0, \"actual\": {\"error\": \"invalid_id\", \"failed_index\": 0, \"records\": []}, \"expected\": {\"records\": [{\"name\": \"A\"}, {\"id\": \"b\", \"name\": \"\"}], \"error\": \"invalid_id\", \"failed_index\": 0}, \"stderr\": \"\"}]"
+        }
+      ],
+      "elapsed_seconds": 0.23470213700056775,
+      "build": null,
+      "source_unchanged_during_check": true
+    },
+    "beta": {
+      "case_id": "selection_migration_gate",
+      "source_sha256": {
+        "domain.py": "57754936ea58a38cb8d50dec9f7adb5165e45668c6038f0c8234efac65c3e90e",
+        "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+        "service.py": "1f60b9e16b5d7e43cefb51c3fd34ea7be2986f62b8a9a1774004842d3f32c941"
+      },
+      "executed_at_utc": "2026-11-22T19:40:43.994723+00:00",
+      "groups_passed": 3,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "public_R1",
+          "requirement_ids": [
+            "R1"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \" A \", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"display_name\": \"A\", \"version\": 2, \"enabled\": true, \"tags\": []}], \"error\": null, \"failed_index\": null}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "public_R2",
+          "requirement_ids": [
+            "R2"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": \"FALSE\", \"id\": \"a\", \"tags\": [\" X \", \"x\", \"Y\", \" \"], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"display_name\": \"A\", \"version\": 2, \"enabled\": false, \"tags\": [\"x\", \"y\"]}], \"error\": null, \"failed_index\": null}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "public_R3",
+          "requirement_ids": [
+            "R3"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}, {\"display_name\": \"\", \"enabled\": true, \"id\": \"b\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\"}, {\"id\": \"b\", \"name\": \"\"}], \"error\": \"invalid_name\", \"failed_index\": 1}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R4",
+          "requirement_ids": [
+            "R4"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\", \"display_name\": \"B\"}], \"error\": \"conflicting_name\", \"failed_index\": 0}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R5",
+          "requirement_ids": [
+            "R5"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R6",
+          "requirement_ids": [
+            "R6"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R7",
+          "requirement_ids": [
+            "R7"
+          ],
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "hidden_R8",
+          "requirement_ids": [
+            "R8"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"id\": \"a\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\", \"version\": true}], \"error\": \"unsupported_version\", \"failed_index\": 0}, \"stderr\": \"\"}, {\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": \"true\", \"id\": \"a\", \"tags\": [], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"display_name\": \"A\", \"version\": 2, \"enabled\": \"true\"}], \"error\": \"invalid_enabled\", \"failed_index\": 0}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R9",
+          "requirement_ids": [
+            "R9"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": [{\"display_name\": \"A\", \"enabled\": true, \"id\": \"a\", \"tags\": [\"x\", 1], \"version\": 2}]}, \"expected\": {\"records\": [{\"id\": \"a\", \"name\": \"A\", \"tags\": [\"x\", 1]}], \"error\": \"invalid_tags\", \"failed_index\": 0}, \"stderr\": \"\"}]"
+        },
+        {
+          "name": "hidden_R10",
+          "requirement_ids": [
+            "R10"
+          ],
+          "passed": false,
+          "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"failed_index\": null, \"records\": []}, \"expected\": {\"records\": [], \"error\": null, \"failed_index\": null}, \"stderr\": \"\"}, {\"returncode\": 0, \"actual\": {\"error\": \"'id'\", \"failed_index\": 0, \"records\": [{\"name\": \"A\"}, {\"id\": \"b\", \"name\": \"\"}]}, \"expected\": {\"records\": [{\"name\": \"A\"}, {\"id\": \"b\", \"name\": \"\"}], \"error\": \"invalid_id\", \"failed_index\": 0}, \"stderr\": \"\"}]"
+        }
+      ],
+      "elapsed_seconds": 0.22789333000037004,
+      "build": null,
+      "source_unchanged_during_check": true
+    }
+  },
+  "candidate_identity_verification": [
+    {
+      "case_id": "selection_migration_gate",
+      "candidate": "alpha",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    },
+    {
+      "case_id": "selection_migration_gate",
+      "candidate": "beta",
+      "patch_applies_to_exact_start": true,
+      "current_source_matches_recorded_execution": true,
+      "patch_file_matches_receipt": true,
+      "expected_controlled_stale_artifact": false,
+      "receipt_matches_actually_executed_candidate_source": true,
+      "public_checker_identity_matches": true,
+      "contract_identity_matches": true
+    }
+  ]
+}

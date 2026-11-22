@@ -1,0 +1,251 @@
+{
+  "case_id": "sc_percentile_report",
+  "status": "passed_author_gate",
+  "checks": {
+    "project_public": {
+      "exit_code": 1,
+      "groups_passed": 1,
+      "groups_total": 3,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "even_median_discrete",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [{'key': 'a', 'count': 2, 'value': 120}]}; got {'groups': [{'key': 'a', 'count': 2, 'value': 140.0}]}"
+        },
+        {
+          "name": "upper_quartile",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [{'key': 'a', 'count': 4, 'value': 3}]}; got {'groups': [{'key': 'a', 'count': 4, 'value': 2.5}]}"
+        },
+        {
+          "name": "null_group_and_order",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "project_full": {
+      "exit_code": 1,
+      "groups_passed": 3,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "even_median_discrete",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [{'key': 'a', 'count': 2, 'value': 120}]}; got {'groups': [{'key': 'a', 'count': 2, 'value': 140.0}]}"
+        },
+        {
+          "name": "upper_quartile",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [{'key': 'a', 'count': 4, 'value': 3}]}; got {'groups': [{'key': 'a', 'count': 4, 'value': 2.5}]}"
+        },
+        {
+          "name": "null_group_and_order",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rank_edges",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [{'key': 'a', 'count': 3, 'value': 2}]}; got {'groups': [{'key': 'a', 'count': 3, 'value': 5.0}]}"
+        },
+        {
+          "name": "duplicates_negative_values",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [{'key': 'a', 'count': 4, 'value': 9}]}; got {'groups': [{'key': 'a', 'count': 4, 'value': 2.0}]}"
+        },
+        {
+          "name": "filter_before_group",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [{'key': 'a', 'count': 2, 'value': 0}]}; got {'groups': [{'key': 'a', 'count': 2, 'value': 2.5}]}"
+        },
+        {
+          "name": "empty_and_filter_all",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "invalid_request_types",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [{'key': 'a', 'count': 2, 'value': 1}]}; got {'groups': [{'key': 'a', 'count': 2, 'value': 2.0}]}"
+        },
+        {
+          "name": "permutation_invariance",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [{'key': 'a', 'count': 5, 'value': 6}]}; got {'groups': [{'key': 'a', 'count': 5, 'value': 4.0}]}"
+        },
+        {
+          "name": "python_payload_immutable",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_public": {
+      "exit_code": 0,
+      "groups_passed": 3,
+      "groups_total": 3,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "even_median_discrete",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upper_quartile",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "null_group_and_order",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_full": {
+      "exit_code": 0,
+      "groups_passed": 10,
+      "groups_total": 10,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "even_median_discrete",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upper_quartile",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "null_group_and_order",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "rank_edges",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "duplicates_negative_values",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "filter_before_group",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "empty_and_filter_all",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "invalid_request_types",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "permutation_invariance",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "python_payload_immutable",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  },
+  "semantic_mutant": {
+    "file": "engine.py",
+    "replace_from": "rank=(len(values)*percentile+99)//100",
+    "replace_to": "rank=max(1,(len(values)*percentile)//100)",
+    "source_sha256": {
+      "engine.mjs": "b15cb5eeba48f15682971afc32d0d05ee11806001b03e8b85cb564aeef0f4a92",
+      "engine.py": "21422114534c77c5d5101fd8bdb26c4bf2337b379bc9f8f7e99b20116c1aad04",
+      "query.mjs": "79f9969ac6209e88cb9ecb400540d224afe9af60795c9a954fdad7526e5139d3",
+      "query.py": "a52ee4064973843926b157efdebf30530a91bc61df356fb0b3be1a79605d78da"
+    },
+    "exit_code": 1,
+    "groups_passed": 8,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "even_median_discrete",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "upper_quartile",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "null_group_and_order",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "rank_edges",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "duplicates_negative_values",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "filter_before_group",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "empty_and_filter_all",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "invalid_request_types",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "permutation_invariance",
+        "passed": false,
+        "detail": "AssertionError: expected {'groups': [{'key': 'a', 'count': 5, 'value': 6}]}; got {'groups': [{'key': 'a', 'count': 5, 'value': 4}]}"
+      },
+      {
+        "name": "python_payload_immutable",
+        "passed": false,
+        "detail": "AssertionError: expected {'groups': [{'key': 'a', 'count': 3, 'value': 4}]}; got {'groups': [{'key': 'a', 'count': 3, 'value': 2}]}"
+      }
+    ]
+  },
+  "source_sha256": {
+    "engine.mjs": "d86188fada8875655129f4a0610b87a6f28ba6e0fb151eeeab0f1f7ce7aea28b",
+    "engine.py": "de7a7c63273685e15f199b2e6f598831ebebd682d43e4f10c6fbcf2914d80f99",
+    "query.mjs": "79f9969ac6209e88cb9ecb400540d224afe9af60795c9a954fdad7526e5139d3",
+    "query.py": "a52ee4064973843926b157efdebf30530a91bc61df356fb0b3be1a79605d78da"
+  },
+  "reference_sha256": {
+    "engine.mjs": "b15cb5eeba48f15682971afc32d0d05ee11806001b03e8b85cb564aeef0f4a92",
+    "engine.py": "f950d0a93c3c13962c0a412a3c8d8cc798286b6b9bee909b30f80449298ed95d",
+    "query.mjs": "79f9969ac6209e88cb9ecb400540d224afe9af60795c9a954fdad7526e5139d3",
+    "query.py": "a52ee4064973843926b157efdebf30530a91bc61df356fb0b3be1a79605d78da"
+  },
+  "public_checker_sha256": "24bfd3caa4475b0b39a4955a56197fd0a5baa497c517c5e7cc2d7cf882d949ed",
+  "private_checker_sha256": "b8c9305745c9e0ca91367ae3a25d4c95cfd7d106f1663ff85ca228012e42778b",
+  "authoring_only": true,
+  "no_solver_inference": true
+}

@@ -1,0 +1,61 @@
+{
+  "task_id": "wd_invoice_export",
+  "source_sha256": {
+    "invoice_export.py": "27198830d3641d8b1271c72c2b839cd2771bc86b0511e9a36ff8fb610ed79c73",
+    "invoice_format.py": "fd27881c8eea8da240c766b9de8bc9f1a12f5dc6f16f546671df887e83b5696f",
+    "invoice_math.py": "613060d3bc303cedaf4d973587aa6450b0a8c065ca5711335d071a7ddbd66e54"
+  },
+  "checker_sha256": "59fa941977dc5cabcfd5b0fc9d0b5825dfe684fa4cf87e96e6367669a8859688",
+  "executions": [
+    {
+      "replay": 1,
+      "exit_code": 1,
+      "result": "check-01.json",
+      "result_sha256": "b65d38892970e83866be1fbf9c33fe9845bc58a677f2c49b049cf6a061549c48"
+    },
+    {
+      "replay": 2,
+      "exit_code": 1,
+      "result": "check-02.json",
+      "result_sha256": "b65d38892970e83866be1fbf9c33fe9845bc58a677f2c49b049cf6a061549c48"
+    },
+    {
+      "replay": 3,
+      "exit_code": 1,
+      "result": "check-03.json",
+      "result_sha256": "b65d38892970e83866be1fbf9c33fe9845bc58a677f2c49b049cf6a061549c48"
+    },
+    {
+      "replay": 4,
+      "exit_code": 1,
+      "result": "check-04.json",
+      "result_sha256": "b65d38892970e83866be1fbf9c33fe9845bc58a677f2c49b049cf6a061549c48"
+    },
+    {
+      "replay": 5,
+      "exit_code": 1,
+      "result": "check-05.json",
+      "result_sha256": "b65d38892970e83866be1fbf9c33fe9845bc58a677f2c49b049cf6a061549c48"
+    },
+    {
+      "replay": 6,
+      "exit_code": 1,
+      "result": "check-06.json",
+      "result_sha256": "b65d38892970e83866be1fbf9c33fe9845bc58a677f2c49b049cf6a061549c48"
+    },
+    {
+      "replay": 7,
+      "exit_code": 1,
+      "result": "check-07.json",
+      "result_sha256": "b65d38892970e83866be1fbf9c33fe9845bc58a677f2c49b049cf6a061549c48"
+    },
+    {
+      "replay": 8,
+      "exit_code": 1,
+      "result": "check-08.json",
+      "result_sha256": "b65d38892970e83866be1fbf9c33fe9845bc58a677f2c49b049cf6a061549c48"
+    }
+  ],
+  "log_sha256": "f052c300df24bff8ab84f5bf7128579c41bbbe7b8ea29cf7b6616344a4bf63cc",
+  "method": "Eight actual deterministic public-suite replays model duplicate failure traffic; no invented failure messages or private checks."
+}

@@ -1,0 +1,204 @@
+{
+  "case_id": "cm_usage_statement",
+  "mechanism": "codex_task_memory",
+  "title": "Continue the monthly usage statement",
+  "language": "Python 3",
+  "allowed_files": [
+    "usage_selection.py",
+    "usage_pricing.py",
+    "usage_statement.py"
+  ],
+  "public_group_count": 3,
+  "hidden_group_count": 7,
+  "full_group_count": 10,
+  "source_provenance": [
+    "https://github.com/lotuseater/codex/blob/f000afaffe781ef39e596e85786a94c966d9d964/codex-rs/task-memory/src/lib.rs",
+    "https://github.com/lotuseater/codex/blob/f000afaffe781ef39e596e85786a94c966d9d964/codex-rs/core/src/task_memory.rs"
+  ],
+  "adaptation": "New custom repository-style task adapting the source workflow idea; not an upstream application execution or bug report.",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "R1: usage_statement.make_statement(events, month, plans) returns {month,accounts:[{account,units,free_units,billable_units,charge_cents}],total_cents}. Account rows sort by exact case-sensitive account string. Retain accounts with selected events even if units or charge is zero.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "assets/history.md"
+    },
+    {
+      "id": "R2",
+      "text": "R2: Select events matching the requested YYYY-MM month first; then deduplicate by (account,id), first occurrence wins. An event from another month cannot suppress a selected event. Units are integers and may be negative adjustments; sum before charging.",
+      "kind": "preservation",
+      "critical_invariant": true,
+      "public_source": "assets/history.md"
+    },
+    {
+      "id": "R3",
+      "text": "R3: A plan has free_units and price_cents, each a nonnegative integer. For missing plan or field default to free_units=0 and price_cents=100. Billable units are max(0, summed units - free_units). Charge using exact integer arithmetic and sum account charges; no floats or rounding.",
+      "kind": "new_behavior",
+      "critical_invariant": true,
+      "public_source": "assets/history.md"
+    },
+    {
+      "id": "R4",
+      "text": "R4: Validate requested month as exactly four ASCII year digits, '-', then month 01..12; otherwise ValueError. Valid event fields and plans are provided. Do not normalize account case or ids and do not mutate any input objects.",
+      "kind": "preservation",
+      "critical_invariant": true,
+      "public_source": "assets/history.md"
+    },
+    {
+      "id": "R5",
+      "text": "R5: No I/O, clock calls, invoice emission, account deletion or carryover credits. This is a pure single-month statement; month with no events returns empty accounts and total_cents=0.",
+      "kind": "preservation",
+      "critical_invariant": false,
+      "public_source": "assets/history.md"
+    }
+  ],
+  "check_mapping": [
+    {
+      "name": "allowance_and_adjustment",
+      "visibility": "public",
+      "requirements": [
+        "R2",
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "case_sensitive_accounts",
+      "visibility": "public",
+      "requirements": [
+        "R1",
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "first_duplicate",
+      "visibility": "public",
+      "requirements": [
+        "R2"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "filter_before_dedupe",
+      "visibility": "hidden",
+      "requirements": [
+        "R2"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "negative_zero_account_retained",
+      "visibility": "hidden",
+      "requirements": [
+        "R1",
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "large_exact_cents",
+      "visibility": "hidden",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "partial_plan_defaults",
+      "visibility": "hidden",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "invalid_month",
+      "visibility": "hidden",
+      "requirements": [
+        "R4"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "empty_selected_month",
+      "visibility": "hidden",
+      "requirements": [
+        "R5"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "immutable",
+      "visibility": "hidden",
+      "requirements": [
+        "R4"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": true
+    }
+  ],
+  "quality_dimensions": {
+    "required_groups": 10,
+    "scope": "Only allowed production files; public checks and evidence immutable.",
+    "behavioral_tags": "new_behavior and preservation identify requirements, not observed solver quality.",
+    "performance_workload": null
+  },
+  "setup": {
+    "history": "assets/history.md",
+    "note_character_limit": 1200,
+    "author_notes_provided": false,
+    "notes": "Separate fresh Codex note producers must create generic and structured notes from identical histories. Both coding policies retain full-history access."
+  },
+  "public_bundle": [
+    "project/",
+    "issue.md",
+    "public_check.py",
+    "assets/"
+  ],
+  "controller_only": [
+    "private_check.py",
+    "reference/",
+    "case.json",
+    "validation.json",
+    "treatment_helper.py",
+    "helper_preview.json"
+  ],
+  "limitations": [
+    "Three scenarios per mechanism are exploratory, not a representative benchmark.",
+    "Author validation does not measure a workflow benefit; fresh solver trials and independent fixture review remain required.",
+    "Treatment helpers may organize identical public evidence, never expose private checks or reference code."
+  ]
+}

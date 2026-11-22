@@ -1,0 +1,248 @@
+{
+  "case_id": "cm_notification_digest",
+  "status": "passed_author_gate",
+  "checks": {
+    "project_public": {
+      "exit_code": 1,
+      "groups_passed": 0,
+      "groups_total": 3,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "priority_and_cap",
+          "passed": false,
+          "detail": "AssertionError: expected [{'recipient': 'a', 'items': [{'id': 'c', 'subject': 'subject:c'}, {'id': 'w', 'subject': 'subject:w'}], 'omitted': 1}]; got [{'recipient': 'a', 'items': [{'id': 'i', 'recipient': 'a', 'severity': 'info', 'subject': 'subject:i', 'channel': 'email', 'unread': True}, {'id': 'c', 'recipient': 'a', 'severity': 'critical', 'subject': 'subject:c', 'channel': 'email', 'unread': True}, {'id': 'w', 'recipient': 'a', 'severity': 'warning', 'subject': 'subject:w', 'channel': 'email', 'unread': True}], 'omitted': 0}]"
+        },
+        {
+          "name": "recipient_preferences",
+          "passed": false,
+          "detail": "AssertionError: expected [{'recipient': 'b', 'items': [{'id': 'w', 'subject': 'subject:w'}], 'omitted': 0}]; got [{'recipient': 'z', 'items': [{'id': 'x', 'recipient': 'z', 'severity': 'info', 'subject': 'subject:x', 'channel': 'email', 'unread': True}], 'omitted': 0}, {'recipient': 'b', 'items': [{'id': 'y', 'recipient': 'b', 'severity': 'info', 'subject': 'subject:y', 'channel': 'email', 'unread': True}, {'id': 'w', 'recipient': 'b', 'severity': 'warning', 'subject': 'subject:w', 'channel': 'email', 'unread': True}], 'omitted': 0}]"
+        },
+        {
+          "name": "first_occurrence",
+          "passed": false,
+          "detail": "AssertionError: expected [{'recipient': 'a', 'items': [{'id': 'y', 'subject': 'subject:y'}, {'id': 'x', 'subject': 'subject:x'}], 'omitted': 0}]; got [{'recipient': 'a', 'items': [{'id': 'x', 'recipient': 'a', 'severity': 'info', 'subject': 'subject:x', 'channel': 'email', 'unread': True}, {'id': 'x', 'recipient': 'a', 'severity': 'critical', 'subject': 'subject:x', 'channel': 'email', 'unread': True}, {'id': 'y', 'recipient': 'a', 'severity': 'warning', 'subject': 'subject:y', 'channel': 'email', 'unread': True}], 'omitted': 0}]"
+        }
+      ]
+    },
+    "project_full": {
+      "exit_code": 1,
+      "groups_passed": 1,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "priority_and_cap",
+          "passed": false,
+          "detail": "AssertionError: expected [{'recipient': 'a', 'items': [{'id': 'c', 'subject': 'subject:c'}, {'id': 'w', 'subject': 'subject:w'}], 'omitted': 1}]; got [{'recipient': 'a', 'items': [{'id': 'i', 'recipient': 'a', 'severity': 'info', 'subject': 'subject:i', 'channel': 'email', 'unread': True}, {'id': 'c', 'recipient': 'a', 'severity': 'critical', 'subject': 'subject:c', 'channel': 'email', 'unread': True}, {'id': 'w', 'recipient': 'a', 'severity': 'warning', 'subject': 'subject:w', 'channel': 'email', 'unread': True}], 'omitted': 0}]"
+        },
+        {
+          "name": "recipient_preferences",
+          "passed": false,
+          "detail": "AssertionError: expected [{'recipient': 'b', 'items': [{'id': 'w', 'subject': 'subject:w'}], 'omitted': 0}]; got [{'recipient': 'z', 'items': [{'id': 'x', 'recipient': 'z', 'severity': 'info', 'subject': 'subject:x', 'channel': 'email', 'unread': True}], 'omitted': 0}, {'recipient': 'b', 'items': [{'id': 'y', 'recipient': 'b', 'severity': 'info', 'subject': 'subject:y', 'channel': 'email', 'unread': True}, {'id': 'w', 'recipient': 'b', 'severity': 'warning', 'subject': 'subject:w', 'channel': 'email', 'unread': True}], 'omitted': 0}]"
+        },
+        {
+          "name": "first_occurrence",
+          "passed": false,
+          "detail": "AssertionError: expected [{'recipient': 'a', 'items': [{'id': 'y', 'subject': 'subject:y'}, {'id': 'x', 'subject': 'subject:x'}], 'omitted': 0}]; got [{'recipient': 'a', 'items': [{'id': 'x', 'recipient': 'a', 'severity': 'info', 'subject': 'subject:x', 'channel': 'email', 'unread': True}, {'id': 'x', 'recipient': 'a', 'severity': 'critical', 'subject': 'subject:x', 'channel': 'email', 'unread': True}, {'id': 'y', 'recipient': 'a', 'severity': 'warning', 'subject': 'subject:y', 'channel': 'email', 'unread': True}], 'omitted': 0}]"
+        },
+        {
+          "name": "zero_limit",
+          "passed": false,
+          "detail": "AssertionError: expected [{'recipient': 'a', 'items': [], 'omitted': 1}]; got [{'recipient': 'a', 'items': [{'id': 'x', 'recipient': 'a', 'severity': 'info', 'subject': 'subject:x', 'channel': 'email', 'unread': True}], 'omitted': 0}]"
+        },
+        {
+          "name": "channel_unread_before_dedupe",
+          "passed": false,
+          "detail": "AssertionError: expected []; got [{'recipient': 'a', 'items': [{'id': 'x', 'recipient': 'a', 'severity': 'info', 'subject': 'subject:x', 'channel': 'sms', 'unread': True}, {'id': 'x', 'recipient': 'a', 'severity': 'info', 'subject': 'subject:x', 'channel': 'email', 'unread': True}, {'id': 'z', 'recipient': 'a', 'severity': 'info', 'subject': 'subject:z', 'channel': 'EMAIL', 'unread': True}], 'omitted': 0}]"
+        },
+        {
+          "name": "id_scope_per_recipient",
+          "passed": false,
+          "detail": "AssertionError: expected [{'recipient': 'a', 'items': [{'id': 'x', 'subject': 'subject:x'}], 'omitted': 0}, {'recipient': 'z', 'items': [{'id': 'x', 'subject': 'subject:x'}], 'omitted': 0}]; got [{'recipient': 'z', 'items': [{'id': 'x', 'recipient': 'z', 'severity': 'info', 'subject': 'subject:x', 'channel': 'email', 'unread': True}], 'omitted': 0}, {'recipient': 'a', 'items': [{'id': 'x', 'recipient': 'a', 'severity': 'info', 'subject': 'subject:x', 'channel': 'email', 'unread': True}], 'omitted': 0}]"
+        },
+        {
+          "name": "privacy_projection",
+          "passed": false,
+          "detail": "AssertionError: expected [{'recipient': 'a', 'items': [{'id': '秘密', 'subject': 'subject:秘密'}], 'omitted': 0}]; got [{'recipient': 'a', 'items': [{'id': '秘密', 'recipient': 'a', 'severity': 'info', 'subject': 'subject:秘密', 'channel': 'email', 'unread': True, 'token': 'secret', 'internal': {'tenant': 4}}], 'omitted': 0}]"
+        },
+        {
+          "name": "stable_severity_ties",
+          "passed": false,
+          "detail": "AssertionError: expected [{'recipient': 'a', 'items': [{'id': 'z', 'subject': 'subject:z'}, {'id': 'a', 'subject': 'subject:a'}, {'id': 'b', 'subject': 'subject:b'}], 'omitted': 0}]; got [{'recipient': 'a', 'items': [{'id': 'z', 'recipient': 'a', 'severity': 'warning', 'subject': 'subject:z', 'channel': 'email', 'unread': True}, {'id': 'a', 'recipient': 'a', 'severity': 'warning', 'subject': 'subject:a', 'channel': 'email', 'unread': True}, {'id': 'b', 'recipient': 'a', 'severity': 'warning', 'subject': 'subject:b', 'channel': 'email', 'unread': True}], 'omitted': 0}]"
+        },
+        {
+          "name": "empty_and_defaults",
+          "passed": false,
+          "detail": "AssertionError: expected [{'recipient': 'a', 'items': [{'id': 'x', 'subject': 'subject:x'}], 'omitted': 0}]; got [{'recipient': 'a', 'items': [{'id': 'x', 'recipient': 'a', 'severity': 'info', 'subject': 'subject:x', 'channel': 'email', 'unread': True}], 'omitted': 0}]"
+        },
+        {
+          "name": "immutable",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_public": {
+      "exit_code": 0,
+      "groups_passed": 3,
+      "groups_total": 3,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "priority_and_cap",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "recipient_preferences",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "first_occurrence",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_full": {
+      "exit_code": 0,
+      "groups_passed": 10,
+      "groups_total": 10,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "priority_and_cap",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "recipient_preferences",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "first_occurrence",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "zero_limit",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "channel_unread_before_dedupe",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "id_scope_per_recipient",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "privacy_projection",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "stable_severity_ties",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "empty_and_defaults",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "immutable",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  },
+  "semantic_mutant": {
+    "file": "notification_digest.py",
+    "replace_from": "key = (recipient, event[\"id\"])",
+    "replace_to": "key = event[\"id\"]",
+    "source_sha256": {
+      "digest_preferences.py": "0e064a4977898d18af36c990aae452efee5562863bd6814c3100b18c80a6d603",
+      "digest_present.py": "37f44081f1d758335e246ffefc9d3549d8e104904ff8c55a9a8481564700a698",
+      "notification_digest.py": "2a2e336a7526b7537a04969eb8ad7b8027ac2134c3bfafaed46e98edc87d33d5"
+    },
+    "exit_code": 1,
+    "groups_passed": 9,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "priority_and_cap",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "recipient_preferences",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "first_occurrence",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "zero_limit",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "channel_unread_before_dedupe",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "id_scope_per_recipient",
+        "passed": false,
+        "detail": "AssertionError: expected [{'recipient': 'a', 'items': [{'id': 'x', 'subject': 'subject:x'}], 'omitted': 0}, {'recipient': 'z', 'items': [{'id': 'x', 'subject': 'subject:x'}], 'omitted': 0}]; got [{'recipient': 'z', 'items': [{'id': 'x', 'subject': 'subject:x'}], 'omitted': 0}]"
+      },
+      {
+        "name": "privacy_projection",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "stable_severity_ties",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "empty_and_defaults",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "immutable",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "source_sha256": {
+    "digest_preferences.py": "6b2944b3573f81f7e98474b8715a65c1be6d7ff8b7c17f1f31603c8b28c7b3e7",
+    "digest_present.py": "6e2f05c64e95ec1c39c57b0089896fa1985f14a049f787a12bbb4e5a6948b18b",
+    "notification_digest.py": "4c8b1d053cc09f87671a0cb7de7cc1beae8aa9b0fd04d9597df31c060e4b622d"
+  },
+  "reference_sha256": {
+    "digest_preferences.py": "0e064a4977898d18af36c990aae452efee5562863bd6814c3100b18c80a6d603",
+    "digest_present.py": "37f44081f1d758335e246ffefc9d3549d8e104904ff8c55a9a8481564700a698",
+    "notification_digest.py": "d7a192366b824277055009801a296e7cff5fe973b10e9f5b33b57eecf9d207b3"
+  },
+  "public_checker_sha256": "12d1fa3ab5e88b7390e84b03576f5eb6ddf74912634c3d2f553c3709c5284440",
+  "private_checker_sha256": "bf073ec30cb146f59040d72ebd99d4d7faaff6ad45f07ca4b3fdcc38e518010a",
+  "authoring_only": true,
+  "no_solver_inference": true
+}

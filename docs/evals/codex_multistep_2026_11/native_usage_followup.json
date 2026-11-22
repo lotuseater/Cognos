@@ -1,0 +1,235 @@
+{
+  "investigation": "Bounded additional read-only search for current-session and collaboration-agent native usage",
+  "first_clock_observation_utc": "2026-11-22T21:10:24Z",
+  "completed_at_utc": "2026-11-22T21:14:55.372075+00:00",
+  "exact_start_time_utc": null,
+  "native_usage_recovered": false,
+  "actual_usage": {
+    "input_tokens": null,
+    "cached_input_tokens": null,
+    "uncached_input_tokens": null,
+    "output_tokens": null,
+    "reasoning_output_tokens": null,
+    "non_reasoning_output_tokens": null,
+    "total_tokens": null,
+    "cache_write_input_tokens": null
+  },
+  "account_usage_observed": null,
+  "thread_usage_observed": null,
+  "consulted_prior_records": [
+    "docs/research/codex_native_usage_investigation_2026_11.md",
+    "docs/evals/codex_native_usage_2026_11/observations.json",
+    "docs/evals/codex_native_usage_2026_11/initial_inspection.md",
+    "docs/evals/codex_native_usage_2026_11/sources.json"
+  ],
+  "fresh_checks": [
+    {
+      "check": "Current exposed tool metadata",
+      "exposed_tool_count": 613,
+      "result": "No current-session, collaboration-agent, or native model-token usage reader/export was exposed. Usage-named Gateway tools measure storage or service limits, not model tokens."
+    },
+    {
+      "check": "Installed CLI command tree",
+      "commands": [
+        "/opt/codex/bin/codex --help",
+        "/opt/codex/bin/codex app-server --help",
+        "/opt/codex/bin/codex cloud --help",
+        "/opt/codex/bin/codex cloud status --help",
+        "/opt/codex/bin/codex debug --help",
+        "/opt/codex/bin/codex debug app-server --help"
+      ],
+      "all_exit_codes": 0,
+      "result": "No standalone usage/export reader outside the TUI or app-server is advertised. Cloud status requires a known Codex Cloud task ID and is not a collaboration-session counter."
+    },
+    {
+      "check": "Direct read-only help checks for possible account usage command",
+      "commands": [
+        "/opt/codex/bin/codex help usage",
+        "/opt/codex/bin/codex help account"
+      ],
+      "exit_codes": [
+        2,
+        2
+      ],
+      "result": "Both are unrecognized subcommands; no model request was started."
+    },
+    {
+      "check": "Supported installed protocol schema generation into temporary directories",
+      "command": "/opt/codex/bin/codex app-server generate-json-schema --out <temporary directory>",
+      "exit_code": 0,
+      "result": "The installed protocol has account/usage/read with an optional threadId, beyond the account-only example in public prose docs.",
+      "account_response_properties": [
+        "dailyUsageBuckets",
+        "summary",
+        "threadUsage"
+      ],
+      "account_summary_properties": [
+        "currentStreakDays",
+        "lifetimeTokens",
+        "longestRunningTurnSec",
+        "longestStreakDays",
+        "peakDailyTokens"
+      ],
+      "optional_thread_request": {
+        "threadId": "<known thread ID>"
+      },
+      "thread_group_nullable_token_fields": [
+        "cachedInputTokens",
+        "inputTokens",
+        "netNewInputTokens",
+        "outputTokens",
+        "totalTokens"
+      ],
+      "thread_response_description": "Estimated usage when a thread was requested and its billing route is available.",
+      "thread_read_result": "The installed ThreadReadResponse Thread object has no token-usage field.",
+      "current_access": "Unavailable: no working app-server connection is exposed. Schema generation is metadata, not an actual usage observation."
+    },
+    {
+      "check": "Official documentation and primary upstream implementation",
+      "result": "TUI /usage and /status depend on an active client session. /export exports conversation Markdown, with no documented guarantee of native usage. account/usage/read supports account aggregate activity and, in the installed schema/current source, optional thread billing estimates. Current primary source returns a null threadUsage when its billing route is unavailable (403/404)."
+    },
+    {
+      "check": "Personal Analytics integration discovery",
+      "query": "Personal Analytics",
+      "exact_matching_plugin_returned": false,
+      "result": "Search returned Data and unrelated integrations, not Personal Analytics. The plugin search is not exhaustive; no usable analytics connection was identified, and no installation was initiated."
+    },
+    {
+      "check": "Read-only native interface inventory",
+      "operations": [
+        "cua.getState",
+        "sky.list_apps",
+        "sky.list_windows"
+      ],
+      "chatgpt_desktop_app_found": false,
+      "open_native_window_count": 0,
+      "result": "No native ChatGPT Desktop usage interface is available in this workspace. No app or browser was opened and no sign-in was attempted."
+    },
+    {
+      "check": "Documented Agents API observability and trace export",
+      "result": "The separate public Agents API documents best-effort session and turn usage and subagent attribution. No current-session API resource mapping, authorized project connection, or matching reader tool is exposed here. No credentials or internal endpoint were probed."
+    },
+    {
+      "check": "Single bounded documented stdio account/usage/read probe",
+      "result": "See stdio_followup_probe for safe protocol and error metadata."
+    }
+  ],
+  "scope_limits": [
+    "Account daily/lifetime totals cannot isolate these experiments from concurrent user activity or provide a per-experiment input/output split.",
+    "Thread usage requires known thread identity, capture boundaries, reporting completion, and reconciliation of root and all child agents; its coverage cannot be inferred from the schema.",
+    "Official Desktop documentation warns that main-chat displayed usage may omit subagents, separate tasks, tools, background activity, or delayed records.",
+    "The documented thread-usage route is a useful future source, not recovered historical data or proof that current collaboration agents can access it.",
+    "No new evidence changed the previously demonstrated app-server initialization failure.",
+    "The documented stdio app-server route was attempted once with a valid environment-provided current thread ID; no raw ID, authentication material, or financial values were exported."
+  ],
+  "actions_not_repeated": [
+    "No codex exec or review model preflight",
+    "No doctor, daemon-connection, Gateway-inventory, or mount retry",
+    "No HOME or CODEX_HOME reassignment",
+    "No mount, access rule, configuration, authentication, or permission changes",
+    "No credential read, copy, login, or undocumented internal HTTP request",
+    "No remote paid task or model job"
+  ],
+  "fallback_measurement_contract": {
+    "permitted_label": "Recorded authored-output tokens (retokenized visible output), plus elapsed time",
+    "input_tokens": null,
+    "native_output_tokens": null,
+    "hidden_reasoning_output_tokens": null,
+    "method": "Preserve every captured assistant-authored message and tool-call argument within declared task boundaries. Retokenize those exact bytes with a declared deterministic tokenizer/version. State captured surfaces and any omissions.",
+    "include": [
+      "Visible assistant text",
+      "Captured assistant-authored code, patches, and tool-call arguments",
+      "Captured retries and helper/reviewer outputs within the measured policy"
+    ],
+    "exclude": [
+      "Tool-result text and command stdout generated by the execution environment",
+      "Reconstructed input history or estimated prompt costs",
+      "Hidden reasoning and unobserved provider framing",
+      "Duplicate copies of an emitted patch counted again as final file contents"
+    ],
+    "incomplete_capture_rule": "If only deliverable files or final messages are preserved, label that narrower scope explicitly; do not claim all model output.",
+    "time_rule": "Record task wall time and helper-stage times with explicit start/end boundaries; distinguish parallel elapsed time from summed agent time.",
+    "comparison_rule": "Keep native Qwen output separate from retokenized Codex visible output. For a directly comparable visible-output measure, retokenize both models' preserved outputs using the same declared tokenizer.",
+    "conclusion": "This fallback satisfies the user's approved reduced scope without inventing actual input/output usage or hidden reasoning counts."
+  },
+  "sources": [
+    {
+      "url": "https://learn.chatgpt.com/docs/developer-commands",
+      "ref": "turn103193852view2",
+      "supports": "TUI /usage, /status, and Markdown /export behavior"
+    },
+    {
+      "url": "https://learn.chatgpt.com/docs/app-server",
+      "ref": "turn380567263view0",
+      "supports": "Supported account/usage/read and account aggregate example"
+    },
+    {
+      "url": "https://github.com/openai/codex/blob/main/codex-rs/app-server-protocol/src/protocol/v2/account.rs",
+      "ref": "turn111789099search0",
+      "supports": "Optional threadId and estimated threadUsage contract"
+    },
+    {
+      "url": "https://github.com/openai/codex/blob/main/codex-rs/app-server/src/request_processors/account_processor.rs",
+      "ref": "turn111789099search2",
+      "supports": "Per-thread group mapping and null result on unavailable billing route"
+    },
+    {
+      "url": "https://help.openai.com/en/articles/20001478-reviewing-work-and-codex-usage-and-using-personal-analytics-in-chatgpt-desktop",
+      "ref": "turn380567263view3",
+      "supports": "Desktop token history and incomplete main-chat/subagent coverage"
+    },
+    {
+      "url": "https://developers.openai.com/api/docs/guides/agents-api/observability",
+      "ref": "turn380567263view2",
+      "supports": "Separate Agents API turn usage, subagent attribution, null-as-unknown semantics"
+    },
+    {
+      "url": "https://learn.chatgpt.com/docs/app-server",
+      "ref": "turn885502274view0",
+      "supports": "Documented stdio initialize/initialized handshake"
+    }
+  ],
+  "preservation": {
+    "prior_records_modified": false,
+    "only_persistent_file_written_by_this_investigation": "docs/evals/codex_multistep_2026_11/native_usage_followup.json",
+    "commit_or_push_performed": false
+  },
+  "stdio_followup_probe": {
+    "operation": "documented_stdio_account_usage_read",
+    "started_at_utc": "2026-11-22T21:14:48.953756+00:00",
+    "command": [
+      "/opt/codex/bin/codex",
+      "app-server",
+      "--listen",
+      "stdio://"
+    ],
+    "current_thread_id_source": "CODEX_THREAD_ID",
+    "valid_environment_thread_id": true,
+    "thread_identity_exported": false,
+    "thread_identity_mapping_to_collaboration_child_verified": false,
+    "initialize_sent": true,
+    "initialize_success": false,
+    "usage_request_sent": false,
+    "usage_response_received": false,
+    "read_only_request_method": "account/usage/read",
+    "jsonrpc_errors": [],
+    "server_estimated_thread_usage": null,
+    "native_model_turn_created": false,
+    "timed_out": false,
+    "process_exit_code": 1,
+    "shutdown_action": "stdio_close",
+    "stdout_bytes": 0,
+    "stderr_bytes": 377,
+    "stderr_read_only_filesystem_marker": false,
+    "stderr_permission_denied_marker": false,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "8138561ae85666e124e28d2dec7606ac68e7ec871db777508e72f0f00443f928",
+    "raw_protocol_and_stderr_retained": false,
+    "elapsed_seconds": 6.41832,
+    "completed_at_utc": "2026-11-22T21:14:55.372075+00:00",
+    "intended_request_scoped_to_environment_thread": true,
+    "failure_classification": "process_exited_before_initialize_response",
+    "specific_stderr_failure_reason": null,
+    "failure_qualification": "No initialize response was returned. Raw stderr was not retained; EROFS and permission-denied markers were absent, so the prior EROFS diagnosis is not asserted for this probe."
+  }
+}

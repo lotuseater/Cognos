@@ -1,0 +1,26 @@
+--- a/src/engine.cpp
++++ b/src/engine.cpp
+@@ -6,10 +6,10 @@
+  if(w[0]=="APPLY"){
+   long long rev,budget,n;if(w.size()<4||!number(w[1],rev)||!number(w[2],budget)||!number(w[3],n)||budget<1||budget>100||n>20||w.size()!=4+2*n)return "INVALID";
+   std::map<std::string,long long> candidate;long long sum=0;
+-  for(long long i=0;i<n;++i){auto key=w[4+2*i];long long value;if(!valid_id(key)||!number(w[5+2*i],value)||value>budget)return "INVALID";candidate[key]=value;sum+=value;}
+-
+-
+-  revision=rev;limit=budget;values.insert(candidate.begin(),candidate.end());return "APPLIED";
++  for(long long i=0;i<n;++i){auto key=w[4+2*i];long long value;if(!valid_id(key)||!number(w[5+2*i],value)||value>budget||candidate.count(key))return "INVALID";candidate[key]=value;sum+=value;}
++  if(sum>budget)return "INVALID";
++  if(rev<=revision)return "STALE";
++  revision=rev;limit=budget;values=candidate;return "APPLIED";
+  }
+  if(w[0]=="GET"&&w.size()==2){auto it=values.find(w[1]);return it==values.end()?"MISSING":"VALUE "+std::to_string(it->second);}
+  if(w[0]=="SNAPSHOT"&&w.size()==1){std::string out="REV "+std::to_string(revision)+" LIMIT "+std::to_string(limit)+" ";for(auto&[k,v]:values){if(out.back()!=' ')out+=",";out+=k+"="+std::to_string(v);}if(out.back()==' ')out+="-";return out;}
+--- a/src/policy.cpp
++++ b/src/policy.cpp
+@@ -2,5 +2,5 @@
+ #include <sstream>
+ #include <cctype>
+ std::vector<std::string> words(const std::string& line) {std::istringstream in(line);std::vector<std::string> out;std::string x;while(in>>x)out.push_back(x);return out;}
+-bool number(const std::string& s,long long& out) {if(s.empty())return false;try{out=std::stoll(s);}catch(...){return false;}return true;}
++bool number(const std::string& s,long long& out) {if(s.empty())return false;for(unsigned char c:s)if(!std::isdigit(c))return false;try{out=std::stoll(s);}catch(...){return false;}return out<=1000000000LL;}
+ bool valid_id(const std::string& s) {if(s.empty())return false;for(unsigned char c:s)if(!std::isalnum(c)&&c!='_'&&c!='-')return false;return true;}

@@ -2462,7 +2462,7 @@ void KnowledgeBase::rebuild_indexes() {
         }
         if (id.starts_with("mem_")) {
             try {
-                const auto num = std::stoull(id.substr(4));
+                const auto num = static_cast<std::uint64_t>(std::stoull(id.substr(4)));
                 next_id_counter_ = std::max(next_id_counter_, num);
             } catch (...) {}
         }

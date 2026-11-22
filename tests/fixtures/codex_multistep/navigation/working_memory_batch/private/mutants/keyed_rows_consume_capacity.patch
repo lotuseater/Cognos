@@ -1,0 +1,11 @@
+--- a/src/mcp/wizard_db_working_memory.py
++++ b/src/mcp/wizard_db_working_memory.py
+@@ -134,7 +134,7 @@
+             ids.append(cursor.lastrowid)
+         evicted = []
+         if operations:
+-            ordinary = [row for row in _ordered_rows(conn, session_id) if _key_of(row) is None]
++            ordinary = _ordered_rows(conn, session_id)
+             evicted = sorted(row["id"] for row in ordinary[7:])
+             for wm_id in evicted:
+                 conn.execute("DELETE FROM working_memory WHERE id=?", (wm_id,))

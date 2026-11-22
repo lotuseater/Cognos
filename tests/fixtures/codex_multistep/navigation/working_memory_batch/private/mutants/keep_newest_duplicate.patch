@@ -1,0 +1,14 @@
+--- a/src/mcp/wizard_db_working_memory.py
++++ b/src/mcp/wizard_db_working_memory.py
+@@ -110,9 +110,9 @@
+                 content = json.dumps({"key": key, "value": value})
+                 matches = sorted(row["id"] for row in _ordered_rows(conn, session_id) if _key_of(row) == key)
+                 if matches:
+-                    wm_id = matches[0]
++                    wm_id = matches[-1]
+                     conn.execute("UPDATE working_memory SET content=?, relevance=?, added_at=? WHERE id=?", (content, relevance, now, wm_id))
+-                    for duplicate in matches[1:]:
++                    for duplicate in matches[:-1]:
+                         conn.execute("DELETE FROM working_memory WHERE id=?", (duplicate,))
+                     ids.append(wm_id)
+                     continue

@@ -1,0 +1,433 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-22",
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+  "quantization": "Q4_K_M",
+  "model_revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+  "llama_cpp_release": "b12359",
+  "conclusion": "No end-to-end coding task benefit in this eight-task CPU pilot. Direct arms pass 2/8 under the supplementary original-contract audit; Cognos passes 0/8 before and after routing repair. A diagnostic allowing surrounding prose does not change any fully passing task count.",
+  "conditions": [
+    {
+      "run": "initial",
+      "arm": "direct",
+      "tasks_total": 8,
+      "tasks_passed": 3,
+      "assertion_groups_total": 64,
+      "assertion_groups_passed": 32,
+      "runtime_calls_started": 8,
+      "sum_declared_max_tokens": 1536,
+      "generation_wall_seconds": 50.56837865600028,
+      "generation_timeouts": 0,
+      "actual_token_count": null,
+      "audited_tasks_passed": 2,
+      "audited_assertion_groups_passed": 32,
+      "audited_assertion_groups_total": 65,
+      "mean_generation_seconds": 6.321047332000035,
+      "median_generation_seconds": 5.866605752999931
+    },
+    {
+      "run": "initial",
+      "arm": "native",
+      "tasks_total": 8,
+      "tasks_passed": 0,
+      "assertion_groups_total": 64,
+      "assertion_groups_passed": 0,
+      "runtime_calls_started": 23,
+      "sum_declared_max_tokens": 3880,
+      "generation_wall_seconds": 137.1205258539976,
+      "generation_timeouts": 0,
+      "actual_token_count": null,
+      "audited_tasks_passed": 0,
+      "audited_assertion_groups_passed": 0,
+      "audited_assertion_groups_total": 65,
+      "mean_generation_seconds": 17.1400657317497,
+      "median_generation_seconds": 22.945624348499223
+    },
+    {
+      "run": "initial",
+      "arm": "direct-budget",
+      "tasks_total": 8,
+      "tasks_passed": 3,
+      "assertion_groups_total": 64,
+      "assertion_groups_passed": 39,
+      "runtime_calls_started": 8,
+      "sum_declared_max_tokens": 5536,
+      "generation_wall_seconds": 50.334295172000566,
+      "generation_timeouts": 0,
+      "actual_token_count": null,
+      "audited_tasks_passed": 2,
+      "audited_assertion_groups_passed": 39,
+      "audited_assertion_groups_total": 65,
+      "mean_generation_seconds": 6.291786896500071,
+      "median_generation_seconds": 5.589173712000957
+    },
+    {
+      "run": "routing_fixed",
+      "arm": "native",
+      "tasks_total": 8,
+      "tasks_passed": 0,
+      "assertion_groups_total": 64,
+      "assertion_groups_passed": 0,
+      "runtime_calls_started": 32,
+      "sum_declared_max_tokens": 5536,
+      "generation_wall_seconds": 194.42846210800053,
+      "generation_timeouts": 0,
+      "actual_token_count": null,
+      "audited_tasks_passed": 0,
+      "audited_assertion_groups_passed": 0,
+      "audited_assertion_groups_total": 65,
+      "mean_generation_seconds": 24.303557763500066,
+      "median_generation_seconds": 23.221996739500355
+    }
+  ],
+  "format_diagnostic": {
+    "inference_calls": 0,
+    "posthoc": true,
+    "description": "Uniform saved-answer diagnostic accepting one complete Python fence despite surrounding prose; original plus supplemental contract tests; no source repair or candidate selection.",
+    "summary": {
+      "initial/direct": {
+        "tasks": 8,
+        "passed": 2,
+        "assertion_groups_passed": 32,
+        "assertion_groups_total": 65
+      },
+      "initial/native": {
+        "tasks": 8,
+        "passed": 0,
+        "assertion_groups_passed": 8,
+        "assertion_groups_total": 65
+      },
+      "initial/direct-budget": {
+        "tasks": 8,
+        "passed": 2,
+        "assertion_groups_passed": 39,
+        "assertion_groups_total": 65
+      },
+      "routing_fixed/native": {
+        "tasks": 8,
+        "passed": 0,
+        "assertion_groups_passed": 13,
+        "assertion_groups_total": 65
+      }
+    },
+    "results": [
+      {
+        "run": "initial",
+        "task_id": "clipped_running",
+        "arm": "direct",
+        "passed": false,
+        "assertion_groups_passed": 0,
+        "assertion_groups_total": 8,
+        "status": "functional_failure",
+        "extraction": "bare+fence"
+      },
+      {
+        "run": "initial",
+        "task_id": "clipped_running",
+        "arm": "native",
+        "passed": false,
+        "assertion_groups_passed": 0,
+        "assertion_groups_total": 8,
+        "status": "no_unique_complete_python_block"
+      },
+      {
+        "run": "initial",
+        "task_id": "clipped_running",
+        "arm": "direct-budget",
+        "passed": false,
+        "assertion_groups_passed": 0,
+        "assertion_groups_total": 8,
+        "status": "functional_failure",
+        "extraction": "bare+fence"
+      },
+      {
+        "run": "initial",
+        "task_id": "weighted_inventory",
+        "arm": "native",
+        "passed": false,
+        "assertion_groups_passed": 0,
+        "assertion_groups_total": 8,
+        "status": "no_unique_complete_python_block"
+      },
+      {
+        "run": "initial",
+        "task_id": "weighted_inventory",
+        "arm": "direct-budget",
+        "passed": false,
+        "assertion_groups_passed": 4,
+        "assertion_groups_total": 8,
+        "status": "functional_failure",
+        "extraction": "bare+fence"
+      },
+      {
+        "run": "initial",
+        "task_id": "weighted_inventory",
+        "arm": "direct",
+        "passed": false,
+        "assertion_groups_passed": 0,
+        "assertion_groups_total": 8,
+        "status": "no_unique_complete_python_block"
+      },
+      {
+        "run": "initial",
+        "task_id": "streak_spans",
+        "arm": "direct-budget",
+        "passed": true,
+        "assertion_groups_passed": 8,
+        "assertion_groups_total": 8,
+        "status": "passed",
+        "extraction": "bare+fence"
+      },
+      {
+        "run": "initial",
+        "task_id": "streak_spans",
+        "arm": "direct",
+        "passed": true,
+        "assertion_groups_passed": 8,
+        "assertion_groups_total": 8,
+        "status": "passed",
+        "extraction": "bare+fence"
+      },
+      {
+        "run": "initial",
+        "task_id": "streak_spans",
+        "arm": "native",
+        "passed": false,
+        "assertion_groups_passed": 0,
+        "assertion_groups_total": 8,
+        "status": "no_unique_complete_python_block"
+      },
+      {
+        "run": "initial",
+        "task_id": "ring_slice",
+        "arm": "direct",
+        "passed": false,
+        "assertion_groups_passed": 4,
+        "assertion_groups_total": 8,
+        "status": "functional_failure",
+        "extraction": "bare+fence"
+      },
+      {
+        "run": "initial",
+        "task_id": "ring_slice",
+        "arm": "native",
+        "passed": false,
+        "assertion_groups_passed": 0,
+        "assertion_groups_total": 8,
+        "status": "no_unique_complete_python_block"
+      },
+      {
+        "run": "initial",
+        "task_id": "ring_slice",
+        "arm": "direct-budget",
+        "passed": false,
+        "assertion_groups_passed": 4,
+        "assertion_groups_total": 8,
+        "status": "functional_failure",
+        "extraction": "bare+fence"
+      },
+      {
+        "run": "initial",
+        "task_id": "interleave_tail",
+        "arm": "native",
+        "passed": false,
+        "assertion_groups_passed": 8,
+        "assertion_groups_total": 9,
+        "status": "functional_failure",
+        "extraction": "single_complete_fence_with_surrounding_prose"
+      },
+      {
+        "run": "initial",
+        "task_id": "interleave_tail",
+        "arm": "direct-budget",
+        "passed": false,
+        "assertion_groups_passed": 8,
+        "assertion_groups_total": 9,
+        "status": "functional_failure",
+        "extraction": "bare+fence"
+      },
+      {
+        "run": "initial",
+        "task_id": "interleave_tail",
+        "arm": "direct",
+        "passed": false,
+        "assertion_groups_passed": 8,
+        "assertion_groups_total": 9,
+        "status": "functional_failure",
+        "extraction": "bare+fence"
+      },
+      {
+        "run": "initial",
+        "task_id": "stable_top_counts",
+        "arm": "direct-budget",
+        "passed": true,
+        "assertion_groups_passed": 8,
+        "assertion_groups_total": 8,
+        "status": "passed",
+        "extraction": "bare+fence"
+      },
+      {
+        "run": "initial",
+        "task_id": "stable_top_counts",
+        "arm": "direct",
+        "passed": true,
+        "assertion_groups_passed": 8,
+        "assertion_groups_total": 8,
+        "status": "passed",
+        "extraction": "bare+fence"
+      },
+      {
+        "run": "initial",
+        "task_id": "stable_top_counts",
+        "arm": "native",
+        "passed": false,
+        "assertion_groups_passed": 0,
+        "assertion_groups_total": 8,
+        "status": "no_unique_complete_python_block"
+      },
+      {
+        "run": "initial",
+        "task_id": "coalesce_touching",
+        "arm": "direct",
+        "passed": false,
+        "assertion_groups_passed": 0,
+        "assertion_groups_total": 8,
+        "status": "no_unique_complete_python_block"
+      },
+      {
+        "run": "initial",
+        "task_id": "coalesce_touching",
+        "arm": "native",
+        "passed": false,
+        "assertion_groups_passed": 0,
+        "assertion_groups_total": 8,
+        "status": "no_unique_complete_python_block"
+      },
+      {
+        "run": "initial",
+        "task_id": "coalesce_touching",
+        "arm": "direct-budget",
+        "passed": false,
+        "assertion_groups_passed": 3,
+        "assertion_groups_total": 8,
+        "status": "functional_failure",
+        "extraction": "bare+fence"
+      },
+      {
+        "run": "initial",
+        "task_id": "alternating_checksum",
+        "arm": "native",
+        "passed": false,
+        "assertion_groups_passed": 0,
+        "assertion_groups_total": 8,
+        "status": "no_unique_complete_python_block"
+      },
+      {
+        "run": "initial",
+        "task_id": "alternating_checksum",
+        "arm": "direct-budget",
+        "passed": false,
+        "assertion_groups_passed": 4,
+        "assertion_groups_total": 8,
+        "status": "functional_failure",
+        "extraction": "bare+fence"
+      },
+      {
+        "run": "initial",
+        "task_id": "alternating_checksum",
+        "arm": "direct",
+        "passed": false,
+        "assertion_groups_passed": 4,
+        "assertion_groups_total": 8,
+        "status": "functional_failure",
+        "extraction": "bare+fence"
+      },
+      {
+        "run": "routing_fixed",
+        "task_id": "clipped_running",
+        "arm": "native",
+        "passed": false,
+        "assertion_groups_passed": 0,
+        "assertion_groups_total": 8,
+        "status": "no_unique_complete_python_block"
+      },
+      {
+        "run": "routing_fixed",
+        "task_id": "weighted_inventory",
+        "arm": "native",
+        "passed": false,
+        "assertion_groups_passed": 0,
+        "assertion_groups_total": 8,
+        "status": "no_unique_complete_python_block"
+      },
+      {
+        "run": "routing_fixed",
+        "task_id": "streak_spans",
+        "arm": "native",
+        "passed": false,
+        "assertion_groups_passed": 0,
+        "assertion_groups_total": 8,
+        "status": "no_unique_complete_python_block"
+      },
+      {
+        "run": "routing_fixed",
+        "task_id": "ring_slice",
+        "arm": "native",
+        "passed": false,
+        "assertion_groups_passed": 4,
+        "assertion_groups_total": 8,
+        "status": "functional_failure",
+        "extraction": "single_complete_fence_with_surrounding_prose"
+      },
+      {
+        "run": "routing_fixed",
+        "task_id": "interleave_tail",
+        "arm": "native",
+        "passed": false,
+        "assertion_groups_passed": 8,
+        "assertion_groups_total": 9,
+        "status": "functional_failure",
+        "extraction": "single_complete_fence_with_surrounding_prose"
+      },
+      {
+        "run": "routing_fixed",
+        "task_id": "stable_top_counts",
+        "arm": "native",
+        "passed": false,
+        "assertion_groups_passed": 0,
+        "assertion_groups_total": 8,
+        "status": "no_unique_complete_python_block"
+      },
+      {
+        "run": "routing_fixed",
+        "task_id": "coalesce_touching",
+        "arm": "native",
+        "passed": false,
+        "assertion_groups_passed": 1,
+        "assertion_groups_total": 8,
+        "status": "functional_failure",
+        "extraction": "single_complete_fence_with_surrounding_prose"
+      },
+      {
+        "run": "routing_fixed",
+        "task_id": "alternating_checksum",
+        "arm": "native",
+        "passed": false,
+        "assertion_groups_passed": 0,
+        "assertion_groups_total": 8,
+        "status": "no_unique_complete_python_block"
+      }
+    ]
+  },
+  "total_model_calls_in_task_experiments": 71,
+  "total_task_condition_runs": 32,
+  "actual_token_counts_available": false,
+  "task_specification_and_original_assertion_fixture_sha256": "5a892d2aca1021afec3521e8398d5f15705fe4dc652bee343fdc6a32a753b4c2",
+  "supplemental_check_is_posthoc": true,
+  "routing_rerun_is_post_discovery_diagnostic": true,
+  "archive": {
+    "path": "results.zip",
+    "sha256": "b61bbab5b263f32ac59ec495dbb7f8008cab998fbbc20334c9bed59f2e81f7eb",
+    "size_bytes": 348781
+  }
+}

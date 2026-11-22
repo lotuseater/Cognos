@@ -1,0 +1,38 @@
+--- a/domain.py
++++ b/domain.py
+@@ -1,4 +1,6 @@
+ def identity(tenant,key):
+-    return str(tenant),str(key)
++    if not isinstance(tenant,str) or not tenant.strip() or not isinstance(key,str) or not key:raise ValueError("invalid")
++    return tenant.strip().lower(),key
+ def integer(value):
+-    return int(value)
++    if type(value) is not int or not 0<=value<=1000000:raise ValueError("invalid")
++    return value
+--- a/service.py
++++ b/service.py
+@@ -4,7 +4,7 @@
+     capacity=integer(payload.get("capacity",2));cache=OrderedDict();results=[]
+     def purge(now):
+         for key in list(cache):
+-            if now>cache[key]["expires"]:del cache[key]
++            if now>=cache[key]["expires"]:del cache[key]
+     def trim():
+         while len(cache)>capacity:cache.popitem(last=False)
+     for op in payload.get("ops",[]):
+@@ -13,13 +13,13 @@
+             if op[0]=="put" and len(op)==6:
+                 _,tenant,key,value,ttl,now=op;key=identity(tenant,key);ttl=integer(ttl);now=integer(now)
+                 purge(now);cache.pop(key,None)
+-                if capacity>0:cache[key]={"value":value,"expires":now+ttl};trim()
++                if ttl>0 and capacity>0:cache[key]={"value":value,"expires":now+ttl};trim()
+                 results.append("STORED")
+             elif op[0]=="get" and len(op)==4:
+                 key=identity(op[1],op[2]);now=integer(op[3]);purge(now)
+                 if key not in cache:results.append({"hit":False})
+                 else:
+-                    value=cache[key]["value"];results.append({"hit":True,"value":value})
++                    value=cache[key]["value"];cache.move_to_end(key);results.append({"hit":True,"value":value})
+             elif op[0]=="delete" and len(op)==3:
+                 key=identity(op[1],op[2]);results.append("DELETED" if cache.pop(key,None) is not None else "MISSING")
+             elif op[0]=="resize" and len(op)==3:

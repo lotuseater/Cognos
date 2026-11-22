@@ -1,0 +1,251 @@
+{
+  "case_id": "sc_group_totals",
+  "status": "passed_author_gate",
+  "checks": {
+    "project_public": {
+      "exit_code": 1,
+      "groups_passed": 1,
+      "groups_total": 3,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "page_does_not_change_totals",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [{'team': 'a', 'count': 1, 'sum': 10, 'average': 10.0}], 'total_groups': 2, 'totals': {'count': 2, 'sum': 30, 'average': 15.0}}; got {'groups': [{'team': 'a', 'count': 1, 'sum': 10, 'average': 10.0}], 'total_groups': 2, 'totals': {'count': 1, 'sum': 10, 'average': 10.0}}"
+        },
+        {
+          "name": "weighted_fact_average",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [{'team': 'a', 'count': 2, 'sum': 30, 'average': 15.0}, {'team': 'b', 'count': 1, 'sum': 90, 'average': 90.0}], 'total_groups': 2, 'totals': {'count': 3, 'sum': 120, 'average': 40.0}}; got {'groups': [{'team': 'a', 'count': 2, 'sum': 30, 'average': 15.0}, {'team': 'b', 'count': 1, 'sum': 90, 'average': 90.0}], 'total_groups': 2, 'totals': {'count': 2, 'sum': 120, 'average': 60.0}}"
+        },
+        {
+          "name": "filter_then_group",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "project_full": {
+      "exit_code": 1,
+      "groups_passed": 4,
+      "groups_total": 10,
+      "fully_passing": false,
+      "groups": [
+        {
+          "name": "page_does_not_change_totals",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [{'team': 'a', 'count': 1, 'sum': 10, 'average': 10.0}], 'total_groups': 2, 'totals': {'count': 2, 'sum': 30, 'average': 15.0}}; got {'groups': [{'team': 'a', 'count': 1, 'sum': 10, 'average': 10.0}], 'total_groups': 2, 'totals': {'count': 1, 'sum': 10, 'average': 10.0}}"
+        },
+        {
+          "name": "weighted_fact_average",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [{'team': 'a', 'count': 2, 'sum': 30, 'average': 15.0}, {'team': 'b', 'count': 1, 'sum': 90, 'average': 90.0}], 'total_groups': 2, 'totals': {'count': 3, 'sum': 120, 'average': 40.0}}; got {'groups': [{'team': 'a', 'count': 2, 'sum': 30, 'average': 15.0}, {'team': 'b', 'count': 1, 'sum': 90, 'average': 90.0}], 'total_groups': 2, 'totals': {'count': 2, 'sum': 120, 'average': 60.0}}"
+        },
+        {
+          "name": "filter_then_group",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "empty_totals",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "zero_limit_preserves_totals",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [], 'total_groups': 2, 'totals': {'count': 2, 'sum': 4, 'average': 2.0}}; got {'groups': [], 'total_groups': 2, 'totals': {'count': 0, 'sum': 0, 'average': None}}"
+        },
+        {
+          "name": "offset_past_and_sorted",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [{'team': 'm', 'count': 1, 'sum': 4, 'average': 4.0}], 'total_groups': 3, 'totals': {'count': 3, 'sum': 14, 'average': 4.666666666666667}}; got {'groups': [{'team': 'm', 'count': 1, 'sum': 4, 'average': 4.0}], 'total_groups': 3, 'totals': {'count': 1, 'sum': 4, 'average': 4.0}}"
+        },
+        {
+          "name": "invalid_requests",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "negative_zero_duplicate_facts",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [{'team': 'a', 'count': 3, 'sum': -8, 'average': -2.6666666666666665}, {'team': 'b', 'count': 1, 'sum': 8, 'average': 8.0}], 'total_groups': 2, 'totals': {'count': 4, 'sum': 0, 'average': 0.0}}; got {'groups': [{'team': 'a', 'count': 3, 'sum': -8, 'average': -2.6666666666666665}, {'team': 'b', 'count': 1, 'sum': 8, 'average': 8.0}], 'total_groups': 2, 'totals': {'count': 2, 'sum': 0, 'average': 0.0}}"
+        },
+        {
+          "name": "permutation_invariance",
+          "passed": false,
+          "detail": "AssertionError: expected {'groups': [{'team': 'a', 'count': 2, 'sum': 4, 'average': 2.0}, {'team': 'z', 'count': 1, 'sum': 9, 'average': 9.0}], 'total_groups': 2, 'totals': {'count': 3, 'sum': 13, 'average': 4.333333333333333}}; got {'groups': [{'team': 'a', 'count': 2, 'sum': 4, 'average': 2.0}, {'team': 'z', 'count': 1, 'sum': 9, 'average': 9.0}], 'total_groups': 2, 'totals': {'count': 2, 'sum': 13, 'average': 6.5}}"
+        },
+        {
+          "name": "python_payload_immutable",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_public": {
+      "exit_code": 0,
+      "groups_passed": 3,
+      "groups_total": 3,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "page_does_not_change_totals",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "weighted_fact_average",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "filter_then_group",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "reference_full": {
+      "exit_code": 0,
+      "groups_passed": 10,
+      "groups_total": 10,
+      "fully_passing": true,
+      "groups": [
+        {
+          "name": "page_does_not_change_totals",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "weighted_fact_average",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "filter_then_group",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "empty_totals",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "zero_limit_preserves_totals",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "offset_past_and_sorted",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "invalid_requests",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "negative_zero_duplicate_facts",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "permutation_invariance",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "python_payload_immutable",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  },
+  "semantic_mutant": {
+    "file": "engine.py",
+    "replace_from": "totals=aggregate(values)",
+    "replace_to": "totals=aggregate([r[\"sum\"] for r in rows[offset:offset+limit]])",
+    "source_sha256": {
+      "engine.mjs": "37d683ecc66387a13d8a741eddfb252c826ca52c340d301702eb581f664084ae",
+      "engine.py": "8de77269a2f82f1c3dc73924ecb8d426730983b33748849243d252cdb38d5505",
+      "query.mjs": "79f9969ac6209e88cb9ecb400540d224afe9af60795c9a954fdad7526e5139d3",
+      "query.py": "a52ee4064973843926b157efdebf30530a91bc61df356fb0b3be1a79605d78da"
+    },
+    "exit_code": 1,
+    "groups_passed": 4,
+    "groups_total": 10,
+    "fully_passing": false,
+    "groups": [
+      {
+        "name": "page_does_not_change_totals",
+        "passed": false,
+        "detail": "AssertionError: expected {'groups': [{'team': 'a', 'count': 1, 'sum': 10, 'average': 10.0}], 'total_groups': 2, 'totals': {'count': 2, 'sum': 30, 'average': 15.0}}; got {'groups': [{'team': 'a', 'count': 1, 'sum': 10, 'average': 10.0}], 'total_groups': 2, 'totals': {'count': 1, 'sum': 10, 'average': 10.0}}"
+      },
+      {
+        "name": "weighted_fact_average",
+        "passed": false,
+        "detail": "AssertionError: expected {'groups': [{'team': 'a', 'count': 2, 'sum': 30, 'average': 15.0}, {'team': 'b', 'count': 1, 'sum': 90, 'average': 90.0}], 'total_groups': 2, 'totals': {'count': 3, 'sum': 120, 'average': 40.0}}; got {'groups': [{'team': 'a', 'count': 2, 'sum': 30, 'average': 15.0}, {'team': 'b', 'count': 1, 'sum': 90, 'average': 90.0}], 'total_groups': 2, 'totals': {'count': 2, 'sum': 120, 'average': 60.0}}"
+      },
+      {
+        "name": "filter_then_group",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "empty_totals",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "zero_limit_preserves_totals",
+        "passed": false,
+        "detail": "AssertionError: expected {'groups': [], 'total_groups': 2, 'totals': {'count': 2, 'sum': 4, 'average': 2.0}}; got {'groups': [], 'total_groups': 2, 'totals': {'count': 0, 'sum': 0, 'average': None}}"
+      },
+      {
+        "name": "offset_past_and_sorted",
+        "passed": false,
+        "detail": "AssertionError: expected {'groups': [{'team': 'm', 'count': 1, 'sum': 4, 'average': 4.0}], 'total_groups': 3, 'totals': {'count': 3, 'sum': 14, 'average': 4.666666666666667}}; got {'groups': [{'team': 'm', 'count': 1, 'sum': 4, 'average': 4.0}], 'total_groups': 3, 'totals': {'count': 1, 'sum': 4, 'average': 4.0}}"
+      },
+      {
+        "name": "invalid_requests",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "name": "negative_zero_duplicate_facts",
+        "passed": false,
+        "detail": "AssertionError: expected {'groups': [{'team': 'a', 'count': 3, 'sum': -8, 'average': -2.6666666666666665}, {'team': 'b', 'count': 1, 'sum': 8, 'average': 8.0}], 'total_groups': 2, 'totals': {'count': 4, 'sum': 0, 'average': 0.0}}; got {'groups': [{'team': 'a', 'count': 3, 'sum': -8, 'average': -2.6666666666666665}, {'team': 'b', 'count': 1, 'sum': 8, 'average': 8.0}], 'total_groups': 2, 'totals': {'count': 2, 'sum': 0, 'average': 0.0}}"
+      },
+      {
+        "name": "permutation_invariance",
+        "passed": false,
+        "detail": "AssertionError: expected {'groups': [{'team': 'a', 'count': 2, 'sum': 4, 'average': 2.0}, {'team': 'z', 'count': 1, 'sum': 9, 'average': 9.0}], 'total_groups': 2, 'totals': {'count': 3, 'sum': 13, 'average': 4.333333333333333}}; got {'groups': [{'team': 'a', 'count': 2, 'sum': 4, 'average': 2.0}, {'team': 'z', 'count': 1, 'sum': 9, 'average': 9.0}], 'total_groups': 2, 'totals': {'count': 2, 'sum': 13, 'average': 6.5}}"
+      },
+      {
+        "name": "python_payload_immutable",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "source_sha256": {
+    "engine.mjs": "75a0074238a7020244b73a1e1e5070f288f8794f0a93d2fece5c17d82c21edd2",
+    "engine.py": "8de77269a2f82f1c3dc73924ecb8d426730983b33748849243d252cdb38d5505",
+    "query.mjs": "79f9969ac6209e88cb9ecb400540d224afe9af60795c9a954fdad7526e5139d3",
+    "query.py": "a52ee4064973843926b157efdebf30530a91bc61df356fb0b3be1a79605d78da"
+  },
+  "reference_sha256": {
+    "engine.mjs": "37d683ecc66387a13d8a741eddfb252c826ca52c340d301702eb581f664084ae",
+    "engine.py": "dcfe2def8852b6c77a2acea5c2621e69a9f6b8f682f0de5b3164453941bdf0d3",
+    "query.mjs": "79f9969ac6209e88cb9ecb400540d224afe9af60795c9a954fdad7526e5139d3",
+    "query.py": "a52ee4064973843926b157efdebf30530a91bc61df356fb0b3be1a79605d78da"
+  },
+  "public_checker_sha256": "8cab77ef3823752a3104739ab41fbb585b078f6987c8d6a4d1ecd5a398974607",
+  "private_checker_sha256": "3c8c5d7e5b0def63e429932b425d126640332d7de3d324c5a718670163a7f993",
+  "authoring_only": true,
+  "no_solver_inference": true
+}

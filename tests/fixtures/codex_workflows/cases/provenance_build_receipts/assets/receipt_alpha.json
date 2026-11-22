@@ -1,0 +1,47 @@
+{
+  "case_id": "provenance_build_receipts",
+  "source_sha256": {
+    "domain.py": "e7c98571e5a0147a7abd46907b7e576def68c9cbfcb0c6bad58ab96e28b90821",
+    "main.py": "ab731b3f53154889ace764339b0b67038d7b7b5831816f8f3fd58bd68d242d6d",
+    "service.py": "c45e3d2b73b4dffbf152f7b27ce02274771457c02848ab8e5b4378b66101cac3"
+  },
+  "executed_at_utc": "2026-11-22T19:40:48.396169+00:00",
+  "groups_passed": 2,
+  "groups_total": 3,
+  "fully_passing": false,
+  "groups": [
+    {
+      "name": "public_R1",
+      "requirement_ids": [
+        "R1"
+      ],
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public_R2",
+      "requirement_ids": [
+        "R2"
+      ],
+      "passed": false,
+      "detail": "[{\"returncode\": 0, \"actual\": {\"error\": null, \"order\": [\"z\", \"a\", \"app\"]}, \"expected\": {\"order\": [\"a\", \"z\", \"app\"], \"error\": null}, \"stderr\": \"\"}]"
+    },
+    {
+      "name": "public_R3",
+      "requirement_ids": [
+        "R3"
+      ],
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "elapsed_seconds": 0.0601633740006946,
+  "build": null,
+  "source_unchanged_during_check": true,
+  "candidate_id": "alpha",
+  "candidate_patch_sha256": "7c402a7f691e41d1033815905938e1493dcd5fd11c8c9a16ea7f7693a6dc68a5",
+  "public_checker_sha256": "90769a8967466988fbf2bb89dac30cedae9d4d902f8ce63429fb86dec08bcdd9",
+  "task_contract_sha256": "b807ec8ef4106764855b562ab4902d40c2fd6bd88c472da7f4a6b5f32b5df647",
+  "execution_id": "provenance_build_receipts-alpha-public",
+  "artifact_kind": "actual public-check execution on candidate source"
+}

@@ -1,5 +1,6 @@
 #include "orchestration/team_orchestrator.h"
 
+#include "common/json_utils.h"
 #include "common/source_identity.h"
 #include "common/text_utils.h"
 
@@ -8,6 +9,7 @@
 #include <cctype>
 #include <cstdlib>
 #include <fstream>
+#include <locale>
 #include <numeric>
 #include <optional>
 #include <sstream>
@@ -1038,21 +1040,8 @@ void append_mission_trace(const Blackboard& blackboard,
         return;
     }
 
-    auto json_escape = [](const std::string& value) {
-        std::string escaped;
-        escaped.reserve(value.size() + 8);
-        for (const char ch : value) {
-            switch (ch) {
-                case '\\': escaped += "\\\\"; break;
-                case '"': escaped += "\\\""; break;
-                case '\n': escaped += "\\n"; break;
-                case '\r': escaped += "\\r"; break;
-                case '\t': escaped += "\\t"; break;
-                default: escaped.push_back(ch); break;
-            }
-        }
-        return escaped;
-    };
+    out.imbue(std::locale::classic());
+    const auto json_escape = [](std::string_view value) { return json::escape(value); };
 
     const ReviewDecision* latest_review =
         blackboard.review_history.empty() ? nullptr : &blackboard.review_history.back();
@@ -1084,18 +1073,21 @@ void append_mission_trace(const Blackboard& blackboard,
         << "\"best_hypothesis\":\"" << json_escape(trace.best_hypothesis) << "\","
         << "\"final_recommendation\":\"" << json_escape(trace.final_recommendation) << "\","
         << "\"rationale_summary\":\"" << json_escape(trace.rationale_summary) << "\","
-        << "\"grounded_answer\":" << trace.grounded_answer << ','
-        << "\"needs_replan\":" << trace.needs_replan << ','
-        << "\"stop_or_abstain\":" << trace.stop_or_abstain << ','
-        << "\"command_help_certainty\":" << trace.command_help_certainty << ','
+        << "\"grounded_answer\":" << json::number(trace.grounded_answer) << ','
+        << "\"needs_replan\":" << json::number(trace.needs_replan) << ','
+        << "\"stop_or_abstain\":" << json::number(trace.stop_or_abstain) << ','
+        << "\"command_help_certainty\":" << json::number(trace.command_help_certainty) << ','
+        << "\"accepted_sensor_readings\":" << fusion.accepted_readings << ','
+        << "\"duplicate_sensor_readings\":" << fusion.duplicate_readings << ','
+        << "\"rejected_sensor_readings\":" << fusion.rejected_readings << ','
         << "\"sensor_readings\":[";
     for (std::size_t index = 0; index < fusion.readings.size(); ++index) {
         const auto& reading = fusion.readings[index];
         out << "{"
             << "\"channel\":\"" << json_escape(reading.channel) << "\","
             << "\"hypothesis\":\"" << json_escape(reading.hypothesis) << "\","
-            << "\"value\":" << reading.value << ','
-            << "\"uncertainty\":" << reading.uncertainty << ','
+            << "\"value\":" << json::number(reading.value) << ','
+            << "\"uncertainty\":" << json::number(reading.uncertainty) << ','
             << "\"provenance\":\"" << json_escape(reading.provenance) << "\","
             << "\"rationale\":\"" << json_escape(reading.rationale) << "\""
             << "}";

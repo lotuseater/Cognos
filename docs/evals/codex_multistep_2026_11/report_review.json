@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "reviewed_at_utc": "2026-11-22T22:56:49.983174+00:00",
+  "reviewer_role": "independent_report_and_inference_review",
+  "scope": "Bounded review of report, protocol, addenda and compact measurements. Checked interpretation and arithmetic against exported metrics. No candidate execution, private grading, raw-log recount or tokenizer audit; those remain the separate artifact auditor responsibility.",
+  "inputs_sha256": {
+    "docs/research/codex_multistep_experiment_2026_11.md": "51752ccda01b8ab98dbb99f8351e4fe7a274c136aa849e4a40d87c78f2573253",
+    "docs/research/codex_multistep_protocol_2026_11.md": "16e231dea56124cfcf4744a3edd12b9dd7c0cd79541f619746634fe4c82ee3e9",
+    "docs/research/codex_multistep_capture_repair_2026_11.md": "db27cc040fe627551f1ad0cf60a3bc90ceb514aa257df3d0a17851d6b6671b6a",
+    "docs/research/codex_multistep_operational_fallbacks_2026_11.md": "e8ed5e6a5dba3957cbdbbed4d7b6f0859b42cb8296c6f25e7b3b93624834cd49",
+    "docs/evals/codex_multistep_2026_11/metrics.json": "d33971aabc449a4d917265a329beb4cbee656678da11adb483af253ddee82f93",
+    "docs/evals/codex_multistep_2026_11/measurements.md": "097e9f2ebba8e11cce8944445be29f9451be0c1b0eef4566cf707b5f28645869"
+  },
+  "verdict": "No material arithmetic or inference error found. All three minor reporting clarifications were resolved in the report and checked by this reviewer. Suitable for publication within its stated scope; no new experiment or recapture is required by this review.",
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "minor",
+      "status": "resolved_in_report",
+      "location": "docs/research/codex_multistep_experiment_2026_11.md / Harder tasks and experimental design; Complete cost accounting and instrumentation repairs",
+      "observation": "The operational addendum discloses a mid-study optional safe transport template supplied to later unstarted or repeated stages. The report links the addendum but does not explicitly identify this rollout as a limitation of the output/time comparison.",
+      "recommendation": "Add a short sentence disclosing the rollout, retention of earlier complete captures, and that its contribution to output/time differences is not isolated. This is a reporting clarification, not a requirement to rerun the study."
+    },
+    {
+      "id": "R2",
+      "severity": "minor",
+      "status": "resolved_in_report",
+      "location": "docs/research/codex_multistep_experiment_2026_11.md / Harder tasks and experimental design",
+      "observation": "The phrase every run has 40 substantive operations, 600 seconds and four controlling public checks describes caps, while actual operation/check counts vary.",
+      "recommendation": "Say each run had a budget of up to 40 substantive operations, 600 seconds and at most four controlling checks."
+    },
+    {
+      "id": "R3",
+      "severity": "minor",
+      "status": "resolved_in_report",
+      "location": "docs/research/codex_multistep_experiment_2026_11.md / Implications table / Serena symbol tools",
+      "observation": "The phrase clear startup/workspace costs can suggest that the experiment separately estimated or causally attributed those costs. It measured complete run clocks with startup included and observed one undeclared database artifact.",
+      "recommendation": "Prefer isolated startup included and one observed workspace-integrity violation, keeping the existing warning that warm-service performance was not tested."
+    }
+  ],
+  "supported_interpretations": [
+    "Native input/output/reasoning usage is unavailable; recorded authored-payload token counts are a defined visible-output metric, not billing or native output counters.",
+    "Graphify has a small descriptive output/time signal on four paired runs from two scenarios; three of four pairs improve each metric and only two improve both.",
+    "All 24 final candidates pass 528 related functional observations, while 23 satisfy source/workspace integrity. These groups are not independent tasks and do not imply absence of defects.",
+    "All eight primary note deliveries fail. The continuations with full earlier history do not estimate the benefit of successful compact notes.",
+    "Replacement selection is disclosed as capture-driven, uses entire replacement outcomes, preserves originals and exposes incompleteness of the all-physical captured subtotal.",
+    "Shared drafts are charged to each policy comparison but counted once physically; failed note attempts are charged.",
+    "Existing Graphify index construction is excluded, isolated Serena startup is included, and shared-host/service timing limitations are acknowledged.",
+    "Evidence/hash binding is presented separately from functional quality; no maintainability or human quality score is claimed."
+  ],
+  "numeric_review": {
+    "headline_totals_percentages_pair_medians_and_ranges_consistent": true,
+    "final_rows": 24,
+    "functional_groups_passed_and_total": 528,
+    "integrity_valid_final_rows": 23,
+    "primary_note_deliveries": 0,
+    "primary_note_stages": 8,
+    "physical_stages": 42,
+    "all_physical_captured_tokens": 257435,
+    "all_physical_task_seconds_rounded": 8453.264,
+    "raw_measurement_verification_deferred_to_artifact_auditor": true
+  },
+  "additional_raw_evidence_claim_for_artifact_auditor": "Parent relayed the separate artifact auditor confirmation that all eight primary proposed note lengths were 1,825\u20131,913 characters. The report now gives that explicit range. This reviewer did not independently recount raw note payloads.",
+  "resolved_at_utc": "2026-11-22T22:56:56.728754+00:00",
+  "final_report_sha256": "51752ccda01b8ab98dbb99f8351e4fe7a274c136aa849e4a40d87c78f2573253"
+}

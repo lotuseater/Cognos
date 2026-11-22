@@ -1,0 +1,205 @@
+{
+  "case_id": "sc_percentile_report",
+  "mechanism": "slava_contracts",
+  "title": "Align grouped percentile backends",
+  "language": "Python and JavaScript (Node 24)",
+  "allowed_files": [
+    "query.py",
+    "query.mjs",
+    "engine.py",
+    "engine.mjs"
+  ],
+  "public_group_count": 3,
+  "hidden_group_count": 7,
+  "full_group_count": 10,
+  "source_provenance": [
+    "https://github.com/lotuseater/SlavaTask/blob/4d08754c4295a9cd40791103f5f96e2cd2f49b72/docs/07-api-contract.md",
+    "https://github.com/lotuseater/SlavaTask/blob/4d08754c4295a9cd40791103f5f96e2cd2f49b72/server/php/src/Kernel/QueryPlanner.php",
+    "https://github.com/lotuseater/SlavaTask/blob/4d08754c4295a9cd40791103f5f96e2cd2f49b72/server/php/src/Storage/EavStore.php"
+  ],
+  "adaptation": "New custom repository-style task adapting the source workflow idea; not an upstream application execution or bug report.",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "R1: Implement the same run_query(payload) in engine.py and runQuery(payload) in engine.mjs, used by query.py/query.mjs JSON stdin/stdout adapters. payload has rows of {group,value} and optional request. Group keys are ASCII strings; values are integers in [-1000000,1000000] or null; at most 100 rows.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R2",
+      "text": "R2: request.percentile defaults to 50 only when absent and must be an integer-valued JSON number in {25,50,75,100}; booleans and null are invalid (50.0 is the same numeric value as 50). Use nearest rank ceil(n*p/100), one-based, on sorted non-null group values. Thus the median of two values is the lower value; do not interpolate or average middle values.",
+      "kind": "new_behavior",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R3",
+      "text": "R3: Return {groups:[{key,count,value}]} sorted by key. count is the number of non-null retained values. A group with only null values remains with count=0,value=null when no filter excludes its rows. Empty input produces groups=[]. Duplicates count separately.",
+      "kind": "new_behavior",
+      "critical_invariant": false,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R4",
+      "text": "R4: Optional request.minimum is null or an integer-valued JSON number, excluding booleans. Apply value>=minimum before grouping when minimum is non-null; null row values are then excluded too. Invalid request values produce {error:'invalid_request'} at both CLI boundaries (the Python core may raise ValueError).",
+      "kind": "new_behavior",
+      "critical_invariant": true,
+      "public_source": "issue.md"
+    },
+    {
+      "id": "R5",
+      "text": "R5: Both backends must satisfy the contract, not merely agree with each other. Row permutation leaves results unchanged; Python core must not mutate its payload. Only standard Python/Node libraries; this is an adapted contract exercise, not the SlavaTask PHP application.",
+      "kind": "preservation",
+      "critical_invariant": false,
+      "public_source": "issue.md"
+    }
+  ],
+  "check_mapping": [
+    {
+      "name": "even_median_discrete",
+      "visibility": "public",
+      "requirements": [
+        "R2",
+        "R5"
+      ],
+      "behavior_tags": [
+        "new_behavior",
+        "preservation"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "upper_quartile",
+      "visibility": "public",
+      "requirements": [
+        "R2",
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "null_group_and_order",
+      "visibility": "public",
+      "requirements": [
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "rank_edges",
+      "visibility": "hidden",
+      "requirements": [
+        "R2"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "duplicates_negative_values",
+      "visibility": "hidden",
+      "requirements": [
+        "R2",
+        "R3"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "filter_before_group",
+      "visibility": "hidden",
+      "requirements": [
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "empty_and_filter_all",
+      "visibility": "hidden",
+      "requirements": [
+        "R3",
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "invalid_request_types",
+      "visibility": "hidden",
+      "requirements": [
+        "R2",
+        "R4"
+      ],
+      "behavior_tags": [
+        "new_behavior"
+      ],
+      "critical_invariant": true
+    },
+    {
+      "name": "permutation_invariance",
+      "visibility": "hidden",
+      "requirements": [
+        "R5"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": false
+    },
+    {
+      "name": "python_payload_immutable",
+      "visibility": "hidden",
+      "requirements": [
+        "R5"
+      ],
+      "behavior_tags": [
+        "preservation"
+      ],
+      "critical_invariant": false
+    }
+  ],
+  "quality_dimensions": {
+    "required_groups": 10,
+    "scope": "Only allowed production files; public checks and evidence immutable.",
+    "behavioral_tags": "new_behavior and preservation identify requirements, not observed solver quality.",
+    "performance_workload": null
+  },
+  "setup": {
+    "contract_source": "issue.md",
+    "method": "Treatment may derive and execute public contract/differential/metamorphic checks. No author-authored oracle helper is supplied. Both backends and the entire contract are shared."
+  },
+  "public_bundle": [
+    "project/",
+    "issue.md",
+    "public_check.py",
+    "assets/"
+  ],
+  "controller_only": [
+    "private_check.py",
+    "reference/",
+    "case.json",
+    "validation.json",
+    "treatment_helper.py",
+    "helper_preview.json"
+  ],
+  "limitations": [
+    "Three scenarios per mechanism are exploratory, not a representative benchmark.",
+    "Author validation does not measure a workflow benefit; fresh solver trials and independent fixture review remain required.",
+    "Treatment helpers may organize identical public evidence, never expose private checks or reference code."
+  ]
+}

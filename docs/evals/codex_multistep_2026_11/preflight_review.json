@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "reviewed_at_utc": "2026-11-22T21:38:13.407428+00:00",
+  "status": "passed_pre_inference_review",
+  "reviewer_role": "Independent fixture/recorder reviewer; neither fixture author nor eligible trial solver after private-check exposure.",
+  "scope": [
+    "protocol",
+    "public/private contract alignment",
+    "navigation and handoff requirement groups",
+    "public bundle isolation",
+    "reference and semantic mutation evidence",
+    "preparation and actual-handoff provenance",
+    "recorded output and time accounting",
+    "source integrity and Graphify same-corpus filtering"
+  ],
+  "unresolved_blockers": [],
+  "resolved_findings": [
+    {
+      "id": "R01",
+      "finding": "Recorder start could accept a modified pre-start source or public input as its baseline.",
+      "resolution": "Preparation stores exact input/config hashes; verify_preparation_anchor compares recorded initial source/protected maps with those hashes, and attachments verify the fixture/controller freeze."
+    },
+    {
+      "id": "R02",
+      "finding": "New files outside tracked source/protected paths were not covered by final source integrity.",
+      "resolution": "verify_project_membership rejects undeclared new files and symlinks outside explicit scratch/Git allowances; Serena normalization retains required read-only/language/ignore configuration."
+    },
+    {
+      "id": "R03",
+      "finding": "Lease g16 required a public history kind of stale without an explicit representation contract.",
+      "resolution": "Stage-two S2.1 now states the stale history kind, reason, attempt/status, token and ordering representation."
+    },
+    {
+      "id": "R04",
+      "finding": "Stage-one public checkers contained unused future-aware migration helpers, and initial code anticipated later floor/deadline state.",
+      "resolution": "Unused legacy_snapshot helpers were removed from stage-one public checks; floor/RESET_REQUIRED and expires_at/stale scaffolding were removed from initial and stage-one reference source, retaining future behavior only in the stage-two reference."
+    }
+  ],
+  "review_findings": {
+    "contract_alignment": "All reviewed private assertions map to public staged requirements after R03. Manifests map all 20/22 navigation and 24/24 handoff groups.",
+    "requirement_independence": "Navigation setup only initializes existing DB/server behavior. Handoff groups execute separate functions. No shared setup requires the new feature before every preservation group can run. Final handoff grading reruns all 12 original stage-one groups.",
+    "isolation": "Stage-one copy uses explicit public allowlists; no private/reference paths or future-stage files are included. Static review found no remaining specific future fields in initial code or stage-one checkers. Historical mentions of a stale version or stale CSV are past evidence, not future-stage exposure.",
+    "comparison_inputs": "Navigation arms copy the same pinned source closure and task/checker inputs, with condition-specific tool metadata only. Both note policies and both final policies derive from the same actual frozen draft; full prior public history, source hashes, report and executed trace are retained.",
+    "note_provenance": "No fixture-authored trial notes exist. Note producers run as separate stages; receipt work-artifact hashes bind the actual handoff text, and attachments retain upstream/note receipt and content hashes.",
+    "graphify": "Display filtering checks repository, indexed commit and query_graph type, and retains only allowed-path NODE blocks; unscoped preambles/relationships are omitted. Unknown formats fail closed. Raw external_response and embedding request artifacts are explicitly controller-only.",
+    "metrics": "Canonical authored JSON includes start, commands/code, notes and complete final report once; external response text is excluded and native usage stays null. Journal/artifact/blob hashes, exact tokenizer counts, public-check/source binding and final work artifacts are audited. Valid failures/retries/rejections remain counted."
+  },
+  "deterministic_validation": [
+    {
+      "task": "graph_snapshot_query",
+      "unchanged_groups_passed": 0,
+      "groups_total": 20,
+      "independent_reference_groups_passed": 20,
+      "validation_hashes_match": true,
+      "semantic_mutants_rejected": [
+        "current_edges_only",
+        "legacy_wins_overlap",
+        "parent_local_frontier_order",
+        "reverse_incoming_output",
+        "omit_boundary_edges",
+        "drop_tool_options"
+      ],
+      "private_only_mutant_kills": [
+        "legacy_wins_overlap",
+        "parent_local_frontier_order"
+      ]
+    },
+    {
+      "task": "working_memory_batch",
+      "unchanged_groups_passed": 0,
+      "groups_total": 22,
+      "independent_reference_groups_passed": 22,
+      "validation_hashes_match": true,
+      "semantic_mutants_rejected": [
+        "prune_each_load",
+        "wildcard_key_match",
+        "keyed_rows_consume_capacity",
+        "no_id_tiebreak",
+        "commit_between_operations",
+        "keep_newest_duplicate"
+      ],
+      "private_only_mutant_kills": [
+        "keyed_rows_consume_capacity",
+        "no_id_tiebreak",
+        "keep_newest_duplicate"
+      ]
+    },
+    {
+      "task": "field_sync",
+      "unchanged_stage1_groups_passed": 5,
+      "stage1_groups_total": 12,
+      "independent_reference_stage1_groups_passed": 12,
+      "independent_reference_stage2_groups_passed": 24,
+      "independent_public_groups_passed_by_stage": [
+        4,
+        4
+      ],
+      "manifest_public_hashes_match": true,
+      "semantic_mutants_rejected": [
+        "nonatomic_commit",
+        "drop_tenant_from_identity",
+        "rewrite_shadowed_aliases",
+        "expired_replay_skips_fingerprint"
+      ]
+    },
+    {
+      "task": "lease_workflows",
+      "unchanged_stage1_groups_passed": 5,
+      "stage1_groups_total": 12,
+      "independent_reference_stage1_groups_passed": 12,
+      "independent_reference_stage2_groups_passed": 24,
+      "independent_public_groups_passed_by_stage": [
+        4,
+        4
+      ],
+      "manifest_public_hashes_match": true,
+      "semantic_mutants_rejected": [
+        "nonatomic_administration",
+        "replay_current_job",
+        "expiry_retry_from_reconcile_time",
+        "cancel_only_root"
+      ]
+    }
+  ],
+  "validation_method": "Independently executed all four reference private suites and both handoff public suites at both stages with bytecode disabled, outside trial roots. Read and checked recorded semantic mutants and matching validation/public-file hashes. No fixture generator rerun, model coding pilot, scored solver, commit or push was performed by this reviewer.",
+  "execution_caveats": [
+    "Freeze these reviewed inputs before inference. Any later contract/checker correction invalidates the affected comparison and requires an explicit new version/repetition.",
+    "All 24 final candidates must freeze before private grading; preserve failed and partial stage-one drafts as shared downstream inputs and keep every scheduled outcome in the denominator.",
+    "Mandatory Graphify/Serena use, note read/write/length limits, exact attachment identities, complete stage population and combined pipeline charging require controller-level execution/collector audit.",
+    "Malformed JSON, non-object requests or missing kind can fail before journaling. Disclose such attempts and any other unrecorded work as measurement gaps; recorded authored totals are not native model usage.",
+    "Requirement groups share interfaces and dependencies and are descriptive coverage, not independent observations. Two scenarios per family and two fresh repetitions do not support broad significance or input-efficiency claims.",
+    "Hashes establish artifact consistency, not adversarial sandboxing or proof that every out-of-recorder action was observed. Finite reference/mutation checks do not prove complete correctness or task difficulty."
+  ],
+  "reviewed_file_sha256": {
+    "docs/research/codex_multistep_protocol_2026_11.md": "16e231dea56124cfcf4744a3edd12b9dd7c0cd79541f619746634fe4c82ee3e9",
+    "tools/prepare_codex_multistep_trials.py": "b616b76341ff893eb302f9148c3702a700ba52092ef3eb49ed0ce3d6c6dfd6e7",
+    "tools/codex_multistep_tool.py": "42c77f3858377417ea0bfa78d5160605d4b888f9970a0e1c3e94d17a23a12b1c",
+    "tools/summarize_codex_multistep_metrics.py": "66e80a3075943086a55715e60d07f1622ad0ea45f6a394389eff0c8702f641df",
+    "tests/test_codex_multistep_metrics.py": "ae086c1cce2c6d52051800185c8949169662dccfc7e6aa384b82ea2c096b705f",
+    "tests/fixtures/codex_multistep/navigation/graph_snapshot_query/ISSUE.md": "5e7619850d7c3d8f8b3d9b90565f0a4b47d1d3da1d89305c9fe73f86b7b8f58a",
+    "tests/fixtures/codex_multistep/navigation/graph_snapshot_query/CONTRACT.md": "f1def113c6eaa8a4633763f69b0ed69b12909111957bce065dad0a62fa1db8f3",
+    "tests/fixtures/codex_multistep/navigation/graph_snapshot_query/manifest.json": "3b9c1da47a80412d3db4ff10e661794cfaa4bd2ed113fccd0d7279b598e1c9a7",
+    "tests/fixtures/codex_multistep/navigation/graph_snapshot_query/public_check.py": "5cfe28343bc9f700f974d876c13d022015ad9e4ea2f8cced583c8de67d4207b7",
+    "tests/fixtures/codex_multistep/navigation/graph_snapshot_query/private/check.py": "9abac6928de6a8c0851a08b4ffe507abebfde08076968239b7ad4e127bda4932",
+    "tests/fixtures/codex_multistep/navigation/graph_snapshot_query/private/validation.json": "39e5d832d4c4ac21e4175f9afc650f57fd06216b3dd123e44daf6481f9085f08",
+    "tests/fixtures/codex_multistep/navigation/graph_snapshot_query/private/reference.patch": "7f7db64c3530f0d2086281e534474c082f51bd06aa49edee9719b4136a7f8068",
+    "tests/fixtures/codex_multistep/navigation/working_memory_batch/ISSUE.md": "a98293153d6c81cc512166a0ad93677e68f45a1881ab9d17ac81e2a634e524b6",
+    "tests/fixtures/codex_multistep/navigation/working_memory_batch/CONTRACT.md": "4f88e96b72fae7b6cabcaee6f8baf47dfa53a4d382215ab7694ff1b839a6046c",
+    "tests/fixtures/codex_multistep/navigation/working_memory_batch/manifest.json": "a620867ce5ae3d352fe2d94e595254690d3ece592dbd84b34baee39a90b796b6",
+    "tests/fixtures/codex_multistep/navigation/working_memory_batch/public_check.py": "5e295245a6741629bb71ff53ed73781b5fdfbf0fcc9f0857c48a4b14c959842e",
+    "tests/fixtures/codex_multistep/navigation/working_memory_batch/private/check.py": "0ef41cd60761d3ca02c38966161eb348a5a0d1af6488cf18b28843cedcc845e7",
+    "tests/fixtures/codex_multistep/navigation/working_memory_batch/private/validation.json": "a365e524e79352915c18c8b3d8674d069bcaac26b10a98c5c061895199e2bc41",
+    "tests/fixtures/codex_multistep/navigation/working_memory_batch/private/reference.patch": "c0ba49e6ef62a459e1a7cd0c2cd71d9ff03d670c75788fb7ba9e0268a184239f",
+    "tests/fixtures/codex_multistep/handoff/field_sync/manifest.json": "c29321502c04f0a7a8aa7c2d1e628e977a9938dfd7b69fe86a0c3ca5b165b4e0",
+    "tests/fixtures/codex_multistep/handoff/field_sync/project/API.md": "afc6d1bde04ee8e3c02a0c8a9d06d950d6d19327fbc14caa7985fecbb3335a16",
+    "tests/fixtures/codex_multistep/handoff/field_sync/public/stage1.md": "95beafd45085d43f492d1f3e4c6b888459f9e1486264f4b50b92053d5f44583c",
+    "tests/fixtures/codex_multistep/handoff/field_sync/public/stage2.md": "3cba4cc45b6fc0180fbfab76c9a174dc9dec8fd85fffc3cbc4cdb2aba80a0cbc",
+    "tests/fixtures/codex_multistep/handoff/field_sync/public/check_stage1.py": "0883199f1b603b73eb2c6d7d48eda7ec9e20d2f4e456db532e97f0edc6a1f6e5",
+    "tests/fixtures/codex_multistep/handoff/field_sync/public/check_stage2.py": "2a71c273ab179ec1a4fbe3a39b517e536d9b98f39a2f2d6c796f597ac1a6ce84",
+    "tests/fixtures/codex_multistep/handoff/field_sync/private/checks.py": "6cab95364ffb701b5515684f5c46e7572267c1d8e46e37f13aa158ccc01d66bb",
+    "tests/fixtures/codex_multistep/handoff/field_sync/private/validation.json": "a79e19e29e8c89b4ce88a0f179fc1e15f4285a63f15070b96172042954982717",
+    "tests/fixtures/codex_multistep/handoff/lease_workflows/manifest.json": "481b48678a3702916f9b75aa92e6f1a9500922c1aadc335e5fcf6698de32262f",
+    "tests/fixtures/codex_multistep/handoff/lease_workflows/project/API.md": "9923786a283dbbb00509abc8d0ed26cbee3adbc891435911cc50a7423f7e139d",
+    "tests/fixtures/codex_multistep/handoff/lease_workflows/public/stage1.md": "5cf7365f946103fea97a93020970bb3117b506f060196d4fb0b090247afc03c3",
+    "tests/fixtures/codex_multistep/handoff/lease_workflows/public/stage2.md": "175ac5f3ca2af9460917d6dd26e5da5759f620f104a9984d167d969e82170a84",
+    "tests/fixtures/codex_multistep/handoff/lease_workflows/public/check_stage1.py": "6542ff7bd213feb4a936f26b86c28ddf8b60d7f361acc2bfeaebbd909d0394ba",
+    "tests/fixtures/codex_multistep/handoff/lease_workflows/public/check_stage2.py": "7bd3cfd9dace335ecd0eff21d433a022d2db4279adc822ff63077b82aea93ecb",
+    "tests/fixtures/codex_multistep/handoff/lease_workflows/private/checks.py": "133b1dfc46583775e3242dc95ebc71776e81ba70945f72b902804c15da1fb141",
+    "tests/fixtures/codex_multistep/handoff/lease_workflows/private/validation.json": "0f9ef8709830ac1467ab3986db73789b68b3e9750610bcb0d6ad4349e12b63d6"
+  }
+}

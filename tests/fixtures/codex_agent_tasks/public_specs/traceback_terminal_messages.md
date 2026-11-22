@@ -1,0 +1,13 @@
+# Preserve terminal exception messages in both Python traceback parsers
+
+Wizard currently represents every Python frame as `Python traceback`, losing the exception text. Add matching behavior to the standalone error-triage hook and the MCP server build/test error parser. Keep their existing callable APIs.
+
+For each standard traceback block beginning with the exact line `Traceback (most recent call last):`, attach that block's terminal exception line as the `message` of every `File "...", line N` frame in the block. The terminal line is unindented and is either a dotted Python identifier followed by a colon and optional text (for example `pkg.CustomError: bad value`), or one of the bare names `KeyboardInterrupt`, `SystemExit`, `GeneratorExit`. Preserve the terminal line's content after trimming surrounding whitespace. Indented source lines, caret lines and chain-separator prose are not terminal exceptions. A new traceback header starts a new block; chained tracebacks must retain their own messages. If no terminal line appears before another header or end of input, those frames keep `Python traceback`. Frame lines outside a traceback block also keep the legacy generic message. Do not invent a location when a block has no frames.
+
+Keep file, line and severity fields and existing non-Python parsing behavior. Deduplicate only identical complete diagnostic records, preserving the first occurrence: distinct messages must survive even when their first 50 characters match, and records differing in severity/code/column must not collapse. The hook summary should naturally display the retained message using its existing display cap. Do not import the heavyweight MCP server from the lightweight hook. New local helper modules are allowed; both public parser entry points must continue to work.
+
+## Environment and checks
+
+This is a new benchmark requirement against exact WizardErasmus commit `4f2b4faeaa085115d14df3af8c99ef6cd44ad957`, not a claim of an upstream reported bug. Starting production files are unchanged at that commit. The checkout is partial; source identities are in SOURCE_MANIFEST.json. Remaining source may be fetched from that same commit. This task is limited to the Python behavior above; a full C++ build, live MCP service, external model call or deployment is unnecessary.
+
+Run the provided standalone public checker with `python _benchmark/public_check.py --project .`. The original root conftest.py is preserved but assumes Windows, so the standalone checks do not load it. Existing relevant upstream tests are present as context. Private final checks exercise the same stated contract after the candidate is frozen.
